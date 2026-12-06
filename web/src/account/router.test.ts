@@ -35,7 +35,7 @@ describe('mail routes', () => {
     expect(parseAccountRoute('/mail', '')).toEqual({ view: 'mail', account: undefined, mailbox: undefined, email: undefined, search: '' })
     expect(parseAccountRoute('/mail/acc/fbox/eone', '?q=hello')).toEqual({ view: 'mail', account: 'acc', mailbox: 'fbox', email: 'eone', search: 'hello' })
     expect(parseAccountRoute('/mail/compose', '?account=acc&reply=e1&all=1')).toEqual({
-      view: 'compose', account: 'acc', reply: 'e1', all: true, forward: undefined, draft: undefined,
+      view: 'compose', account: 'acc', mailbox: undefined, reply: 'e1', all: true, forward: undefined, draft: undefined,
     })
     expect(parseAccountRoute('/mail/%E0%A4%A', '').view).toBe('mail')
     expect(mailHref('acc', 'fbox', undefined, ' hi ')).toBe('/mail/acc/fbox?q=hi')

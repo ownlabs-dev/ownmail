@@ -654,8 +654,10 @@ folder with a search, and the message itself. From there one answers,
 answers everyone, forwards (with the attachments), marks as unread or
 flagged, moves to another folder or deletes (into the trash; in the trash
 for good). **Write** starts a new message with recipients, copies and
-hidden copies, a subject, the text and attachments; it can be saved as a
-draft and opened again from **Drafts**. Sent messages are kept in
+hidden copies, a subject, the text and attachments, in the place of the
+open message, so the folder stays in view (a message can also be written
+in a tab of its own: open **Write** or **Reply** in a new tab); it can be
+saved as a draft and opened again from **Drafts**. Sent messages are kept in
 **Sent**. New mail shows by itself, also when it was read or moved in a
 mail program meanwhile.
 

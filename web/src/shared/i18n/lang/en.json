@@ -304,6 +304,9 @@
   "0Y3pZj": {
     "defaultMessage": "An AI assistant can search and read your mail, and that of mailboxes you have access to. What else it may do, you decide when you connect it."
   },
+  "0Yla3Q": {
+    "defaultMessage": "Move to the trash"
+  },
   "0ZeZat": {
     "defaultMessage": "Another backup or clean-up was using this place. The next one will try again."
   },
@@ -1302,10 +1305,6 @@
   "8KYs5d": {
     "defaultMessage": "Others in your organisation no longer see when you’re busy."
   },
-  "8LgkLq": {
-    "defaultMessage": "From",
-    "description": "Who a message is from"
-  },
   "8MjQ6g": {
     "defaultMessage": "the removed mailbox"
   },
@@ -1757,6 +1756,10 @@
   "BYLRhQ": {
     "defaultMessage": "What {email} manages"
   },
+  "Bcirt/": {
+    "defaultMessage": "Archive",
+    "description": "Button: move a message to the archive"
+  },
   "BcuGpP": {
     "defaultMessage": "There are several values at this name. At your DNS provider, keep only the value shown here."
   },
@@ -2087,6 +2090,9 @@
   },
   "E26A4V": {
     "defaultMessage": "Paste the private key."
+  },
+  "E3SDS4": {
+    "defaultMessage": "Archived."
   },
   "E4mxJZ": {
     "defaultMessage": "Helps you remember which program uses it. It shows in the activity log."
@@ -3398,10 +3404,6 @@
   "NdL2mn": {
     "defaultMessage": "{value} to copy, but only {value2} is free in the mailbox. The import stops when it is full; untick some folders or ask for a larger mailbox."
   },
-  "NkoM5F": {
-    "defaultMessage": "Copy",
-    "description": "Who got a copy of a message (Cc)"
-  },
   "NmQRMm": {
     "defaultMessage": "Saving here makes it yours."
   },
@@ -3564,9 +3566,6 @@
   },
   "P2vutF": {
     "defaultMessage": "Replace the filters of {address}?"
-  },
-  "P7PLVj": {
-    "defaultMessage": "Date"
   },
   "P9CCF/": {
     "defaultMessage": "The mailbox name"
@@ -4852,9 +4851,6 @@
   "Yibeo9": {
     "defaultMessage": "People of the organisation don’t see this address when they look up addresses. Mail still arrives."
   },
-  "Yiz2cT": {
-    "defaultMessage": "Flagged:"
-  },
   "YjjTU9": {
     "defaultMessage": "Choose a folder"
   },
@@ -5299,10 +5295,6 @@
   },
   "cLI4+b": {
     "defaultMessage": "Copied last into Archive, without what other folders brought already"
-  },
-  "cLaauJ": {
-    "defaultMessage": "To",
-    "description": "Who a message was sent to"
   },
   "cPYo2K": {
     "defaultMessage": "Only administrators who manage the whole server can do this."
@@ -6542,6 +6534,9 @@
   "lHuus2": {
     "defaultMessage": "{range, select, day {Received and sent mail per hour over the last 24 hours} other {Received and sent mail per hour over the last 7 days}}: {received, plural, one {# message} other {# messages}} received, {sent, plural, one {# message} other {# messages}} sent."
   },
+  "lKCCHM": {
+    "defaultMessage": "Delete for good"
+  },
   "lLbdc1": {
     "defaultMessage": "{used} of {limit} used"
   },
@@ -7088,6 +7083,9 @@
   },
   "pJz4EJ": {
     "defaultMessage": "The policy for encrypted delivery could not be fetched"
+  },
+  "pKj653": {
+    "defaultMessage": "(flagged)"
   },
   "pNu4Az": {
     "defaultMessage": "Save reply"
@@ -7817,6 +7815,9 @@
   "uNZY2v": {
     "defaultMessage": "{count, plural, one {day} other {days}}",
     "description": "After a number field"
+  },
+  "uPGTtE": {
+    "defaultMessage": "Copy to {people}"
   },
   "uQGyjD": {
     "defaultMessage": "People with access"

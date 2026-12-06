@@ -13,6 +13,7 @@ import { accountErrorMessage, type Me } from '../api.ts'
 import { mailHref, navigate, type AccountRoute } from '../router.ts'
 import { usePeopleSuggestions } from '../usePeopleSuggestions.ts'
 import { loadEmail, saveDraft, sendMessage, uploadFile, type Draft, type Email, type Identity, type MailSession } from './jmap.ts'
+import { CloseIcon, PaperclipIcon, SentIcon } from './icons.tsx'
 import { useIdentities, useMailboxes } from './queries.ts'
 import { answerIdentity, bodyText, fileSize, forwarded, forwardSubject, quoted, replyRecipients, replySubject } from './text.ts'
 
@@ -85,7 +86,10 @@ async function startOf(accountId: string, route: Extract<AccountRoute, { view: '
   }
 }
 
-export function ComposePage({ route, session, me }: { route: Extract<AccountRoute, { view: 'compose' }>; session: MailSession; me: Me }) {
+// Writing a message, in the place of the message being read (beside the folder it was started from).
+export function ComposePage({ route, session, me, folder }: {
+  route: Extract<AccountRoute, { view: 'compose' }>; session: MailSession; me: Me; folder?: string
+}) {
   const own = session.primaryAccounts['urn:ietf:params:jmap:mail']
   const accountId = route.account && session.accounts[route.account] ? route.account : own
   const identities = useIdentities(accountId)
@@ -119,7 +123,7 @@ export function ComposePage({ route, session, me }: { route: Extract<AccountRout
   }
   return (
     <ComposeForm accountId={accountId} start={start} identities={identities.data} draftsId={drafts.id} sentId={sent?.id ?? null}
-      back={start.draft ? mailHref(accountId, drafts.id) : mailHref(accountId)} />
+      back={mailHref(accountId, route.mailbox ?? folder)} />
   )
 }
 
@@ -249,8 +253,12 @@ function ComposeForm({ accountId, start, identities, draftsId, sentId, back }: {
 
   return (
     <form className="mail-compose-page" onSubmit={onSend} noValidate>
-      <header className="page-header">
-        <h1>{start.answered ? t({ defaultMessage: 'Reply', description: 'Title of the page where an answer is written' }) : start.draft ? t({ defaultMessage: 'Draft' }) : t({ defaultMessage: 'New message' })}</h1>
+      <header className="mail-compose-head">
+        <h2>{start.answered ? t({ defaultMessage: 'Reply', description: 'Title of the page where an answer is written' }) : start.draft ? t({ defaultMessage: 'Draft' }) : t({ defaultMessage: 'New message' })}</h2>
+        <button type="button" className="mail-icon-button" aria-label={t({ defaultMessage: 'Close' })} data-tip={t({ defaultMessage: 'Close' })}
+          onClick={() => void onCancel()} disabled={busy}>
+          <CloseIcon />
+        </button>
       </header>
       <div className="form">
         {identities.length > 1 ? (
@@ -296,17 +304,21 @@ function ComposeForm({ accountId, start, identities, draftsId, sentId, back }: {
         </Field>
         <div className="mail-compose-attachments">
           <input ref={fileInput} type="file" multiple hidden onChange={(e) => void onFiles(e.target.files)} />
-          <Button onClick={() => fileInput.current?.click()} disabled={busy}>{t({ defaultMessage: 'Attach files' })}</Button>
+          <Button onClick={() => fileInput.current?.click()} disabled={busy}>
+            <PaperclipIcon />
+            {t({ defaultMessage: 'Attach files' })}
+          </Button>
           {uploading > 0 ? <span className="muted" role="status">{t({ defaultMessage: 'Adding attachments…' })}</span> : null}
           {attachments.length > 0 ? (
             <ul className="mail-attachment-list">
               {attachments.map((a, i) => (
                 <li key={`${a.blobId}-${i}`}>
                   <span>{a.name || t({ defaultMessage: 'Unnamed attachment' })}</span> <span className="muted">{fileSize(a.size)}</span>{' '}
-                  <Button aria-label={t({ defaultMessage: 'Remove {name}', description: 'Takes an attachment off a message being written' }, { name: a.name })}
+                  <button type="button" className="mail-icon-button"
+                    aria-label={t({ defaultMessage: 'Remove {name}', description: 'Takes an attachment off a message being written' }, { name: a.name })}
                     onClick={() => { setAttachments(attachments.filter((_, j) => j !== i)); touch() }}>
-                    {t({ defaultMessage: 'Remove' })}
-                  </Button>
+                    <CloseIcon />
+                  </button>
                 </li>
               ))}
             </ul>
@@ -315,6 +327,7 @@ function ComposeForm({ accountId, start, identities, draftsId, sentId, back }: {
         {error ? <p className="notice" data-tone="danger" role="alert">{error}</p> : null}
         <div className="form-actions mail-compose-actions">
           <Button type="submit" data-variant="solid" disabled={busy}>
+            <SentIcon />
             {sendIt.isPending ? t({ defaultMessage: 'Sending…' }) : t({ defaultMessage: 'Send' })}
           </Button>
           <Button onClick={() => void onSave()} disabled={busy}>

@@ -3,7 +3,7 @@ import { Button } from '@ui-sdk/react/button'
 import { Input } from '@ui-sdk/react/input'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@ui-sdk/react/menu'
 import { toast } from '@ui-sdk/react/toast'
-import { useEffect, useMemo, useState, type FormEvent, type MouseEvent } from 'react'
+import { forwardRef, useEffect, useMemo, useState, type ComponentPropsWithoutRef, type FormEvent, type MouseEvent, type ReactNode } from 'react'
 import { formatDateTime } from '../../shared/format/index.ts'
 import { t } from '../../shared/i18n/index.ts'
 import { useMutation, wentThrough } from '../../shared/query/index.ts'
@@ -11,12 +11,28 @@ import { EmptyState, ErrorState, LoadingState } from '../../shared/ui/index.ts'
 import { accountErrorMessage, type Me } from '../api.ts'
 import { composeHref, mailHref, navigate, type AccountRoute } from '../router.ts'
 import { ComposePage } from './ComposePage.tsx'
-import { changeEmails, downloadUrl, hasRemoteImages, viewUrl, type EmailSummary, type Mailbox, type MailSession } from './jmap.ts'
+import {
+  ArchiveIcon,
+  BackIcon,
+  ForwardIcon,
+  MoveIcon,
+  PaperclipIcon,
+  PencilIcon,
+  ReplyAllIcon,
+  ReplyIcon,
+  RoleIcon,
+  SearchIcon,
+  StarIcon,
+  TrashIcon,
+  UnreadIcon,
+} from './icons.tsx'
+import { changeEmails, downloadUrl, hasRemoteImages, viewUrl, type Address, type EmailSummary, type Mailbox, type MailSession } from './jmap.ts'
 import { useEmail, useEmails, useMailboxes, useMailPush, useMailSession } from './queries.ts'
 import { addressName, fileSize, listDate, mailboxName, mailboxTree, people, subjectText } from './text.ts'
 import './mail.css'
 
 type MailRoute = Extract<AccountRoute, { view: 'mail' } | { view: 'compose' }>
+type ComposeRoute = Extract<AccountRoute, { view: 'compose' }>
 
 const PAGE = 50
 
@@ -24,7 +40,8 @@ function failure(error: unknown) {
   return accountErrorMessage(error)
 }
 
-// Follows a link inside the mail program without loading the page again.
+// Follows a link inside the mail program without loading the page again; with a modifier key or the middle
+// button the browser opens it in a new tab, as any link.
 function go(href: string) {
   return (event: MouseEvent) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -33,14 +50,31 @@ function go(href: string) {
   }
 }
 
-// The mail program in the browser: folders, the list of a folder, a message, writing.
+// A button that shows only an icon: its name is for screen readers and shows as a hint on hover and focus.
+type IconButtonProps = { label: string; children: ReactNode; href?: string; tone?: 'danger' } & Omit<ComponentPropsWithoutRef<'button'>, 'children'>
+
+const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton({ label, children, href, tone, ...rest }, ref) {
+  if (href) {
+    return (
+      <a href={href} onClick={go(href)} className="mail-icon-button" aria-label={label} data-tip={label}>
+        {children}
+      </a>
+    )
+  }
+  return (
+    <button ref={ref} type="button" className="mail-icon-button" aria-label={label} data-tip={label} data-tone={tone} {...rest}>
+      {children}
+    </button>
+  )
+})
+
+// The mail program in the browser: folders, the list of a folder, and a message or the message being written.
 export function MailApp({ route, me }: { route: MailRoute; me: Me }) {
   useMailPush()
   const session = useMailSession()
   if (session.isPending) return <LoadingState />
   if (session.isError) return <ErrorState message={failure(session.error)} onRetry={() => session.refetch()} />
-  if (route.view === 'compose') return <ComposePage route={route} session={session.data} me={me} />
-  return <MailView route={route} session={session.data} />
+  return <MailView route={route} session={session.data} me={me} />
 }
 
 // The accounts in the order people expect: their own first.
@@ -50,7 +84,7 @@ function accountsOf(session: MailSession) {
     .sort((a, b) => Number(b.isPersonal) - Number(a.isPersonal) || a.name.localeCompare(b.name))
 }
 
-function MailView({ route, session }: { route: Extract<MailRoute, { view: 'mail' }>; session: MailSession }) {
+function MailView({ route, session, me }: { route: MailRoute; session: MailSession; me: Me }) {
   const accounts = accountsOf(session)
   const own = session.primaryAccounts['urn:ietf:params:jmap:mail']
   const account = route.account && session.accounts[route.account] ? route.account : own
@@ -58,18 +92,23 @@ function MailView({ route, session }: { route: Extract<MailRoute, { view: 'mail'
   const inbox = mailboxes.data?.find((m) => m.role === 'inbox')
   const mailboxId = route.mailbox && mailboxes.data?.some((m) => m.id === route.mailbox) ? route.mailbox : inbox?.id
   const mailbox = mailboxes.data?.find((m) => m.id === mailboxId)
+  const composing = route.view === 'compose'
+  const email = route.view === 'mail' ? route.email : undefined
+  const search = route.view === 'mail' ? route.search : ''
+  const readOnly = session.accounts[account]?.isReadOnly ?? true
 
   // An address without a folder (or with one that is gone) shows the inbox.
   useEffect(() => {
-    if (mailboxes.data && mailboxId && (route.account !== account || route.mailbox !== mailboxId) && !route.email) {
-      navigate(mailHref(account, mailboxId, undefined, route.search), true)
-    }
-  }, [mailboxes.data, mailboxId, account, route.account, route.mailbox, route.email, route.search])
+    if (route.view !== 'mail' || email || !mailboxes.data || !mailboxId) return
+    if (route.account !== account || route.mailbox !== mailboxId) navigate(mailHref(account, mailboxId, undefined, search), true)
+  }, [route, mailboxes.data, mailboxId, account, email, search])
 
+  const write = composeHref(account, { mailbox: mailboxId })
   return (
-    <div className={`mail${route.email ? ' mail-reading' : ''}`}>
+    <div className={`mail${email || composing ? ' mail-reading' : ''}`}>
       <nav className="mail-folders" aria-label={t({ defaultMessage: 'Folders' })}>
-        <Button className="mail-compose" data-variant="solid" render={<a href={composeHref(account)} onClick={go(composeHref(account))} />}>
+        <Button className="mail-compose" data-variant="solid" render={<a href={write} onClick={go(write)} />}>
+          <PencilIcon />
           {t({ defaultMessage: 'Write' })}
         </Button>
         {accounts.map((a) => (
@@ -81,16 +120,18 @@ function MailView({ route, session }: { route: Extract<MailRoute, { view: 'mail'
         {mailboxes.isError ? (
           <ErrorState message={failure(mailboxes.error)} onRetry={() => mailboxes.refetch()} />
         ) : mailbox ? (
-          <MessageList key={`${account}/${mailbox.id}/${route.search}`} accountId={account} mailbox={mailbox} search={route.search} current={route.email}
-            readOnly={session.accounts[account]?.isReadOnly ?? true} />
+          <MessageList key={`${account}/${mailbox.id}/${search}`} accountId={account} mailbox={mailbox} search={search} current={email} />
         ) : (
           <LoadingState />
         )}
       </section>
-      <section className="mail-reader" aria-label={t({ defaultMessage: 'Message' })}>
-        {route.email && mailbox ? (
-          <Reader key={route.email} accountId={account} emailId={route.email} mailbox={mailbox}
-            mailboxes={mailboxes.data ?? []} search={route.search} readOnly={session.accounts[account]?.isReadOnly ?? true} />
+      <section className="mail-reader" aria-label={composing ? t({ defaultMessage: 'New message' }) : t({ defaultMessage: 'Message' })}>
+        {composing ? (
+          <ComposePage key={`${route.reply ?? ''}/${route.forward ?? ''}/${route.draft ?? ''}/${route.all}`}
+            route={route as ComposeRoute} session={session} me={me} folder={mailboxId} />
+        ) : email && mailbox ? (
+          <Reader key={email} accountId={account} emailId={email} mailbox={mailbox}
+            mailboxes={mailboxes.data ?? []} search={search} readOnly={readOnly} />
         ) : (
           <EmptyState title={t({ defaultMessage: 'No message open' })} description={t({ defaultMessage: 'Choose a message from the list.' })} />
         )}
@@ -114,6 +155,7 @@ function FolderList({ accountId, name, current }: { accountId: string; name: str
               <li key={mailbox.id}>
                 <a href={href} onClick={go(href)} className="mail-folder" aria-current={mailbox.id === current ? 'page' : undefined}
                   data-depth={Math.min(depth, 4)}>
+                  <RoleIcon role={mailbox.role} />
                   <span className="mail-folder-name">{mailboxName(mailbox)}</span>
                   {mailbox.unreadEmails > 0 ? (
                     <span className="mail-count">
@@ -131,9 +173,7 @@ function FolderList({ accountId, name, current }: { accountId: string; name: str
   )
 }
 
-function MessageList({ accountId, mailbox, search, current, readOnly }: {
-  accountId: string; mailbox: Mailbox; search: string; current?: string; readOnly: boolean
-}) {
+function MessageList({ accountId, mailbox, search, current }: { accountId: string; mailbox: Mailbox; search: string; current?: string }) {
   const [limit, setLimit] = useState(PAGE)
   const [text, setText] = useState(search)
   const emails = useEmails(accountId, mailbox.id, search, limit)
@@ -146,6 +186,7 @@ function MessageList({ accountId, mailbox, search, current, readOnly }: {
       <header className="mail-list-head">
         <h1 className="mail-title">{mailboxName(mailbox)}</h1>
         <form role="search" className="mail-search" onSubmit={submit}>
+          <SearchIcon />
           <Input type="search" value={text} onValueChange={setText}
             aria-label={t({ defaultMessage: 'Search in {folder}' }, { folder: mailboxName(mailbox) })}
             placeholder={t({ defaultMessage: 'Search' })} />
@@ -162,7 +203,7 @@ function MessageList({ accountId, mailbox, search, current, readOnly }: {
         <>
           <ul className="mail-messages">
             {emails.data.emails.map((e) => (
-              <MessageRow key={e.id} accountId={accountId} mailbox={mailbox} email={e} search={search} current={e.id === current} readOnly={readOnly} />
+              <MessageRow key={e.id} accountId={accountId} mailbox={mailbox} email={e} search={search} current={e.id === current} />
             ))}
           </ul>
           {emails.data.total > emails.data.emails.length ? (
@@ -182,38 +223,54 @@ function MessageList({ accountId, mailbox, search, current, readOnly }: {
 }
 
 function MessageRow({ accountId, mailbox, email, search, current }: {
-  accountId: string; mailbox: Mailbox; email: EmailSummary; search: string; current: boolean; readOnly: boolean
+  accountId: string; mailbox: Mailbox; email: EmailSummary; search: string; current: boolean
 }) {
   const unread = !email.keywords.$seen
   const draft = !!email.keywords.$draft
   const outgoing = mailbox.role === 'sent' || mailbox.role === 'drafts'
-  const href = draft && mailbox.role === 'drafts' ? composeHref(accountId, { draft: email.id }) : mailHref(accountId, mailbox.id, email.id, search)
+  const href = draft && mailbox.role === 'drafts'
+    ? composeHref(accountId, { mailbox: mailbox.id, draft: email.id })
+    : mailHref(accountId, mailbox.id, email.id, search)
   return (
     <li>
       <a href={href} onClick={go(href)} className="mail-row" aria-current={current ? 'true' : undefined} data-unread={unread || undefined}>
+        <span className="mail-row-dot" aria-hidden="true" />
         <span className="mail-row-who">
+          {unread ? <span className="visually-hidden">{t({ defaultMessage: 'Unread:' })} </span> : null}
           {outgoing ? t({ defaultMessage: 'To {people}' }, { people: people(email.to) }) : people(email.from)}
         </span>
         <span className="mail-row-date">{listDate(email.receivedAt)}</span>
-        <span className="mail-row-subject">
-          {unread ? <span className="visually-hidden">{t({ defaultMessage: 'Unread:' })} </span> : null}
-          {email.keywords.$flagged ? (
-            <span className="mail-flag">
-              <span aria-hidden="true">★</span>
-              <span className="visually-hidden">{t({ defaultMessage: 'Flagged:' })} </span>
+        <span className="mail-row-subject">{subjectText(email.subject)}</span>
+        <span className="mail-row-marks">
+          {email.hasAttachment ? (
+            <span className="mail-mark">
+              <PaperclipIcon />
+              <span className="visually-hidden">{t({ defaultMessage: '(with attachments)' })}</span>
             </span>
           ) : null}
-          {subjectText(email.subject)}
-          {email.hasAttachment ? (
-            <span className="mail-clip">
-              <span aria-hidden="true">📎</span>
-              <span className="visually-hidden"> {t({ defaultMessage: '(with attachments)' })}</span>
+          {email.keywords.$flagged ? (
+            <span className="mail-mark mail-mark-flag">
+              <StarIcon filled />
+              <span className="visually-hidden">{t({ defaultMessage: '(flagged)' })}</span>
             </span>
           ) : null}
         </span>
         <span className="mail-row-preview">{email.preview}</span>
       </a>
     </li>
+  )
+}
+
+// A coloured circle with the sender's initials.
+function Avatar({ address }: { address: Address | undefined }) {
+  const name = address ? addressName(address) : '?'
+  const letters = name.replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('') || '?'
+  let hash = 0
+  for (const c of address?.email ?? name) hash = (hash * 31 + c.charCodeAt(0)) >>> 0
+  return (
+    <span className="mail-avatar" data-hue={hash % 8} aria-hidden="true">
+      {letters}
+    </span>
   )
 }
 
@@ -248,6 +305,7 @@ function Reader({ accountId, emailId, mailbox, mailboxes, search, readOnly }: {
 
   const back = mailHref(accountId, mailbox.id, undefined, search)
   const trash = mailboxes.find((m) => m.role === 'trash')
+  const archive = mailboxes.find((m) => m.role === 'archive')
   const moveTargets = useMemo(() => mailboxTree(mailboxes).filter(({ mailbox: m }) => m.id !== mailbox.id), [mailboxes, mailbox.id])
 
   if (email.isPending) return <LoadingState />
@@ -257,18 +315,15 @@ function Reader({ accountId, emailId, mailbox, mailboxes, search, readOnly }: {
       action={<Button render={<a href={back} onClick={go(back)} />}>{t({ defaultMessage: 'Back to the list' })}</Button>} />
   }
 
-  const move = async (to: Mailbox) => {
+  const move = async (to: Mailbox, done: string) => {
     if (await wentThrough(change.mutateAsync({ update: { [e.id]: { [`mailboxIds/${mailbox.id}`]: null, [`mailboxIds/${to.id}`]: true } } }))) {
-      toast.success(t({ defaultMessage: 'Moved to {folder}.' }, { folder: mailboxName(to) }))
+      toast.success(done)
       navigate(back)
     }
   }
   const remove = async () => {
     if (trash && mailbox.id !== trash.id) {
-      if (await wentThrough(change.mutateAsync({ update: { [e.id]: { [`mailboxIds/${mailbox.id}`]: null, [`mailboxIds/${trash.id}`]: true } } }))) {
-        toast.success(t({ defaultMessage: 'Moved to the trash.' }))
-        navigate(back)
-      }
+      await move(trash, t({ defaultMessage: 'Moved to the trash.' }))
       return
     }
     const yes = await confirm({
@@ -280,68 +335,93 @@ function Reader({ accountId, emailId, mailbox, mailboxes, search, readOnly }: {
     if (yes && (await wentThrough(change.mutateAsync({ destroy: [e.id] })))) navigate(back)
   }
   const toggle = (keyword: string, on: boolean) =>
-    void wentThrough(change.mutateAsync({ update: { [e.id]: { [`keywords/${keyword}`]: on ? true : null } } }))
+    wentThrough(change.mutateAsync({ update: { [e.id]: { [`keywords/${keyword}`]: on ? true : null } } }))
 
+  const reply = composeHref(accountId, { mailbox: mailbox.id, reply: e.id })
+  const replyAll = composeHref(accountId, { mailbox: mailbox.id, reply: e.id, all: true })
+  const forward = composeHref(accountId, { mailbox: mailbox.id, forward: e.id })
   const attachments = e.attachments.filter((a) => a.disposition === 'attachment' || !a.cid)
+  const sender = e.from?.[0]
+  const flagged = !!e.keywords.$flagged
   return (
     <article className="mail-message">
       <div className="mail-toolbar" role="toolbar" aria-label={t({ defaultMessage: 'Actions for this message' })}>
-        <Button className="mail-back" render={<a href={back} onClick={go(back)} />}>{t({ defaultMessage: 'Back' })}</Button>
-        <Button render={<a href={composeHref(accountId, { reply: e.id })} onClick={go(composeHref(accountId, { reply: e.id }))} />}>
-          {t({ defaultMessage: 'Reply', description: 'Button: answer a message' })}
-        </Button>
-        <Button render={<a href={composeHref(accountId, { reply: e.id, all: true })} onClick={go(composeHref(accountId, { reply: e.id, all: true }))} />}>
-          {t({ defaultMessage: 'Reply all' })}
-        </Button>
-        <Button render={<a href={composeHref(accountId, { forward: e.id })} onClick={go(composeHref(accountId, { forward: e.id }))} />}>
-          {t({ defaultMessage: 'Forward' })}
-        </Button>
-        {maySeen ? (
-          <Button onClick={() => { toggle('$seen', false); navigate(back) }}>{t({ defaultMessage: 'Mark unread' })}</Button>
-        ) : null}
+        <span className="mail-back">
+          <IconButton label={t({ defaultMessage: 'Back to the list' })} href={back}>
+            <BackIcon />
+          </IconButton>
+        </span>
+        <div className="mail-toolbar-group">
+          <IconButton label={t({ defaultMessage: 'Reply', description: 'Button: answer a message' })} href={reply}>
+            <ReplyIcon />
+          </IconButton>
+          <IconButton label={t({ defaultMessage: 'Reply all' })} href={replyAll}>
+            <ReplyAllIcon />
+          </IconButton>
+          <IconButton label={t({ defaultMessage: 'Forward' })} href={forward}>
+            <ForwardIcon />
+          </IconButton>
+        </div>
         {!readOnly ? (
-          <>
-            <Button onClick={() => toggle('$flagged', !e.keywords.$flagged)} aria-pressed={!!e.keywords.$flagged}>
-              {e.keywords.$flagged ? t({ defaultMessage: 'Remove flag' }) : t({ defaultMessage: 'Flag' })}
-            </Button>
+          <div className="mail-toolbar-group">
+            {archive && archive.id !== mailbox.id ? (
+              <IconButton label={t({ defaultMessage: 'Archive', description: 'Button: move a message to the archive' })} onClick={() => void move(archive, t({ defaultMessage: 'Archived.' }))}>
+                <ArchiveIcon />
+              </IconButton>
+            ) : null}
             <Menu>
-              <MenuTrigger render={<Button />}>{t({ defaultMessage: 'Move to' })}</MenuTrigger>
+              <MenuTrigger
+                render={<button type="button" className="mail-icon-button" aria-label={t({ defaultMessage: 'Move to' })} data-tip={t({ defaultMessage: 'Move to' })} />}>
+                <MoveIcon />
+              </MenuTrigger>
               <MenuContent>
                 {moveTargets.map(({ mailbox: m }) => (
-                  <MenuItem key={m.id} onSelect={() => void move(m)}>{mailboxName(m)}</MenuItem>
+                  <MenuItem key={m.id} onSelect={() => void move(m, t({ defaultMessage: 'Moved to {folder}.' }, { folder: mailboxName(m) }))}>
+                    {mailboxName(m)}
+                  </MenuItem>
                 ))}
               </MenuContent>
             </Menu>
-            <Button onClick={() => void remove()}>{t({ defaultMessage: 'Delete' })}</Button>
-          </>
+            <IconButton label={trash && mailbox.id !== trash.id ? t({ defaultMessage: 'Move to the trash' }) : t({ defaultMessage: 'Delete for good' })}
+              tone="danger" onClick={() => void remove()}>
+              <TrashIcon />
+            </IconButton>
+          </div>
         ) : null}
+        <div className="mail-toolbar-group">
+          {maySeen ? (
+            <IconButton label={t({ defaultMessage: 'Mark unread' })} onClick={() => void toggle('$seen', false).then((ok) => ok && navigate(back))}>
+              <UnreadIcon />
+            </IconButton>
+          ) : null}
+          {!readOnly ? (
+            <IconButton label={flagged ? t({ defaultMessage: 'Remove flag' }) : t({ defaultMessage: 'Flag' })} aria-pressed={flagged}
+              onClick={() => void toggle('$flagged', !flagged)}>
+              <StarIcon filled={flagged} />
+            </IconButton>
+          ) : null}
+        </div>
       </div>
       <header className="mail-message-head">
         <h2 className="mail-message-subject">{subjectText(e.subject)}</h2>
-        <dl className="mail-message-meta">
-          <div>
-            <dt>{t({ defaultMessage: 'From', description: 'Who a message is from' })}</dt>
-            <dd>{(e.from ?? []).map((a) => `${addressName(a)}${a.name ? ` <${a.email}>` : ''}`).join(', ')}</dd>
-          </div>
-          <div>
-            <dt>{t({ defaultMessage: 'To', description: 'Who a message was sent to' })}</dt>
-            <dd>{people(e.to)}</dd>
-          </div>
-          {e.cc?.length ? (
-            <div>
-              <dt>{t({ defaultMessage: 'Copy', description: 'Who got a copy of a message (Cc)' })}</dt>
-              <dd>{people(e.cc)}</dd>
+        <div className="mail-sender">
+          <Avatar address={sender} />
+          <div className="mail-sender-text">
+            <div className="mail-sender-line">
+              <span className="mail-sender-name">{sender ? addressName(sender) : t({ defaultMessage: '(nobody)' })}</span>
+              {sender?.name ? <span className="mail-sender-address">{sender.email}</span> : null}
             </div>
-          ) : null}
-          <div>
-            <dt>{t({ defaultMessage: 'Date' })}</dt>
-            <dd>{formatDateTime(e.sentAt ?? e.receivedAt)}</dd>
+            <div className="mail-recipients">
+              {t({ defaultMessage: 'To {people}' }, { people: people(e.to) })}
+              {e.cc?.length ? <>{' · '}{t({ defaultMessage: 'Copy to {people}' }, { people: people(e.cc) })}</> : null}
+            </div>
           </div>
-        </dl>
+          <time className="mail-message-date" dateTime={e.sentAt ?? e.receivedAt}>{formatDateTime(e.sentAt ?? e.receivedAt)}</time>
+        </div>
       </header>
       {remote && !images ? (
         <p className="notice mail-images" role="status">
-          {t({ defaultMessage: 'Pictures from the internet are not shown, so the sender doesn’t learn that you read the message.' })}{' '}
+          <span>{t({ defaultMessage: 'Pictures from the internet are not shown, so the sender doesn’t learn that you read the message.' })}</span>
           <Button onClick={() => setImages(true)}>{t({ defaultMessage: 'Show pictures' })}</Button>
         </p>
       ) : null}
@@ -354,14 +434,14 @@ function Reader({ accountId, emailId, mailbox, mailboxes, search, readOnly }: {
       />
       {attachments.length > 0 ? (
         <section className="mail-attachments" aria-label={t({ defaultMessage: 'Attachments' })}>
-          <h3>{t({ defaultMessage: 'Attachments' })}</h3>
           <ul>
             {attachments.map((a) => (
               <li key={a.partId ?? a.blobId}>
-                <a href={downloadUrl(accountId, a.blobId ?? '', a.name || t({ defaultMessage: 'attachment' }), a.type)} download>
-                  {a.name || t({ defaultMessage: 'Unnamed attachment' })}
-                </a>{' '}
-                <span className="muted">{fileSize(a.size)}</span>
+                <a className="mail-attachment" href={downloadUrl(accountId, a.blobId ?? '', a.name || t({ defaultMessage: 'attachment' }), a.type)} download>
+                  <PaperclipIcon />
+                  <span className="mail-attachment-name">{a.name || t({ defaultMessage: 'Unnamed attachment' })}</span>
+                  <span className="muted">{fileSize(a.size)}</span>
+                </a>
               </li>
             ))}
           </ul>
@@ -370,4 +450,3 @@ function Reader({ accountId, emailId, mailbox, mailboxes, search, readOnly }: {
     </article>
   )
 }
-

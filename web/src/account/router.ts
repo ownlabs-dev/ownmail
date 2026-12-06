@@ -15,7 +15,7 @@ export type AccountRoute =
   | { view: 'mail'; account?: string; mailbox?: string; email?: string; search: string }
   // Writing a message: "/mail/compose?account=…" and one of reply=<id> (with all=1 for everyone),
   // forward=<id> or draft=<id>.
-  | { view: 'compose'; account?: string; reply?: string; all: boolean; forward?: string; draft?: string }
+  | { view: 'compose'; account?: string; mailbox?: string; reply?: string; all: boolean; forward?: string; draft?: string }
 
 export const RULES_GROUP = 'account-rules'
 export const SIGN_IN_GROUP = 'account-sign-in'
@@ -33,6 +33,7 @@ export function parseAccountRoute(pathname: string, search: string): AccountRout
       return {
         view: 'compose',
         account: value('account'),
+        mailbox: value('in'),
         reply: value('reply'),
         all: query.get('all') === '1',
         forward: value('forward'),
@@ -226,8 +227,13 @@ export function mailHref(account?: string, mailbox?: string, email?: string, sea
   return `/${parts.join('/')}${q}`
 }
 
-export function composeHref(account: string, extra: { reply?: string; all?: boolean; forward?: string; draft?: string } = {}): string {
+// Writing a message keeps the folder it was started from ("in") beside it.
+export function composeHref(
+  account: string,
+  extra: { mailbox?: string; reply?: string; all?: boolean; forward?: string; draft?: string } = {},
+): string {
   const q = new URLSearchParams({ account })
+  if (extra.mailbox) q.set('in', extra.mailbox)
   if (extra.reply) q.set('reply', extra.reply)
   if (extra.all) q.set('all', '1')
   if (extra.forward) q.set('forward', extra.forward)

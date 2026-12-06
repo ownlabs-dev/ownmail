@@ -304,6 +304,9 @@
   "0Y3pZj": {
     "defaultMessage": "Ein KI-Assistent kann deine Mails durchsuchen und lesen, auch die der Postfächer, auf die du Zugriff hast. Was er sonst noch darf, entscheidest du, wenn du ihn verbindest."
   },
+  "0Yla3Q": {
+    "defaultMessage": "In den Papierkorb"
+  },
   "0ZeZat": {
     "defaultMessage": "Eine andere Sicherung oder Aufräumen hat diesen Ort gerade verwendet. Die nächste versucht es erneut."
   },
@@ -1301,9 +1304,6 @@
   "8KYs5d": {
     "defaultMessage": "Andere in deiner Organisation sehen nicht mehr, wann du beschäftigt bist."
   },
-  "8LgkLq": {
-    "defaultMessage": "Von"
-  },
   "8MjQ6g": {
     "defaultMessage": "das gelöschte Postfach"
   },
@@ -1754,6 +1754,9 @@
   "BYLRhQ": {
     "defaultMessage": "Was {email} verwaltet"
   },
+  "Bcirt/": {
+    "defaultMessage": "Archivieren"
+  },
   "BcuGpP": {
     "defaultMessage": "Unter diesem Namen stehen mehrere Werte. Behalte bei deinem DNS-Anbieter nur den hier gezeigten."
   },
@@ -2083,6 +2086,9 @@
   },
   "E26A4V": {
     "defaultMessage": "Füge den privaten Schlüssel ein."
+  },
+  "E3SDS4": {
+    "defaultMessage": "Archiviert."
   },
   "E4mxJZ": {
     "defaultMessage": "Hilft dir, dir zu merken, welches Programm es verwendet. Es erscheint im Aktivitätsprotokoll."
@@ -3390,9 +3396,6 @@
   "NdL2mn": {
     "defaultMessage": "{value} zu kopieren, aber nur {value2} sind im Postfach frei. Der Import hält an, wenn es voll ist; wähle einige Ordner ab oder bitte um ein größeres Postfach."
   },
-  "NkoM5F": {
-    "defaultMessage": "Kopie"
-  },
   "NmQRMm": {
     "defaultMessage": "Speicherst du hier, wird es deine."
   },
@@ -3555,9 +3558,6 @@
   },
   "P2vutF": {
     "defaultMessage": "Die Filter von {address} ersetzen?"
-  },
-  "P7PLVj": {
-    "defaultMessage": "Datum"
   },
   "P9CCF/": {
     "defaultMessage": "Der Name des Postfachs"
@@ -4843,9 +4843,6 @@
   "Yibeo9": {
     "defaultMessage": "Personen der Organisation sehen diese Adresse nicht, wenn sie Adressen nachschlagen. Mails kommen weiterhin an."
   },
-  "Yiz2cT": {
-    "defaultMessage": "Markiert:"
-  },
   "YjjTU9": {
     "defaultMessage": "Ordner wählen"
   },
@@ -5290,9 +5287,6 @@
   },
   "cLI4+b": {
     "defaultMessage": "Zuletzt ins Archiv kopiert, ohne das, was andere Ordner schon gebracht haben"
-  },
-  "cLaauJ": {
-    "defaultMessage": "An"
   },
   "cPYo2K": {
     "defaultMessage": "Nur wer den ganzen Server verwaltet, kann das tun."
@@ -6528,6 +6522,9 @@
   "lHuus2": {
     "defaultMessage": "{range, select, day {Empfangene und gesendete Mails pro Stunde in den letzten 24 Stunden} other {Empfangene und gesendete Mails pro Stunde in den letzten 7 Tagen}}: {received, plural, one {# Nachricht} other {# Nachrichten}} empfangen, {sent, plural, one {# Nachricht} other {# Nachrichten}} gesendet."
   },
+  "lKCCHM": {
+    "defaultMessage": "Endgültig löschen"
+  },
   "lLbdc1": {
     "defaultMessage": "{used} von {limit} belegt"
   },
@@ -7074,6 +7071,9 @@
   },
   "pJz4EJ": {
     "defaultMessage": "Die Richtlinie für verschlüsselte Zustellung konnte nicht abgerufen werden"
+  },
+  "pKj653": {
+    "defaultMessage": "(markiert)"
   },
   "pNu4Az": {
     "defaultMessage": "Antwort speichern"
@@ -7801,6 +7801,9 @@
   "uNZY2v": {
     "defaultMessage": "{count, plural, one {Tag} other {Tage}}",
     "description": "After a number field"
+  },
+  "uPGTtE": {
+    "defaultMessage": "Kopie an {people}"
   },
   "uQGyjD": {
     "defaultMessage": "Personen mit Zugriff"

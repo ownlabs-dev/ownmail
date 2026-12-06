@@ -122,6 +122,9 @@ type Handler struct {
 	mu      sync.Mutex
 	running map[string]int // storage id → requests in progress
 	sources map[string]int // storage id → open event sources
+	// stopping is closed when Run ends: open event sources end, so that the
+	// web server can shut down without waiting for them.
+	stopping chan struct{}
 }
 
 // New returns a handler.
@@ -139,7 +142,7 @@ func New(o Options) *Handler {
 		o.SearchTime = defaultSearchTime
 	}
 	return &Handler{o: o, log: o.Logger, blobs: newUploads(o.Backend.Store().TempDir(), o.Now),
-		running: map[string]int{}, sources: map[string]int{}}
+		running: map[string]int{}, sources: map[string]int{}, stopping: make(chan struct{})}
 }
 
 // Run removes expired uploads until ctx ends.
@@ -149,6 +152,7 @@ func (h *Handler) Run(ctx context.Context) {
 	for {
 		select {
 		case <-ctx.Done():
+			close(h.stopping)
 			h.blobs.clear()
 			return
 		case <-t.C:
