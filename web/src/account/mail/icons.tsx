@@ -150,3 +150,45 @@ export function RoleIcon({ role }: { role: string | null }) {
   }
   return <FolderIcon />
 }
+
+// The areas of the mailbox, for the rail.
+export const CalendarIcon = () => (
+  <svg {...common}>
+    <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+    <path d="M8 3v4M16 3v4M3.5 10h17" />
+    <path d="M8 14h2M14 14h2M8 17h2" />
+  </svg>
+)
+
+export const ContactsIcon = () => (
+  <svg {...common}>
+    <circle cx="12" cy="9" r="3.5" />
+    <path d="M5 20a7 7 0 0 1 14 0" />
+  </svg>
+)
+
+export const TasksIcon = () => (
+  <svg {...common}>
+    <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
+    <path d="m8 12.5 2.75 2.75L16.5 9.5" />
+  </svg>
+)
+
+export const NotesIcon = () => (
+  <svg {...common}>
+    <path d="M6 3.5h9l4.5 4.5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-15.5a1 1 0 0 1 1-1Z" />
+    <path d="M14.5 3.5V8.5h5M8.5 12.5h7M8.5 16h5" />
+  </svg>
+)
+
+export const ChevronIcon = () => (
+  <svg {...common}>
+    <path d="m9 6 6 6-6 6" />
+  </svg>
+)
+
+export const PhoneIcon = () => (
+  <svg {...common}>
+    <path d="M6.5 3.5h2.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5v2.5a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2Z" />
+  </svg>
+)

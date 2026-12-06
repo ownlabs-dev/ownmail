@@ -15,7 +15,7 @@ import { accountErrorMessage, exportURL, importFile, loadSharePeople } from '../
 import { sharePeopleKey } from '../queries.ts'
 import { composeHref, contactsHref, navigate, type AccountRoute } from '../router.ts'
 import { Avatar } from '../mail/Avatar.tsx'
-import { CloseIcon, PencilIcon, SearchIcon, TrashIcon } from '../mail/icons.tsx'
+import { CloseIcon, PencilIcon, PhoneIcon, SearchIcon, TrashIcon } from '../mail/icons.tsx'
 import '../mail/mail.css'
 import './contacts.css'
 import {
@@ -295,6 +295,22 @@ function ContactCard({ contact: c, book, search }: { contact: Contact; book?: Ad
           ) : null}
         </div>
       </header>
+      {c.emails[0] || c.phones[0] ? (
+        <div className="contact-actions">
+          {c.emails[0] ? (
+            <Button render={<a href={composeHref(undefined, { to: c.emails[0].value })} onClick={go(composeHref(undefined, { to: c.emails[0].value }))} />}>
+              <PencilIcon />
+              {t({ defaultMessage: 'Write e-mail' })}
+            </Button>
+          ) : null}
+          {c.phones[0] ? (
+            <Button render={<a href={`tel:${c.phones[0].value.replace(/[^\d+]/g, '')}`} />}>
+              <PhoneIcon />
+              {t({ defaultMessage: 'Call' })}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
       <dl className="contact-fields">
         {c.emails.map((e, i) => {
           const write = composeHref(undefined, { to: e.value })

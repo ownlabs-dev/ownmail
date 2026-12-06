@@ -4,25 +4,25 @@
   grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr);
 }
 
-.note-row .mail-row-dot {
+.notes .note-row .mail-row-dot {
   display: none;
 }
 
-.note-row {
+.notes .note-row {
   grid-template-columns: minmax(0, 1fr) auto;
   padding-left: 1rem;
 }
 
-.note-row .mail-row-who {
+.notes .note-row .mail-row-who {
   grid-column: 1;
   font-weight: 600;
 }
 
-.note-row .mail-row-date {
+.notes .note-row .mail-row-date {
   grid-column: 2;
 }
 
-.note-row .mail-row-preview {
+.notes .note-row .mail-row-preview {
   grid-column: 1 / 3;
 }
 

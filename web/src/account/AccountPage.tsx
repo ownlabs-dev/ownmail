@@ -4,14 +4,14 @@ import { Field, FieldDescription, FieldLabel } from '@ui-sdk/react/field'
 import { Meter, MeterIndicator, MeterTrack } from '@ui-sdk/react/meter'
 import { Switch, SwitchThumb } from '@ui-sdk/react/switch'
 import { toast } from '@ui-sdk/react/toast'
-import { lazy, Suspense, useEffect, useState, type MouseEvent, type ReactNode } from 'react'
-import { BrandMark } from '../app/Brand.tsx'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { formatDateTime } from '../shared/format/index.ts'
 import { useMutation, wentThrough } from '../shared/query/index.ts'
 import { rightsText, withGrant, withoutGrant } from '../shared/sharing/index.ts'
 import { copyText, LoadingState, scrollToSection, Section, SectionLevel, StatusBadge } from '../shared/ui/index.ts'
 import { AccountFilters } from './AccountFilters.tsx'
 import { AIProgramsSection } from './AIProgramsSection.tsx'
+import { AccountRail } from './AccountRail.tsx'
 import {
   ChangePasswordDialog,
   CreateAppPasswordDialog,
@@ -24,7 +24,7 @@ import { CalendarsSection } from './CalendarsSection.tsx'
 import { DisplayName } from './DisplayName.tsx'
 import { FilterRulePage } from './FilterRulePage.tsx'
 import { TwoFactorPage, TwoFactorSection } from './TwoFactorPage.tsx'
-import { groupInAddress, navigate, revealGroup, useAccountRoute } from './router.ts'
+import { groupInAddress, revealGroup, useAccountRoute } from './router.ts'
 import { managedMailboxes } from './filters.ts'
 import {
   accountErrorMessage,
@@ -54,7 +54,7 @@ import {
   usageShare,
   usageText,
 } from './rules.ts'
-import { LanguageSwitch, inSentence, t, useKeepLanguage } from '../shared/i18n/index.ts'
+import { inSentence, t, useKeepLanguage } from '../shared/i18n/index.ts'
 
 type Dialog = 'password' | 'app' | null
 
@@ -64,15 +64,6 @@ const CalendarApp = lazy(() => import('./calendar/CalendarApp.tsx').then((m) => 
 const TasksApp = lazy(() => import('./tasks/TasksApp.tsx').then((m) => ({ default: m.TasksApp })))
 const NotesApp = lazy(() => import('./notes/NotesApp.tsx').then((m) => ({ default: m.NotesApp })))
 const ContactsApp = lazy(() => import('./contacts/ContactsApp.tsx').then((m) => ({ default: m.ContactsApp })))
-
-// A link between the mail program and the account page, without loading the page again.
-function areaLink(href: string) {
-  return (event: MouseEvent) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    event.preventDefault()
-    navigate(href)
-  }
-}
 
 const accountGroups = () => [
   { id: 'account-mail', label: t({ defaultMessage: 'Mail' }) },
@@ -267,38 +258,8 @@ export function AccountPage({
 
   return (
     <div className="account">
-      <header className="account-top">
-        <span className="brand">
-          <BrandMark />
-          {host}
-        </span>
-        <nav className="mail-nav" aria-label={t({ defaultMessage: 'Mailbox' })}>
-          <Button render={<a href="/mail" onClick={areaLink('/mail')} aria-current={inMail ? 'page' : undefined} />}>
-            {t({ defaultMessage: 'Mail' })}
-          </Button>
-          <Button render={<a href="/calendar" onClick={areaLink('/calendar')} aria-current={inCalendar ? 'page' : undefined} />}>
-            {t({ defaultMessage: 'Calendar' })}
-          </Button>
-          <Button render={<a href="/contacts" onClick={areaLink('/contacts')} aria-current={inContacts ? 'page' : undefined} />}>
-            {t({ defaultMessage: 'Contacts' })}
-          </Button>
-          <Button render={<a href="/tasks" onClick={areaLink('/tasks')} aria-current={inTasks ? 'page' : undefined} />}>
-            {t({ defaultMessage: 'Tasks' })}
-          </Button>
-          <Button render={<a href="/notes" onClick={areaLink('/notes')} aria-current={inNotes ? 'page' : undefined} />}>
-            {t({ defaultMessage: 'Notes' })}
-          </Button>
-          <Button render={<a href="/" onClick={areaLink('/')} aria-current={inApp ? undefined : 'page'} />}>
-            {t({ defaultMessage: 'Account' })}
-          </Button>
-        </nav>
-        <div className="account-top-actions">
-          <LanguageSwitch />
-          <Button onClick={leave} disabled={signingOut}>
-            {signingOut ? t({ defaultMessage: 'Signing out…' }) : t({ defaultMessage: 'Sign out' })}
-          </Button>
-        </div>
-      </header>
+      <AccountRail me={me} host={host} signingOut={signingOut} onSignOut={() => void leave()}
+        area={inMail ? 'mail' : inCalendar ? 'calendar' : inContacts ? 'contacts' : inTasks ? 'tasks' : inNotes ? 'notes' : 'account'} />
       <main className={inApp ? 'mail-main' : 'account-main'}>
         {route.view === 'mail' || route.view === 'compose' ? (
           <Suspense fallback={<LoadingState />}>

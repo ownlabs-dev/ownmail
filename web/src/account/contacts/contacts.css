@@ -4,22 +4,6 @@
   grid-template-columns: minmax(20rem, 26rem) minmax(0, 1fr);
 }
 
-.contacts-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.contacts-head-actions {
-  display: flex;
-  gap: 0.375rem;
-}
-
-.contacts-head-actions [data-slot='button'] {
-  gap: 0.375rem;
-}
 
 .contacts-letter {
   position: sticky;
@@ -102,16 +86,37 @@
   font-size: 0.875rem;
 }
 
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0 1.25rem 1.25rem;
+}
+
+.contact-actions [data-slot='button'] {
+  gap: 0.375rem;
+}
+
+/* The fields as labelled rows: the kind at the left, the value beside it; one column on a phone. */
 .contact-fields {
   display: grid;
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0 1.25rem 2rem;
+  margin: 0 1.25rem 2rem;
+  border-top: 1px solid var(--mail-line);
 }
 
 .contact-fields > div {
   display: grid;
-  gap: 0.125rem;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 0.125rem 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--mail-line);
+}
+
+/* A contact others may only read has no actions: on a wide screen its empty bar goes. */
+@media (min-width: 1101px) {
+  .contact-card .mail-toolbar:not(:has(.mail-toolbar-group)) {
+    display: none;
+  }
 }
 
 .contact-fields dt {
@@ -184,6 +189,9 @@
 }
 
 @media (max-width: 640px) {
+  .contact-fields > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .contact-row2 {
     grid-template-columns: minmax(0, 1fr);
   }

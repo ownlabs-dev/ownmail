@@ -34,9 +34,9 @@ OwnMail over HTTPS, and over plain HTTP only on `localhost` or with
 `-insecure-http` (for test setups).
 
 Both are in English or German. They follow the browser's language; the
-switch on the sign-in screens, at the top of the mailbox page and under
-**Language** in the administration's account menu (the round button at
-the bottom of the sidebar) changes it for that browser. Messages from
+switch on the sign-in screens and under **Language** in the account menus
+(the round button at the bottom of the bar of the mailbox page, and of the
+administration's sidebar) changes it for that browser. Messages from
 the server (error messages, health checks, notes on DNS records) are in
 that language too. The language chosen while signed in is also kept on
 the server, for the mails OwnMail writes to that person: an
@@ -647,9 +647,13 @@ or `false`.
 
 ### Mail in the browser
 
-After signing in at `https://mail.example.com/`, **Mail** at the top opens
+After signing in at `https://mail.example.com/`, the bar at the left (at
+the bottom on a phone) switches between **Mail**, **Calendar**,
+**Contacts**, **Tasks** and **Notes**; the round button at its end opens
+the account and its settings, the language and signing out. **Mail** opens
 the mailbox in the browser (`/mail`): the folders of the own mailbox and
-of the shared and delegated mailboxes one may read, the messages of a
+of the shared and delegated mailboxes one may read (folded under their
+address until opened), the messages of a
 folder with a search, and the message itself. From there one answers,
 answers everyone, forwards (with the attachments), marks as unread or
 flagged, moves to another folder or deletes (into the trash; in the trash
@@ -669,7 +673,7 @@ shared mailbox allows marking messages read for oneself, nothing else.
 
 ### Calendar in the browser
 
-**Calendar** at the top of the mailbox page (`/calendar`) shows the
+**Calendar** (`/calendar`) shows the
 mailbox's own calendars, those shared with it and those of the shared
 mailboxes one has access to (a team's calendar, for example) by day, week
 or month. With access only to read, a calendar is shown but not changed.
@@ -700,7 +704,7 @@ title. Notes are written as plain text.
 
 ### Contacts in the browser
 
-**Contacts** at the top of the mailbox page (`/contacts`) lists the
+**Contacts** (`/contacts`) lists the
 contacts of one's own address books, of those shared with one and the
 people of one's organisation, with a search. A contact shows its addresses,
 numbers, postal addresses, birthday and note; its e-mail addresses start a

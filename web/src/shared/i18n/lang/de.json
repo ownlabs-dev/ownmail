@@ -3227,6 +3227,9 @@
   "KuIBlU": {
     "defaultMessage": "Das Adressbuch verschwindet aus deinen Programmen. Es bleibt bei {owner_address}, der oder die es wieder mit dir teilen kann."
   },
+  "KyFz/l": {
+    "defaultMessage": "Konto von {address}"
+  },
   "L/m8t+": {
     "defaultMessage": "Aus einer Datei"
   },
@@ -3620,6 +3623,9 @@
   },
   "NsB9JN": {
     "defaultMessage": "Aktionen für diesen Termin"
+  },
+  "NsryJA": {
+    "defaultMessage": "Konto und Einstellungen"
   },
   "NtOakC": {
     "defaultMessage": "Mails von {address} wiederherstellen"
@@ -5940,6 +5946,9 @@
   "eyw34W": {
     "defaultMessage": "Aus meiner Liste entfernen"
   },
+  "f+GKc4": {
+    "defaultMessage": "Anrufen"
+  },
   "f+vLWO": {
     "defaultMessage": "Bei {address} meldet sich niemand an; gib stattdessen den Personen selbst Zugriff."
   },
@@ -6503,6 +6512,9 @@
   },
   "iZdcxK": {
     "defaultMessage": "{who} hat geändert, ob die Filter von {target} Mails weiterleiten dürfen"
+  },
+  "icPdUg": {
+    "defaultMessage": "E-Mail schreiben"
   },
   "ifD5Qx": {
     "defaultMessage": "Freie Zeiten werden sofort gebucht"

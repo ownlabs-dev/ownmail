@@ -54,6 +54,11 @@ function go(href: string) {
   }
 }
 
+// The open tasks of a list, as the folders show their unread messages: nothing when there are none.
+function OpenCount({ n }: { n: number }) {
+  return n > 0 ? <span className="mail-count">{n}</span> : null
+}
+
 function listName(c: Calendar): string {
   if (c.own && c.id === 'own-calendar' && (c.name === 'Calendar' || c.name === 'calendar')) return t({ defaultMessage: 'Your tasks' })
   // The default calendar of another mailbox, as the server names it: "Calendar (<owner>)".
@@ -172,14 +177,14 @@ export function TasksApp({ route }: { route: TasksRoute }) {
           <li>
             <a href={tasksHref()} onClick={go(tasksHref())} className="mail-folder" aria-current={!route.list ? 'page' : undefined}>
               <span className="mail-folder-name">{t({ defaultMessage: 'All tasks' })}</span>
-              <span className="mail-count">{(data.data?.tasks ?? []).filter((x) => !x.done).length}</span>
+              <OpenCount n={(data.data?.tasks ?? []).filter((x) => !x.done).length} />
             </a>
           </li>
           {lists.map((l) => (
             <li key={l.id}>
               <a href={tasksHref(l.id)} onClick={go(tasksHref(l.id))} className="mail-folder" aria-current={route.list === l.id ? 'page' : undefined}>
                 <span className="mail-folder-name">{listName(l)}</span>
-                <span className="mail-count">{(data.data?.tasks ?? []).filter((x) => x.list === l.id && !x.done).length}</span>
+                <OpenCount n={(data.data?.tasks ?? []).filter((x) => x.list === l.id && !x.done).length} />
               </a>
               {l.owner ? <span className="muted calendar-owner">{l.owner}</span> : null}
             </li>

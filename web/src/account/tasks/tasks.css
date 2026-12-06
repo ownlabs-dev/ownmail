@@ -6,9 +6,7 @@
   --mail-selected: color-mix(in oklch, var(--ui-primary) 12%, transparent);
   display: grid;
   grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
-  height: calc(100dvh - 4.75rem);
-  border: 1px solid var(--mail-line);
-  border-radius: calc(var(--ui-radius) * 2);
+  height: var(--app-height, 100dvh);
   background: var(--ui-background);
   overflow: hidden;
 }
@@ -153,4 +151,13 @@
     border-right: 0;
     border-left: 0;
   }
+}
+
+/* The owner of a shared list, under its name. */
+.tasks-lists .calendar-owner {
+  display: block;
+  margin-top: -0.25rem;
+  padding: 0 0.625rem 0.25rem;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
 }

@@ -3,7 +3,7 @@ import { Button } from '@ui-sdk/react/button'
 import { Input } from '@ui-sdk/react/input'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@ui-sdk/react/menu'
 import { toast } from '@ui-sdk/react/toast'
-import { forwardRef, useEffect, useMemo, useState, type ComponentPropsWithoutRef, type FormEvent, type MouseEvent, type ReactNode } from 'react'
+import { forwardRef, useEffect, useId, useMemo, useState, type ComponentPropsWithoutRef, type FormEvent, type MouseEvent, type ReactNode } from 'react'
 import { formatDateTime } from '../../shared/format/index.ts'
 import { t } from '../../shared/i18n/index.ts'
 import { useMutation, wentThrough } from '../../shared/query/index.ts'
@@ -14,6 +14,7 @@ import { ComposePage } from './ComposePage.tsx'
 import {
   ArchiveIcon,
   BackIcon,
+  ChevronIcon,
   ForwardIcon,
   MoveIcon,
   PaperclipIcon,
@@ -114,7 +115,7 @@ function MailView({ route, session, me }: { route: MailRoute; session: MailSessi
         </Button>
         {accounts.map((a) => (
           <FolderList key={a.id} accountId={a.id} name={a.isPersonal ? t({ defaultMessage: 'Your mail' }) : a.name}
-            current={a.id === account ? mailboxId : undefined} />
+            current={a.id === account ? mailboxId : undefined} foldable={!a.isPersonal} />
         ))}
       </nav>
       <section className="mail-list" aria-label={mailbox ? mailboxName(mailbox) : t({ defaultMessage: 'Messages' })}>
@@ -141,15 +142,35 @@ function MailView({ route, session, me }: { route: MailRoute; session: MailSessi
   )
 }
 
-function FolderList({ accountId, name, current }: { accountId: string; name: string; current?: string }) {
+// The folders of one mailbox. Those of shared mailboxes fold away (open while one of their folders is shown),
+// so a few shared mailboxes don't push the own folders out of sight; folded, the unread messages still show.
+function FolderList({ accountId, name, current, foldable }: { accountId: string; name: string; current?: string; foldable: boolean }) {
   const mailboxes = useMailboxes(accountId)
+  const [open, setOpen] = useState(!foldable || current !== undefined)
+  const listId = useId()
+  const unread = mailboxes.data?.filter((m) => m.role !== 'junk' && m.role !== 'trash').reduce((n, m) => n + m.unreadEmails, 0) ?? 0
   return (
-    <div className="mail-account">
-      <h2 className="mail-account-name">{name}</h2>
-      {mailboxes.isPending ? null : mailboxes.isError ? (
+    <div className="mail-account" data-open={open || undefined}>
+      {foldable ? (
+        <h2 className="mail-account-name">
+          <button type="button" className="mail-account-toggle" aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
+            <ChevronIcon />
+            <span className="mail-folder-name">{name}</span>
+            {!open && unread > 0 ? (
+              <span className="mail-count">
+                {unread}
+                <span className="visually-hidden"> {t({ defaultMessage: 'unread', description: 'After the number of unread messages of a folder' })}</span>
+              </span>
+            ) : null}
+          </button>
+        </h2>
+      ) : (
+        <h2 className="mail-account-name">{name}</h2>
+      )}
+      {!open ? null : mailboxes.isPending ? null : mailboxes.isError ? (
         <p className="muted">{t({ defaultMessage: "The folders couldn't be loaded." })}</p>
       ) : (
-        <ul className="mail-folder-list">
+        <ul className="mail-folder-list" id={listId}>
           {mailboxTree(mailboxes.data).map(({ mailbox, depth }) => {
             const href = mailHref(accountId, mailbox.id)
             return (
