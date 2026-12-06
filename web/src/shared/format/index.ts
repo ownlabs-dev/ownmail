@@ -60,6 +60,36 @@ export function formatWeekdayTime(value: string | Date, options?: DateFormatOpti
   return format(value, { weekday: 'short', ...shortTime(options) }, options)
 }
 
+/** Month and year: "December 2028", "Dezember 2028". */
+export function formatMonthYear(value: string | Date, options?: DateFormatOptions): string {
+  return format(value, { month: 'long', year: 'numeric' }, options)
+}
+
+/** Day and month, short: "Dec 2", "2. Dez.". */
+export function formatDayMonth(value: string | Date, options?: DateFormatOptions): string {
+  return format(value, { day: 'numeric', month: 'short' }, options)
+}
+
+/** The full date with the day's name: "Tuesday, December 2, 2028", "Dienstag, 2. Dezember 2028". */
+export function formatLongDate(value: string | Date, options?: DateFormatOptions): string {
+  return format(value, { dateStyle: 'full' }, options)
+}
+
+/** The first day of the week in the browser's locale: 0 Sunday … 6 Saturday. */
+export function firstDayOfWeek(locale?: string): number {
+  try {
+    const loc = new Intl.Locale(locale ?? navigator.language) as Intl.Locale & {
+      getWeekInfo?: () => { firstDay: number }
+      weekInfo?: { firstDay: number }
+    }
+    const info = loc.getWeekInfo?.() ?? loc.weekInfo
+    if (info) return info.firstDay % 7
+  } catch {
+    // older browsers: Monday, as in most of the world
+  }
+  return 1
+}
+
 export function isoTimestamp(value: string): string | undefined {
   return parse(value)?.toISOString()
 }
