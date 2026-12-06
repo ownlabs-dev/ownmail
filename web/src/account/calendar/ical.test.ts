@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { answer, changeEvent, fold, newEvent, skipOccurrence, unfold, type EventFields } from './ical.ts'
+import { answer, changeEvent, changeOccurrence, fold, newEvent, skipOccurrence, unfold, type EventFields } from './ical.ts'
 
 const now = new Date('2026-03-01T12:00:00Z')
 const base: EventFields = {
@@ -74,9 +74,10 @@ describe('calendar entries', () => {
   })
 
   it('skips one occurrence', () => {
+    // The changed occurrence of 9 March (named in Berlin time) is that occurrence: it goes with it.
     const lines = unfold(skipOccurrence(program, '20260309T080000Z', now))
     expect(lines).toContain('EXDATE:20260309T080000Z')
-    expect(lines.filter((l) => l === 'BEGIN:VEVENT')).toHaveLength(2)
+    expect(lines.filter((l) => l === 'BEGIN:VEVENT')).toHaveLength(1)
     const lines2 = unfold(skipOccurrence(program, '20260316T080000Z', now))
     expect(lines2).toContain('SEQUENCE:3')
   })
@@ -85,5 +86,58 @@ describe('calendar entries', () => {
     const lines = unfold(answer(program, ['Bob@example.org'], 'DECLINED', now))
     expect(lines).toContain('ATTENDEE;PARTSTAT=DECLINED:mailto:bob@example.org')
     expect(lines).toContain('ORGANIZER:mailto:alice@example.org')
+  })
+
+  const occurrence: EventFields = { ...base, summary: 'Just this once', start: '2026-03-16T11:00', end: '2026-03-16T12:00', repeat: 'weekly',
+    attendees: [{ email: 'bob@example.org' }] }
+
+  it('changes one occurrence into a changed occurrence of its own', () => {
+    const lines = unfold(changeOccurrence(program, '20260316T080000Z', occurrence, now))
+    const evs = lines.join('\n').split('BEGIN:VEVENT').slice(1)
+    expect(evs).toHaveLength(3)
+    const added = evs[1]
+    expect(added).toContain('RECURRENCE-ID:20260316T080000Z')
+    expect(added).toContain('UID:s')
+    expect(added).toContain('SUMMARY:Just this once')
+    expect(added).toContain('DTSTART;TZID=Europe/Berlin:20260316T110000')
+    expect(added).not.toContain('RRULE')
+    expect(added).toContain('SEQUENCE:3')
+    expect(added).toContain('X-OTHER:keep')
+    expect(added).toContain('TRIGGER:-PT15M')
+    // Bob keeps his answer; the series itself is unchanged.
+    expect(added).toContain('ATTENDEE;PARTSTAT=ACCEPTED:mailto:bob@example.org')
+    expect(evs[0]).toContain('SUMMARY:Old')
+    expect(evs[0]).toContain('RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=10')
+    // The alarm stays a part of its own, after the event's lines.
+    expect(added.indexOf('BEGIN:VALARM')).toBeGreaterThan(added.indexOf('SUMMARY'))
+  })
+
+  it('changes a changed occurrence named in another zone', () => {
+    const lines = unfold(changeOccurrence(program, '20260309T080000Z', { ...occurrence, start: '2026-03-09T14:00', end: '2026-03-09T15:00' }, now))
+    expect(lines.filter((l) => l === 'BEGIN:VEVENT')).toHaveLength(2)
+    expect(lines).toContain('RECURRENCE-ID;TZID=Europe/Berlin:20260309T090000')
+    expect(lines).toContain('DTSTART;TZID=Europe/Berlin:20260309T140000')
+    expect(lines).not.toContain('SUMMARY:Moved')
+    expect(lines).toContain('SEQUENCE:1')
+  })
+
+  it('changes one occurrence of an all-day series', () => {
+    const allDay = program.replace('DTSTART;TZID=Europe/Berlin:20260302T090000', 'DTSTART;VALUE=DATE:20260302').replace('DURATION:PT1H', 'DURATION:P1D')
+    const lines = unfold(changeOccurrence(allDay, '20260316', { ...occurrence, allDay: true, start: '2026-03-17', end: '2026-03-17' }, now))
+    expect(lines).toContain('RECURRENCE-ID;VALUE=DATE:20260316')
+    expect(lines).toContain('DTSTART;VALUE=DATE:20260317')
+  })
+
+  it('moves the series by what its open occurrence moved', () => {
+    // Opened on 16 March at 9:00 and moved to 10:30: the series still starts on 2 March, at 10:30.
+    const f = { ...occurrence, summary: 'Old', start: '2026-03-16T10:30', end: '2026-03-16T11:00' }
+    const lines = unfold(changeEvent(program, f, now, { start: '2026-03-16T09:00', end: '2026-03-16T10:00' }))
+    expect(lines).toContain('DTSTART;TZID=Europe/Berlin:20260302T103000')
+    expect(lines).toContain('DTEND;TZID=Europe/Berlin:20260302T110000')
+    expect(lines.filter((l) => l.startsWith('DTSTART'))).toHaveLength(2)
+    // The changed occurrence still names its occurrence of the moved series.
+    expect(lines).toContain('RECURRENCE-ID;TZID=Europe/Berlin:20260309T103000')
+    const skipped = unfold(changeEvent(skipOccurrence(program, '20260316T080000Z', now), f, now, { start: '2026-03-16T09:00', end: '2026-03-16T10:00' }))
+    expect(skipped).toContain('EXDATE:20260316T093000Z')
   })
 })

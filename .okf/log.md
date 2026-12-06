@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-06
+* **Update**: one occurrence of a series can be changed in the browser (#137) — a changed occurrence (`RECURRENCE-ID`) in the same entry; changing the whole series from an occurrence moves it, with its `EXDATE`s and changed occurrences, by what the occurrence moved — [Mailbox self-service](/concepts/mailbox-self-service.md).
 * **Update**: the mailbox area's programs are reached from a dark rail at the left (a bar at the bottom on a phone) with the account menu at its end, instead of buttons along the top; shared mailboxes' folders fold away in the webmail — [Web UI](/subsystems/web-ui.md).
 * **Update**: calendars and task lists of shared mailboxes in the browser (#136) — `/account/api/calendar` and `/account/api/tasks` list calendars through `dav.Shares.List`, so a grant on a shared mailbox shows its calendars with that grant's rights — [Mailbox self-service](/concepts/mailbox-self-service.md).
 * **Update**: tasks and notes in the browser (#33) — `/tasks` on `GET /account/api/tasks` with writes through `/dav/`; `/notes` as Apple-style note messages in the folder `Notes`, written with JMAP `Email/import` — [Mailbox self-service](/concepts/mailbox-self-service.md), [JMAP](/subsystems/jmap.md).

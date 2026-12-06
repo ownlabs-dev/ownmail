@@ -797,8 +797,13 @@ people already invited) and count `SEQUENCE` up; answering rewrites the own
 The calendars are listed as the calendar tree lists them
 (`dav.Shares.List`): the own ones, those shared with the mailbox and those
 of shared mailboxes it has a grant on, each writable only with the rights
-it has there (#136). A single changed occurrence of a series is not shown
-or written there yet.
+it has there (#136). Changing one occurrence of a series writes a changed
+occurrence (`RECURRENCE-ID`, made from the series without its rule) into
+the same entry, or rewrites the one there (#137); occurrences are matched
+by their instant, also when a `RECURRENCE-ID` is written with a `TZID`.
+Changing the whole series from one of its occurrences moves the series by
+what that occurrence moved, and its left-out (`EXDATE`) and changed
+occurrences with it.
 
 **Tasks and notes** (#33): `/tasks` reads `GET /account/api/tasks` (the
 VTODOs of the calendars that take tasks, at most 2000, with due date,

@@ -23,6 +23,10 @@
   overflow: auto;
 }
 
+.tasks-panel {
+  overflow-x: hidden;
+}
+
 .tasks-lists {
   padding: 0.875rem 0.625rem;
   border-right: 1px solid var(--mail-line);

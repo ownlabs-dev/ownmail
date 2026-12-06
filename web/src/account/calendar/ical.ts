@@ -160,7 +160,7 @@ function events(lines: string[]): { start: number; end: number; recurrenceID: st
         cur = null
       }
     } else if (cur && depth === 2 && nameOf(l) === 'RECURRENCE-ID') {
-      cur.recurrenceID = l.slice(l.indexOf(':') + 1)
+      cur.recurrenceID = instantOf(l)
     }
   })
   return out
@@ -176,27 +176,35 @@ function ruleOf(lines: string[], ev: { start: number; end: number }): string | n
   return null
 }
 
-// Changes an existing event: the series (the master). Times, title, place, text, repetition and people are
-// replaced; people already invited keep their line (and so their answer); SEQUENCE counts up so that invited people
-// take the change; everything else stays. A series that no longer repeats loses its changed occurrences.
-export function changeEvent(ics: string, f: EventFields, now = new Date()): string {
-  const lines = unfold(ics)
-  const evs = events(lines)
-  const master = evs.find((e) => e.recurrenceID === null) ?? evs[0]
-  if (!master) throw new Error('no event')
-  const body = lines.slice(master.start + 1, master.end)
-  const rule = ruleOf(lines, master)
+// The times an occurrence had when the form was opened, as the form writes them (dates, or local times).
+export type Occurrence = { start: string; end: string }
+
+// Rewrites the lines of one event (the series or a changed occurrence): times, title, place, text, repetition and
+// people are replaced; people already invited keep their line (and so their answer); SEQUENCE counts up so that
+// invited people take the change; everything else stays (alarms, fields of other programs, RECURRENCE-ID).
+function rewriteEvent(body: string[], f: EventFields, rule: string | null, now: Date, times?: (old: string | null) => string[] | null): string[] {
   let sequence = 0
   const kept: string[] = []
   const invited = new Map<string, string>()
   let organizer: string | null = null
+  let oldStart: string | null = null
+  let depth = 0
   for (const l of body) {
+    const u = l.toUpperCase()
+    // Lines of nested parts (alarms) stay as they are.
+    if (u.startsWith('BEGIN:')) depth++
+    if (depth > 0) {
+      kept.push(l)
+      if (u.startsWith('END:')) depth--
+      continue
+    }
     const name = nameOf(l)
     if (name === 'SEQUENCE') {
       sequence = Number(l.slice(l.indexOf(':') + 1)) || 0
       continue
     }
     if (name === 'DTSTAMP' || name === 'LAST-MODIFIED') continue
+    if (name === 'DTSTART') oldStart = l
     if (name === 'ATTENDEE') {
       invited.set(l.slice(attendeeValueAt(l) + 1).replace(/^mailto:/i, '').toLowerCase(), l)
       continue
@@ -207,16 +215,129 @@ export function changeEvent(ics: string, f: EventFields, now = new Date()): stri
     }
     if (!OWN_FIELDS.has(name)) kept.push(l)
   }
-  const fields = fieldLines(f, rule).map((l) => {
+  const shifted = times?.(oldStart) ?? null
+  const fields = fieldLines(f, rule).flatMap((l) => {
     const name = nameOf(l)
-    if (name === 'ORGANIZER' && organizer) return organizer
-    if (name !== 'ATTENDEE') return l
+    if (shifted && name === 'DTSTART') return shifted
+    if (shifted && name === 'DTEND') return []
+    if (name === 'ORGANIZER' && organizer) return [organizer]
+    if (name !== 'ATTENDEE') return [l]
     const email = l.slice(attendeeValueAt(l) + 1).replace(/^mailto:/i, '').toLowerCase()
-    return invited.get(email) ?? l
+    return [invited.get(email) ?? l]
   })
-  const next = [...kept, `DTSTAMP:${utcStamp(now)}`, `LAST-MODIFIED:${utcStamp(now)}`, `SEQUENCE:${sequence + 1}`, ...fields]
-  const out = [...lines.slice(0, master.start + 1), ...next, ...lines.slice(master.end)]
+  // Alarms and other nested parts go last, after the event's own lines.
+  const own = kept.filter((_, i) => !inNested(kept, i))
+  const nested = kept.filter((_, i) => inNested(kept, i))
+  return [...own, `DTSTAMP:${utcStamp(now)}`, `LAST-MODIFIED:${utcStamp(now)}`, `SEQUENCE:${sequence + 1}`, ...fields, ...nested]
+}
+
+function inNested(lines: string[], at: number): boolean {
+  let depth = 0
+  for (let i = 0; i <= at; i++) {
+    const u = lines[i].toUpperCase()
+    if (u.startsWith('BEGIN:')) depth++
+    if (i === at) return depth > 0
+    if (u.startsWith('END:')) depth--
+  }
+  return false
+}
+
+// A time as written in a DTSTART line, read as a wall clock (its zone kept aside): milliseconds, and how to write
+// a wall clock back in the same form.
+function stampOf(line: string): { at: number; date: boolean; write: (at: number) => string } | null {
+  const colon = line.lastIndexOf(':')
+  const params = line.slice('DTSTART'.length, colon)
+  const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z?))?$/.exec(line.slice(colon + 1).trim())
+  if (!m) return null
+  const date = m[4] === undefined
+  const at = Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] ?? 0), +(m[5] ?? 0), +(m[6] ?? 0))
+  const z = m[7] ?? ''
+  const write = (t: number) => {
+    const d = new Date(t)
+    const day = `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`
+    return date ? day : `${day}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}${z}`
+  }
+  return { at, date, write: (t) => `DTSTART${params}:${write(t)}` }
+}
+
+// A form time (YYYY-MM-DD or YYYY-MM-DDTHH:MM) as a wall clock in milliseconds.
+function wallClock(v: string): number {
+  const [d, time = '00:00'] = v.split('T')
+  const [y, mo, da] = d.split('-').map(Number)
+  const [h, mi] = time.split(':').map(Number)
+  return Date.UTC(y, mo - 1, da, h, mi)
+}
+
+// Changes an existing event: the series (the master), or the event itself when it doesn't repeat. Changed from one
+// occurrence of a series, the move of its start is applied to the series' own start (the series doesn't begin at
+// the occurrence that was open). A series that no longer repeats loses its changed occurrences.
+export function changeEvent(ics: string, f: EventFields, now = new Date(), from?: Occurrence): string {
+  const lines = unfold(ics)
+  const evs = events(lines)
+  const master = evs.find((e) => e.recurrenceID === null) ?? evs[0]
+  if (!master) throw new Error('no event')
+  const rule = ruleOf(lines, master)
+  const times =
+    from && rule && f.repeat !== 'none'
+      ? (old: string | null) => {
+          const s = old ? stampOf(old) : null
+          if (!s || s.date !== f.allDay) return null
+          const moved = s.at + (wallClock(f.start) - wallClock(from.start))
+          if (f.allDay) {
+            const days = Math.round((wallClock(f.end) - wallClock(f.start)) / 86400000) + 1
+            return [s.write(moved), `DTEND;VALUE=DATE:${new Date(moved + days * 86400000).toISOString().slice(0, 10).replace(/-/g, '')}`]
+          }
+          return [s.write(moved), `DTEND${s.write(moved + Math.max(60000, wallClock(f.end) - wallClock(f.start))).slice('DTSTART'.length)}`]
+        }
+      : undefined
+  const next = rewriteEvent(lines.slice(master.start + 1, master.end), f, rule, now, times)
+  let out = [...lines.slice(0, master.start + 1), ...next, ...lines.slice(master.end)]
+  // The occurrences left out (EXDATE) and the changed ones (RECURRENCE-ID) name occurrences by their start: when
+  // the series moves, they move with it, or they would name occurrences that no longer exist.
+  const moved = times ? wallClock(f.start) - wallClock(from!.start) : 0
+  if (moved !== 0) {
+    let depth = 0
+    out = out.map((l) => {
+      const u = l.toUpperCase()
+      if (u.startsWith('BEGIN:')) depth++
+      else if (u.startsWith('END:')) depth--
+      const name = nameOf(l)
+      return depth === 2 && (name === 'EXDATE' || name === 'RECURRENCE-ID') ? shiftTimes(l, moved) : l
+    })
+  }
   return join(f.repeat === 'none' ? dropOverrides(out) : out)
+}
+
+// Moves the times of a line (one or more, comma-separated, in the form they are written) by a wall-clock span;
+// whole days for dates.
+function shiftTimes(line: string, by: number): string {
+  const colon = attendeeValueAt(line)
+  const values = line.slice(colon + 1).split(',').map((v) => {
+    const s = stampOf(`DTSTART:${v.trim()}`)
+    if (!s) return v
+    const span = s.date ? Math.round(by / 86400000) * 86400000 : by
+    return s.write(s.at + span).slice('DTSTART:'.length)
+  })
+  return `${line.slice(0, colon)}:${values.join(',')}`
+}
+
+// Changes one occurrence of a series: its changed occurrence (RECURRENCE-ID) when there is one, else a new one made
+// from the series (without its repetition), added to the entry. The series stays as it is.
+export function changeOccurrence(ics: string, recurrenceID: string, f: EventFields, now = new Date()): string {
+  const lines = unfold(ics)
+  const evs = events(lines)
+  const one = { ...f, repeat: 'none' as const }
+  const override = evs.find((e) => e.recurrenceID !== null && sameInstant(e.recurrenceID, recurrenceID))
+  if (override) {
+    const next = rewriteEvent(lines.slice(override.start + 1, override.end), one, null, now)
+    return join([...lines.slice(0, override.start + 1), ...next, ...lines.slice(override.end)])
+  }
+  const master = evs.find((e) => e.recurrenceID === null)
+  if (!master) throw new Error('no series')
+  const body = lines.slice(master.start + 1, master.end).filter((l) => !['RDATE', 'EXDATE', 'EXRULE', 'CREATED'].includes(nameOf(l)))
+  const rid = /^\d{8}$/.test(recurrenceID) ? `RECURRENCE-ID;VALUE=DATE:${recurrenceID}` : `RECURRENCE-ID:${recurrenceID}`
+  const block = ['BEGIN:VEVENT', rid, ...rewriteEvent(body, one, null, now), 'END:VEVENT']
+  return join([...lines.slice(0, master.end + 1), ...block, ...lines.slice(master.end + 1)])
 }
 
 function dropOverrides(lines: string[]): string[] {
@@ -239,8 +360,38 @@ export function skipOccurrence(ics: string, recurrenceID: string, now = new Date
   return join(bump(out, master.start, now))
 }
 
+// The occurrence a RECURRENCE-ID line names, as the server names occurrences: a UTC date-time
+// (YYYYMMDDTHHMMSSZ), or a date for all-day series. A time with a TZID is converted from that zone; a zone the
+// browser doesn't know, or a floating time, is read as UTC.
+function instantOf(line: string): string {
+  const colon = attendeeValueAt(line)
+  const value = line.slice(colon + 1).trim()
+  const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z?)$/.exec(value)
+  if (!m) return value
+  if (m[7]) return value
+  const wall = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6])
+  const zone = /;TZID=("?)([^;:"]+)\1/i.exec(line.slice(0, colon))?.[2]
+  return utcStamp(new Date(zone ? zonedToUTC(wall, zone) : wall))
+}
+
+// A wall-clock time in a zone (milliseconds as if UTC) as the real instant.
+function zonedToUTC(wall: number, zone: string): number {
+  let parts: Intl.DateTimeFormat
+  try {
+    parts = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })
+  } catch {
+    return wall
+  }
+  const offset = (at: number) => {
+    const p = Object.fromEntries(parts.formatToParts(new Date(at)).map((x) => [x.type, x.value]))
+    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - at
+  }
+  const first = wall - offset(wall)
+  return wall - offset(first)
+}
+
 function sameInstant(a: string, b: string): boolean {
-  return a.replace(/[^0-9TZ]/g, '').slice(0, 15) === b.replace(/[^0-9TZ]/g, '').slice(0, 15) || a === b
+  return a === b
 }
 
 // Counts SEQUENCE up and stamps the master event.

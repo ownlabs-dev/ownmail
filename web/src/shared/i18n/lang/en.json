@@ -4592,6 +4592,9 @@
   "UfQ4Eo": {
     "defaultMessage": "{count, plural, one {Up to # message an hour} other {Up to # messages an hour}}"
   },
+  "UfWne2": {
+    "defaultMessage": "All occurrences"
+  },
   "UhX5fY": {
     "defaultMessage": "Couldn't load the organisations"
   },
@@ -6078,6 +6081,9 @@
   },
   "fyvwlz": {
     "defaultMessage": "calls <code>{site}</code> with a saved token"
+  },
+  "g/ojWq": {
+    "defaultMessage": "Edit this occurrence"
   },
   "g2JKEB": {
     "defaultMessage": "Everyone of the organisation"
@@ -8067,6 +8073,9 @@
   "t86gQJ": {
     "defaultMessage": "{address} is backed up again from the next backup on."
   },
+  "t9efH3": {
+    "defaultMessage": "This occurrence"
+  },
   "tAq0M3": {
     "defaultMessage": "Add a contact, or add contacts from a file of another program."
   },
@@ -8429,6 +8438,9 @@
   },
   "vXCeIi": {
     "defaultMessage": "Failed"
+  },
+  "vXUQkj": {
+    "defaultMessage": "What to change"
   },
   "vZ37Hy": {
     "defaultMessage": "to {name}",

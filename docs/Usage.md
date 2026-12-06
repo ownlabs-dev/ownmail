@@ -685,8 +685,10 @@ sends the invitations and books the rooms, exactly as calendar programs
 do; a room that is taken or may not be booked refuses. An invitation shows
 **Accept**, **Maybe** and **Decline**; the answer goes to the organiser.
 Events one organises can be edited and deleted (the people invited are
-told); one occurrence of a series can be left out. Changes made on a phone
-or in a calendar program meanwhile are not overwritten.
+told). For a repeating event, editing asks whether to change only this
+occurrence or the whole series; one occurrence can also be left out.
+Changes made on a phone or in a calendar program meanwhile are not
+overwritten.
 
 ### Tasks and notes in the browser
 
