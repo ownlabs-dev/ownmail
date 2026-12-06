@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-06
+* **Creation**: Exchange ActiveSync is currently not planned (#34) — the specifications are not covered by Microsoft's Open Specifications Promise, the patents are licensed in a programme of Microsoft's own, and the risk would sit with whoever runs OwnMail; what was not checked and what would change this — [No Exchange ActiveSync for now](/decisions/no-activesync.md).
+
 ## 2026-12-05
 * **Update**: the setup profile for Apple devices is signed (CMS SignedData written with `encoding/asn1`, no new dependency) with the mail host's certificate when it is valid and not self-signed, RSA preferred; both the administration and the mailbox area deliver it signed, unsigned as before otherwise — [Control plane](/subsystems/control-plane.md).
 * **Update**: mails follow the language stored per admin (`Language` on the admin row) and per mailbox (`mail.db`), saved by the web; Go catalogs in `internal/lang` for notices, the nearly-full mail, invitation notices, bounces and the out-of-office subject (#111, last part) — [Languages of the web interface](/conventions/languages.md), [Mails to administrators](/concepts/notifications.md), [Nearly full mailboxes](/concepts/nearly-full-mailboxes.md).
