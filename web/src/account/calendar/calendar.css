@@ -6,9 +6,7 @@
   --cal-hour: 48px;
   display: flex;
   flex-direction: column;
-  height: calc(100dvh - 4.75rem);
-  border: 1px solid var(--mail-line);
-  border-radius: calc(var(--ui-radius) * 2);
+  height: var(--app-height, 100dvh);
   background: var(--ui-background);
   overflow: hidden;
 }
@@ -585,7 +583,7 @@
 
 @media (max-width: 640px) {
   .calendar {
-    height: calc(100dvh - 8rem);
+    height: var(--app-height, 100dvh);
     border-radius: 0;
     border-right: 0;
     border-left: 0;

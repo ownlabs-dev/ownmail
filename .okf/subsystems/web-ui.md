@@ -4,7 +4,7 @@ title: Web UI
 description: Two React apps (the administration at /admin/ and the mailbox area at /), embedded with the webui build tag, with a strict CSP and a reload after an update.
 resource: https://github.com/ownlabs-dev/ownmail/tree/main/web
 tags: [web, react, ui]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T18:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T23:00:00Z }
 sources:
   - id: web-agents
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/web/AGENTS.md
@@ -148,6 +148,12 @@ redirected. A mailbox's display name and an organisation's name are
 changed in place; a room's booking rules are a section on its page.[^mail-page] [^sidebar]
 
 # Pages of the mailbox area
+
+The mailbox area has a dark rail at the left like the administration's, in
+the same colours (`AccountRail.tsx`): Mail, Calendar, Contacts, Tasks and
+Notes, and at its end the account menu (account page, language, signing
+out). On a phone the rail is a bar along the bottom. The programs fill the
+height next to it (`--app-height`).
 
 The mailbox area keeps its pages in the path, not the hash (the server
 answers every page path with its app): `/` is the account page, whose

@@ -2,7 +2,7 @@
 
 .mail-main {
   width: 100%;
-  padding: 0 1rem 1rem;
+  min-width: 0;
   /* Hints of the icon buttons near the edge never make the page scroll sideways. */
   overflow-x: clip;
 }
@@ -13,9 +13,7 @@
   --mail-selected: color-mix(in oklch, var(--ui-primary) 12%, transparent);
   display: grid;
   grid-template-columns: minmax(13rem, 15rem) minmax(20rem, 27rem) minmax(0, 1fr);
-  height: calc(100dvh - 4.75rem);
-  border: 1px solid var(--mail-line);
-  border-radius: calc(var(--ui-radius) * 2);
+  height: var(--app-height, 100dvh);
   background: var(--ui-background);
   overflow: hidden;
 }
@@ -56,12 +54,57 @@
 .mail-account-name {
   margin: 0 0 0.25rem;
   padding-inline: 0.625rem;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   color: var(--ui-muted-foreground);
   overflow-wrap: anywhere;
+}
+
+/* A shared mailbox's name folds its folders away. */
+.mail-account-name:has(.mail-account-toggle) {
+  padding-inline: 0;
+}
+
+.mail-account-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.25rem 0.625rem 0.25rem 0.375rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mail-account-toggle:hover {
+  background: var(--mail-hover);
+  color: var(--ui-foreground);
+}
+
+.mail-account-toggle svg {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  transition: transform 120ms ease-out;
+}
+
+.mail-account-toggle[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+
+.mail-account-toggle .mail-count {
+  color: var(--ui-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mail-account-toggle svg {
+    transition: none;
+  }
 }
 
 .mail-folder-list,
@@ -552,15 +595,6 @@ textarea.mail-text {
   gap: 0.5rem;
 }
 
-.mail-nav {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.mail-nav a[aria-current='page'] {
-  font-weight: 600;
-}
-
 /* Narrower screens: the reader (or the message being written) takes the place of the list. */
 @media (max-width: 1100px) {
   .mail {
@@ -627,4 +661,27 @@ textarea.mail-text {
   .mail-message-date {
     grid-column: 2;
   }
+}
+
+/* Folded shared mailboxes sit close together, as one list of names. */
+.mail-account:not([data-open]) + .mail-account:not([data-open]) {
+  margin-top: -1rem;
+}
+
+/* A list's title with its actions (contacts, notes). */
+.contacts-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.contacts-head-actions {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.contacts-head-actions [data-slot='button'] {
+  gap: 0.375rem;
 }

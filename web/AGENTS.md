@@ -56,6 +56,11 @@ and the top bar shows the brand and the page's title (the drawer has no brand of
 place in the address as a segment (`/admin/#/domains/example.com/dns`) and are reached through the sidebar only; the page heading names the sub-page, so no
 tabs repeat what the sidebar already shows.
 
+The mailbox area (`src/account/AccountRail.tsx`) has a rail in the same colours: OwnMail's mark, Mail,
+Calendar, Contacts, Tasks and Notes (picture and name), and at its end the round face with the account
+menu (account page, language, signing out). On a phone it is a bar along the bottom. The programs fill the
+height beside it (`--app-height`, set on `.account`).
+
 ## Dates and times
 
 Dates and times follow the browser's locale (a German browser gets `02.12.2028` and `18:00`, an
@@ -85,8 +90,8 @@ The interface is in English or German (#26): `react-intl` with FormatJS.
   hand, informal (du), no machine translation. `i18n.test.ts` fails when a text has no German
   translation or a translation loses or invents a placeholder; CI runs `npm run i18n:check`
   (the extracted catalog is up to date).
-- **Choosing the language:** the switch (`LanguageSwitch` on the sign-in and setup screens and at the top
-  of the mailbox page, a choice in the administration's account menu) is kept in the browser (`ownmail.language`); without a choice the browser's languages
+- **Choosing the language:** the switch (`LanguageSwitch` on the sign-in and setup screens, a choice in the
+  account menus of the administration and of the mailbox page) is kept in the browser (`ownmail.language`); without a choice the browser's languages
   decide (German, else English). Changing it draws the interface again.
 - **Texts from the server** come in English with a stable `code` and named `params`: the web words the
   codes it knows (`src/shared/servertexts`, `serverText`) and keeps the English text for others. Error

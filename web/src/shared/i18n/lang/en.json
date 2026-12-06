@@ -3234,6 +3234,9 @@
   "KuIBlU": {
     "defaultMessage": "The address book disappears from your programs. It stays with {owner_address}, who can share it with you again."
   },
+  "KyFz/l": {
+    "defaultMessage": "Account of {address}"
+  },
   "L/m8t+": {
     "defaultMessage": "From a file"
   },
@@ -3630,6 +3633,9 @@
   },
   "NsB9JN": {
     "defaultMessage": "Actions for this event"
+  },
+  "NsryJA": {
+    "defaultMessage": "Account and settings"
   },
   "NtOakC": {
     "defaultMessage": "Restore mail of {address}"
@@ -5951,6 +5957,9 @@
   "eyw34W": {
     "defaultMessage": "Remove from my list"
   },
+  "f+GKc4": {
+    "defaultMessage": "Call"
+  },
   "f+vLWO": {
     "defaultMessage": "Nobody signs in to {address}; give access to the people themselves instead."
   },
@@ -6518,6 +6527,9 @@
   },
   "iZdcxK": {
     "defaultMessage": "{who} changed whether the filters of {target} may forward mail"
+  },
+  "icPdUg": {
+    "defaultMessage": "Write e-mail"
   },
   "ifD5Qx": {
     "defaultMessage": "Free times are booked at once"

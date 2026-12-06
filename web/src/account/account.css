@@ -1,18 +1,11 @@
 /* The account area on the mail server's name (src/account). */
 
 .account {
+  /* The height the programs (mail, calendar, …) fill. */
+  --app-height: 100dvh;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   min-height: 100dvh;
-}
-
-.account-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  width: 100%;
-  max-width: 760px;
-  margin-inline: auto;
-  padding: 1rem 1.5rem 0;
 }
 
 .account-main {
@@ -366,11 +359,8 @@
 
 .account-group-title {
   margin: 0 0 0.75rem;
-  color: var(--ui-muted-foreground);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  font-size: 1.125rem;
+  font-weight: 650;
 }
 
 .account-client dd.account-by-hand {
@@ -378,12 +368,6 @@
 }
 
 @media (max-width: 600px) {
-  .account-top {
-    flex-wrap: wrap;
-    row-gap: 0.5rem;
-    padding: 0.75rem 1rem 0;
-  }
-
   .account-main {
     padding: 1rem 1rem 3rem;
   }
@@ -700,18 +684,244 @@
   padding-bottom: 0.75rem;
 }
 
-/* On narrow screens the areas of the mailbox scroll sideways in one row. */
+/* The areas of the mailbox (AccountRail.tsx): a dark rail at the left, in the colours of the
+   administration's, so both read as one program. Dark in both themes; color-scheme: dark makes the
+   menu's own tokens resolve to their dark values inside it. */
+.account-rail {
+  --rail-bg: oklch(0.235 0.045 264);
+  --rail-fill: oklch(0.375 0.06 264);
+  --rail-hover: oklch(0.31 0.05 264);
+  --rail-text: oklch(0.93 0.015 264);
+  --rail-muted: oklch(0.76 0.03 264);
+  --rail-focus: oklch(0.78 0.12 255);
+
+  color-scheme: dark;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 4.75rem;
+  height: 100dvh;
+  padding: 0.875rem 0.5rem 0.75rem;
+  background: var(--rail-bg);
+  color: var(--rail-text);
+}
+
+@media (prefers-color-scheme: dark) {
+  .account-rail {
+    --rail-bg: oklch(0.15 0.012 264);
+    --rail-fill: oklch(0.31 0.03 264);
+    --rail-hover: oklch(0.24 0.02 264);
+  }
+}
+
+.area-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 0.5rem;
+  border-radius: 0.75rem;
+  color: var(--rail-text);
+}
+
+.area-brand .brand-mark {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.area-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One area: its picture in a rounded face, the name below. The current one has the face filled. */
+.area-link,
+.account-rail .area-me {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.25rem 0 0.375rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--rail-muted);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.area-face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2rem;
+  border-radius: 999px;
+  transition: background-color 120ms ease-out;
+}
+
+.area-face svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.area-label {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.6875rem;
+  font-weight: 550;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.area-link:hover,
+.account-rail .area-me:hover {
+  color: var(--rail-text);
+}
+
+.area-link:hover .area-face {
+  background: var(--rail-hover);
+}
+
+.area-link[aria-current='page'] {
+  color: var(--rail-text);
+}
+
+.area-link[aria-current='page'] .area-face {
+  background: var(--rail-fill);
+}
+
+.area-link[aria-current='page'] .area-label {
+  font-weight: 650;
+}
+
+.account-rail .area-me {
+  height: auto;
+  min-height: 0;
+  margin-top: auto;
+}
+
+.area-me-face {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: oklch(0.62 0.12 200);
+  color: oklch(0.99 0 0);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 0 0 2px var(--rail-bg), 0 0 0 3px transparent;
+}
+
+.account-rail .area-me[aria-current='page'] .area-me-face,
+.account-rail .area-me[data-state='open'] .area-me-face,
+.account-rail .area-me[aria-expanded='true'] .area-me-face {
+  box-shadow: 0 0 0 2px var(--rail-bg), 0 0 0 4px var(--rail-muted);
+}
+
+.area-brand:focus-visible,
+.area-link:focus-visible,
+.account-rail .area-me:focus-visible {
+  outline: 2px solid var(--rail-focus);
+  outline-offset: 2px;
+}
+
+.area-menu [data-slot='menu-group-label'] {
+  max-width: 20rem;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .area-face {
+    transition: none;
+  }
+}
+
+/* Phones: the areas are a bar along the bottom; the page leaves room for it. */
 @media (max-width: 720px) {
-  .account-top {
-    flex-wrap: wrap;
+  .account {
+    --bar-height: calc(3.75rem + env(safe-area-inset-bottom));
+    --app-height: calc(100dvh - var(--bar-height));
+    display: block;
+    padding-bottom: var(--bar-height);
   }
-  .account-top .mail-nav {
-    order: 3;
-    width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
+
+  .account-rail {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    flex-direction: row;
+    gap: 0;
+    width: auto;
+    height: var(--bar-height);
+    padding: 0.25rem 0.25rem env(safe-area-inset-bottom);
   }
-  .account-top .mail-nav [data-slot='button'] {
-    flex: none;
+
+  .area-brand {
+    display: none;
   }
+
+  .mail-main {
+    min-height: var(--app-height);
+    background: var(--ui-background);
+  }
+
+  .area-list {
+    display: contents;
+  }
+
+  .area-list > li {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .account-rail .area-me {
+    flex: 1;
+    min-width: 0;
+    margin-top: 0;
+  }
+
+  .area-me-face {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.75rem;
+  }
+}
+
+/* Inside the programs an empty state is quiet text in the pane, not a box; an empty reading pane
+   centres it. */
+.mail-main .empty-state {
+  border: 0;
+  background: transparent;
+}
+
+.mail-main .mail-reader > .empty-state {
+  justify-content: center;
+  min-height: 100%;
+  color: var(--ui-muted-foreground);
+}
+
+/* The download button's long name wraps on a phone instead of widening the page. */
+.account-download {
+  max-width: 100%;
+  height: auto;
+  min-height: var(--ui-control-height, 2.25rem);
+  white-space: normal;
+  text-align: center;
 }
