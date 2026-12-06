@@ -280,6 +280,10 @@ type davObjectRec struct {
 	// Changes the server makes itself (a reply applied) keep it; 0 for
 	// other objects.
 	SchedSeq int64 `db:"sched_seq"`
+	// CreatedSeq is the collection's sequence number when the object was
+	// created (JMAP tells created from changed by it); 0 for objects from
+	// before it was kept, which count as there from the start.
+	CreatedSeq int64 `db:"created_seq"`
 }
 
 type davDeletionRec struct {
@@ -288,6 +292,9 @@ type davDeletionRec struct {
 	Name         string    `db:"name"`
 	Seq          int64     `db:"seq"`
 	At           time.Time `db:"at,index"`
+	// ObjectID is the id of the deleted object (JMAP names it by that);
+	// "" for deletions from before it was kept.
+	ObjectID string `db:"object_id"`
 }
 
 // davShareRec: a collection shared by its owner (a storage id) with a

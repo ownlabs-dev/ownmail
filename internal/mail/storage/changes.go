@@ -22,6 +22,9 @@ const (
 	// StateChanged: only the mailbox's change counter moved (a folder's
 	// subscription, header fields read later): nothing IMAP shows.
 	StateChanged
+	// DAVChanged: a calendar or address book, or an entry in one, was
+	// created, changed or deleted (for JMAP's push); nothing IMAP shows.
+	DAVChanged
 )
 
 // Change is one committed change of a mailbox, for IMAP IDLE and for

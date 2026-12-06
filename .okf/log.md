@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-06
+* **Update**: contacts over JMAP (#140, RFC 9610) — AddressBook and ContactCard on the CardDAV address books, vCards mapped to JSContact keeping unmapped lines; DAV objects gain `created_seq`, DAV deletions `object_id`, DAV writes emit `DAVChanged` for push; calendars over JMAP not served (draft) — [JMAP](/subsystems/jmap.md).
 * **Update**: formatted messages in the webmail (#139) — an editing field with bold, italic, lists, quotes and links; what it holds (and what is pasted) is rebuilt from a small tree (`web/src/account/mail/richtext.ts`) into clean HTML and a matching text part, both given to JMAP `Email/set`, which builds `multipart/alternative` as before; unformatted messages stay plain text — [Web UI](/subsystems/web-ui.md), [JMAP](/subsystems/jmap.md).
 * **Update**: invitations from outside in the webmail (#138) — `POST /account/api/calendar/invitation` reads a message's calendar part (the event, the own invited address, the entry with that UID); answering stores the entry through `/dav/` so scheduling sends the `REPLY` — [Mailbox self-service](/concepts/mailbox-self-service.md).
 * **Update**: one occurrence of a series can be changed in the browser (#137) — a changed occurrence (`RECURRENCE-ID`) in the same entry; changing the whole series from an occurrence moves it, with its `EXDATE`s and changed occurrences, by what the occurrence moved — [Mailbox self-service](/concepts/mailbox-self-service.md).

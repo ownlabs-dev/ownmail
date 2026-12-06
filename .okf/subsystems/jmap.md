@@ -1,10 +1,10 @@
 ---
 type: Subsystem
 title: JMAP
-description: internal/mail/jmap serves JMAP (core, mail, submission, vacation response, push over EventSource) on the mail service's storage, with change counters in mail.db so changes from every protocol are seen; the basis of the webmail.
+description: internal/mail/jmap serves JMAP (core, mail, submission, vacation response, contacts, push over EventSource) on the mail service's storage, with change counters in mail.db so changes from every protocol are seen; the basis of the webmail.
 resource: https://github.com/ownlabs-dev/ownmail/tree/main/internal/mail/jmap
 tags: [mail, jmap, protocol, webmail]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T18:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T23:30:00Z }
 sources:
   - id: jmap-go
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/jmap/jmap.go
@@ -25,8 +25,10 @@ sources:
 The mail service's JMAP endpoint at `/jmap/` (session at
 `/.well-known/jmap`), mounted in the mail service's web handler next to
 DAV and MCP. It serves RFC 8620 (core, push over EventSource) and
-RFC 8621 (mail, submission, vacation response). It is the planned basis
-of the webmail (#13) and of apps.[^jmap-go] [^issue-35]
+RFC 8621 (mail, submission, vacation response) and RFC 9610 (contacts:
+AddressBook and ContactCard on the CardDAV address books, vCards mapped
+to JSContact in `jscontact.go`, keeping the vCard lines it doesn't map).
+It is the basis of the webmail (#13) and of apps.[^jmap-go] [^issue-35]
 
 # How it fits
 
@@ -71,6 +73,20 @@ Messages also keep header columns (`hdr_id`, `thread`, `subject`,
 messages from before are filled in by `FillHeaders` in the background at
 start. `thread` is found through `References`/`In-Reply-To` within the
 mailbox.
+
+# Contacts
+
+Address books are the account mailbox's own DAV collections of kind
+address book; writing follows the mail grant (write). The cards' state is
+the DAV epoch and each address book's change counter
+(`c<epoch>.<collection>:<seq>…`); `ContactCard/changes` reads
+`storage.DAVObjectChanges`, which needs `created_seq` on DAV objects (to
+tell created from updated) and `object_id` on DAV deletions (to name what
+was destroyed). Both fields came with #140; deletions from before have no
+id, so a state from before them gets `cannotCalculateChanges`. DAV writes
+now emit `storage.DAVChanged`, which push turns into AddressBook and
+ContactCard states of their own. Calendars over JMAP are not served: the
+specification is still a draft.[^jmap-go]
 
 # Limits worth knowing
 

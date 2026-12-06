@@ -1,6 +1,7 @@
 package jmap
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -21,7 +22,10 @@ const (
 	eventDebounce = 200 * time.Millisecond
 )
 
-var pushTypes = []string{"Email", "Mailbox", "Thread", "EmailDelivery"}
+var pushTypes = []string{"Email", "Mailbox", "Thread", "EmailDelivery", "AddressBook", "ContactCard"}
+
+// contactTypes are the push types of the contacts, with their own states.
+var contactTypes = map[string]bool{"AddressBook": true, "ContactCard": true}
 
 func (h *Handler) eventSource(w http.ResponseWriter, r *http.Request, s *session) {
 	types := map[string]bool{}
@@ -107,18 +111,10 @@ func (h *Handler) eventSource(w http.ResponseWriter, r *http.Request, s *session
 			if !reach[a.id()] {
 				continue
 			}
-			st, err := store.MailStateOf(r.Context(), a.sid())
-			if err != nil {
-				continue
-			}
-			v := mailState(st)
-			if sent[a.id()] == v {
-				continue
-			}
-			sent[a.id()] = v
 			m := map[string]string{}
-			for _, t := range pushTypes {
-				if types[t] {
+			for t, v := range h.pushStates(r.Context(), a, types) {
+				if sent[a.id()+"/"+t] != v {
+					sent[a.id()+"/"+t] = v
 					m[t] = v
 				}
 			}
@@ -134,8 +130,8 @@ func (h *Handler) eventSource(w http.ResponseWriter, r *http.Request, s *session
 	if closeAfter {
 		// Waiting for the next change: the current states are known.
 		for _, a := range accounts {
-			if st, err := store.MailStateOf(r.Context(), a.sid()); err == nil {
-				sent[a.id()] = mailState(st)
+			for t, v := range h.pushStates(r.Context(), a, types) {
+				sent[a.id()+"/"+t] = v
 			}
 		}
 		rc.Flush()
@@ -175,4 +171,30 @@ func (h *Handler) eventSource(w http.ResponseWriter, r *http.Request, s *session
 			}
 		}
 	}
+}
+
+// pushStates are the current states of an account for the push types
+// asked for: the mail types share the mailbox's state, the contacts have
+// their own.
+func (h *Handler) pushStates(ctx context.Context, a account, types map[string]bool) map[string]string {
+	out := map[string]string{}
+	if st, err := h.o.Backend.Store().MailStateOf(ctx, a.sid()); err == nil {
+		v := mailState(st)
+		for _, t := range pushTypes {
+			if types[t] && !contactTypes[t] {
+				out[t] = v
+			}
+		}
+	}
+	if types["AddressBook"] || types["ContactCard"] {
+		if list, err := h.booksOf(ctx, a); err == nil {
+			if types["AddressBook"] {
+				out["AddressBook"] = booksState(list)
+			}
+			if types["ContactCard"] {
+				out["ContactCard"] = cardsState(list)
+			}
+		}
+	}
+	return out
 }
