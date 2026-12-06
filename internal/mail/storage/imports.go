@@ -295,9 +295,16 @@ func (s *Store) SetSpecialUse(ctx context.Context, storageID, name, use string) 
 		if err != nil || n > 0 {
 			return err
 		}
-		if _, err := tx.folders.UpdateWhere(ctx, ablage.And(ablage.Eq("storage_id", storageID), ablage.Eq("name", name)), ablage.Row{"special_use": use}); err != nil {
+		f, err := folderByName(ctx, tx, storageID, name)
+		if errors.Is(err, ErrNoFolder) {
+			return nil
+		} else if err != nil {
 			return err
 		}
+		if err := tx.folders.Patch(ctx, f.ID, ablage.Row{"special_use": use}); err != nil {
+			return err
+		}
+		ch.changedFolders(storageID, f.ID)
 		ch.add(storageID, Change{Kind: FoldersChanged, Folder: name})
 		return nil
 	})

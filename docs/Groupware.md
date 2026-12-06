@@ -665,6 +665,57 @@ is not logged beyond what mail itself logs.
 
 Not in G7: calendar and contact tools, filters beyond the simple settings.
 
+## JMAP
+
+`internal/mail/jmap`, at `/jmap/` with the session at `/.well-known/jmap`
+(RFC 8620 core, RFC 8621 mail, submission and vacation response; push
+over EventSource). Programs sign in with HTTP Basic: the address and the
+password or an app password, with the same limits as IMAP.
+
+- **Accounts** are the mailboxes the signed-in one reaches as in IMAP: its
+  own and those it has a grant on with read. Their ids are storage ids,
+  never addresses. A read-only shared mailbox lets a program change its
+  own read state (`$seen`) and nothing else.
+- **Mailboxes** are folders; `a/b` is the child of `a` when `a` exists.
+  Roles come from the special-use folders and cannot be changed.
+- **Emails** are in exactly one mailbox (`maxMailboxesPerEmail` 1): moving
+  keeps the id, a copy is another Email. `\Deleted` has no keyword and is
+  kept as it is. Threads come from `References` and `In-Reply-To`; a reply
+  stored before the message it answers starts a thread of its own.
+- **New Emails** (`Email/set` create) are built by the server from the
+  properties (sender, recipients, subject, text, HTML, attachments from
+  uploads or other messages), never from header fields the program wrote,
+  like the drafts of the MCP endpoint. `Email/import` stores an uploaded
+  message as it is, like IMAP APPEND.
+- **Sending** (`EmailSubmission/set`) runs the submission pipeline like
+  port 587: the identity must be an address the mailbox may send as or on
+  behalf of, the message's `From` must be it, and `Bcc` is removed. Sent
+  messages are not kept as submissions: they cannot be cancelled and
+  `EmailSubmission/get` finds none. `onSuccessUpdateEmail` and
+  `onSuccessDestroyEmail` work.
+- **Identities** are the addresses the mailbox may send from; they are
+  set by the administration and cannot be changed over JMAP.
+- **VacationResponse** is the out-of-office reply of the mailbox area (a
+  mailbox it manages for others); its dates are whole days in UTC.
+- **States** are the mailbox's change counter: changes made over IMAP,
+  SMTP, filters or the MCP endpoint show in `Email/changes` too. Deletions
+  are remembered for 60 days; a program that asks about an older state
+  starts over (`cannotCalculateChanges`), as after a restore.
+  `*/queryChanges` always starts over, and so does a program whose
+  `maxChanges` is smaller than one single change (moving many messages
+  at once counts as one).
+- **Searching** in bodies (`text`, `body`, `hasAttachment`) reads the
+  messages, at most 512 MB or 20 seconds per query; beyond that the query
+  is refused and asks to narrow it down by mailbox or date. Sender,
+  subject, dates, sizes and keywords need no reading.
+- **Downloads** are always attachments with a sandboxing Content Security
+  Policy, so mail never runs as a page of the server. Uploads wait an hour
+  for use (at most 100 or 200 MB per mailbox).
+- **Push:** an EventSource sends the new state when mail changes (for
+  `closeafter=state` the next one) and lasts at most 30 minutes.
+- **Not offered:** calendars and contacts over JMAP (they stay CalDAV and
+  CardDAV for now), WebSocket push, delayed sending, Sieve over JMAP.
+
 ## Webmail, web calendar and contacts
 
 G6, not built.

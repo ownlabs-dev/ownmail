@@ -145,7 +145,12 @@ one writer, `synchronous=FULL`), `messages/<storage_id>/…`,
 `dav/<storage_id>/<collection>/…` (calendars and contacts), the queue,
 import spools, and the SRS key (32 random bytes, created on first start).
 Data is keyed by `storage_id`, so a reused row id or an older database can
-never expose another mailbox's mail. Data of a mailbox missing from the
+never expose another mailbox's mail. For mail programs that keep a copy
+and ask what changed (JMAP), every mailbox has a change counter: each
+write that changes its messages or folders raises it once and stamps the
+rows it changed, deleted ones are remembered for 60 days (`mail_gone`),
+and messages keep a few header fields and the id of their conversation
+(filled in at start for messages stored before). Data of a mailbox missing from the
 configuration is kept and reported, never deleted by a configuration load.
 
 **Block state** lives in the mail service (`mail.db`), not in the pushed
@@ -158,7 +163,8 @@ the service reconciles index and files (rows without a file are dropped,
 files without a row are indexed). A restored index is older than the
 clients' caches: when the start-up check finds a difference, or the marker
 file `restored` exists, the service changes `UIDVALIDITY` of every folder,
-and calendars and contacts get a new sync epoch.
+calendars and contacts get a new sync epoch, and after a restore every
+mailbox's JMAP state starts over.
 
 **Names kept from an earlier version:** sealed values, HMAC labels, sync
 tokens and similar strings are part of stored data and client caches, so
@@ -314,7 +320,10 @@ says so.
   each. Unknown addresses take as long as wrong passwords.
 - App passwords (`op_<id>_<secret>`) are kept only as an HMAC-SHA-256
   bound to the mailbox and the id; see [Groupware.md](Groupware.md#mailbox-accounts).
-- JMAP, POP3, IMAP on 143: not offered.
+- JMAP (RFC 8620, 8621) at `/jmap/` with the session at
+  `/.well-known/jmap` (`internal/mail/jmap`), on the mail service's
+  storage directly; see [Groupware.md](Groupware.md#jmap).
+- POP3, IMAP on 143: not offered.
 
 ## Forwarding
 

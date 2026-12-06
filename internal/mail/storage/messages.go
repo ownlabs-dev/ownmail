@@ -366,6 +366,7 @@ func (s *Store) Append(ctx context.Context, id, folder string, r io.Reader, opts
 	if opts.Dedupe {
 		msgid = messageIDOf(tmp)
 	}
+	hdr := readHeaderFile(tmp)
 	seen := false
 	if opts.Reader != "" && slices.Contains(flags, FlagSeen) {
 		seen, flags = true, withSeen(flags, false)
@@ -403,9 +404,16 @@ func (s *Store) Append(ctx context.Context, id, folder string, r io.Reader, opts
 		}
 		m := messageRec{FolderID: f.ID, StorageID: id, UID: f.UIDNext, File: name, Size: size, InternalDate: sec(date), MsgID: msgid}
 		setFlags(&m, flags)
+		h, err := withHeader(ctx, tx, id, hdr)
+		if err != nil {
+			return err
+		}
+		h.set(&m)
 		if err := tx.messages.Create(ctx, &m); err != nil {
 			return err
 		}
+		ch.newMsg(id, m.ID)
+		ch.changedFolders(id, f.ID)
 		if seen {
 			if err := tx.sharedSeen.Create(ctx, &sharedSeenRec{MessageID: m.ID, Reader: opts.Reader}); err != nil {
 				return err
@@ -562,6 +570,8 @@ func (s *Store) SetFlagsAs(ctx context.Context, id, folder string, uids []uint32
 						return err
 					}
 					seenChanged = append(seenChanged, m.UID)
+					ch.changedMsgs(id, m.rowID)
+					ch.changedFolders(id, f.ID)
 				}
 			}
 			if !slices.Equal(column, m.column) {
@@ -571,6 +581,8 @@ func (s *Store) SetFlagsAs(ctx context.Context, id, folder string, uids []uint32
 					return err
 				}
 				changed = append(changed, m.UID)
+				ch.changedMsgs(id, m.rowID)
+				ch.changedFolders(id, f.ID)
 			}
 			m.Flags = slices.Clone(next)
 			out = append(out, m)
@@ -641,7 +653,7 @@ func (s *Store) copyOrMove(ctx context.Context, id, from string, uids []uint32, 
 				return err
 			}
 			res.Source = existing
-			if res.Dest, err = moveRows(ctx, tx, src.ID, dst.ID, existing); err != nil {
+			if res.Dest, err = moveRows(ctx, tx, ch, id, src.ID, dst.ID, existing); err != nil {
 				return err
 			}
 			if len(existing) > 0 {
@@ -666,6 +678,8 @@ func (s *Store) copyOrMove(ctx context.Context, id, from string, uids []uint32, 
 			if err := tx.messages.Create(ctx, &c); err != nil {
 				return err
 			}
+			ch.newMsg(id, c.ID)
+			ch.changedFolders(id, dst.ID)
 			copies[m.ID] = c.ID
 			res.Source = append(res.Source, uint32(m.UID))
 			res.Dest = append(res.Dest, uint32(next))
@@ -740,7 +754,7 @@ func existingUIDs(ctx context.Context, tx *repos, folderID string, uids []uint32
 
 // moveRows moves existing messages (uids sorted) to another folder, giving
 // them new UIDs there in the same order.
-func moveRows(ctx context.Context, tx *repos, srcID, dstID string, uids []uint32) ([]uint32, error) {
+func moveRows(ctx context.Context, tx *repos, ch *changes, sid, srcID, dstID string, uids []uint32) ([]uint32, error) {
 	dst, err := tx.folders.Get(ctx, dstID)
 	if err != nil {
 		return nil, err
@@ -758,6 +772,8 @@ func moveRows(ctx context.Context, tx *repos, srcID, dstID string, uids []uint32
 		if err := tx.messages.Patch(ctx, m.ID, ablage.Row{"folder_id": dstID, "uid": next}); err != nil {
 			return nil, err
 		}
+		ch.changedMsgs(sid, m.ID)
+		ch.changedFolders(sid, srcID, dstID)
 		out = append(out, uint32(next))
 		next++
 	}
@@ -826,6 +842,8 @@ func (s *Store) removeMessages(ctx context.Context, tx *repos, ch *changes, id, 
 		if err := tx.messages.Delete(ctx, m.ID); err != nil {
 			return nil, err
 		}
+		ch.goneMsg(id, m.ID, m.Thread)
+		ch.changedFolders(id, folderID)
 		removed = append(removed, uint32(m.UID))
 		bytes += m.Size
 		refs, err := tx.messages.Count(ctx, ablage.And(ablage.Eq("storage_id", id), ablage.Eq("file", m.File)))

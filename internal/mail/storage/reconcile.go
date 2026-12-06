@@ -55,7 +55,7 @@ func (s *Store) Reconcile(ctx context.Context) (ReconcileReport, error) {
 	}
 	s.wmu.Lock()
 	defer s.wmu.Unlock()
-	err := s.writeLocked(ctx, func(tx *repos, _ *changes) error {
+	err := s.writeLocked(ctx, func(tx *repos, ch *changes) error {
 		// Rows without a file.
 		msgs, err := tx.messages.Find(ctx, ablage.Query{})
 		if err != nil {
@@ -67,6 +67,8 @@ func (s *Store) Reconcile(ctx context.Context) (ReconcileReport, error) {
 			known[m.StorageID+"/"+m.File] = true
 			if _, err := os.Stat(filepath.Join(s.mailboxDir(m.StorageID), m.File)); errors.Is(err, os.ErrNotExist) {
 				missing = append(missing, m.ID)
+				ch.goneMsg(m.StorageID, m.ID, m.Thread)
+				ch.changedFolders(m.StorageID, m.FolderID)
 			}
 		}
 		if len(missing) > 0 {
@@ -108,10 +110,13 @@ func (s *Store) Reconcile(ctx context.Context) (ReconcileReport, error) {
 				if err != nil {
 					return err
 				}
-				if err := tx.messages.Create(ctx, &messageRec{FolderID: inbox.ID, StorageID: sid, UID: inbox.UIDNext, File: f.Name(),
-					Size: info.Size(), InternalDate: sec(info.ModTime())}); err != nil {
+				m := messageRec{FolderID: inbox.ID, StorageID: sid, UID: inbox.UIDNext, File: f.Name(),
+					Size: info.Size(), InternalDate: sec(info.ModTime())}
+				if err := tx.messages.Create(ctx, &m); err != nil {
 					return err
 				}
+				ch.newMsg(sid, m.ID)
+				ch.changedFolders(sid, inbox.ID)
 				if err := tx.folders.Patch(ctx, inbox.ID, ablage.Row{"uid_next": ablage.Incr(1)}); err != nil {
 					return err
 				}
@@ -144,6 +149,13 @@ func (s *Store) Reconcile(ctx context.Context) (ReconcileReport, error) {
 				}
 			}
 			rep.NewUIDValidity = true
+		}
+		if rep.Restored {
+			// Mail programs that keep a copy by change counter (JMAP)
+			// start over: the counters may have gone back.
+			if _, err := tx.mailboxes.UpdateWhere(ctx, ablage.And(), ablage.Row{"epoch": s.now().UnixNano()}); err != nil {
+				return err
+			}
 		}
 		var qerr error
 		rep.QueueMissing, rep.QueueStray, qerr = s.reconcileQueue(ctx, tx)
@@ -270,6 +282,7 @@ func (s *Store) DeleteMailbox(ctx context.Context, id string) error {
 			func() (int64, error) { return tx.bindings.DeleteWhere(ctx, ablage.Eq("id", id)) },
 			func() (int64, error) { return tx.blocks.DeleteWhere(ctx, ablage.Eq("id", id)) },
 			func() (int64, error) { return tx.quotaWarnings.DeleteWhere(ctx, ablage.Eq("id", id)) },
+			func() (int64, error) { return tx.mailGone.DeleteWhere(ctx, ablage.Eq("storage_id", id)) },
 			func() (int64, error) { return tx.sharedSeen.DeleteWhere(ctx, ablage.Eq("reader", id)) },
 			func() (int64, error) { return tx.sieveScripts.DeleteWhere(ctx, ablage.Eq("storage_id", id)) },
 			func() (int64, error) { return tx.sieveReplies.DeleteWhere(ctx, ablage.Eq("storage_id", id)) },

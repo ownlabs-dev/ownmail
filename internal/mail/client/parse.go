@@ -355,6 +355,9 @@ func headerDate(h mail.Header, fallback time.Time) time.Time {
 	return t
 }
 
+// HTMLText turns HTML into readable text, as for messages read here.
+func HTMLText(src string) string { return htmlToText(src) }
+
 // htmlToText turns HTML into readable text: blocks on lines of their own,
 // links with their address, scripts and styles left out.
 func htmlToText(src string) string {

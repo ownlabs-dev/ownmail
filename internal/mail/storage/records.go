@@ -26,6 +26,15 @@ type mailboxRow struct {
 	Created   time.Time `db:"created"`
 	UsedBytes int64     `db:"used_bytes"`
 	Messages  int64     `db:"messages"`
+	// ModSeq counts the changes of the mailbox's mail (mailstate.go): every
+	// write that changes messages or folders raises it once and stamps
+	// what it changed. GoneFloor is the highest ModSeq whose deletions
+	// were pruned: changes since an older one cannot be told.
+	ModSeq    int64 `db:"modseq"`
+	GoneFloor int64 `db:"gone_floor"`
+	// Epoch changes when a backup was restored: the counters may have
+	// gone back, so mail programs start over.
+	Epoch int64 `db:"epoch"`
 }
 
 type folderRec struct {
@@ -36,6 +45,8 @@ type folderRec struct {
 	UIDValidity int64  `db:"uid_validity"`
 	UIDNext     int64  `db:"uid_next"`
 	Subscribed  bool   `db:"subscribed"`
+	ModSeq      int64  `db:"modseq"`      // the mailbox's ModSeq of its last change
+	CreatedSeq  int64  `db:"created_seq"` // and of its creation (0: from before)
 }
 
 // messageRec is one message in a folder. The IMAP system flags are bool
@@ -56,6 +67,36 @@ type messageRec struct {
 	Draft        bool      `db:"draft"`
 	Keywords     []string  `db:"keywords"`
 	MsgID        string    `db:"msgid"`
+	// ModSeq is the mailbox's ModSeq of the message's last change
+	// (mailstate.go).
+	ModSeq int64 `db:"modseq"`
+	// CreatedSeq is the mailbox's ModSeq when the row was made (moving
+	// keeps it; 0 for rows from before).
+	CreatedSeq int64 `db:"created_seq"`
+	// Header fields kept for mail programs that ask by thread or sender
+	// (mailstate.go). Parsed is false for messages stored before, until
+	// FillHeaders has read them. Thread is the id of the conversation.
+	Parsed  bool      `db:"parsed"`
+	HdrID   string    `db:"hdr_id"`
+	Thread  string    `db:"thread"`
+	Subject string    `db:"subject"`
+	FromHdr string    `db:"from_hdr"`
+	ToHdr   string    `db:"to_hdr"`
+	SentAt  time.Time `db:"sent_at"`
+}
+
+// mailGoneRec remembers a message or folder that was deleted, with the
+// mailbox's ModSeq of the deletion, so that a mail program can be told
+// (mailstate.go). Kind is goneEmail or goneFolder; Thread is a message's
+// conversation.
+type mailGoneRec struct {
+	ID        string    `db:"id,id"`
+	StorageID string    `db:"storage_id"`
+	Kind      string    `db:"kind"`
+	ItemID    string    `db:"item_id"`
+	Thread    string    `db:"thread"`
+	ModSeq    int64     `db:"modseq"`
+	At        time.Time `db:"at,index"`
 }
 
 // sharedSeenRec: reader (a storage id) has seen the message in a shared
@@ -375,6 +416,7 @@ type repos struct {
 	tlsReports      *ablage.Repository[tlsReportRec]
 	checkReplies    *ablage.Repository[checkReplyRec]
 	quotaWarnings   *ablage.Repository[quotaWarningRec]
+	mailGone        *ablage.Repository[mailGoneRec]
 }
 
 // newRepos declares every table of mail.db on st.
@@ -385,7 +427,9 @@ func newRepos(st ablage.Store) (*repos, error) {
 		mailboxes: mk[mailboxRow](st, &err, "mailboxes"),
 		folders:   mk[folderRec](st, &err, "folders", ablage.WithUniqueIndex("storage_id", "name")),
 		messages: mk[messageRec](st, &err, "messages", ablage.WithUniqueIndex("folder_id", "uid"),
-			ablage.WithIndex("storage_id", "file"), ablage.WithIndex("folder_id", "msgid")),
+			ablage.WithIndex("storage_id", "file"), ablage.WithIndex("folder_id", "msgid"),
+			ablage.WithIndex("storage_id", "hdr_id"), ablage.WithIndex("storage_id", "thread"),
+			ablage.WithIndex("storage_id", "modseq"), ablage.WithIndex("parsed")),
 		sharedSeen:     mk[sharedSeenRec](st, &err, "shared_seen", ablage.WithUniqueIndex("message_id", "reader")),
 		bindings:       mk[bindingRec](st, &err, "bindings"),
 		blocks:         mk[blockRec](st, &err, "blocks"),
@@ -421,6 +465,7 @@ func newRepos(st ablage.Store) (*repos, error) {
 		tlsReports:    mk[tlsReportRec](st, &err, "tls_reports"),
 		checkReplies:  mk[checkReplyRec](st, &err, "check_replies"),
 		quotaWarnings: mk[quotaWarningRec](st, &err, "quota_warnings"),
+		mailGone:      mk[mailGoneRec](st, &err, "mail_gone", ablage.WithIndex("storage_id", "modseq")),
 	}
 	if err != nil {
 		return nil, err
@@ -478,6 +523,7 @@ func (r *repos) with(st ablage.Store) *repos {
 		tlsReports:      r.tlsReports.With(st),
 		checkReplies:    r.checkReplies.With(st),
 		quotaWarnings:   r.quotaWarnings.With(st),
+		mailGone:        r.mailGone.With(st),
 	}
 }
 

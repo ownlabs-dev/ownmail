@@ -250,9 +250,11 @@ func (s *Store) CreateFolder(ctx context.Context, id, name string) error {
 		return err
 	}
 	return s.write(ctx, func(tx *repos, ch *changes) error {
-		if _, err := s.createFolder(ctx, tx, id, name, "", false); err != nil {
+		f, err := s.createFolder(ctx, tx, id, name, "", false)
+		if err != nil {
 			return err
 		}
+		ch.newFolder(id, f.ID)
 		ch.add(id, Change{Kind: FoldersChanged, Folder: name})
 		return nil
 	})
@@ -267,15 +269,16 @@ func (s *Store) SetSubscribed(ctx context.Context, id, name string, subscribed b
 	if err := s.ensure(ctx, id); err != nil {
 		return err
 	}
-	return s.write(ctx, func(tx *repos, _ *changes) error {
-		n, err := tx.folders.UpdateWhere(ctx, ablage.And(ablage.Eq("storage_id", id), ablage.Eq("name", name)), ablage.Row{"subscribed": subscribed})
+	return s.write(ctx, func(tx *repos, ch *changes) error {
+		f, err := folderByName(ctx, tx, id, name)
 		if err != nil {
 			return err
 		}
-		if n == 0 {
-			return ErrNoFolder
+		if f.Subscribed == subscribed {
+			return nil
 		}
-		return nil
+		ch.changedFolders(id, f.ID)
+		return tx.folders.Patch(ctx, f.ID, ablage.Row{"subscribed": subscribed})
 	})
 }
 
@@ -311,11 +314,12 @@ func (s *Store) RenameFolder(ctx context.Context, id, from, to string) error {
 			if err != nil {
 				return err
 			}
+			ch.newFolder(id, dst.ID)
 			uids, err := uidsOf(ctx, tx, src.ID)
 			if err != nil {
 				return err
 			}
-			if _, err := moveRows(ctx, tx, src.ID, dst.ID, uids); err != nil {
+			if _, err := moveRows(ctx, tx, ch, id, src.ID, dst.ID, uids); err != nil {
 				return err
 			}
 			ch.add(id, Change{Kind: Expunged, Folder: Inbox, UIDs: uids})
@@ -342,6 +346,7 @@ func (s *Store) RenameFolder(ctx context.Context, id, from, to string) error {
 			if err := tx.folders.Patch(ctx, f.ID, ablage.Row{"name": nn}); err != nil {
 				return err
 			}
+			ch.changedFolders(id, f.ID)
 		}
 		ch.add(id, Change{Kind: FoldersChanged, Folder: from})
 		return nil
@@ -375,6 +380,7 @@ func (s *Store) DeleteFolder(ctx context.Context, id, name string) error {
 		if err := tx.folders.Delete(ctx, f.ID); err != nil {
 			return err
 		}
+		ch.goneFolderRow(id, f.ID)
 		ch.add(id, Change{Kind: FoldersChanged, Folder: name})
 		return nil
 	})

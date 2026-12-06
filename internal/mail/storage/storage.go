@@ -200,7 +200,11 @@ func (s *Store) write(ctx context.Context, fn func(tx *repos, ch *changes) error
 func (s *Store) writeLocked(ctx context.Context, fn func(tx *repos, ch *changes) error) error {
 	var ch changes
 	err := s.ws.Tx(ctx, func(tx ablage.Store) error {
-		return fn(s.w.with(tx), &ch)
+		r := s.w.with(tx)
+		if err := fn(r, &ch); err != nil {
+			return err
+		}
+		return s.applyStamps(ctx, r, &ch)
 	})
 	if err != nil {
 		// fn failed, or the commit did: either way nothing was written.

@@ -1,6 +1,7 @@
 # Subsystems
 
 * [Mail service and groupware](mail-service.md) - OwnMail's own mail server for receiving, sending, filtering and sharing mail plus calendars, contacts, scheduling and MCP per mailbox, configured by the control plane over the admin socket.
+* [JMAP](jmap.md) - internal/mail/jmap serves JMAP (core, mail, submission, vacation response, push over EventSource) on the mail service's storage, with change counters in mail.db so changes from every protocol are seen; the basis of the webmail.
 * [Control plane](control-plane.md) - internal/control: the desired state, operations and permission checks, the push and the sync loop, events, the mail host's certificate and the DNS records to enter.
 * [Store on ablage](store-ablage.md) - internal/store keeps ownmail.db as typed ablage repositories with string ids, no joins and Go-side validation; mail tables keep the column names of an earlier version.
 * [Administration for AI programs and access tokens](admin-mcp.md) - internal/mcp serves the administration's MCP endpoint at /api/mcp; admins' access tokens (oma_…) authenticate it and the administration API, and programs connected with OAuth authenticate /api/mcp, acting as their admin, read-only or read and change.

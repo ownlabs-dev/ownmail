@@ -30,10 +30,12 @@ const (
 type Draft struct {
 	// From is the sender address; "" means the mailbox's own address when
 	// the caller may send as it, else the caller's own.
-	From    string
-	To      []string
-	Cc      []string
-	Bcc     []string
+	From string
+	To   []string
+	Cc   []string
+	Bcc  []string
+	// ReplyTo are the addresses replies should go to (none: the sender).
+	ReplyTo []string
 	Subject string
 	Text    string
 	// HTML is an optional HTML version of Text.
@@ -49,6 +51,13 @@ type Draft struct {
 // header (a draft).
 func Build(d Draft, from string, now time.Time, hostname string, maxRecipients int) ([]byte, error) {
 	return build(d, composed{from: from, keepBcc: true}, now, hostname, maxRecipients)
+}
+
+// Compose builds a message like Send does: from (a checked address),
+// sender (the Sender header when sending on behalf, else ""), the
+// attachments; keepBcc keeps the Bcc header (a draft).
+func Compose(d Draft, from, sender string, atts []OutAttachment, keepBcc bool, now time.Time, hostname string, maxRecipients int) ([]byte, error) {
+	return build(d, composed{from: from, sender: sender, keepBcc: keepBcc, attachments: atts}, now, hostname, maxRecipients)
 }
 
 // OutAttachment is a file attached to a message being sent.
@@ -103,6 +112,13 @@ func build(d Draft, o composed, now time.Time, hostname string, maxRecipients in
 	}
 	if maxRecipients > 0 && n > maxRecipients {
 		return nil, invalid("at most %d recipients", maxRecipients)
+	}
+	if len(d.ReplyTo) > 0 {
+		l, err := parseList(d.ReplyTo, 10)
+		if err != nil {
+			return nil, err
+		}
+		h.SetAddressList("Reply-To", l)
 	}
 	subject := oneLine(d.Subject)
 	if len([]rune(subject)) > maxSubjectRunes {

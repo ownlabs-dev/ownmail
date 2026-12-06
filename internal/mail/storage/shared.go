@@ -105,9 +105,17 @@ func (s *Store) CopyAcross(ctx context.Context, srcID, from string, uids []uint3
 			}
 			c := messageRec{FolderID: dst.ID, StorageID: dstID, UID: next, File: name, Size: m.Size, InternalDate: sec(m.InternalDate)}
 			setFlags(&c, flags)
+			// The conversation is the destination's own.
+			h, err := withHeader(ctx, tx, dstID, readHeaderFile(s.messagePath(dstID, name)))
+			if err != nil {
+				return err
+			}
+			h.set(&c)
 			if err := tx.messages.Create(ctx, &c); err != nil {
 				return err
 			}
+			ch.newMsg(dstID, c.ID)
+			ch.changedFolders(dstID, dst.ID)
 			if seen {
 				if err := tx.sharedSeen.Create(ctx, &sharedSeenRec{MessageID: c.ID, Reader: opts.DstReader}); err != nil {
 					return err

@@ -4,7 +4,7 @@ title: Mail service and groupware
 description: OwnMail's own mail server for receiving, sending, filtering and sharing mail plus calendars, contacts, scheduling and MCP per mailbox, configured by the control plane over the admin socket.
 resource: https://github.com/ownlabs-dev/ownmail/tree/main/internal/mail
 tags: [mail, groupware, caldav, sieve, mcp, scheduling]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T09:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T12:00:00Z }
 sources:
   - id: config-api
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/config/api.go
@@ -85,6 +85,7 @@ the only way the control plane changes it.[^serve-go] [^commit-move]
 | Scheduling | iMIP to and from outside, internal invitations through durable jobs, scheduling inbox, free/busy within the organisation |
 | Rooms | mailbox kind `resource` with a booking policy |
 | AI programs | MCP per mailbox at `/mcp` with its own OAuth server |
+| JMAP | `/jmap/` and `/.well-known/jmap`, see [JMAP](/subsystems/jmap.md) |
 | Import/export | IMAP pull, mbox/eml/zip upload, zip export; bounded against hostile servers and files |
 
 [^docs-arch] [^docs-groupware]
@@ -124,10 +125,14 @@ the only way the control plane changes it.[^serve-go] [^commit-move]
   DKIM and DMARC pass on the signed field below, while mail programs show
   the top one. For the same reason the signer oversigns `From`,
   `Reply-To`, `Subject` and `Sender` (RFC 6376 8.15).[^smtpd-session] [^dkim-go]
+* Every write that changes messages or folders raises the mailbox's
+  change counter once and stamps the rows (`mailstate.go`); paths that
+  change mail record what they changed in `changes` (`changedMsgs`,
+  `newMsg`, `goneMsg`, …) so JMAP sees it. A new write path must do the
+  same (see [JMAP](/subsystems/jmap.md)).
 * Scheduling writes into other mailboxes only through jobs that re-check
   the organisation at run time.
 * `Mailbox.NoSignIn()` (shared mailboxes and resources), not `Shared()`, is
-  the question for sign-in, grants and per-reader read state.
   the question for sign-in, grants and per-reader read state.
 * Bounded shared tables must not fail closed for everyone because of
   entries that no longer matter: a full table of sign-in (IP, address)

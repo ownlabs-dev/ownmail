@@ -34,7 +34,13 @@ const (
 	// MaxMCPBodyBytes is the limit of /mcp alone (drafts and, later,
 	// attachments to send); Caddy has the same in its own route.
 	MaxMCPBodyBytes = 32 << 20
+	// MaxJMAPUploadBytes is the limit of JMAP uploads (attachments and
+	// messages to import); the JMAP handler applies the mail size limit.
+	MaxJMAPUploadBytes = 64 << 20
 )
+
+// JMAPPaths are served by Options.JMAP (patterns of http.ServeMux).
+var JMAPPaths = []string{"/jmap/", "/.well-known/jmap"}
 
 // MCPPath is where the mailbox's MCP endpoint is served.
 const MCPPath = "/mcp"
@@ -57,6 +63,8 @@ type Options struct {
 	MCP http.Handler
 	// OAuth serves OAuthPaths (package oauth). nil answers 404.
 	OAuth http.Handler
+	// JMAP serves JMAPPaths (package jmap). nil answers 404.
+	JMAP http.Handler
 }
 
 // NewServer returns the HTTP server for the web socket, with its time and
@@ -104,6 +112,11 @@ func Handler(o Options) http.Handler {
 			mux.Handle(p, o.OAuth)
 		}
 	}
+	if o.JMAP != nil {
+		for _, p := range JMAPPaths {
+			mux.Handle(p, o.JMAP)
+		}
+	}
 	mux.HandleFunc("/", notFound)
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -113,6 +126,8 @@ func Handler(o Options) http.Handler {
 		limit := int64(MaxBodyBytes)
 		if r.URL.Path == MCPPath {
 			limit = MaxMCPBodyBytes
+		} else if strings.HasPrefix(r.URL.Path, "/jmap/upload/") {
+			limit = MaxJMAPUploadBytes
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, limit)
 		if ip, ok := forwardedFor(r); ok {

@@ -62,6 +62,8 @@ type Options struct {
 	// OAuthHandler serves the authorization server of /mcp on the web
 	// socket (see web.Options.OAuth).
 	OAuthHandler http.Handler
+	// JMAPHandler serves JMAP (package jmap) on the web socket.
+	JMAPHandler http.Handler
 	// Listener addresses: SMTP (port 25), submission with STARTTLS (587),
 	// submission with TLS (465) and IMAPS (993). An empty address leaves
 	// that listener closed.
@@ -763,6 +765,9 @@ func (s *Server) Run(ctx context.Context) error {
 	quotas := time.NewTicker(quotaCheckEvery)
 	defer quotas.Stop()
 	s.checkQuotasSoon()
+	// Header fields of messages stored before they were kept, read in the
+	// background in small steps (storage.FillHeaders).
+	go s.fillHeaders(ctx)
 	for {
 		select {
 		case <-ctx.Done():
@@ -792,6 +797,9 @@ func (s *Server) Run(ctx context.Context) error {
 		case <-prune.C:
 			if err := s.store.PruneEvents(context.Background()); err != nil {
 				s.log.Error("mail: prune events", "err", err)
+			}
+			if err := s.store.PruneMailGone(context.Background()); err != nil {
+				s.log.Error("mail: prune deleted mail records", "err", err)
 			}
 			if err := s.limits.Prune(context.Background()); err != nil {
 				s.log.Error("mail: prune send log", "err", err)
@@ -899,3 +907,24 @@ func checkOutbound(ctx context.Context) config.OutboundCheck {
 }
 
 func trimDot(h string) string { return strings.TrimSuffix(h, ".") }
+
+// fillHeaders reads the header fields of messages stored before they were
+// kept, a few at a time so that other writes are not held up.
+func (s *Server) fillHeaders(ctx context.Context) {
+	for ctx.Err() == nil {
+		n, err := s.store.FillHeaders(ctx, 200)
+		if err != nil {
+			if ctx.Err() == nil {
+				s.log.Error("mail: read header fields of stored messages", "err", err)
+			}
+			return
+		}
+		if n == 0 {
+			return
+		}
+		select {
+		case <-ctx.Done():
+		case <-time.After(50 * time.Millisecond):
+		}
+	}
+}
