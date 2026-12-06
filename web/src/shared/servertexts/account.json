@@ -31,6 +31,8 @@
   "file_unreadable": "The file couldn't be read.",
   "hand_written_filters": "Your filters were written in a mail program. Saving here replaces them.",
   "invalid_code": "That code didn't work. Codes from the app change every 30 seconds and each one works once; backup codes work once too.",
+  "invitation_too_large": "This invitation is too large to show.",
+  "invitation_unreadable": "This invitation can't be read.",
   "language_unknown": "Choose English (en) or German (de).",
   "listed_twice": "{address} is listed twice.",
   "mailbox_full": "Your mailbox is full.",

@@ -215,6 +215,7 @@ func New(opts Options) *Handler {
 	mux.HandleFunc("GET /account/api/tasks", h.authed(h.tasks))
 	mux.HandleFunc("GET /account/api/calendar/busy", h.authed(h.calendarBusy))
 	mux.HandleFunc("GET /account/api/calendar/rooms", h.authed(h.calendarRooms))
+	mux.HandleFunc("POST /account/api/calendar/invitation", h.authed(h.calendarInvitation))
 	mux.HandleFunc("GET /account/api/contacts", h.authed(h.contacts))
 	mux.HandleFunc("PUT /account/api/contacts/{book}/{id}", h.authed(h.putContact))
 	mux.HandleFunc("DELETE /account/api/contacts/{book}/{id}", h.authed(h.deleteContact))

@@ -70,6 +70,16 @@ export function formatDayMonth(value: string | Date, options?: DateFormatOptions
   return format(value, { day: 'numeric', month: 'short' }, options)
 }
 
+/** The month's short name: "Dec", "Dez.". */
+export function formatShortMonth(value: string | Date, options?: DateFormatOptions): string {
+  return format(value, { month: 'short' }, options)
+}
+
+/** The day of the month: "2". */
+export function formatDayOfMonth(value: string | Date, options?: DateFormatOptions): string {
+  return format(value, { day: 'numeric' }, options)
+}
+
 /** The full date with the day's name: "Tuesday, December 2, 2028", "Dienstag, 2. Dezember 2028". */
 export function formatLongDate(value: string | Date, options?: DateFormatOptions): string {
   return format(value, { dateStyle: 'full' }, options)

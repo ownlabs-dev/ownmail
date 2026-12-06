@@ -848,6 +848,9 @@
   "4BG8lU": {
     "defaultMessage": "Der Dienst muss jede Nachricht automatisch mit seinen Ergebnissen beantworten. Leer lassen für den eingebauten."
   },
+  "4BTgf5": {
+    "defaultMessage": "Diese Nachricht kommt von {sender}, nicht von der Person, die den Termin organisiert."
+  },
   "4BU/eo": {
     "defaultMessage": "Newsletter"
   },
@@ -1771,6 +1774,9 @@
   "Apmv0Y": {
     "defaultMessage": "Jede Adresse auf {domain}, die kein eigenes Postfach und keine eigene Weiterleitung hat."
   },
+  "ApsSdT": {
+    "defaultMessage": "Abgesagt. Der Termin steht noch in deinem Kalender."
+  },
   "AsTYkt": {
     "defaultMessage": "Unter diesem Namen steht ein anderer Signaturschlüssel. Ersetze ihn bei deinem DNS-Anbieter durch den hier gezeigten Wert."
   },
@@ -2579,6 +2585,9 @@
   },
   "GLf85J": {
     "defaultMessage": "Eine Adresse pro Zeile, die, unter denen das Internet diesen Server erreicht. Hinter einem Router oder Proxy sind das nicht die Adressen, die der Server selbst sieht."
+  },
+  "GM/hd6": {
+    "defaultMessage": "Einladung"
   },
   "GNVhGQ": {
     "defaultMessage": "Keine Uhrzeit festgelegt"
@@ -3489,6 +3498,9 @@
   "Mpw09J": {
     "defaultMessage": "{host} läuft über den Proxy von Cloudflare, der nur Webseiten durchlässt, keine Mails. Stell seine A- und AAAA-Einträge bei Cloudflare auf „DNS only“ (graue Wolke)."
   },
+  "Mq0kVP": {
+    "defaultMessage": "Diese Einladung ist zu groß, um sie anzuzeigen."
+  },
   "Ms3Gcc": {
     "defaultMessage": "Es wird geschaut, was die Datei enthält. Noch wird nichts kopiert."
   },
@@ -3804,6 +3816,9 @@
   },
   "PCaoj8": {
     "defaultMessage": "Der Name darf höchstens {max} Zeichen haben, ohne Zeilenumbrüche und ohne < > oder \"."
+  },
+  "PIQpog": {
+    "defaultMessage": "Aus dem Kalender entfernen"
   },
   "PL84OH": {
     "defaultMessage": "Mailinglisten, automatische Nachrichten und Spam bekommen nie eine Antwort."
@@ -4451,6 +4466,9 @@
   "Tlp+C8": {
     "defaultMessage": "Hol die Mails dieses Postfachs aus einer Sicherung zurück, in einen neuen Ordner."
   },
+  "TlqzT7": {
+    "defaultMessage": "Im Kalender zeigen"
+  },
   "Tmj5ME": {
     "defaultMessage": "{domain} wartet auf ihre Mail-Einträge."
   },
@@ -4953,6 +4971,9 @@
   "XUtoNx": {
     "defaultMessage": "Es gibt noch keine Sicherung mit Mails von {address}."
   },
+  "XVTlbO": {
+    "defaultMessage": "Eine Antwort auf deine Einladung. Sie ist schon in deinem Kalender eingetragen."
+  },
   "XWYPXx": {
     "defaultMessage": "Bis sie ausgeschaltet wird"
   },
@@ -5082,6 +5103,9 @@
   },
   "YNHFkE": {
     "defaultMessage": "Der Name des Mailservers zeigt auf {addresses}. Trag die öffentlichen Adressen des Servers in den Einstellungen ein, um zu prüfen, dass das stimmt."
+  },
+  "YNn3UO": {
+    "defaultMessage": "In deinem Kalender."
   },
   "YQEP5H": {
     "defaultMessage": "Für {target} wurde ein App-Passwort angelegt"
@@ -5993,6 +6017,9 @@
     "defaultMessage": "wartet auf ihre Mail-Einträge",
     "description": "A domain, after its name"
   },
+  "fH3n0F": {
+    "defaultMessage": "Der Termin wurde geändert."
+  },
   "fI0gZi": {
     "defaultMessage": "Google: Exportiere deine Mails mit Google Takeout und wähle das .zip-Format."
   },
@@ -6218,6 +6245,9 @@
   },
   "glMu/t": {
     "defaultMessage": "Nur wer den ganzen Server verwaltet, kann Domains hinzufügen."
+  },
+  "glg2mO": {
+    "defaultMessage": "Aus deinem Kalender entfernt."
   },
   "gn+xCc": {
     "defaultMessage": "An diesem Ort gibt es keine Sicherungen. Prüfe den Ordner (oder den Bucket und den Ordner darin)."
@@ -6876,6 +6906,9 @@
   "l5Y9w1": {
     "defaultMessage": "Dort braucht vielleicht etwas einen Blick."
   },
+  "l7h3jW": {
+    "defaultMessage": "Organisiert von {who}"
+  },
   "l8K50W": {
     "defaultMessage": "(mit Anhängen)"
   },
@@ -7007,6 +7040,9 @@
   },
   "ltDk7/": {
     "defaultMessage": "Die Datei ist zu groß."
+  },
+  "lvAGIK": {
+    "defaultMessage": "Abgesagt."
   },
   "m0Wr9/": {
     "defaultMessage": "den Servernamen",
@@ -7391,6 +7427,9 @@
   },
   "oo4z3h": {
     "defaultMessage": "Die öffentlichen Adressen des Servers sind nicht festgelegt, daher lässt sich nicht sagen, was hier einzutragen ist. Trag sie in den Einstellungen ein."
+  },
+  "op6XsK": {
+    "defaultMessage": "In den Kalender eintragen"
   },
   "opLVe9": {
     "defaultMessage": "Auch Personen außerhalb der Organisation, zum Beispiel Kunden."
@@ -7810,6 +7849,9 @@
   "rXSmBR": {
     "defaultMessage": "Ein App-Passwort von {target} wurde gelöscht"
   },
+  "rYmwVY": {
+    "defaultMessage": "In deinem Kalender steht eine neuere Fassung dieses Termins."
+  },
   "rZ8MgF": {
     "defaultMessage": "Kontakt bearbeiten"
   },
@@ -8039,6 +8081,9 @@
   },
   "t/sl7U": {
     "defaultMessage": "Tage im Voraus"
+  },
+  "t0gGPN": {
+    "defaultMessage": "In deinen Kalender eingetragen."
   },
   "t1/LPQ": {
     "defaultMessage": "Das Programm ist nicht verbunden."
@@ -8754,6 +8799,9 @@
   "y7Wc7o": {
     "defaultMessage": "Um E-Mail für {domain} mit allen Postfächern und gespeicherten Mails zu löschen, gib den Domainnamen genau noch einmal ein."
   },
+  "y8WB3z": {
+    "defaultMessage": "Diese Einladung lässt sich nicht lesen."
+  },
   "y9RWqI": {
     "defaultMessage": "Was"
   },
@@ -8813,6 +8861,9 @@
   },
   "yU067q": {
     "defaultMessage": "Die Filter der Person wurden in einem Mailprogramm geschrieben. Speichern ersetzt sie hier; du wirst vorher gefragt."
+  },
+  "yUkael": {
+    "defaultMessage": "In deinem Kalender. Deine Antwort: {answer}"
   },
   "yVmFvA": {
     "defaultMessage": "Beispiel GmbH"
