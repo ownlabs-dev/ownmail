@@ -52,7 +52,8 @@ See [Backups keep the earlier format unchanged](/decisions/backup-format-kept.md
 `mail.db` via `VACUUM INTO`, `config.json`, `messages/<storage id>/`,
 `dav/<storage id>/`, `queue/`, an empty `restored`; without `tmp`,
 `trash`, `imports` (upload spools of imports under way, which belong to
-single mailboxes) and journals) and `tls`. The command line honours the
+single mailboxes), the search index `search.db` (derived, rebuilt after a
+restore) and journals) and `tls`. The command line honours the
 mailboxes left out in `ownmail.db` like the scheduler. A target chooses `server` (always), `mail` and
 `certificates`.[^parts-go] [^issue-9]
 

@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-06
+* **Update**: full-text search on the server (#38) — an SQLite FTS5 index in `<data>/mail/search.db` (derived, outside ablage, left out of backups, rebuilt when missing, broken or after a restore), indexed in the background and used by IMAP `SEARCH TEXT`/`BODY`, JMAP and the MCP search; HTML-to-text moved to `msgtext` — [Mail service](/subsystems/mail-service.md), [JMAP](/subsystems/jmap.md), [Backups](/subsystems/backups.md).
 * **Creation**: Exchange ActiveSync is currently not planned (#34) — the specifications are not covered by Microsoft's Open Specifications Promise, the patents are licensed in a programme of Microsoft's own, and the risk would sit with whoever runs OwnMail; what was not checked and what would change this — [No Exchange ActiveSync for now](/decisions/no-activesync.md).
 
 ## 2026-12-05

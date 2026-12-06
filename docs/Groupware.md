@@ -704,10 +704,11 @@ password or an app password, with the same limits as IMAP.
   `*/queryChanges` always starts over, and so does a program whose
   `maxChanges` is smaller than one single change (moving many messages
   at once counts as one).
-- **Searching** in bodies (`text`, `body`, `hasAttachment`) reads the
-  messages, at most 512 MB or 20 seconds per query; beyond that the query
-  is refused and asks to narrow it down by mailbox or date. Sender,
-  subject, dates, sizes and keywords need no reading.
+- **Searching** for text (`text`, `body`) uses the server's search index
+  (see [Searching](#searching)). Messages not in it yet, and
+  `hasAttachment`, are read: at most 512 MB or 20 seconds per query;
+  beyond that the query is refused and asks to narrow it down by mailbox
+  or date. Sender, subject, dates, sizes and keywords need no reading.
 - **Downloads** are always attachments with a sandboxing Content Security
   Policy, so mail never runs as a page of the server. Uploads wait an hour
   for use (at most 100 or 200 MB per mailbox).
@@ -715,6 +716,31 @@ password or an app password, with the same limits as IMAP.
   `closeafter=state` the next one) and lasts at most 30 minutes.
 - **Not offered:** calendars and contacts over JMAP (they stay CalDAV and
   CardDAV for now), WebSocket push, delayed sending, Sieve over JMAP.
+
+## Searching
+
+The mail service keeps a search index of every mailbox
+(`<data>/mail/search.db`, SQLite FTS5, `internal/mail/storage/fulltext.go`).
+IMAP `SEARCH TEXT` and `BODY`, JMAP's `text` and `body` and the text search
+of the MCP endpoint use it, so searching a large mailbox does not read
+every message.
+
+- **What is in it:** subject, sender and recipients (names and addresses),
+  the names of attachments, and the text of the message (plain text, and
+  HTML as text, at most 1 MB per message). The content of attachments and
+  other header fields are not; `TEXT` in IMAP still finds those in
+  messages not indexed yet.
+- **How it finds:** whole words and beginnings of words, without case and
+  without accents: "rep" finds "report", "munchen" finds "München", but
+  "port" does not find "report". Every word searched for must be in the
+  message.
+- **Up to date:** new mail is indexed in the background within seconds;
+  until then, and for mail stored before the index existed, the message
+  itself is read as before. Deleted mail leaves the index within an hour.
+- **Derived data:** the index holds nothing that is not in the messages.
+  It is left out of backups and made again after a restore, when it is
+  missing, or when it cannot be opened: stop OwnMail and delete
+  `search.db` to have it rebuilt.
 
 ## Webmail, web calendar and contacts
 

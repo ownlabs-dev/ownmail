@@ -171,7 +171,14 @@ func (c *Client) Search(ctx context.Context, q Query) (Page, error) {
 	}
 	since, before := day(q.Since), day(q.Before)
 	pattern := strings.ToLower(q.Text)
-	needBody := pattern != "" || q.HasAttachment
+	// The full-text index answers for the messages it has seen (words and
+	// beginnings of words); others are read.
+	var index *storage.TextMatch
+	if pattern != "" {
+		if index, err = c.b.Store().SearchText(ctx, t.sid(), q.Text, storage.TextAll); err != nil {
+			return Page{}, err
+		}
+	}
 	page := Page{Messages: []Summary{}}
 	var last *entry // the last message looked at
 	for i := range all {
@@ -199,11 +206,18 @@ func (c *Client) Search(ctx context.Context, q Query) (Page, error) {
 			(q.Unread && m.HasFlag(storage.FlagSeen)) || (q.Flagged && !m.HasFlag(storage.FlagFlagged)) {
 			continue
 		}
+		mpattern := pattern
+		if ok, known := index.Has(m); known {
+			if !ok {
+				continue
+			}
+			mpattern = ""
+		}
 		read := int64(summaryBytes)
-		if needBody {
+		if mpattern != "" || q.HasAttachment {
 			read = maxScanBytes
 		}
-		p, n, err := c.read(m, read, parseOptions{textLimit: snippetBytes, pattern: pattern})
+		p, n, err := c.read(m, read, parseOptions{textLimit: snippetBytes, pattern: mpattern})
 		b.bytes -= n
 		if err == ErrNotFound {
 			continue // expunged meanwhile
@@ -216,7 +230,7 @@ func (c *Client) Search(ctx context.Context, q Query) (Page, error) {
 		if q.From != "" && !msgtext.MatchHeaderFields(p.header.FieldsByKey("From"), q.From) ||
 			q.To != "" && !msgtext.MatchHeaderFields(p.header.FieldsByKey("To"), q.To) && !msgtext.MatchHeaderFields(p.header.FieldsByKey("Cc"), q.To) ||
 			q.Subject != "" && !msgtext.MatchHeaderFields(p.header.FieldsByKey("Subject"), q.Subject) ||
-			pattern != "" && !p.matched {
+			mpattern != "" && !p.matched {
 			continue
 		}
 		s := summaryOf(ID{Mailbox: t.box.Address, Folder: e.folder.Name, UIDValidity: e.folder.UIDValidity, UID: m.UID}, m, p)

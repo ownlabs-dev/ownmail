@@ -130,6 +130,8 @@ type Message struct {
 	rowID  string
 	column []string
 	seen   bool
+	// createdSeq is the row's created_seq (fulltext.go).
+	createdSeq int64
 }
 
 // HasFlag tells whether the message has flag f (canonical spelling).
@@ -200,7 +202,7 @@ func loadMessages(ctx context.Context, tx *repos, id, reader string, recs []mess
 	out := make([]Message, len(recs))
 	for i, r := range recs {
 		m := Message{UID: uint32(r.UID), Size: r.Size, InternalDate: local(r.InternalDate),
-			storageID: id, file: r.File, rowID: r.ID, column: flagsOf(r), seen: seen[r.ID]}
+			storageID: id, file: r.File, rowID: r.ID, column: flagsOf(r), seen: seen[r.ID], createdSeq: r.CreatedSeq}
 		m.Flags = m.column
 		if reader != "" {
 			m.Flags = withSeen(m.column, m.seen)

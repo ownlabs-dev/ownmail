@@ -150,7 +150,10 @@ and ask what changed (JMAP), every mailbox has a change counter: each
 write that changes its messages or folders raises it once and stamps the
 rows it changed, deleted ones are remembered for 60 days (`mail_gone`),
 and messages keep a few header fields and the id of their conversation
-(filled in at start for messages stored before). Data of a mailbox missing from the
+(filled in at start for messages stored before). Next to it, `search.db`
+is the full-text index of the messages (SQLite FTS5), kept up to date in
+the background, left out of backups and rebuilt whenever it is missing
+(see [Groupware.md](Groupware.md#searching)). Data of a mailbox missing from the
 configuration is kept and reported, never deleted by a configuration load.
 
 **Block state** lives in the mail service (`mail.db`), not in the pushed

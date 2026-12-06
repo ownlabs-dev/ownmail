@@ -1169,6 +1169,12 @@ or with more than 500 parts is delivered whole, but mail programs see
 everything below that as one attachment, and searching on the server does
 not look into it.
 
+Searching on the server (in mail programs over IMAP, over JMAP and from AI
+programs) uses a search index: it finds whole words and beginnings of
+words, without case and accents, in the subject, the sender and
+recipients, attachment names and the text. New mail is in it within
+seconds. Details: [Groupware.md](Groupware.md#searching).
+
 ### Nearly full mailboxes
 
 When a mailbox with a storage limit uses 90 % of it, OwnMail puts one

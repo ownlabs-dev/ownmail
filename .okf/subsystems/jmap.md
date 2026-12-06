@@ -68,9 +68,9 @@ mailbox.
 # Limits worth knowing
 
 Requests 10 MB, 32 calls, 500 objects per get/set; uploads up to the mail
-size limit (at most 50 MB), an hour, 100 or 200 MB per mailbox; body
-search reads at most 512 MB or 20 s per query (a full-text index is
-#38); EventSource connections last 30 minutes, 8 per mailbox. Downloads
+size limit (at most 50 MB), an hour, 100 or 200 MB per mailbox; text
+search uses the full-text index (`search.db`, #38) and reads only
+messages not indexed yet, at most 512 MB or 20 s per query; EventSource connections last 30 minutes, 8 per mailbox. Downloads
 are always `attachment` with `Content-Security-Policy: sandbox`, because
 the webmail will run on the same origin.[^docs-groupware]
 
