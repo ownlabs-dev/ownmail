@@ -762,7 +762,19 @@ plain text; messages are built by the server (`Email/set`), sent through
 `EmailSubmission/set` and moved to Sent. New mail shows through the
 EventSource.
 
-Calendar (#31) and contacts (#32) in the browser are not built yet.
+**Contacts** (#32) are at `/contacts` (`web/src/account/contacts/`), on
+the account API: `GET /account/api/contacts` lists the address books the
+mailbox reaches (its own, `own-<name>`, and those shared with it,
+`shared-<share id>`, writable for `read-write` shares) with their
+contacts as fields; `PUT /account/api/contacts/<book>/<name>` (`new` for a
+new one, `If-Match` with the ETag) and `DELETE` change them
+(`internal/mail/account/contacts.go`). Changes rewrite only the fields
+the page shows (FN, N, ORG, TITLE, NOTE, BDAY, EMAIL, TEL, ADR) and keep
+every other line of the card; new cards are vCard 3.0. The organisation's
+people come from `/account/api/collections/people` and are suggested as
+recipients in the webmail together with the contacts.
+
+Calendar (#31) in the browser is not built yet.
 
 ## Libraries
 

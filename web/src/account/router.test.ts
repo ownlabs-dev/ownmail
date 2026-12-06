@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { composeHref, mailHref, parseAccountRoute, ruleHref } from './router.ts'
+import { composeHref, contactsHref, mailHref, parseAccountRoute, ruleHref } from './router.ts'
 
 describe('the addresses of the mailbox area', () => {
   it('opens the account page for its own address, its groups and anything unknown', () => {
@@ -35,10 +35,21 @@ describe('mail routes', () => {
     expect(parseAccountRoute('/mail', '')).toEqual({ view: 'mail', account: undefined, mailbox: undefined, email: undefined, search: '' })
     expect(parseAccountRoute('/mail/acc/fbox/eone', '?q=hello')).toEqual({ view: 'mail', account: 'acc', mailbox: 'fbox', email: 'eone', search: 'hello' })
     expect(parseAccountRoute('/mail/compose', '?account=acc&reply=e1&all=1')).toEqual({
-      view: 'compose', account: 'acc', mailbox: undefined, reply: 'e1', all: true, forward: undefined, draft: undefined,
+      view: 'compose', account: 'acc', mailbox: undefined, reply: 'e1', all: true, forward: undefined, draft: undefined, to: undefined,
     })
     expect(parseAccountRoute('/mail/%E0%A4%A', '').view).toBe('mail')
     expect(mailHref('acc', 'fbox', undefined, ' hi ')).toBe('/mail/acc/fbox?q=hi')
     expect(composeHref('acc', { forward: 'e1' })).toBe('/mail/compose?account=acc&forward=e1')
+  })
+})
+
+describe('contact routes', () => {
+  it('reads the places of the contacts', () => {
+    expect(parseAccountRoute('/contacts', '?q=ann')).toEqual({ view: 'contacts', book: undefined, contact: undefined, edit: false, search: 'ann' })
+    expect(parseAccountRoute('/contacts/own-contacts/a.vcf', '')).toMatchObject({ book: 'own-contacts', contact: 'a.vcf', edit: false })
+    expect(parseAccountRoute('/contacts/own-contacts/a.vcf/edit', '')).toMatchObject({ contact: 'a.vcf', edit: true })
+    expect(parseAccountRoute('/contacts/own-contacts/new', '')).toMatchObject({ contact: 'new', edit: true })
+    expect(contactsHref('own-contacts', 'a.vcf', true)).toBe('/contacts/own-contacts/a.vcf/edit')
+    expect(contactsHref('own-contacts', 'new', true)).toBe('/contacts/own-contacts/new')
   })
 })

@@ -667,6 +667,20 @@ internet only load after **Show pictures**, so senders can't tell when a
 message is read. Messages are written as plain text. Read-only access to a
 shared mailbox allows marking messages read for oneself, nothing else.
 
+### Contacts in the browser
+
+**Contacts** at the top of the mailbox page (`/contacts`) lists the
+contacts of one's own address books, of those shared with one and the
+people of one's organisation, with a search. A contact shows its addresses,
+numbers, postal addresses, birthday and note; its e-mail addresses start a
+new message. **New contact** adds one; a contact of an own address book (or
+one shared for changing) can be edited and deleted. **More** adds contacts
+from a file (`.vcf`, as other programs export them) or downloads all of
+them. The contacts are the same ones phones and contacts programs see: a
+change in the browser keeps what the page doesn't show (photos, own
+fields), and a contact changed elsewhere meanwhile isn't overwritten.
+While writing a message, the contacts are suggested as recipients.
+
 ### Calendars and contacts
 
 Every mailbox has calendars and address books on the server that sync to

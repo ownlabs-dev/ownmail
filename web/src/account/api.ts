@@ -100,11 +100,11 @@ export function onSessionEnded(handler: (() => void) | null) {
   sessionEnded = handler
 }
 
-type Options = { method?: string; body?: unknown; quiet401?: boolean }
+type Options = { method?: string; body?: unknown; quiet401?: boolean; headers?: Record<string, string> }
 
 export async function request<T>(path: string, options: Options = {}): Promise<T> {
   const method = options.method ?? 'GET'
-  const headers: Record<string, string> = {}
+  const headers: Record<string, string> = { ...(options.headers ?? {}) }
   if (method !== 'GET') headers['X-Ownmail-Request'] = '1'
   let body: string | undefined
   if (options.body !== undefined) {
