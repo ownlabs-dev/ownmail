@@ -84,6 +84,11 @@ type Store struct {
 	// traffic holds the traffic counts not written yet (traffic.go).
 	traffic trafficCounts
 
+	// text is the full-text index (fulltext.go); textWake is signalled
+	// after a write that stored new messages.
+	text     *textIndex
+	textWake chan struct{}
+
 	watchMu  sync.Mutex
 	watchers map[string]map[int]func(Change)
 	watchSeq int
@@ -131,7 +136,7 @@ func Open(dir string, opts Options) (*Store, error) {
 	}
 	// One writer connection: writes never wait on each other inside SQLite.
 	wdb.SetMaxOpenConns(1)
-	s := &Store{dir: dir, wdb: wdb, opts: opts, watchers: map[string]map[int]func(Change){}}
+	s := &Store{dir: dir, wdb: wdb, opts: opts, watchers: map[string]map[int]func(Change){}, textWake: make(chan struct{}, 1)}
 	fail := func(err error) (*Store, error) {
 		s.Close()
 		return nil, err
@@ -161,6 +166,9 @@ func Open(dir string, opts Options) (*Store, error) {
 		return fail(err)
 	}
 	s.rdb.SetMaxOpenConns(8)
+	if s.text, err = openTextIndex(dir); err != nil {
+		return fail(fmt.Errorf("search index: %w", err))
+	}
 	if s.rs, err = sqlstore.New(s.rdb, sqlstore.SQLite); err != nil {
 		return fail(err)
 	}
@@ -173,6 +181,9 @@ func Open(dir string, opts Options) (*Store, error) {
 // Close closes the database.
 func (s *Store) Close() error {
 	var err error
+	if s.text != nil {
+		s.text.close()
+	}
 	if s.rdb != nil {
 		err = s.rdb.Close()
 	}
@@ -215,6 +226,12 @@ func (s *Store) writeLocked(ctx context.Context, fn func(tx *repos, ch *changes)
 	if ch.jobs {
 		if fn := s.jobHook.Load(); fn != nil {
 			(*fn)()
+		}
+	}
+	if ch.indexText() {
+		select {
+		case s.textWake <- struct{}{}:
+		default:
 		}
 	}
 	origin := ctx.Value(originKey{})

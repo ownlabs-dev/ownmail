@@ -641,7 +641,7 @@ func TestSearch(t *testing.T) {
 	if _, err := c.Select("INBOX", nil).Wait(); err != nil {
 		t.Fatal(err)
 	}
-	for _, tc := range []struct {
+	cases := []struct {
 		name string
 		crit imap.SearchCriteria
 		want []uint32
@@ -662,17 +662,33 @@ func TestSearch(t *testing.T) {
 		{"uid", imap.SearchCriteria{UID: []imap.UIDSet{imap.UIDSetNum(1)}}, []uint32{1}},
 		{"not", imap.SearchCriteria{Not: []imap.SearchCriteria{{Flag: []imap.Flag{imap.FlagSeen}}}}, []uint32{1, 3}},
 		{"or", imap.SearchCriteria{Or: [][2]imap.SearchCriteria{{{Flag: []imap.Flag{imap.FlagSeen}}, {Flag: []imap.Flag{imap.FlagFlagged}}}}}, []uint32{2, 3}},
-	} {
-		sd, err := c.UIDSearch(&tc.crit, nil).Wait()
-		if err != nil {
-			t.Fatalf("%s: %v", tc.name, err)
+	}
+	// Once without the full-text index (the messages are read), once with
+	// it.
+	for _, indexed := range []bool{false, true} {
+		if indexed {
+			for {
+				n, err := e.store.IndexText(context.Background(), 100)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if n == 0 {
+					break
+				}
+			}
 		}
-		var got []uint32
-		for _, u := range sd.AllUIDs() {
-			got = append(got, uint32(u))
-		}
-		if !slices.Equal(got, tc.want) {
-			t.Errorf("%s: got %v, want %v", tc.name, got, tc.want)
+		for _, tc := range cases {
+			sd, err := c.UIDSearch(&tc.crit, nil).Wait()
+			if err != nil {
+				t.Fatalf("%s: %v", tc.name, err)
+			}
+			var got []uint32
+			for _, u := range sd.AllUIDs() {
+				got = append(got, uint32(u))
+			}
+			if !slices.Equal(got, tc.want) {
+				t.Errorf("%s (indexed %v): got %v, want %v", tc.name, indexed, got, tc.want)
+			}
 		}
 	}
 	sd, err := c.Search(&imap.SearchCriteria{Flag: []imap.Flag{imap.FlagFlagged}}, nil).Wait()

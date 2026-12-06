@@ -13,7 +13,7 @@ backups of another server that uses the same format (see
 |---|---|---|
 | `ownmail.db` | the database: admins, domains, mailboxes with their password hashes, aliases, DKIM keys (sealed), settings, activity | **server settings and accounts**, always |
 | `secret.key` | the key that opens the sealed values in the database (DKIM keys, the app password key, backup credentials) | always, with the database |
-| `mail/` | the mail service's data: every message, calendar entry and contact, its index (`mail.db`), its last configuration, its own key for two-factor sign-in to mailboxes (`secret.key`) and the outgoing mail still waiting to be sent (`queue/`) | **mail** |
+| `mail/` | the mail service's data: every message, calendar entry and contact, its index (`mail.db`; the search index `search.db` is left out and made again after a restore), its last configuration, its own key for two-factor sign-in to mailboxes (`secret.key`) and the outgoing mail still waiting to be sent (`queue/`) | **mail** |
 | `tls/` | the mail host's certificates and its account at the certificate authority | **certificates** |
 
 The databases are copied with SQLite's `VACUUM INTO`, so a backup is

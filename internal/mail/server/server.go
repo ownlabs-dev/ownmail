@@ -768,6 +768,8 @@ func (s *Server) Run(ctx context.Context) error {
 	// Header fields of messages stored before they were kept, read in the
 	// background in small steps (storage.FillHeaders).
 	go s.fillHeaders(ctx)
+	// The full-text index follows new mail in the background.
+	go s.indexText(ctx)
 	for {
 		select {
 		case <-ctx.Done():
@@ -800,6 +802,9 @@ func (s *Server) Run(ctx context.Context) error {
 			}
 			if err := s.store.PruneMailGone(context.Background()); err != nil {
 				s.log.Error("mail: prune deleted mail records", "err", err)
+			}
+			if err := s.store.SweepText(ctx); err != nil && ctx.Err() == nil {
+				s.log.Error("mail: remove deleted mail from the search index", "err", err)
 			}
 			if err := s.limits.Prune(context.Background()); err != nil {
 				s.log.Error("mail: prune send log", "err", err)
@@ -925,6 +930,33 @@ func (s *Server) fillHeaders(ctx context.Context) {
 		select {
 		case <-ctx.Done():
 		case <-time.After(50 * time.Millisecond):
+		}
+	}
+}
+
+// indexText keeps the full-text index up to date: a batch at a time, after
+// writes that stored new mail and once a minute.
+func (s *Server) indexText(ctx context.Context) {
+	tick := time.NewTicker(time.Minute)
+	defer tick.Stop()
+	for {
+		for ctx.Err() == nil {
+			n, err := s.store.IndexText(ctx, 100)
+			if err != nil {
+				if ctx.Err() == nil {
+					s.log.Error("mail: search index", "err", err)
+				}
+				break
+			}
+			if n == 0 {
+				break
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-s.store.TextWake():
+		case <-tick.C:
 		}
 	}
 }

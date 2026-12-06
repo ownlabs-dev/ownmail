@@ -55,6 +55,9 @@ const (
 // mailDB is the mail service's index inside its data directory.
 const mailDB = "mail.db"
 
+// searchDB is the mail service's full-text index, left out of backups.
+const searchDB = "search.db"
+
 // MailConfigFile is the mail service's last configuration inside its data
 // directory (and below MailDir in a snapshot): it names every mailbox's
 // storage id and address.

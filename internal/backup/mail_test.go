@@ -72,6 +72,9 @@ func TestCreateWithMail(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	if _, err := os.Stat(filepath.Join(mailDir, storage.TextFileName)); err != nil || searchDB != storage.TextFileName {
+		t.Fatalf("the mail service's search index is %s, left out as %s (%v)", storage.TextFileName, searchDB, err)
+	}
 	restore := t.TempDir()
 	names := unpack(t, out, restore)
 	for _, want := range []string{"mail/", "mail/mail.db", "mail/restored"} {
@@ -83,7 +86,8 @@ func TestCreateWithMail(t *testing.T) {
 		t.Error("a link in the mail data was copied")
 	}
 	for n := range names {
-		if strings.HasPrefix(n, "mail/tmp") || strings.HasPrefix(n, "mail/trash") || strings.HasPrefix(n, "mail/imports") || strings.HasPrefix(n, "mail/mail.db-") || strings.HasPrefix(n, "mail/mail.db.pre-ablage-") {
+		if strings.HasPrefix(n, "mail/tmp") || strings.HasPrefix(n, "mail/trash") || strings.HasPrefix(n, "mail/imports") || strings.HasPrefix(n, "mail/mail.db-") || strings.HasPrefix(n, "mail/mail.db.pre-ablage-") ||
+			strings.HasPrefix(n, "mail/"+storage.TextFileName) {
 			t.Errorf("archive should not contain %s", n)
 		}
 	}

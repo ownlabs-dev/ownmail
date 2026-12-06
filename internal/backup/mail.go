@@ -94,6 +94,9 @@ func WriteMailExcept(w io.Writer, dir string, except []string) error {
 		case strings.HasPrefix(n, mailDB+".pre-ablage-"):
 			// The copy the service kept of an index before its conversion
 			// (internal/mail/storage): the archive has the index itself.
+		case n == searchDB || strings.HasPrefix(n, searchDB+"-"):
+			// The full-text index: made again from the messages after a
+			// restore (internal/mail/storage, fulltext.go).
 		case n == "tmp" || n == "trash" || n == importsDir:
 			// Scratch space, and the uploaded files of imports under way:
 			// those belong to single mailboxes (also ones left out of

@@ -4,7 +4,7 @@ title: Mail service and groupware
 description: OwnMail's own mail server for receiving, sending, filtering and sharing mail plus calendars, contacts, scheduling and MCP per mailbox, configured by the control plane over the admin socket.
 resource: https://github.com/ownlabs-dev/ownmail/tree/main/internal/mail
 tags: [mail, groupware, caldav, sieve, mcp, scheduling]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T12:00:00Z }
 sources:
   - id: config-api
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/config/api.go
@@ -130,6 +130,16 @@ the only way the control plane changes it.[^serve-go] [^commit-move]
   change mail record what they changed in `changes` (`changedMsgs`,
   `newMsg`, `goneMsg`, …) so JMAP sees it. A new write path must do the
   same (see [JMAP](/subsystems/jmap.md)).
+* The full-text index (`storage/fulltext.go`, #38) is SQLite FTS5 in
+  `<data>/mail/search.db`, deliberately outside ablage: it is derived data,
+  left out of backups and made again when missing, broken, of another
+  version or after a restore. One document per message file of a mailbox
+  (`box`, `head`, `body`); `IndexText` follows each mailbox's rows by
+  (`created_seq`, id) and remembers how far it got; `SweepText` drops
+  files that are gone. Searches (IMAP `TEXT`/`BODY`, JMAP, the MCP
+  search) ask it and read only the messages it has not seen
+  (`TextMatch.Has`). It finds words and word beginnings, not any part of
+  a word.
 * Scheduling writes into other mailboxes only through jobs that re-check
   the organisation at run time.
 * `Mailbox.NoSignIn()` (shared mailboxes and resources), not `Shared()`, is

@@ -580,6 +580,8 @@ type matcher struct {
 	until   time.Time
 	over    bool
 	cache   map[string]*parsedMsg
+	// index holds the full-text index's answer per searched text.
+	index map[[2]string]*storage.TextMatch
 }
 
 func (m *matcher) parse(it storage.MailItem, body bool) *parsedMsg {
@@ -607,6 +609,24 @@ func (m *matcher) parse(it storage.MailItem, body bool) *parsedMsg {
 
 // bodyMatch looks for text in the message's text parts and header.
 func (m *matcher) bodyMatch(it storage.MailItem, text string, withHeader bool) bool {
+	// The full-text index answers for the messages it has seen (words and
+	// beginnings of words); others are read within the budget.
+	field, fname := storage.TextBody, "body"
+	if withHeader {
+		field, fname = storage.TextAll, "all"
+	}
+	k := [2]string{fname, text}
+	tm, asked := m.index[k]
+	if !asked {
+		tm, _ = m.c.h.o.Backend.Store().SearchText(m.c.ctx, m.a.sid(), text, field)
+		if m.index == nil {
+			m.index = map[[2]string]*storage.TextMatch{}
+		}
+		m.index[k] = tm
+	}
+	if ok, known := tm.Has(it.Message); known {
+		return ok
+	}
 	if m.bytes <= 0 || time.Now().After(m.until) {
 		m.over = true
 		return false

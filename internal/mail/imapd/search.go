@@ -88,6 +88,13 @@ type evaluator struct {
 	sel     *selected
 	max     uint32
 	lastUID uint32
+	// index holds the full-text index's answer per searched text.
+	index map[indexKey]*storage.TextMatch
+}
+
+type indexKey struct {
+	text string
+	body bool
 }
 
 // candidate is one message being matched; its header is read at most
@@ -199,6 +206,24 @@ func (ev *evaluator) match(c *candidate, cr *imap.SearchCriteria) bool {
 func (ev *evaluator) scan(c *candidate, pattern string, includeHeader bool) bool {
 	if pattern == "" {
 		return true
+	}
+	// The full-text index answers for the messages it has seen (words and
+	// beginnings of words); others are read.
+	k := indexKey{pattern, !includeHeader}
+	m, asked := ev.index[k]
+	if !asked {
+		field := storage.TextAll
+		if k.body {
+			field = storage.TextBody
+		}
+		m, _ = ev.s.srv.opts.Store.SearchText(ev.s.ctx, ev.sel.t.sid, pattern, field)
+		if ev.index == nil {
+			ev.index = map[indexKey]*storage.TextMatch{}
+		}
+		ev.index[k] = m
+	}
+	if ok, known := m.Has(c.m); known {
+		return ok
 	}
 	f, err := ev.s.srv.opts.Store.Open(c.m)
 	if err != nil {
