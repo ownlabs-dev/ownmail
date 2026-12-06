@@ -22,7 +22,7 @@ Everything is reached under the mail server name, for example
 | Address | For whom |
 |---------|----------|
 | `https://mail.example.com/admin/` | administrators: domains, mailboxes, settings |
-| `https://mail.example.com/` | the people who use a mailbox: they sign in with their address and password and manage their own mailbox (later also a webmail program) |
+| `https://mail.example.com/` | the people who use a mailbox: they sign in with their address and password and manage their own mailbox; `/mail` is their mail in the browser |
 | `https://mail.example.com/api/` | the administration API (see [Administration API](#administration-api)) |
 | `https://mail.example.com/dav/`, `/mcp`, `/account/api/` | calendars and contacts, AI programs, a mailbox's own account |
 | `https://mail.example.com/jmap/`, `/.well-known/jmap` | mail programs that speak JMAP (see [Mail programs](#mail-programs)) |
@@ -644,6 +644,26 @@ recorded in the activity log (`mail.mailbox.may-use-ai`,
 `mail.domain.may-use-ai`). API: `PUT /api/mail/mailboxes/{id}/may-use-ai`
 and `PUT /api/mail/domains/{domain}/may-use-ai` with `{"allowed": true}`
 or `false`.
+
+### Mail in the browser
+
+After signing in at `https://mail.example.com/`, **Mail** at the top opens
+the mailbox in the browser (`/mail`): the folders of the own mailbox and
+of the shared and delegated mailboxes one may read, the messages of a
+folder with a search, and the message itself. From there one answers,
+answers everyone, forwards (with the attachments), marks as unread or
+flagged, moves to another folder or deletes (into the trash; in the trash
+for good). **Write** starts a new message with recipients, copies and
+hidden copies, a subject, the text and attachments; it can be saved as a
+draft and opened again from **Drafts**. Sent messages are kept in
+**Sent**. New mail shows by itself, also when it was read or moved in a
+mail program meanwhile.
+
+Messages are shown as their sender wrote them, but they can't run
+anything on the page and don't reach the session. Pictures from the
+internet only load after **Show pictures**, so senders can't tell when a
+message is read. Messages are written as plain text. Read-only access to a
+shared mailbox allows marking messages read for oneself, nothing else.
 
 ### Calendars and contacts
 

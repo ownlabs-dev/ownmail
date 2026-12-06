@@ -10,6 +10,12 @@ export type AccountRoute =
   // index is the rule's place in the list (0-based), null for a new rule.
   | { view: 'rule'; index: number | null; mailbox?: string }
   | { view: 'two-factor' }
+  // The mail program: "/mail", "/mail/<account>/<folder>" and "/mail/<account>/<folder>/<message>", with
+  // "?q=" for a search.
+  | { view: 'mail'; account?: string; mailbox?: string; email?: string; search: string }
+  // Writing a message: "/mail/compose?account=…" and one of reply=<id> (with all=1 for everyone),
+  // forward=<id> or draft=<id>.
+  | { view: 'compose'; account?: string; reply?: string; all: boolean; forward?: string; draft?: string }
 
 export const RULES_GROUP = 'account-rules'
 export const SIGN_IN_GROUP = 'account-sign-in'
@@ -20,6 +26,31 @@ export const FILTERS_SECTION = 'account-filters'
 export function parseAccountRoute(pathname: string, search: string): AccountRoute {
   const parts = pathname.split('/').filter(Boolean)
   if (parts.length === 1 && parts[0] === 'two-factor') return { view: 'two-factor' }
+  if (parts[0] === 'mail') {
+    const query = new URLSearchParams(search)
+    const value = (key: string) => query.get(key)?.trim() || undefined
+    if (parts.length === 2 && parts[1] === 'compose') {
+      return {
+        view: 'compose',
+        account: value('account'),
+        reply: value('reply'),
+        all: query.get('all') === '1',
+        forward: value('forward'),
+        draft: value('draft'),
+      }
+    }
+    if (parts.length <= 4) {
+      const decode = (part: string) => {
+        try {
+          return decodeURIComponent(part)
+        } catch {
+          return undefined
+        }
+      }
+      const [, account, mailbox, email] = parts.map(decode)
+      return { view: 'mail', account, mailbox, email, search: query.get('q') ?? '' }
+    }
+  }
   if (parts.length === 2 && parts[0] === 'rules') {
     const mailbox = new URLSearchParams(search).get('mailbox')?.trim() || undefined
     if (parts[1] === 'new') return { view: 'rule', index: null, mailbox }
@@ -179,4 +210,27 @@ export function showGroup(id: string) {
   }
   for (const name of events) window.addEventListener(name, stop, { capture: true, passive: true })
   unpin = stop
+}
+
+// Goes to a page of the mailbox area by its address (the mail program's pages).
+export function navigate(href: string, replace = false) {
+  if (replace) window.history.replaceState(null, '', href)
+  else window.history.pushState(null, '', href)
+  announce()
+}
+
+// The address of a place in the mail program.
+export function mailHref(account?: string, mailbox?: string, email?: string, search = ''): string {
+  const parts = ['mail', account, mailbox, email].filter((p): p is string => !!p).map(encodeURIComponent)
+  const q = search.trim() ? `?${new URLSearchParams({ q: search.trim() })}` : ''
+  return `/${parts.join('/')}${q}`
+}
+
+export function composeHref(account: string, extra: { reply?: string; all?: boolean; forward?: string; draft?: string } = {}): string {
+  const q = new URLSearchParams({ account })
+  if (extra.reply) q.set('reply', extra.reply)
+  if (extra.all) q.set('all', '1')
+  if (extra.forward) q.set('forward', extra.forward)
+  if (extra.draft) q.set('draft', extra.draft)
+  return `/mail/compose?${q}`
 }

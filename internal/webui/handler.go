@@ -27,7 +27,7 @@ const (
 // service's web handler, settings for mail programs). Should a request
 // for one of them reach this handler anyway, it gets 404 and never an
 // app's page, so a mistyped API address doesn't answer with HTML.
-var reserved = []string{"/api", "/account", "/dav", "/.well-known", "/mcp", "/oauth", "/mail/config-v1.1.xml", "/autodiscover"}
+var reserved = []string{"/api", "/account", "/dav", "/.well-known", "/mcp", "/oauth", "/jmap", "/mail/config-v1.1.xml", "/autodiscover"}
 
 // isReserved tells whether p is one of the reserved prefixes or below one.
 func isReserved(p string) bool {

@@ -4,7 +4,7 @@ title: Web UI
 description: Two React apps (the administration at /admin/ and the mailbox area at /), embedded with the webui build tag, with a strict CSP and a reload after an update.
 resource: https://github.com/ownlabs-dev/ownmail/tree/main/web
 tags: [web, react, ui]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T21:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T18:00:00Z }
 sources:
   - id: web-agents
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/web/AGENTS.md
@@ -62,7 +62,7 @@ has two entries:[^web-agents] [^pr-4] [^pr-6]
 | Entry | Served at | Code | Talks to |
 |-------|-----------|------|----------|
 | `admin/index.html` → `src/main.tsx` | `/admin/` (routes in the hash, `/admin/#/domains/…`) | `src/app/` shell, `src/modules/<name>/` per area (`mail`, `status`, `activity`, `settings`, `admins`, `tokens`) | `/api/` |
-| `index.html` → `src/account/main.tsx` | `/` and every other page path | `src/account/` (sign-in, account page, connecting AI programs) | `/account/api/` only, with its own client |
+| `index.html` → `src/account/main.tsx` | `/` and every other page path | `src/account/` (sign-in, account page, connecting AI programs, the mail program at `/mail` in `src/account/mail/`) | `/account/api/` with its own client; the mail program `/jmap/` with the same session |
 
 Both share `src/shared/` and `src/app/global.css`; the mailbox area never
 imports from `src/modules/` and the reverse. Admin pages load on demand.[^web-agents]

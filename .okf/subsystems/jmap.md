@@ -4,7 +4,7 @@ title: JMAP
 description: internal/mail/jmap serves JMAP (core, mail, submission, vacation response, push over EventSource) on the mail service's storage, with change counters in mail.db so changes from every protocol are seen; the basis of the webmail.
 resource: https://github.com/ownlabs-dev/ownmail/tree/main/internal/mail/jmap
 tags: [mail, jmap, protocol, webmail]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T18:00:00Z }
 sources:
   - id: jmap-go
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/jmap/jmap.go
@@ -45,6 +45,13 @@ of the webmail (#13) and of apps.[^jmap-go] [^issue-35]
   id. One Email is in one Mailbox.
 * **Sending** runs `submission.Pipeline.Send` with the stored message,
   `Bcc` removed, after checking that `From` is the identity's address.
+
+* **The webmail** (`/mail`, #13) signs in with the mailbox area's
+  session: `Options.Authenticate` is `account.Handler.Grant` (same rules as
+  the area's own requests), and `Options.SessionCookie` keeps browsers
+  from a password prompt. `/jmap/view/<account>/<email>` shows a message
+  as a page of its own under `Content-Security-Policy: sandbox …` (no
+  scripts, own origin, pictures only `data:` unless `?images=1`).
 
 # Change counters (mail.db)
 

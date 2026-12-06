@@ -53,6 +53,9 @@
   "+TeJ64": {
     "defaultMessage": "What this page sets up, as the mail server runs it. Mail programs that manage filters show it under the name “{active_script}”."
   },
+  "+V9Yjk": {
+    "defaultMessage": "The message isn't there any more."
+  },
   "+Wt//T": {
     "defaultMessage": "Amazon S3, Hetzner Object Storage, Backblaze B2, MinIO and others that work the same way."
   },
@@ -151,6 +154,9 @@
   },
   "/FzWvN": {
     "defaultMessage": "{used} used, no storage limit"
+  },
+  "/G77QR": {
+    "defaultMessage": "You can't send from this mailbox"
   },
   "/Hp/Fm": {
     "defaultMessage": "The mail service could not be reached."
@@ -274,6 +280,9 @@
     "defaultMessage": "{address} removed",
     "description": "Announced when an address was removed from a list"
   },
+  "0D3Tsk": {
+    "defaultMessage": "Search in {folder}"
+  },
   "0EzuJS": {
     "defaultMessage": "Optional, for information. Bookings are not checked against it."
   },
@@ -325,6 +334,9 @@
   },
   "0m2uZP": {
     "defaultMessage": "Connected programs may use {name} again."
+  },
+  "0p+SAZ": {
+    "defaultMessage": "{shown, number} of {total, number}"
   },
   "0qVivD": {
     "defaultMessage": "Mailboxes"
@@ -558,6 +570,9 @@
   "2ZZbWY": {
     "defaultMessage": "Enter your code"
   },
+  "2atspc": {
+    "defaultMessage": "Drafts"
+  },
   "2bCrb6": {
     "defaultMessage": "Published {date}"
   },
@@ -670,6 +685,9 @@
   "3O9ipF": {
     "defaultMessage": "Now it points to {addresses}."
   },
+  "3OOjpj": {
+    "defaultMessage": "Adding attachments…"
+  },
   "3Ret8M": {
     "defaultMessage": "Problems"
   },
@@ -687,6 +705,10 @@
   },
   "3clkqm": {
     "defaultMessage": "The server's host key does not match the one given; check the host key."
+  },
+  "3dmdf0": {
+    "defaultMessage": "unread",
+    "description": "After the number of unread messages of a folder"
   },
   "3flHbk": {
     "defaultMessage": "Looks like spam"
@@ -827,6 +849,9 @@
   "4ajDMO": {
     "defaultMessage": "No recent backup has worked."
   },
+  "4bC24B": {
+    "defaultMessage": "Your message was sent."
+  },
   "4bj7yW": {
     "defaultMessage": "The name for mail programs, encrypted delivery, the delivery check, connected programs and the organisation of {domain}."
   },
@@ -913,6 +938,9 @@
   },
   "5MzRBz": {
     "defaultMessage": "{name} was saved."
+  },
+  "5NaVX8": {
+    "defaultMessage": "Unread:"
   },
   "5OPksZ": {
     "defaultMessage": "The target holds other backups than when it was set up; were its settings changed?"
@@ -1256,6 +1284,12 @@
   "8DjoVR": {
     "defaultMessage": "Leave it empty to keep the saved password."
   },
+  "8FQWnS": {
+    "defaultMessage": "Throw away this message?"
+  },
+  "8ILyTU": {
+    "defaultMessage": "Folders"
+  },
   "8IxPLc": {
     "defaultMessage": "You get one .zip file with every folder of the mailbox. It can be imported here again or opened with mail programs that read .mbox files. The download is noted in the activity log."
   },
@@ -1267,6 +1301,10 @@
   },
   "8KYs5d": {
     "defaultMessage": "Others in your organisation no longer see when you’re busy."
+  },
+  "8LgkLq": {
+    "defaultMessage": "From",
+    "description": "Who a message is from"
   },
   "8MjQ6g": {
     "defaultMessage": "the removed mailbox"
@@ -1303,6 +1341,9 @@
   },
   "8b9j8B": {
     "defaultMessage": "Cancel this import?"
+  },
+  "8d3exg": {
+    "defaultMessage": "Attach files"
   },
   "8dLszd": {
     "defaultMessage": "Updating to version {version}. The administration may be away for a moment."
@@ -1412,6 +1453,9 @@
   },
   "9VBBkN": {
     "defaultMessage": "The mail service runs, but the settings to send it could not be put together."
+  },
+  "9WRlF4": {
+    "defaultMessage": "Send"
   },
   "9Wo+R3": {
     "defaultMessage": "{domain} belongs to"
@@ -1534,6 +1578,9 @@
   "AALcjp": {
     "defaultMessage": "Send mail to anyone"
   },
+  "ABE7rj": {
+    "defaultMessage": "The message couldn't be sent."
+  },
   "ABkCqs": {
     "defaultMessage": "{name} is in the list twice."
   },
@@ -1554,6 +1601,10 @@
   },
   "ANx2Jr": {
     "defaultMessage": "Choose what the mailbox may do: read, write, manage, send-as, send-on-behalf."
+  },
+  "AOq2ur": {
+    "defaultMessage": "Date:",
+    "description": "Header of a forwarded message"
   },
   "APwFA0": {
     "defaultMessage": "\"{name}\" is not a valid name for an address: use letters, digits and . - _ + (no spaces, at most 64 characters)."
@@ -1578,6 +1629,9 @@
   },
   "AdCD43": {
     "defaultMessage": "Include deleted mail"
+  },
+  "AfxJ0y": {
+    "defaultMessage": "Move to"
   },
   "AgUG6b": {
     "defaultMessage": "example.com"
@@ -1666,6 +1720,9 @@
   "BODTHM": {
     "defaultMessage": "This place holds backups of another server. To restore mailboxes from them, add it as a place with backups from another server. To back up this server, choose another folder."
   },
+  "BOGA9j": {
+    "defaultMessage": "New message"
+  },
   "BOt0gx": {
     "defaultMessage": "Change access"
   },
@@ -1717,6 +1774,9 @@
   },
   "BjII41": {
     "defaultMessage": "Enter a number of people from 0 to {max}, or leave it empty."
+  },
+  "BlSeOP": {
+    "defaultMessage": "Reply all"
   },
   "BvCH6M": {
     "defaultMessage": "{count, number} already there"
@@ -1790,6 +1850,9 @@
   "CLfSRf": {
     "defaultMessage": "Your mails"
   },
+  "CRZBhB": {
+    "defaultMessage": "Back to the list"
+  },
   "CUT76N": {
     "defaultMessage": "Can also add and delete domains and mailboxes and change settings, like you. It can't read or move mail, set or see passwords, or add administrators."
   },
@@ -1820,6 +1883,9 @@
   "Ci7fPb": {
     "defaultMessage": "server settings and accounts",
     "description": "Part of a backup, inside a sentence"
+  },
+  "CjNtDT": {
+    "defaultMessage": "{names} and {count, plural, one {# more} other {# more}}"
   },
   "CjPi4/": {
     "defaultMessage": "Up to {count} lists, one name per line."
@@ -2443,6 +2509,9 @@
   "GxMnjC": {
     "defaultMessage": "The mail service could not be reached. Check that it is running on the server."
   },
+  "Gy9V53": {
+    "defaultMessage": "Add copy or hidden copy"
+  },
   "GyUVfA": {
     "defaultMessage": "Make shared"
   },
@@ -2506,6 +2575,10 @@
   "HQ3Mcc": {
     "defaultMessage": "{who} changed the booking rules of a room or equipment"
   },
+  "HQLB3H": {
+    "defaultMessage": "To",
+    "description": "Recipients of a message"
+  },
   "HQdI1r": {
     "defaultMessage": "Couldn't open this page"
   },
@@ -2545,6 +2618,9 @@
   },
   "Hh8Io8": {
     "defaultMessage": "Saved; enter a new one to replace it"
+  },
+  "Hi1oV2": {
+    "defaultMessage": "{n, number} bytes"
   },
   "Houz45": {
     "defaultMessage": "E-mail for certificate notices"
@@ -2697,6 +2773,9 @@
   },
   "ItLOsf": {
     "defaultMessage": "Not on this server"
+  },
+  "Itg6BD": {
+    "defaultMessage": "{n} KB"
   },
   "IucK0a": {
     "defaultMessage": "You sign in with this. It can be an address somewhere else."
@@ -3048,6 +3127,9 @@
   "LqhGvt": {
     "defaultMessage": "Hide names"
   },
+  "LrLqkd": {
+    "defaultMessage": "attachment"
+  },
   "Lrted9": {
     "defaultMessage": "With Docker Compose, in the folder with the compose file:"
   },
@@ -3056,6 +3138,9 @@
   },
   "Lv0zJu": {
     "defaultMessage": "Details"
+  },
+  "Lv4cRk": {
+    "defaultMessage": "The folders couldn't be loaded."
   },
   "LvZPyS": {
     "defaultMessage": "Test messages go to {mail_check_service}."
@@ -3083,6 +3168,9 @@
   },
   "M66gEN": {
     "defaultMessage": "{address} now answers with an out-of-office reply."
+  },
+  "M7hlIF": {
+    "defaultMessage": "You may only read this mailbox."
   },
   "M7sVUh": {
     "defaultMessage": "You were signed out. Sign in again to continue where you left off."
@@ -3143,6 +3231,9 @@
   },
   "MV9i2c": {
     "defaultMessage": "Allow only app passwords in mail programs?"
+  },
+  "MVvWe4": {
+    "defaultMessage": "(nobody)"
   },
   "MVxQRw": {
     "defaultMessage": "and",
@@ -3214,6 +3305,9 @@
   "N+DyDK": {
     "defaultMessage": "No secret key is configured on this server, so a blocklist with a key cannot be stored."
   },
+  "N+ifka": {
+    "defaultMessage": "Throw away"
+  },
   "N/5QTB": {
     "defaultMessage": "Looking for your own mailbox?"
   },
@@ -3229,11 +3323,19 @@
   "N5HGuu": {
     "defaultMessage": "Add at least one time."
   },
+  "N5WWYu": {
+    "defaultMessage": "From:",
+    "description": "Header of a forwarded message"
+  },
   "N6XGhD": {
     "defaultMessage": "Download setup"
   },
   "NA4pRX": {
     "defaultMessage": "App passwords can't be created on this server yet. Ask the people who manage it."
+  },
+  "NB3sSw": {
+    "defaultMessage": "From",
+    "description": "The address a message is sent from"
   },
   "NBlXhI": {
     "defaultMessage": "There are no backups there: the target is not set up (or the settings point at another place)."
@@ -3290,8 +3392,15 @@
   "NZBSnh": {
     "defaultMessage": "Days with one backup each"
   },
+  "Nb/g9b": {
+    "defaultMessage": "No messages"
+  },
   "NdL2mn": {
     "defaultMessage": "{value} to copy, but only {value2} is free in the mailbox. The import stops when it is full; untick some folders or ask for a larger mailbox."
+  },
+  "NkoM5F": {
+    "defaultMessage": "Copy",
+    "description": "Who got a copy of a message (Cc)"
   },
   "NmQRMm": {
     "defaultMessage": "Saving here makes it yours."
@@ -3455,6 +3564,9 @@
   },
   "P2vutF": {
     "defaultMessage": "Replace the filters of {address}?"
+  },
+  "P7PLVj": {
+    "defaultMessage": "Date"
   },
   "P9CCF/": {
     "defaultMessage": "The mailbox name"
@@ -3686,6 +3798,9 @@
   "R+9cl4": {
     "defaultMessage": "Turned on, but not answering today"
   },
+  "R2zJFp": {
+    "defaultMessage": "Save draft"
+  },
   "RA516L": {
     "defaultMessage": "How it is issued"
   },
@@ -3755,6 +3870,9 @@
   "RXPxVT": {
     "defaultMessage": "Allow only app passwords for {address}?"
   },
+  "RXpxPU": {
+    "defaultMessage": "Forward"
+  },
   "RYDTr4": {
     "defaultMessage": "Two-factor sign-in can't be used on this server."
   },
@@ -3804,6 +3922,9 @@
     "defaultMessage": "{count, plural, one {day} other {days}}",
     "description": "After the number of days between two replies"
   },
+  "S4JkOh": {
+    "defaultMessage": "This search reads too much mail at once. Search in one folder or for other words."
+  },
   "S6fsWB": {
     "defaultMessage": "Optional. Mail works without these; with them, mail, calendar and contacts programs set themselves up with just the address and password."
   },
@@ -3851,6 +3972,9 @@
   },
   "SMkY+S": {
     "defaultMessage": "No mail is received or sent until it does."
+  },
+  "SP1cml": {
+    "defaultMessage": "Moved to {folder}."
   },
   "SQ32ZW": {
     "defaultMessage": "Your password was changed."
@@ -3912,6 +4036,9 @@
   "SlLJ+6": {
     "defaultMessage": "Only connect it if you started this yourself, in a program you trust: anyone can give a program this name."
   },
+  "SlmLsc": {
+    "defaultMessage": "Something in the message is not valid."
+  },
   "Smlw8/": {
     "defaultMessage": "OwnMail tells you when a new version is out; you install it yourself."
   },
@@ -3954,6 +4081,9 @@
   "T+udXs": {
     "defaultMessage": "This place holds other backups than when it was set up. Were its settings changed?"
   },
+  "T0KPFW": {
+    "defaultMessage": "The other recipients don’t see these addresses."
+  },
   "T11Z5x": {
     "defaultMessage": "Mail for {domain} is received here once the domain's mail records point to this server. Until then its mailboxes can't send or receive."
   },
@@ -3974,6 +4104,9 @@
   },
   "T4VxQN": {
     "defaultMessage": "Loading…"
+  },
+  "T7Ry38": {
+    "defaultMessage": "Message"
   },
   "T9yJwr": {
     "defaultMessage": "Starting the update"
@@ -4007,6 +4140,9 @@
   },
   "TKt4o6": {
     "defaultMessage": "{domain}, {status}"
+  },
+  "TLX/4k": {
+    "defaultMessage": "Pictures from the internet are not shown, so the sender doesn’t learn that you read the message."
   },
   "TM7OHi": {
     "defaultMessage": "On this page"
@@ -4245,6 +4381,9 @@
   "VCHJad": {
     "defaultMessage": "New folder"
   },
+  "VCMKbt": {
+    "defaultMessage": "Inbox"
+  },
   "VDcc6p": {
     "defaultMessage": "Set the mail server name in Settings first."
   },
@@ -4303,6 +4442,9 @@
     "defaultMessage": "receives mail",
     "description": "A domain, after its name"
   },
+  "Vlx13n": {
+    "defaultMessage": "Attachments"
+  },
   "Vn6IT0": {
     "defaultMessage": "Can look at domains, mailboxes, settings and the activity, but can't change anything."
   },
@@ -4350,6 +4492,9 @@
   },
   "W6kBcz": {
     "defaultMessage": "Code to scan with your authenticator app"
+  },
+  "W6nwjo": {
+    "defaultMessage": "Draft"
   },
   "W7wk/h": {
     "defaultMessage": "465 is encrypted from the start; on 587 and others the server must offer encryption."
@@ -4450,6 +4595,9 @@
   "WvvMkn": {
     "defaultMessage": "Every domain and mailbox, the settings, backups, updates and the other administrators."
   },
+  "WwWP6y": {
+    "defaultMessage": "This mailbox isn't available to you any more."
+  },
   "WxgpQ9": {
     "defaultMessage": "The name can’t contain “/”."
   },
@@ -4529,6 +4677,9 @@
   "XWYPXx": {
     "defaultMessage": "Until it is turned off"
   },
+  "XYsvl5": {
+    "defaultMessage": "Delete message"
+  },
   "XZ+Fx6": {
     "defaultMessage": "Turn off"
   },
@@ -4549,6 +4700,9 @@
   },
   "XiklRw": {
     "defaultMessage": "The deploy hook answered {status}; check the token."
+  },
+  "XkmR6r": {
+    "defaultMessage": "Send without a subject?"
   },
   "XlF80l": {
     "defaultMessage": "Enter what to look for."
@@ -4577,6 +4731,9 @@
   },
   "Xunxgk": {
     "defaultMessage": "Enter a number of GB, for example 2 or 0.5."
+  },
+  "XvkB+X": {
+    "defaultMessage": "Actions for this message"
   },
   "Xw/DPx": {
     "defaultMessage": "The mail service runs with the current settings."
@@ -4631,6 +4788,9 @@
   },
   "YKlLhh": {
     "defaultMessage": "Turn off two-factor sign-in"
+  },
+  "YLX1nd": {
+    "defaultMessage": "Delete this message for good?"
   },
   "YNHFkE": {
     "defaultMessage": "The mail server's name points to {addresses}. Enter the server's public addresses in the settings to check that this is right."
@@ -4691,6 +4851,9 @@
   },
   "Yibeo9": {
     "defaultMessage": "People of the organisation don’t see this address when they look up addresses. Mail still arrives."
+  },
+  "Yiz2cT": {
+    "defaultMessage": "Flagged:"
   },
   "YjjTU9": {
     "defaultMessage": "Choose a folder"
@@ -4753,6 +4916,9 @@
   "Z4l0Sr": {
     "defaultMessage": "This file can't be read as contacts. Choose a file ending in .vcf."
   },
+  "Z7uyeU": {
+    "defaultMessage": "You aren't allowed to do this in this mailbox."
+  },
   "Z8/DQi": {
     "defaultMessage": "No phone at hand? Enter one of your backup codes instead."
   },
@@ -4764,6 +4930,9 @@
   },
   "ZA6cIU": {
     "defaultMessage": "Organisation"
+  },
+  "ZAQJ3U": {
+    "defaultMessage": "The mailbox is full."
   },
   "ZAsdfP": {
     "defaultMessage": "The mail service could not be asked about its ports."
@@ -4812,6 +4981,9 @@
   },
   "ZTrIoy": {
     "defaultMessage": "info"
+  },
+  "ZVqFLI": {
+    "defaultMessage": "What you wrote since it was last saved is lost."
   },
   "ZaLSOv": {
     "defaultMessage": "A second container on this server replaces OwnMail with the new version, keeps all settings and mail, and goes back to the old version if the new one doesn’t start properly."
@@ -4939,6 +5111,9 @@
   "acrOoz": {
     "defaultMessage": "Continue"
   },
+  "adb8JI": {
+    "defaultMessage": "Show pictures"
+  },
   "ahwgpy": {
     "defaultMessage": "{section} of {title}",
     "description": "Name of a list in the sidebar, like Mailboxes of example.org"
@@ -4957,6 +5132,9 @@
   },
   "aoRJyV": {
     "defaultMessage": "Couldn't connect"
+  },
+  "apN1+O": {
+    "defaultMessage": "You may read it, but not send mail from it or keep drafts in it."
   },
   "aqLf29": {
     "defaultMessage": "That e-mail address and password don't match. Check them and try again."
@@ -5016,6 +5194,9 @@
   "bPkvmV": {
     "defaultMessage": "Leave out the part after #."
   },
+  "bSCV9J": {
+    "defaultMessage": "Flag"
+  },
   "bSzpf9": {
     "defaultMessage": "Sends all your new mail on to another address."
   },
@@ -5057,6 +5238,12 @@
   },
   "byrYfz": {
     "defaultMessage": "Change domains"
+  },
+  "bz4Mm+": {
+    "defaultMessage": "Nothing found"
+  },
+  "bzbBOS": {
+    "defaultMessage": "No message in this folder has these words."
   },
   "c+p7ue": {
     "defaultMessage": "{name} is already used for setting up mail programs; choose another name, like mail.{domain}."
@@ -5112,6 +5299,10 @@
   },
   "cLI4+b": {
     "defaultMessage": "Copied last into Archive, without what other folders brought already"
+  },
+  "cLaauJ": {
+    "defaultMessage": "To",
+    "description": "Who a message was sent to"
   },
   "cPYo2K": {
     "defaultMessage": "Only administrators who manage the whole server can do this."
@@ -5469,6 +5660,9 @@
   "f7sxD/": {
     "defaultMessage": "{who} changed someone's access to {target}"
   },
+  "fASd9J": {
+    "defaultMessage": "The file is too large."
+  },
   "fBg+7V": {
     "defaultMessage": "Navigation"
   },
@@ -5514,6 +5708,12 @@
   },
   "fdCS5/": {
     "defaultMessage": "Reload"
+  },
+  "fdHu0O": {
+    "defaultMessage": "On {date}, {name} wrote:"
+  },
+  "ff2VGL": {
+    "defaultMessage": "Sending…"
   },
   "fg5qNq": {
     "defaultMessage": "Enter a domain name like example.com."
@@ -5657,6 +5857,9 @@
   "gc9IFE": {
     "defaultMessage": "Outgoing port 25 is being checked; look again in a moment."
   },
+  "gcuDcH": {
+    "defaultMessage": "Sent"
+  },
   "gdySsj": {
     "defaultMessage": "{who} changed the organisation of {target}"
   },
@@ -5708,6 +5911,10 @@
   "gtfEa/": {
     "defaultMessage": "The server's data could not be read for the backup."
   },
+  "gum6qO": {
+    "defaultMessage": "Subject:",
+    "description": "Header of a forwarded message"
+  },
   "guqDSi": {
     "defaultMessage": "Showing the latest {count, number} entries."
   },
@@ -5725,6 +5932,9 @@
   },
   "gyMqMx": {
     "defaultMessage": "A list of spam senders stopped answering this server"
+  },
+  "gyecjt": {
+    "defaultMessage": "Saved as a draft."
   },
   "gzM1em": {
     "defaultMessage": "Add rule"
@@ -5758,6 +5968,10 @@
   },
   "h6xRGN": {
     "defaultMessage": "Enter only the server name, like imap.example.com."
+  },
+  "h7V694": {
+    "defaultMessage": "Reply",
+    "description": "Button: answer a message"
   },
   "h7fU19": {
     "defaultMessage": "Remove the name of the mail server?"
@@ -5794,6 +6008,9 @@
   },
   "hMa7Yy": {
     "defaultMessage": "Could not reach the deploy hook at {host}."
+  },
+  "hMzcSq": {
+    "defaultMessage": "Messages"
   },
   "hNK98s": {
     "defaultMessage": "Open server status"
@@ -5864,6 +6081,9 @@
   "hovqb9": {
     "defaultMessage": "This is a development build; new versions are not looked for."
   },
+  "hrgo+E": {
+    "defaultMessage": "Archive"
+  },
   "hsBikM": {
     "defaultMessage": "Alias not found."
   },
@@ -5893,6 +6113,9 @@
   },
   "hyu4Q3": {
     "defaultMessage": "Mail to this address is no longer passed on and is turned away, unless a mailbox has the address."
+  },
+  "hzS3aC": {
+    "defaultMessage": "Moved to the trash."
   },
   "hziisK": {
     "defaultMessage": "Repeat new password"
@@ -5960,6 +6183,9 @@
   "ifD5Qx": {
     "defaultMessage": "Free times are booked at once"
   },
+  "igiKer": {
+    "defaultMessage": "The message"
+  },
   "ih3liy": {
     "defaultMessage": "No settings for mail programs here."
   },
@@ -6011,6 +6237,9 @@
   "j+xigk": {
     "defaultMessage": "No backups are stored there yet."
   },
+  "j/I5tV": {
+    "defaultMessage": "Trash"
+  },
   "j0d4iW": {
     "defaultMessage": "Add a place for backups"
   },
@@ -6044,6 +6273,9 @@
   },
   "jIbTyp": {
     "defaultMessage": "E-mail is not enabled for \"{domain}\"."
+  },
+  "jJR99o": {
+    "defaultMessage": "Finish the address you started typing, or remove it."
   },
   "jOKhUG": {
     "defaultMessage": "Removed the addresses of the server."
@@ -6080,6 +6312,10 @@
   },
   "jkkILI": {
     "defaultMessage": "Stops working after {count, plural, one {# day} other {# days}}"
+  },
+  "jlImzT": {
+    "defaultMessage": "Cc:",
+    "description": "Header of a forwarded message"
   },
   "jm7pLi": {
     "defaultMessage": "Please sign in."
@@ -6137,6 +6373,9 @@
   },
   "k2M6MX": {
     "defaultMessage": "An administrator of the whole server can let it send again."
+  },
+  "k2veDA": {
+    "defaultMessage": "Write"
   },
   "k47+dI": {
     "defaultMessage": "The entry that lists who may send for this name is too long for receivers to follow once this server is added ({count} look-ups, at most {max} are allowed). At your DNS provider, remove some include: parts and add {mechanism}."
@@ -6218,6 +6457,9 @@
     "defaultMessage": "Fewer {field}",
     "description": "Button that lowers a number"
   },
+  "kdMhj4": {
+    "defaultMessage": "---------- Forwarded message ----------"
+  },
   "kdvXTh": {
     "defaultMessage": "A server fingerprint is too long."
   },
@@ -6257,6 +6499,9 @@
   "kwE1oX": {
     "defaultMessage": "Out-of-office reply, forwarding and filters"
   },
+  "kyVIvN": {
+    "defaultMessage": "{n} MB"
+  },
   "kyd6Wn": {
     "defaultMessage": "At a glance"
   },
@@ -6268,6 +6513,9 @@
   },
   "l5Y9w1": {
     "defaultMessage": "Something may need a look there."
+  },
+  "l8K50W": {
+    "defaultMessage": "(with attachments)"
   },
   "l9qcKH": {
     "defaultMessage": "{who} removed a backup place"
@@ -6286,6 +6534,10 @@
   },
   "lF6ad5": {
     "defaultMessage": "Your mailbox password, or better an app password"
+  },
+  "lHOT2o": {
+    "defaultMessage": "Hidden copy",
+    "description": "Recipients of a hidden copy of a message (Bcc)"
   },
   "lHuus2": {
     "defaultMessage": "{range, select, day {Received and sent mail per hour over the last 24 hours} other {Received and sent mail per hour over the last 7 days}}: {received, plural, one {# message} other {# messages}} received, {sent, plural, one {# message} other {# messages}} sent."
@@ -6316,6 +6568,9 @@
   },
   "lREsRK": {
     "defaultMessage": "Enter the part before the @."
+  },
+  "lS9hzU": {
+    "defaultMessage": "The message is too large."
   },
   "lSBwN9": {
     "defaultMessage": "This address is already in the list."
@@ -6367,6 +6622,9 @@
   },
   "lq6jI2": {
     "defaultMessage": "Too many wrong codes. Try again in 15 minutes."
+  },
+  "lqoX+4": {
+    "defaultMessage": "Mark unread"
   },
   "lrMkd6": {
     "defaultMessage": "Enter every time, or remove it."
@@ -6713,6 +6971,9 @@
   "oYzRAZ": {
     "defaultMessage": "Save forwarding"
   },
+  "oZ6Zre": {
+    "defaultMessage": "To {people}"
+  },
   "oa8isk": {
     "defaultMessage": "The whole server"
   },
@@ -6900,6 +7161,9 @@
   "pfHB6d": {
     "defaultMessage": "Take away access"
   },
+  "pkq3yI": {
+    "defaultMessage": "Add at least one recipient."
+  },
   "plGZcL": {
     "defaultMessage": "Time {number}"
   },
@@ -6974,11 +7238,17 @@
   "q4HYEz": {
     "defaultMessage": "The token must be one line of at most {max} characters without spaces."
   },
+  "q58vUg": {
+    "defaultMessage": "{name} could not be added: {reason}"
+  },
   "q6Tcyy": {
     "defaultMessage": "Where the backups are"
   },
   "q6zrE9": {
     "defaultMessage": "OwnMail opens the backups there with the recovery key of the server that made them, and only ever reads them. Nothing there is changed."
+  },
+  "q7HE8r": {
+    "defaultMessage": "No message open"
   },
   "qDMFbz": {
     "defaultMessage": "Your password was changed. Sign in with the new one."
@@ -7044,6 +7314,9 @@
   "qqJ5Pe": {
     "defaultMessage": "Enter the recovery key of the server that made these backups."
   },
+  "qrHNsf": {
+    "defaultMessage": "Unnamed attachment"
+  },
   "qs4GIN": {
     "defaultMessage": "Copying"
   },
@@ -7106,6 +7379,10 @@
   },
   "rOUiZ1": {
     "defaultMessage": "Delete this domain"
+  },
+  "rPKOnR": {
+    "defaultMessage": "Reply",
+    "description": "Title of the page where an answer is written"
   },
   "rU/2xY": {
     "defaultMessage": "The domains this server receives and sends mail for."
@@ -7188,6 +7465,12 @@
   },
   "s+jsmX": {
     "defaultMessage": "Two-factor sign-in is already on."
+  },
+  "s0ElwS": {
+    "defaultMessage": "Wait until the attachments are added."
+  },
+  "s1NyGt": {
+    "defaultMessage": "This message isn't there any more"
   },
   "s2XIgr": {
     "defaultMessage": "Show details"
@@ -7273,6 +7556,9 @@
   },
   "sdNOZW": {
     "defaultMessage": "Enter a whole number of at least 1."
+  },
+  "sflabU": {
+    "defaultMessage": "Remove flag"
   },
   "sh+/Oc": {
     "defaultMessage": "Who can sign in"
@@ -7427,6 +7713,10 @@
   },
   "tns1qp": {
     "defaultMessage": "No test message has been sent yet."
+  },
+  "tpqoS1": {
+    "defaultMessage": "Copy",
+    "description": "Recipients of a copy of a message (Cc)"
   },
   "txquNY": {
     "defaultMessage": "Paste at most 32 lines."
@@ -7715,6 +8005,10 @@
   "w/eSlO": {
     "defaultMessage": "{email} manages {domains} now."
   },
+  "w1/xP9": {
+    "defaultMessage": "Remove {name}",
+    "description": "Takes an attachment off a message being written"
+  },
   "w4c6u3": {
     "defaultMessage": "The previous signature key. Keep this record until {date}, so mail signed with it before the change still checks out."
   },
@@ -7757,6 +8051,9 @@
   "wQhYfC": {
     "defaultMessage": "Your backup codes"
   },
+  "wTBsYg": {
+    "defaultMessage": "Choose a message from the list."
+  },
   "wXPIUS": {
     "defaultMessage": "The folder name must not contain \"{char}\"."
   },
@@ -7777,6 +8074,10 @@
   },
   "wiDGnK": {
     "defaultMessage": "Usually the name of the company. Add domains to it on each domain's Settings page."
+  },
+  "wiJhwD": {
+    "defaultMessage": "To:",
+    "description": "Header of a forwarded message"
   },
   "wiUeaG": {
     "defaultMessage": "The part after the @. Afterwards you get the records to enter at the provider where the domain's DNS is managed; mail arrives here once they are in place."
@@ -7862,6 +8163,9 @@
   "xLadkW": {
     "defaultMessage": "The entry that lists who may send for this name forbids the mail server itself ({part}). At your DNS provider, remove that part and use the value shown here."
   },
+  "xNSBn4": {
+    "defaultMessage": "Keep writing"
+  },
   "xNg7nj": {
     "defaultMessage": "Keep it"
   },
@@ -7919,14 +8223,23 @@
   "xm/SXL": {
     "defaultMessage": "Not set up"
   },
+  "xmcVZ0": {
+    "defaultMessage": "Search"
+  },
   "xpED+Y": {
     "defaultMessage": "Save limits"
+  },
+  "xpO77y": {
+    "defaultMessage": "someone"
   },
   "xrEhxv": {
     "defaultMessage": "Setup code"
   },
   "xrk6zg": {
     "defaultMessage": "Updated"
+  },
+  "xs5PhB": {
+    "defaultMessage": "It can't be brought back."
   },
   "xuZ6FB": {
     "defaultMessage": "{who} changed the password of {target}"
@@ -8161,6 +8474,9 @@
   },
   "zcBcSH": {
     "defaultMessage": "{who} let a mailbox send again"
+  },
+  "zgXpdy": {
+    "defaultMessage": "Your mail"
   },
   "zgmqW5": {
     "defaultMessage": "Unknown size"

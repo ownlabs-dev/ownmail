@@ -693,3 +693,9 @@
   background: light-dark(oklch(0.96 0.05 80), oklch(0.3 0.06 80));
   color: light-dark(oklch(0.45 0.1 70), oklch(0.88 0.12 85));
 }
+
+/* The mail program uses the whole width. */
+.account:has(.mail-main) .account-top {
+  max-width: none;
+  padding-bottom: 0.75rem;
+}

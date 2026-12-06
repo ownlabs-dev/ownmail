@@ -4,12 +4,12 @@ import { Field, FieldDescription, FieldLabel } from '@ui-sdk/react/field'
 import { Meter, MeterIndicator, MeterTrack } from '@ui-sdk/react/meter'
 import { Switch, SwitchThumb } from '@ui-sdk/react/switch'
 import { toast } from '@ui-sdk/react/toast'
-import { useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import { BrandMark } from '../app/Brand.tsx'
 import { formatDateTime } from '../shared/format/index.ts'
 import { useMutation, wentThrough } from '../shared/query/index.ts'
 import { rightsText, withGrant, withoutGrant } from '../shared/sharing/index.ts'
-import { copyText, scrollToSection, Section, SectionLevel, StatusBadge } from '../shared/ui/index.ts'
+import { copyText, LoadingState, scrollToSection, Section, SectionLevel, StatusBadge } from '../shared/ui/index.ts'
 import { AccountFilters } from './AccountFilters.tsx'
 import { AIProgramsSection } from './AIProgramsSection.tsx'
 import {
@@ -24,7 +24,7 @@ import { CalendarsSection } from './CalendarsSection.tsx'
 import { DisplayName } from './DisplayName.tsx'
 import { FilterRulePage } from './FilterRulePage.tsx'
 import { TwoFactorPage, TwoFactorSection } from './TwoFactorPage.tsx'
-import { groupInAddress, revealGroup, useAccountRoute } from './router.ts'
+import { groupInAddress, navigate, revealGroup, useAccountRoute } from './router.ts'
 import { managedMailboxes } from './filters.ts'
 import {
   accountErrorMessage,
@@ -57,6 +57,18 @@ import {
 import { LanguageSwitch, inSentence, t, useKeepLanguage } from '../shared/i18n/index.ts'
 
 type Dialog = 'password' | 'app' | null
+
+// The mail program loads only when it is opened.
+const MailApp = lazy(() => import('./mail/MailApp.tsx').then((m) => ({ default: m.MailApp })))
+
+// A link between the mail program and the account page, without loading the page again.
+function areaLink(href: string) {
+  return (event: MouseEvent) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    navigate(href)
+  }
+}
 
 const accountGroups = () => [
   { id: 'account-mail', label: t({ defaultMessage: 'Mail' }) },
@@ -123,6 +135,7 @@ export function AccountPage({
   const storage = storageNotice(me)
   const route = useAccountRoute()
   const onAccount = route.view === 'account'
+  const inMail = route.view === 'mail' || route.view === 'compose'
 
   // A page of its own starts at the top; the account page shows the group named in the address
   // ("/#account-rules"), or, back from a rule's page, the list of rules.
@@ -250,6 +263,14 @@ export function AccountPage({
           <BrandMark />
           {host}
         </span>
+        <nav className="mail-nav" aria-label={t({ defaultMessage: 'Mailbox' })}>
+          <Button render={<a href="/mail" onClick={areaLink('/mail')} aria-current={inMail ? 'page' : undefined} />}>
+            {t({ defaultMessage: 'Mail' })}
+          </Button>
+          <Button render={<a href="/" onClick={areaLink('/')} aria-current={inMail ? undefined : 'page'} />}>
+            {t({ defaultMessage: 'Account' })}
+          </Button>
+        </nav>
         <div className="account-top-actions">
           <LanguageSwitch />
           <Button onClick={leave} disabled={signingOut}>
@@ -257,8 +278,12 @@ export function AccountPage({
           </Button>
         </div>
       </header>
-      <main className="account-main">
-        {route.view === 'rule' ? (
+      <main className={inMail ? 'mail-main' : 'account-main'}>
+        {route.view === 'mail' || route.view === 'compose' ? (
+          <Suspense fallback={<LoadingState />}>
+            <MailApp route={route} me={me} />
+          </Suspense>
+        ) : route.view === 'rule' ? (
           <FilterRulePage key={`${route.mailbox ?? ''}/${route.index ?? 'new'}`} index={route.index} mailbox={route.mailbox} />
         ) : route.view === 'two-factor' ? (
           <TwoFactorPage />

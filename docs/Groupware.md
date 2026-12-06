@@ -744,10 +744,25 @@ every message.
 
 ## Webmail, web calendar and contacts
 
-G6, not built.
-It would run under the mail server name for the mailbox's own session and
-use the account API and `internal/mail/client`. A page for mailbox owners
-(account settings, sharing, the AI consent step) belongs with it.
+**Webmail** (#13) is part of the mailbox area at `/mail` (`web/src/account/mail/`).
+It speaks JMAP (see [JMAP](#jmap)) with the area's session: the jmap
+handler accepts the session cookie (`account.Handler.Grant`, under the
+area's rules: the mail server's name, `X-Ownmail-Request` and the same-site
+checks on every change) next to HTTP Basic, and answers a browser without
+a session with 401 but no password prompt. A session of the area is open
+also when mail programs are held to app passwords.
+
+Messages are shown in a frame from `/jmap/view/<account>/<email>`: the
+HTML (or the text, escaped) with the policy `sandbox` (no scripts, forms,
+own origin, so no session), inline styles allowed, pictures only as
+`data:` (the message's own `cid:` parts are put in) unless `?images=1`;
+`<meta http-equiv>` is dropped and links open a new tab. The header
+`X-Ownmail-Remote-Images` tells the page to offer the pictures. Writing is
+plain text; messages are built by the server (`Email/set`), sent through
+`EmailSubmission/set` and moved to Sent. New mail shows through the
+EventSource.
+
+Calendar (#31) and contacts (#32) in the browser are not built yet.
 
 ## Libraries
 
