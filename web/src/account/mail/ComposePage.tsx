@@ -11,7 +11,7 @@ import { useMutation } from '../../shared/query/index.ts'
 import { AddressPicker, ErrorState, LoadingState } from '../../shared/ui/index.ts'
 import { accountErrorMessage, type Me } from '../api.ts'
 import { mailHref, navigate, type AccountRoute } from '../router.ts'
-import { usePeopleSuggestions } from '../usePeopleSuggestions.ts'
+import { useRecipientSuggestions } from '../contacts/suggestions.ts'
 import { loadEmail, saveDraft, sendMessage, uploadFile, type Draft, type Email, type Identity, type MailSession } from './jmap.ts'
 import { CloseIcon, PaperclipIcon, SentIcon } from './icons.tsx'
 import { useIdentities, useMailboxes } from './queries.ts'
@@ -44,7 +44,7 @@ function emailsOf(list: Email['to']): string[] {
 async function startOf(accountId: string, route: Extract<AccountRoute, { view: 'compose' }>, own: string[]): Promise<Start> {
   const empty: Start = { to: [], cc: [], bcc: [], subject: '', text: '', inReplyTo: null, references: null, attachments: [], answered: null, draft: null, from: null }
   const id = route.reply ?? route.forward ?? route.draft
-  if (!id) return empty
+  if (!id) return route.to ? { ...empty, to: [route.to] } : empty
   const e = await loadEmail(accountId, id)
   if (!e) return empty
   if (route.draft) {
@@ -130,7 +130,7 @@ export function ComposePage({ route, session, me, folder }: {
 function ComposeForm({ accountId, start, identities, draftsId, sentId, back }: {
   accountId: string; start: Start; identities: Identity[]; draftsId: string; sentId: string | null; back: string
 }) {
-  const suggestions = usePeopleSuggestions()
+  const suggestions = useRecipientSuggestions()
   const [identity, setIdentity] = useState<Identity>(() => {
     const sender = start.draft ? start.from?.from?.[0]?.email.toLowerCase() : undefined
     return (sender ? identities.find((i) => i.email.toLowerCase() === sender) : undefined) ?? answerIdentity(start.from, identities) ?? identities[0]

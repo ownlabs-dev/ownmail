@@ -26,9 +26,10 @@ import {
   TrashIcon,
   UnreadIcon,
 } from './icons.tsx'
-import { changeEmails, downloadUrl, hasRemoteImages, viewUrl, type Address, type EmailSummary, type Mailbox, type MailSession } from './jmap.ts'
+import { changeEmails, downloadUrl, hasRemoteImages, viewUrl, type EmailSummary, type Mailbox, type MailSession } from './jmap.ts'
 import { useEmail, useEmails, useMailboxes, useMailPush, useMailSession } from './queries.ts'
 import { addressName, fileSize, listDate, mailboxName, mailboxTree, people, subjectText } from './text.ts'
+import { Avatar } from './Avatar.tsx'
 import './mail.css'
 
 type MailRoute = Extract<AccountRoute, { view: 'mail' } | { view: 'compose' }>
@@ -261,19 +262,6 @@ function MessageRow({ accountId, mailbox, email, search, current }: {
   )
 }
 
-// A coloured circle with the sender's initials.
-function Avatar({ address }: { address: Address | undefined }) {
-  const name = address ? addressName(address) : '?'
-  const letters = name.replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('') || '?'
-  let hash = 0
-  for (const c of address?.email ?? name) hash = (hash * 31 + c.charCodeAt(0)) >>> 0
-  return (
-    <span className="mail-avatar" data-hue={hash % 8} aria-hidden="true">
-      {letters}
-    </span>
-  )
-}
-
 function Reader({ accountId, emailId, mailbox, mailboxes, search, readOnly }: {
   accountId: string; emailId: string; mailbox: Mailbox; mailboxes: Mailbox[]; search: string; readOnly: boolean
 }) {
@@ -405,7 +393,7 @@ function Reader({ accountId, emailId, mailbox, mailboxes, search, readOnly }: {
       <header className="mail-message-head">
         <h2 className="mail-message-subject">{subjectText(e.subject)}</h2>
         <div className="mail-sender">
-          <Avatar address={sender} />
+          <Avatar name={sender ? addressName(sender) : '?'} seed={sender?.email} />
           <div className="mail-sender-text">
             <div className="mail-sender-line">
               <span className="mail-sender-name">{sender ? addressName(sender) : t({ defaultMessage: '(nobody)' })}</span>

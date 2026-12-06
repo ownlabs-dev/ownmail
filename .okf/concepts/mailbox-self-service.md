@@ -3,7 +3,7 @@ type: Core Concept
 title: Mailbox self-service, app passwords and AI access
 description: Mailbox owners never use the admin API; the mail service authenticates them itself for their account, DAV and MCP, and reports their changes back as events.
 tags: [mail, self-service, app-passwords, mcp, oauth]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T20:00:00Z }
 sources:
   - id: actor-go
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/control/actor.go
@@ -62,8 +62,10 @@ plane stores them, so the next push keeps them; an admin's later change to
 the same field wins (`Admin…At` per field).[^account-go] [^docs-groupware]
 
 In the browser this is the mailbox area at `https://<mail host>/`
-(`web/src/account/`), which talks only to
-`/account/api/`. See [Web paths](/decisions/web-paths-admin-and-mailbox.md).[^web-account] [^docs-usage]
+(`web/src/account/`), which talks to `/account/api/` and, for the webmail
+at `/mail`, to `/jmap/` with the same session. Contacts (`/contacts`) are
+changed through `/account/api/contacts…`, which rewrites only the fields
+the page shows and keeps the rest of each vCard. See [Web paths](/decisions/web-paths-admin-and-mailbox.md).[^web-account] [^docs-usage]
 
 # Two-factor sign-in
 

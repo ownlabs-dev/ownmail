@@ -60,6 +60,7 @@ type Dialog = 'password' | 'app' | null
 
 // The mail program loads only when it is opened.
 const MailApp = lazy(() => import('./mail/MailApp.tsx').then((m) => ({ default: m.MailApp })))
+const ContactsApp = lazy(() => import('./contacts/ContactsApp.tsx').then((m) => ({ default: m.ContactsApp })))
 
 // A link between the mail program and the account page, without loading the page again.
 function areaLink(href: string) {
@@ -136,6 +137,7 @@ export function AccountPage({
   const route = useAccountRoute()
   const onAccount = route.view === 'account'
   const inMail = route.view === 'mail' || route.view === 'compose'
+  const inContacts = route.view === 'contacts'
 
   // A page of its own starts at the top; the account page shows the group named in the address
   // ("/#account-rules"), or, back from a rule's page, the list of rules.
@@ -267,7 +269,10 @@ export function AccountPage({
           <Button render={<a href="/mail" onClick={areaLink('/mail')} aria-current={inMail ? 'page' : undefined} />}>
             {t({ defaultMessage: 'Mail' })}
           </Button>
-          <Button render={<a href="/" onClick={areaLink('/')} aria-current={inMail ? undefined : 'page'} />}>
+          <Button render={<a href="/contacts" onClick={areaLink('/contacts')} aria-current={inContacts ? 'page' : undefined} />}>
+            {t({ defaultMessage: 'Contacts' })}
+          </Button>
+          <Button render={<a href="/" onClick={areaLink('/')} aria-current={inMail || inContacts ? undefined : 'page'} />}>
             {t({ defaultMessage: 'Account' })}
           </Button>
         </nav>
@@ -278,10 +283,14 @@ export function AccountPage({
           </Button>
         </div>
       </header>
-      <main className={inMail ? 'mail-main' : 'account-main'}>
+      <main className={inMail || inContacts ? 'mail-main' : 'account-main'}>
         {route.view === 'mail' || route.view === 'compose' ? (
           <Suspense fallback={<LoadingState />}>
             <MailApp route={route} me={me} />
+          </Suspense>
+        ) : route.view === 'contacts' ? (
+          <Suspense fallback={<LoadingState />}>
+            <ContactsApp route={route} />
           </Suspense>
         ) : route.view === 'rule' ? (
           <FilterRulePage key={`${route.mailbox ?? ''}/${route.index ?? 'new'}`} index={route.index} mailbox={route.mailbox} />

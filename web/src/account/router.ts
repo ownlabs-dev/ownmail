@@ -15,7 +15,10 @@ export type AccountRoute =
   | { view: 'mail'; account?: string; mailbox?: string; email?: string; search: string }
   // Writing a message: "/mail/compose?account=…" and one of reply=<id> (with all=1 for everyone),
   // forward=<id> or draft=<id>.
-  | { view: 'compose'; account?: string; mailbox?: string; reply?: string; all: boolean; forward?: string; draft?: string }
+  | { view: 'compose'; account?: string; mailbox?: string; reply?: string; all: boolean; forward?: string; draft?: string; to?: string }
+  // Contacts: "/contacts" with "?q=" for a search, "/contacts/<book>/<contact>" for one, "/contacts/<book>/<contact>/edit"
+  // to change it and "/contacts/<book>/new" for a new one.
+  | { view: 'contacts'; book?: string; contact?: string; edit: boolean; search: string }
 
 export const RULES_GROUP = 'account-rules'
 export const SIGN_IN_GROUP = 'account-sign-in'
@@ -26,6 +29,25 @@ export const FILTERS_SECTION = 'account-filters'
 export function parseAccountRoute(pathname: string, search: string): AccountRoute {
   const parts = pathname.split('/').filter(Boolean)
   if (parts.length === 1 && parts[0] === 'two-factor') return { view: 'two-factor' }
+  if (parts[0] === 'contacts' && parts.length <= 4) {
+    const decode = (part: string | undefined) => {
+      if (part === undefined) return undefined
+      try {
+        return decodeURIComponent(part)
+      } catch {
+        return undefined
+      }
+    }
+    const edit = parts.length === 4 && parts[3] === 'edit'
+    if (parts.length === 4 && !edit) return { view: 'contacts', edit: false, search: '' }
+    return {
+      view: 'contacts',
+      book: decode(parts[1]),
+      contact: decode(parts[2]),
+      edit: edit || parts[2] === 'new',
+      search: new URLSearchParams(search).get('q') ?? '',
+    }
+  }
   if (parts[0] === 'mail') {
     const query = new URLSearchParams(search)
     const value = (key: string) => query.get(key)?.trim() || undefined
@@ -38,6 +60,7 @@ export function parseAccountRoute(pathname: string, search: string): AccountRout
         all: query.get('all') === '1',
         forward: value('forward'),
         draft: value('draft'),
+        to: value('to'),
       }
     }
     if (parts.length <= 4) {
@@ -229,14 +252,24 @@ export function mailHref(account?: string, mailbox?: string, email?: string, sea
 
 // Writing a message keeps the folder it was started from ("in") beside it.
 export function composeHref(
-  account: string,
-  extra: { mailbox?: string; reply?: string; all?: boolean; forward?: string; draft?: string } = {},
+  account: string | undefined,
+  extra: { mailbox?: string; reply?: string; all?: boolean; forward?: string; draft?: string; to?: string } = {},
 ): string {
-  const q = new URLSearchParams({ account })
+  const q = new URLSearchParams(account ? { account } : {})
   if (extra.mailbox) q.set('in', extra.mailbox)
   if (extra.reply) q.set('reply', extra.reply)
   if (extra.all) q.set('all', '1')
   if (extra.forward) q.set('forward', extra.forward)
   if (extra.draft) q.set('draft', extra.draft)
+  if (extra.to) q.set('to', extra.to)
   return `/mail/compose?${q}`
+}
+
+// The address of a place among the contacts.
+export function contactsHref(book?: string, contact?: string, edit = false, search = ''): string {
+  const parts = ['contacts', book, contact, edit && contact !== 'new' ? 'edit' : undefined]
+    .filter((p): p is string => !!p)
+    .map(encodeURIComponent)
+  const q = search.trim() ? `?${new URLSearchParams({ q: search.trim() })}` : ''
+  return `/${parts.join('/')}${q}`
 }

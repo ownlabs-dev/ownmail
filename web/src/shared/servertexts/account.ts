@@ -3,6 +3,8 @@ import { defineMessages } from '../i18n/index.ts'
 // The error codes of the mailbox area's API (internal/mail/account), in words for people. account.json has the
 // server's English texts, written by a Go test; servertexts.test.ts checks that every code is here with the same values.
 export const ACCOUNT_ERRORS = defineMessages({
+  address_book_full: { defaultMessage: 'This address book holds as many contacts as it can.' },
+  address_book_read_only: { defaultMessage: 'You may only read this address book.' },
   address_book_share_self: { defaultMessage: "You can't share an address book with yourself." },
   address_book_shares_max: { defaultMessage: 'An address book can be shared with at most {max} people.' },
   app_password_gone: { defaultMessage: "That app password doesn't exist (anymore)." },
@@ -16,6 +18,12 @@ export const ACCOUNT_ERRORS = defineMessages({
   collection_gone: { defaultMessage: "That calendar or address book doesn't exist (anymore)." },
   collection_not_shared: { defaultMessage: "That calendar or address book isn't shared with you (anymore)." },
   connect_request_gone: { defaultMessage: 'This connection request has expired. Start connecting again from the program.' },
+  contact_changed: { defaultMessage: 'This contact was changed meanwhile. Open it again to see the changes.' },
+  contact_email_invalid: { defaultMessage: 'An e-mail address of the contact is not valid.' },
+  contact_gone: { defaultMessage: "That contact doesn't exist (anymore)." },
+  contact_invalid: { defaultMessage: 'Something in the contact is too long or not valid.' },
+  contact_name_needed: { defaultMessage: 'Enter a name, a company or an e-mail address.' },
+  contact_unreadable: { defaultMessage: 'This contact can only be changed in a contacts program.' },
   credentials_needed: { defaultMessage: 'Enter your address and password.' },
   current_password_needed: { defaultMessage: 'Enter your current password.' },
   current_password_wrong: { defaultMessage: "Your current password isn't right." },
@@ -27,6 +35,7 @@ export const ACCOUNT_ERRORS = defineMessages({
   invalid_code: { defaultMessage: "That code didn't work. Codes from the app change every 30 seconds and each one works once; backup codes work once too." },
   language_unknown: { defaultMessage: 'Choose English (en) or German (de).' },
   listed_twice: { defaultMessage: '{address} is listed twice.' },
+  mailbox_full: { defaultMessage: 'Your mailbox is full.' },
   mailbox_unknown: { defaultMessage: 'There is no mailbox {address} in your organisation.' },
   name_invalid: { defaultMessage: 'Use one line of at most {max} characters, without < > and ".' },
   not_found: { defaultMessage: 'Not found.' },

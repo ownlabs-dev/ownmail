@@ -384,6 +384,12 @@
   background: oklch(0.55 0.12 calc(var(--hue, 0) * 45));
 }
 
+.mail-avatar[data-size='large'] {
+  width: 4rem;
+  height: 4rem;
+  font-size: 1.375rem;
+}
+
 .mail-avatar[data-hue='0'] { --hue: 0; }
 .mail-avatar[data-hue='1'] { --hue: 1; }
 .mail-avatar[data-hue='2'] { --hue: 2; }
