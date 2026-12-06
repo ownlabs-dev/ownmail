@@ -3,7 +3,7 @@ type: Decision
 title: "Web paths: /admin for admins, / for mailbox users"
 description: "The administration is served at /admin/ and everything else is the area for mailbox users; /api stays."
 tags: [decision, web]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T18:00:00Z }
 sources:
   - id: pr-6
     resource: https://github.com/ownlabs-dev/ownmail/pull/6
@@ -28,7 +28,7 @@ sources:
   talking to `/api/`.
 * `/` and every other path the web interface answers is the area for the
   people who use a mailbox: they sign in with address and password and
-  manage their own mailbox; later the webmail program lives there too.
+  manage their own mailbox; the webmail program is at `/mail` (#13).
 * `/api/` stays where it was.[^pr-6] [^http-go]
 
 `internal/webui` serves two single-page apps from one Vite build:

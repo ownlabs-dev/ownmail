@@ -58,11 +58,10 @@ with a mailbox.
 
 ## What it does not do (yet)
 
-- **No webmail**, and no calendar or contacts in the browser: use any
-  IMAP and CalDAV/CardDAV program, such as Thunderbird, Apple Mail and
-  Calendar, Outlook (over IMAP), or DAVx⁵ on Android. Planned:
-  [webmail #13](https://github.com/ownlabs-dev/ownmail/issues/13),
-  [calendar #31](https://github.com/ownlabs-dev/ownmail/issues/31),
+- **No calendar or contacts in the browser** yet: mail can be read and
+  written in the browser (`/mail`), calendars and contacts need a
+  CalDAV/CardDAV program, such as Apple Calendar or DAVx⁵ on Android.
+  Planned: [calendar #31](https://github.com/ownlabs-dev/ownmail/issues/31),
   [contacts #32](https://github.com/ownlabs-dev/ownmail/issues/32).
 - **No Exchange/ActiveSync**, currently not planned because of Microsoft's
   patents on it ([why](docs/Groupware.md#not-doing),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseAccountRoute, ruleHref } from './router.ts'
+import { composeHref, mailHref, parseAccountRoute, ruleHref } from './router.ts'
 
 describe('the addresses of the mailbox area', () => {
   it('opens the account page for its own address, its groups and anything unknown', () => {
@@ -27,5 +27,18 @@ describe('the addresses of the mailbox area', () => {
     expect(ruleHref(0, 'team@example.com')).toBe('/rules/1?mailbox=team%40example.com')
     const [path, search] = ruleHref(0, 'team@example.com').split('?')
     expect(parseAccountRoute(path, `?${search}`)).toEqual({ view: 'rule', index: 0, mailbox: 'team@example.com' })
+  })
+})
+
+describe('mail routes', () => {
+  it('reads the places of the mail program', () => {
+    expect(parseAccountRoute('/mail', '')).toEqual({ view: 'mail', account: undefined, mailbox: undefined, email: undefined, search: '' })
+    expect(parseAccountRoute('/mail/acc/fbox/eone', '?q=hello')).toEqual({ view: 'mail', account: 'acc', mailbox: 'fbox', email: 'eone', search: 'hello' })
+    expect(parseAccountRoute('/mail/compose', '?account=acc&reply=e1&all=1')).toEqual({
+      view: 'compose', account: 'acc', mailbox: undefined, reply: 'e1', all: true, forward: undefined, draft: undefined,
+    })
+    expect(parseAccountRoute('/mail/%E0%A4%A', '').view).toBe('mail')
+    expect(mailHref('acc', 'fbox', undefined, ' hi ')).toBe('/mail/acc/fbox?q=hi')
+    expect(composeHref('acc', { forward: 'e1' })).toBe('/mail/compose?account=acc&forward=e1')
   })
 })

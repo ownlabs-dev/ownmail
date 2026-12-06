@@ -154,6 +154,8 @@ func (h *Handler) eventSource(w http.ResponseWriter, r *http.Request, s *session
 		select {
 		case <-r.Context().Done():
 			return
+		case <-h.stopping:
+			return
 		case <-end.C:
 			return
 		case <-pingC:

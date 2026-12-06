@@ -58,6 +58,9 @@ One page after signing in with the mailbox address and password (app passwords d
 password, devices and app passwords (with the settings to type into mail programs and the setup for Apple devices),
 out-of-office, forwarding (where the administration allows it) and filters, sharing the mailbox and mailboxes the
 person may use, calendars and address books (sharing, import, download), AI programs, sign out. `/?connect=<request>`
-is where an AI program sent by address asks to be connected. Every request that changes something carries the
+is where an AI program sent by address asks to be connected. **Mail** (`/mail`, `src/account/mail/`) is the mail
+program: `/mail/<account>/<folder>[/<message>]?q=` and `/mail/compose?account=…&reply|forward|draft=…`, loaded
+on demand, talking JMAP to `/jmap/` with the same session; messages are shown in a sandboxed frame from
+`/jmap/view/…`. Every request that changes something carries the
 `X-Ownmail-Request` header (the same as the administration's) the mail service expects (`src/account/api.ts`). The sign-in links to the
 administration.

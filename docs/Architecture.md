@@ -629,8 +629,8 @@ calendars and address books. OwnMail's own zip imports back without loss.
 
 ## Webmail
 
-Not built: people use mail programs. A
-webmail would be a separate web app on top of the mail service; see
+Mail in the browser is part of the mailbox area at `/mail`, on top of
+JMAP with the area's session; see
 [Groupware.md](Groupware.md#webmail-web-calendar-and-contacts).
 
 ## Scaling

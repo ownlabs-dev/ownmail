@@ -4,7 +4,7 @@ title: Mail service and groupware
 description: OwnMail's own mail server for receiving, sending, filtering and sharing mail plus calendars, contacts, scheduling and MCP per mailbox, configured by the control plane over the admin socket.
 resource: https://github.com/ownlabs-dev/ownmail/tree/main/internal/mail
 tags: [mail, groupware, caldav, sieve, mcp, scheduling]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T18:00:00Z }
 sources:
   - id: config-api
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/config/api.go
@@ -166,8 +166,9 @@ the only way the control plane changes it.[^serve-go] [^commit-move]
 # History
 
 Built in the program it came from (groupware phases G0–G5b and G7) and
-moved here unchanged. Webmail (G6) is next; in OwnMail it will live at
-`/` (see [Web paths](/decisions/web-paths-admin-and-mailbox.md)). [^commit-move]
+moved here unchanged. Webmail (G6, #13) lives in the mailbox area at
+`/mail` on top of [JMAP](/subsystems/jmap.md) (see
+[Web paths](/decisions/web-paths-admin-and-mailbox.md)). [^commit-move]
 
 [^config-api]: internal/mail/config/api.go
 [^serve-go]: cmd/ownmail/serve.go
