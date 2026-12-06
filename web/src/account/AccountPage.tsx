@@ -61,6 +61,8 @@ type Dialog = 'password' | 'app' | null
 // The mail program loads only when it is opened.
 const MailApp = lazy(() => import('./mail/MailApp.tsx').then((m) => ({ default: m.MailApp })))
 const CalendarApp = lazy(() => import('./calendar/CalendarApp.tsx').then((m) => ({ default: m.CalendarApp })))
+const TasksApp = lazy(() => import('./tasks/TasksApp.tsx').then((m) => ({ default: m.TasksApp })))
+const NotesApp = lazy(() => import('./notes/NotesApp.tsx').then((m) => ({ default: m.NotesApp })))
 const ContactsApp = lazy(() => import('./contacts/ContactsApp.tsx').then((m) => ({ default: m.ContactsApp })))
 
 // A link between the mail program and the account page, without loading the page again.
@@ -140,6 +142,9 @@ export function AccountPage({
   const inMail = route.view === 'mail' || route.view === 'compose'
   const inContacts = route.view === 'contacts'
   const inCalendar = route.view === 'calendar'
+  const inTasks = route.view === 'tasks'
+  const inNotes = route.view === 'notes'
+  const inApp = inMail || inContacts || inCalendar || inTasks || inNotes
 
   // A page of its own starts at the top; the account page shows the group named in the address
   // ("/#account-rules"), or, back from a rule's page, the list of rules.
@@ -277,7 +282,13 @@ export function AccountPage({
           <Button render={<a href="/contacts" onClick={areaLink('/contacts')} aria-current={inContacts ? 'page' : undefined} />}>
             {t({ defaultMessage: 'Contacts' })}
           </Button>
-          <Button render={<a href="/" onClick={areaLink('/')} aria-current={inMail || inContacts || inCalendar ? undefined : 'page'} />}>
+          <Button render={<a href="/tasks" onClick={areaLink('/tasks')} aria-current={inTasks ? 'page' : undefined} />}>
+            {t({ defaultMessage: 'Tasks' })}
+          </Button>
+          <Button render={<a href="/notes" onClick={areaLink('/notes')} aria-current={inNotes ? 'page' : undefined} />}>
+            {t({ defaultMessage: 'Notes' })}
+          </Button>
+          <Button render={<a href="/" onClick={areaLink('/')} aria-current={inApp ? undefined : 'page'} />}>
             {t({ defaultMessage: 'Account' })}
           </Button>
         </nav>
@@ -288,7 +299,7 @@ export function AccountPage({
           </Button>
         </div>
       </header>
-      <main className={inMail || inContacts || inCalendar ? 'mail-main' : 'account-main'}>
+      <main className={inApp ? 'mail-main' : 'account-main'}>
         {route.view === 'mail' || route.view === 'compose' ? (
           <Suspense fallback={<LoadingState />}>
             <MailApp route={route} me={me} />
@@ -296,6 +307,14 @@ export function AccountPage({
         ) : route.view === 'calendar' ? (
           <Suspense fallback={<LoadingState />}>
             <CalendarApp route={route} me={me} />
+          </Suspense>
+        ) : route.view === 'tasks' ? (
+          <Suspense fallback={<LoadingState />}>
+            <TasksApp route={route} />
+          </Suspense>
+        ) : route.view === 'notes' ? (
+          <Suspense fallback={<LoadingState />}>
+            <NotesApp route={route} me={me} />
           </Suspense>
         ) : route.view === 'contacts' ? (
           <Suspense fallback={<LoadingState />}>

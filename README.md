@@ -44,6 +44,8 @@ with a mailbox.
 - **Groupware included.** Calendars and contacts (CalDAV/CardDAV) that
   sync to phones and computers, filters, out-of-office replies, shared
   mailboxes, rooms and equipment, and forwarding and distribution groups.
+  Mail, calendar, contacts, tasks and notes also work in the browser, on
+  the same data.
 - **Easy for mail programs.** Thunderbird and Outlook find their settings
   from the address, Apple devices get a setup file, and each domain can
   have its own server name for mail programs (`mail.your-domain.com`).
@@ -58,10 +60,6 @@ with a mailbox.
 
 ## What it does not do (yet)
 
-- **No tasks or notes in the browser** yet: mail (`/mail`), the calendar
-  (`/calendar`) and contacts (`/contacts`) work in the browser; tasks need a
-  CalDAV program. Planned:
-  [tasks and notes #33](https://github.com/ownlabs-dev/ownmail/issues/33).
 - **No Exchange/ActiveSync**, currently not planned because of Microsoft's
   patents on it ([why](docs/Groupware.md#not-doing),
   [#34](https://github.com/ownlabs-dev/ownmail/issues/34)).

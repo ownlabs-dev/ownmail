@@ -68,7 +68,9 @@ changed through `/account/api/contacts…`, which rewrites only the fields
 the page shows and keeps the rest of each vCard. The calendar (`/calendar`) reads
 `/account/api/calendar…` and writes through `/dav/` with the same session
 (`dav.Options.Authenticate`), so invitations and bookings run as for
-calendar programs. See [Web paths](/decisions/web-paths-admin-and-mailbox.md).[^web-account] [^docs-usage]
+calendar programs. Tasks (`/tasks`) read `/account/api/tasks` and write through
+`/dav/` the same way; notes (`/notes`) are messages in the folder `Notes`
+written through JMAP. See [Web paths](/decisions/web-paths-admin-and-mailbox.md).[^web-account] [^docs-usage]
 
 # Two-factor sign-in
 

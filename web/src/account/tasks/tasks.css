@@ -1,0 +1,156 @@
+/* Tasks in the browser (src/account/tasks), on the layout of the mail program (mail.css). */
+
+.tasks {
+  --mail-line: color-mix(in oklch, var(--ui-border) 70%, transparent);
+  --mail-hover: color-mix(in oklch, var(--ui-foreground) 5%, transparent);
+  --mail-selected: color-mix(in oklch, var(--ui-primary) 12%, transparent);
+  display: grid;
+  grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+  height: calc(100dvh - 4.75rem);
+  border: 1px solid var(--mail-line);
+  border-radius: calc(var(--ui-radius) * 2);
+  background: var(--ui-background);
+  overflow: hidden;
+}
+
+.tasks-panel-open {
+  grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr) minmax(20rem, 26rem);
+}
+
+.tasks-lists,
+.tasks-main,
+.tasks-panel {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.tasks-lists {
+  padding: 0.875rem 0.625rem;
+  border-right: 1px solid var(--mail-line);
+  background: color-mix(in oklch, var(--ui-muted) 45%, var(--ui-background));
+}
+
+.tasks-panel {
+  border-left: 1px solid var(--mail-line);
+}
+
+.task-add {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.task-add [data-slot='input'] {
+  flex: 1;
+}
+
+.task-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.625rem 1rem;
+  border-bottom: 1px solid var(--mail-line);
+}
+
+.task-row [data-slot='checkbox'] {
+  margin-top: 0.125rem;
+  border-radius: 999px;
+}
+
+.task-row[aria-current='true'] {
+  background: var(--mail-selected);
+}
+
+.task-row-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.task-row[data-done] .task-title {
+  color: var(--ui-muted-foreground);
+  text-decoration: line-through;
+}
+
+.task-title {
+  overflow-wrap: anywhere;
+}
+
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.625rem;
+  font-size: 0.8125rem;
+}
+
+.task-due {
+  color: var(--ui-muted-foreground);
+}
+
+.task-due[data-today] {
+  color: var(--ui-primary);
+  font-weight: 600;
+}
+
+.task-due[data-late] {
+  color: var(--ui-destructive);
+  font-weight: 600;
+}
+
+.task-priority {
+  color: oklch(0.65 0.17 50);
+  font-weight: 600;
+}
+
+.task-done {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+
+.task-done .task-list {
+  align-self: stretch;
+}
+
+.task-fields {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+@media (max-width: 1100px) {
+  .tasks,
+  .tasks-panel-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tasks-lists {
+    display: none;
+  }
+  .tasks-panel-open .tasks-main {
+    display: none;
+  }
+  .tasks-panel {
+    border-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .tasks {
+    height: auto;
+    min-height: 70dvh;
+    border-radius: 0;
+    border-right: 0;
+    border-left: 0;
+  }
+}

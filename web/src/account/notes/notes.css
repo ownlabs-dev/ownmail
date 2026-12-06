@@ -1,0 +1,69 @@
+/* Notes in the browser (src/account/notes), on the layout of the mail program (mail.css). */
+
+.mail.notes {
+  grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr);
+}
+
+.note-row .mail-row-dot {
+  display: none;
+}
+
+.note-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-left: 1rem;
+}
+
+.note-row .mail-row-who {
+  grid-column: 1;
+  font-weight: 600;
+}
+
+.note-row .mail-row-date {
+  grid-column: 2;
+}
+
+.note-row .mail-row-preview {
+  grid-column: 1 / 3;
+}
+
+.note-editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0 1.25rem 1rem;
+}
+
+.note-editor .mail-compose-head {
+  margin: 0 -1.25rem 0.5rem;
+}
+
+.note-editor .mail-compose-head h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note-updated {
+  margin: 0 0 0.5rem;
+  font-size: 0.8125rem;
+}
+
+textarea.note-text,
+.note-text textarea {
+  flex: 1;
+  min-height: 20rem;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.6;
+  resize: none;
+}
+
+.note-actions {
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 1100px) {
+  .mail.notes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
