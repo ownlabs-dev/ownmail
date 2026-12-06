@@ -794,8 +794,19 @@ the server resolves); changes touch only the lines the page shows (times,
 title, place, notes, rule, organiser and attendees, keeping the lines of
 people already invited) and count `SEQUENCE` up; answering rewrites the own
 `ATTENDEE` lines' `PARTSTAT`; leaving out an occurrence adds `EXDATE`.
-Calendars of shared mailboxes seen through a grant, a single changed
-occurrence of a series and tasks are not shown or written there yet.
+Calendars of shared mailboxes seen through a grant and a single changed
+occurrence of a series are not shown or written there yet.
+
+**Tasks and notes** (#33): `/tasks` reads `GET /account/api/tasks` (the
+VTODOs of the calendars that take tasks, at most 2000, with due date,
+done, priority) and writes through `/dav/` like the calendar (new tasks
+whole, changes only to SUMMARY, DESCRIPTION, PRIORITY, a changed DUE, and
+STATUS/COMPLETED/PERCENT-COMPLETE). `/notes` keeps notes as messages in the
+top-level folder `Notes` (made on the first note) with
+`X-Uniform-Type-Identifier: com.apple.mail-note`,
+`X-Universally-Unique-Identifier` and an HTML body, as Apple's notes over
+IMAP; they are written with JMAP `Email/import` (the message stored as it
+is) and a change replaces the old message.
 
 ## Libraries
 

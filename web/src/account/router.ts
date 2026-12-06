@@ -19,6 +19,10 @@ export type AccountRoute =
   // Contacts: "/contacts" with "?q=" for a search, "/contacts/<book>/<contact>" for one, "/contacts/<book>/<contact>/edit"
   // to change it and "/contacts/<book>/new" for a new one.
   | { view: 'contacts'; book?: string; contact?: string; edit: boolean; search: string }
+  // Tasks: "/tasks" with "?list=<id>" and "&task=<href>" for an open one; notes: "/notes" and "/notes/<id>"
+  // ("new" for a new one).
+  | { view: 'tasks'; list?: string; task?: string }
+  | { view: 'notes'; note?: string; search: string }
   // The calendar: "/calendar?mode=month|week|day&date=YYYY-MM-DD", with "&event=<href>&rid=<occurrence>" for an open
   // event; "/calendar/new" (with "&time=HH:MM") and "/calendar/edit" to write one.
   | {
@@ -40,6 +44,20 @@ export const FILTERS_SECTION = 'account-filters'
 export function parseAccountRoute(pathname: string, search: string): AccountRoute {
   const parts = pathname.split('/').filter(Boolean)
   if (parts.length === 1 && parts[0] === 'two-factor') return { view: 'two-factor' }
+  if (parts[0] === 'tasks' && parts.length === 1) {
+    const q = new URLSearchParams(search)
+    const task = q.get('task') ?? ''
+    return { view: 'tasks', list: q.get('list') || undefined, task: task.startsWith('/dav/') ? task : undefined }
+  }
+  if (parts[0] === 'notes' && parts.length <= 2) {
+    let note: string | undefined
+    try {
+      note = parts[1] ? decodeURIComponent(parts[1]) : undefined
+    } catch {
+      note = undefined
+    }
+    return { view: 'notes', note, search: new URLSearchParams(search).get('q') ?? '' }
+  }
   if (parts[0] === 'calendar' && parts.length <= 2) {
     const q = new URLSearchParams(search)
     const m = q.get('mode')
@@ -315,4 +333,17 @@ export function calendarHref(
   const path = editing ? `/calendar/${editing}` : '/calendar'
   const qs = q.toString()
   return qs ? `${path}?${qs}` : path
+}
+
+export function tasksHref(list?: string, task?: string): string {
+  const q = new URLSearchParams()
+  if (list) q.set('list', list)
+  if (task) q.set('task', task)
+  const qs = q.toString()
+  return qs ? `/tasks?${qs}` : '/tasks'
+}
+
+export function notesHref(note?: string, search = ''): string {
+  const q = search.trim() ? `?${new URLSearchParams({ q: search.trim() })}` : ''
+  return `/notes${note ? `/${encodeURIComponent(note)}` : ''}${q}`
 }

@@ -682,6 +682,20 @@ Events one organises can be edited and deleted (the people invited are
 told); one occurrence of a series can be left out. Changes made on a phone
 or in a calendar program meanwhile are not overwritten.
 
+### Tasks and notes in the browser
+
+**Tasks** (`/tasks`) lists the tasks of one's calendars (and of those
+shared with one): add one by typing its title, tick it off, open it to give
+it a due date, a priority or notes, or delete it. Overdue tasks are marked.
+They are the same tasks as in Apple Reminders, Thunderbird or tasks.org on
+Android (through the calendar connection). A repeating task is ticked off
+as a whole; its repetition is changed in a task program.
+
+**Notes** (`/notes`) are kept in the folder "Notes" of the mailbox, the way
+iPhone, iPad and Mac keep notes of a mail account, so they show there too
+(and as plain messages in other mail programs). The first line is the
+title. Notes are written as plain text.
+
 ### Contacts in the browser
 
 **Contacts** at the top of the mailbox page (`/contacts`) lists the

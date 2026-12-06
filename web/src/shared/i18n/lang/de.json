@@ -92,6 +92,9 @@
   "+ji5Sy": {
     "defaultMessage": "{who} hat eine Organisation angelegt"
   },
+  "+kmgyO": {
+    "defaultMessage": "Die erste Zeile ist der Titel."
+  },
   "+kylqM": {
     "defaultMessage": "Das Zertifikat war abgelaufen"
   },
@@ -230,6 +233,9 @@
   },
   "/ipjYU": {
     "defaultMessage": "Diese Anmeldung hat zu lange gedauert; bitte melde dich erneut an."
+  },
+  "/ja5pU": {
+    "defaultMessage": "In „{list}“"
   },
   "/kew4O": {
     "defaultMessage": "Der neue Signaturschlüssel. Sobald dieser Eintrag sichtbar ist, signiert er die Mails der Domain statt des aktuellen; sonst ist nichts zu tun."
@@ -377,6 +383,9 @@
   "0tOD4K": {
     "defaultMessage": "{who} hat geändert, wie sich der Server aktualisiert"
   },
+  "0wJ7N+": {
+    "defaultMessage": "Aufgabe"
+  },
   "0xSlfH": {
     "defaultMessage": "Die Seite konnte nicht geladen werden"
   },
@@ -433,6 +442,9 @@
   },
   "1LeUMH": {
     "defaultMessage": "Noch niemand hat Zugriff."
+  },
+  "1NZomg": {
+    "defaultMessage": "Notizen liegen im Ordner „Notes“ deines Postfachs und erscheinen so auch in den Notizen deines iPhones, iPads oder Macs."
   },
   "1NvQit": {
     "defaultMessage": "Wird beim Start des Servers festgelegt."
@@ -494,6 +506,9 @@
   "1loWhq": {
     "defaultMessage": "Nutze hier dein Postfach-Passwort; App-Passwörter funktionieren nur in Mailprogrammen. Vergessen? Die Leute, die diesen Server verwalten, können ein neues setzen."
   },
+  "1nXkeI": {
+    "defaultMessage": "Geändert am {date}"
+  },
   "1ooK0d": {
     "defaultMessage": "Jeden Tag"
   },
@@ -541,6 +556,9 @@
   },
   "24SwrC": {
     "defaultMessage": "Der Name des Mailservers ist noch nicht festgelegt."
+  },
+  "24h0dX": {
+    "defaultMessage": "Diese Notiz gibt es nicht mehr"
   },
   "26O/ql": {
     "defaultMessage": "Eingestellt von {who}."
@@ -703,6 +721,9 @@
   "3ApaZ0": {
     "defaultMessage": "Nachrichten ändern, verschieben und löschen und Ordner anlegen. Schließt Lesen ein."
   },
+  "3E1Aku": {
+    "defaultMessage": "Diese Notiz löschen?"
+  },
   "3EnruA": {
     "defaultMessage": "Postleitzahl"
   },
@@ -812,6 +833,9 @@
   "423ZIo": {
     "defaultMessage": "Gib nur die Domain ein, den Teil nach dem @."
   },
+  "477I0g": {
+    "defaultMessage": "Niedrig"
+  },
   "47FYwb": {
     "defaultMessage": "Abbrechen"
   },
@@ -838,6 +862,9 @@
   },
   "4EOfn2": {
     "defaultMessage": "Dieser Eintrag schickt Kalender- und Kontaktprogramme an eine andere Stelle des Servers. Ändere ihn bei deinem DNS-Anbieter auf den hier gezeigten Wert."
+  },
+  "4F/zl+": {
+    "defaultMessage": "Wähl eine Notiz aus der Liste oder schreib eine neue."
   },
   "4KxD/Y": {
     "defaultMessage": "Es verwaltet diesen Mailserver für dich, als du, bis du es unter Zugangstokens trennst. Es kann keine Mails lesen, keine Passwörter sehen oder setzen und keine Administratoren hinzufügen."
@@ -1010,6 +1037,9 @@
   "5Tsidf": {
     "defaultMessage": "Wer {mailbox, select, none {dir} other {an {mailbox}}} schreibt, bekommt diese Antwort, jede Person einmal in dem unten eingestellten Zeitraum."
   },
+  "5ZUkde": {
+    "defaultMessage": "Keine Notiz geöffnet"
+  },
   "5ZxAiY": {
     "defaultMessage": "Token"
   },
@@ -1024,6 +1054,9 @@
   },
   "5ellW+": {
     "defaultMessage": "Ein Name enthält keine Leerzeichen."
+  },
+  "5g87wq": {
+    "defaultMessage": "Als nicht erledigt markieren"
   },
   "5gRPSo": {
     "defaultMessage": "Dieses Programm ist nicht (mehr) verbunden."
@@ -1415,6 +1448,9 @@
   "8kDa3Q": {
     "defaultMessage": "Der Server hat den Teil nicht angenommen."
   },
+  "8lCjAM": {
+    "defaultMessage": "Priorität"
+  },
   "8nazRV": {
     "defaultMessage": "Der Anzeigename eines Postfachs wurde geändert"
   },
@@ -1568,6 +1604,9 @@
   },
   "9lI/d3": {
     "defaultMessage": "Verwende höchstens {APP_PASSWORD_NAME_MAX} Zeichen."
+  },
+  "9lbV6s": {
+    "defaultMessage": "Erledigte Aufgaben ausblenden"
   },
   "9nuaaF": {
     "defaultMessage": "Sendet bis zu {hour, number} Nachrichten pro Stunde, {day, number} pro Tag"
@@ -1744,6 +1783,9 @@
   "AwcZnj": {
     "defaultMessage": "Füge mindestens eine Bedingung hinzu."
   },
+  "AxMhQr": {
+    "defaultMessage": "Hoch"
+  },
   "Az8Z+H": {
     "defaultMessage": "Neuer Signaturschlüssel für gesendete Mails"
   },
@@ -1752,6 +1794,9 @@
   },
   "B31Pr7": {
     "defaultMessage": "Das Passwort, mit dem du dich hier anmeldest und, solange du nicht nur App-Passwörter erlaubst, in Mailprogrammen. Wähle eines, das du nirgends sonst nutzt."
+  },
+  "B53qD+": {
+    "defaultMessage": "Diese Aufgabe wiederholt sich; die Wiederholung lässt sich in einem Aufgaben-Programm ändern."
   },
   "B55IEX": {
     "defaultMessage": "Leer lassen, um den gespeicherten Schlüssel zu behalten. Gib ihn erneut ein, wenn du den Server, die Zeilen, die ihn ausweisen, den Benutzernamen oder den Ordner änderst. Die private Hälfte des Schlüssels, dessen öffentliche Hälfte du beim Speicher hinterlegt hast. Verschlüsselt auf diesem Server gespeichert und nie wieder angezeigt."
@@ -1963,6 +2008,9 @@
   },
   "Cb1We1": {
     "defaultMessage": "Wo Absender die Verschlüsselungsrichtlinie abrufen"
+  },
+  "CfJyjp": {
+    "defaultMessage": "Neue Notiz"
   },
   "Ci7fPb": {
     "defaultMessage": "Servereinstellungen und Konten",
@@ -2231,6 +2279,9 @@
   "EIP8hk": {
     "defaultMessage": "{place} behält jetzt jede Sicherung."
   },
+  "EJbFi7": {
+    "defaultMessage": "Notizen durchsuchen"
+  },
   "EKKRTh": {
     "defaultMessage": "Das Update hat begonnen."
   },
@@ -2361,6 +2412,9 @@
   },
   "F7jmFc": {
     "defaultMessage": "E-Mail muss von einer Person verwaltet werden."
+  },
+  "F9TLkB": {
+    "defaultMessage": "Die Notiz wird auf allen deinen Geräten gelöscht."
   },
   "FB4HLx": {
     "defaultMessage": "Die Domain konnte nicht geladen werden"
@@ -2767,6 +2821,9 @@
   },
   "HzAKVm": {
     "defaultMessage": "Mails umziehen"
+  },
+  "I0NIMp": {
+    "defaultMessage": "Deine Aufgaben"
   },
   "I1Jyzt": {
     "defaultMessage": "Erstes Passwort"
@@ -3196,6 +3253,9 @@
   },
   "LFlRyQ": {
     "defaultMessage": "{address} sendet jetzt als „{name}“."
+  },
+  "LGfgIS": {
+    "defaultMessage": "Diese Aufgabe löschen?"
   },
   "LJ0D3j": {
     "defaultMessage": "Löscht jedes Postfach mit allen gespeicherten Mails und jede Weiterleitung der Domain."
@@ -3642,6 +3702,9 @@
   "ORcS+j": {
     "defaultMessage": "Wird getestet …"
   },
+  "ORvmwP": {
+    "defaultMessage": "Aufgabe zu {list} hinzufügen"
+  },
   "OSDSmb": {
     "defaultMessage": "Spam-Prüfungen speichern"
   },
@@ -3678,6 +3741,9 @@
   "OokXh5": {
     "defaultMessage": "Senden im Auftrag",
     "description": "A right on a shared mailbox"
+  },
+  "OqCzNb": {
+    "defaultMessage": "Aufgabe hinzufügen"
   },
   "OqP50I": {
     "defaultMessage": "Was die Person mit deinem Postfach darf"
@@ -4397,6 +4463,9 @@
   "Ts3DKV": {
     "defaultMessage": "Ein App-Passwort wurde gelöscht"
   },
+  "TtyC9C": {
+    "defaultMessage": "Nichts zu tun"
+  },
   "TurPup": {
     "defaultMessage": "Daten am Sicherungsort sind beschädigt oder stammen nicht von einer Sicherung dieser Art."
   },
@@ -4611,6 +4680,9 @@
   },
   "VhAk6V": {
     "defaultMessage": "Unbekanntes Datum"
+  },
+  "ViGzfU": {
+    "defaultMessage": "Alle Aufgaben"
   },
   "Vize6R": {
     "defaultMessage": "Aus Sicherung wiederherstellen"
@@ -4963,6 +5035,9 @@
   "Y52z5R": {
     "defaultMessage": "Dem Namen des Mailservers folgen"
   },
+  "Y54yZS": {
+    "defaultMessage": "Keine"
+  },
   "Y6cXqV": {
     "defaultMessage": "Adresse speichern"
   },
@@ -5176,6 +5251,9 @@
   },
   "ZTLwiN": {
     "defaultMessage": "Die öffentlichen Adressen des Servers sind nicht festgelegt; trag sie in den Einstellungen ein."
+  },
+  "ZTOnFe": {
+    "defaultMessage": "Schreib zuerst etwas."
   },
   "ZTPTS0": {
     "defaultMessage": "Speicher- und Sendegrenzen von {address}."
@@ -5470,6 +5548,9 @@
   },
   "c46Abh": {
     "defaultMessage": "{who} hat geändert, wie sich Mailprogramme bei einem Postfach anmelden"
+  },
+  "c6LNcW": {
+    "defaultMessage": "Aufgabe löschen"
   },
   "c8bPGk": {
     "defaultMessage": "Es gibt noch keine Ordner. Lege zuerst einen in deinem Mailprogramm an."
@@ -6018,6 +6099,9 @@
   "g9o/2L": {
     "defaultMessage": "{name} löschen?"
   },
+  "g9pEhE": {
+    "defaultMessage": "Fällig"
+  },
   "gCyN+1": {
     "defaultMessage": "Verbundene Programme konnten nicht geladen werden"
   },
@@ -6514,6 +6598,9 @@
   "jJR99o": {
     "defaultMessage": "Schreib die angefangene Adresse fertig oder entferne sie."
   },
+  "jLSXf2": {
+    "defaultMessage": "Aufgaben, die du hinzufügst, erscheinen hier."
+  },
   "jOKhUG": {
     "defaultMessage": "Die Adressen des Servers wurden entfernt."
   },
@@ -6731,6 +6818,9 @@
   },
   "kmPmeB": {
     "defaultMessage": "Der Import wurde nicht gefunden."
+  },
+  "knUjT2": {
+    "defaultMessage": "Als erledigt markieren"
   },
   "kr+xVj": {
     "defaultMessage": "Optional. Leer: ab jetzt."
@@ -7294,6 +7384,9 @@
   "ou9opO": {
     "defaultMessage": "Mails innerhalb deiner Organisation senden"
   },
+  "ovJ26C": {
+    "defaultMessage": "Mittel"
+  },
   "ovRK9Z": {
     "defaultMessage": "Aktivität wird geladen…"
   },
@@ -7669,8 +7762,14 @@
   "rMgF34": {
     "defaultMessage": "Jetzt sichern"
   },
+  "rOAfgQ": {
+    "defaultMessage": "{count, plural, one {# erledigte Aufgabe} other {# erledigte Aufgaben}} anzeigen"
+  },
   "rOUiZ1": {
     "defaultMessage": "Diese Domain löschen"
+  },
+  "rPCMoP": {
+    "defaultMessage": "Die Änderungen verwerfen?"
   },
   "rPKOnR": {
     "defaultMessage": "Antwort schreiben"
@@ -8104,6 +8203,9 @@
   "uHUtmp": {
     "defaultMessage": "Mail-Eintrag"
   },
+  "uHVyhO": {
+    "defaultMessage": "Noch keine Notizen"
+  },
   "uKgBhJ": {
     "defaultMessage": "Sicherungen öffnen"
   },
@@ -8526,6 +8628,9 @@
   "xXbJso": {
     "defaultMessage": "Abmelden"
   },
+  "xYMPX8": {
+    "defaultMessage": "Notiz löschen"
+  },
   "xZiCSj": {
     "defaultMessage": "{target} hat sein Passwort geändert"
   },
@@ -8543,6 +8648,9 @@
   },
   "xdIzMd": {
     "defaultMessage": "Programme wie KI-Assistenten können die Mails dieses Postfachs mit einem App-Passwort lesen und ordnen."
+  },
+  "xf1NPv": {
+    "defaultMessage": "Die Aufgabe wird auf allen deinen Geräten gelöscht."
   },
   "xhBLiY": {
     "defaultMessage": "Nach unten"
@@ -8702,6 +8810,9 @@
   },
   "yfxmub": {
     "defaultMessage": "Der Maildienst läuft nicht."
+  },
+  "yhU1et": {
+    "defaultMessage": "Aufgaben"
   },
   "yhdpUa": {
     "defaultMessage": "Dieser Mailserver ist schon eingerichtet. Melde dich an, um weiterzumachen."

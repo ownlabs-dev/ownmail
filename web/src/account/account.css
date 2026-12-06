@@ -699,3 +699,19 @@
   max-width: none;
   padding-bottom: 0.75rem;
 }
+
+/* On narrow screens the areas of the mailbox scroll sideways in one row. */
+@media (max-width: 720px) {
+  .account-top {
+    flex-wrap: wrap;
+  }
+  .account-top .mail-nav {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .account-top .mail-nav [data-slot='button'] {
+    flex: none;
+  }
+}

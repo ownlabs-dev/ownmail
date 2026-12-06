@@ -92,6 +92,9 @@
   "+ji5Sy": {
     "defaultMessage": "{who} created an organisation"
   },
+  "+kmgyO": {
+    "defaultMessage": "The first line is the title."
+  },
   "+kylqM": {
     "defaultMessage": "The certificate had expired"
   },
@@ -230,6 +233,9 @@
   },
   "/ipjYU": {
     "defaultMessage": "This sign-in took too long; please sign in again."
+  },
+  "/ja5pU": {
+    "defaultMessage": "In “{list}”"
   },
   "/kew4O": {
     "defaultMessage": "The new signature key. Once this record is visible, it signs the domain's mail instead of the current one; nothing else needs to be done."
@@ -377,6 +383,9 @@
   "0tOD4K": {
     "defaultMessage": "{who} changed how the server updates"
   },
+  "0wJ7N+": {
+    "defaultMessage": "Task"
+  },
   "0xSlfH": {
     "defaultMessage": "Couldn't load this page"
   },
@@ -433,6 +442,9 @@
   },
   "1LeUMH": {
     "defaultMessage": "Nobody has access yet."
+  },
+  "1NZomg": {
+    "defaultMessage": "Notes are kept in the folder “Notes” of your mailbox, so they also show in the notes of your iPhone, iPad or Mac."
   },
   "1NvQit": {
     "defaultMessage": "Set when the server starts."
@@ -494,6 +506,9 @@
   "1loWhq": {
     "defaultMessage": "Use your mailbox password here; app passwords only work in mail programs. Forgot it? The people who manage this server can set a new one."
   },
+  "1nXkeI": {
+    "defaultMessage": "Changed {date}"
+  },
   "1ooK0d": {
     "defaultMessage": "Every day"
   },
@@ -541,6 +556,9 @@
   },
   "24SwrC": {
     "defaultMessage": "The mail server's name is not set yet."
+  },
+  "24h0dX": {
+    "defaultMessage": "This note isn't there any more"
   },
   "26O/ql": {
     "defaultMessage": "Set by {who}."
@@ -703,6 +721,9 @@
   "3ApaZ0": {
     "defaultMessage": "Change, move and delete messages, and create folders. Includes Read."
   },
+  "3E1Aku": {
+    "defaultMessage": "Delete this note?"
+  },
   "3EnruA": {
     "defaultMessage": "Postal code"
   },
@@ -813,6 +834,9 @@
   "423ZIo": {
     "defaultMessage": "Enter only the domain, the part after the @."
   },
+  "477I0g": {
+    "defaultMessage": "Low"
+  },
   "47FYwb": {
     "defaultMessage": "Cancel"
   },
@@ -839,6 +863,9 @@
   },
   "4EOfn2": {
     "defaultMessage": "This record sends calendar and contacts programs elsewhere on the server. At your DNS provider, change it to the value shown here."
+  },
+  "4F/zl+": {
+    "defaultMessage": "Choose a note from the list or write a new one."
   },
   "4KxD/Y": {
     "defaultMessage": "It will manage this mail server for you, as you, until you disconnect it under Access tokens. It can't read mail, see or set passwords, or add administrators."
@@ -1011,6 +1038,9 @@
   "5Tsidf": {
     "defaultMessage": "People who write to {mailbox, select, none {you} other {{mailbox}}} get this reply, each of them once in the period set below."
   },
+  "5ZUkde": {
+    "defaultMessage": "No note open"
+  },
   "5ZxAiY": {
     "defaultMessage": "Token"
   },
@@ -1025,6 +1055,9 @@
   },
   "5ellW+": {
     "defaultMessage": "A name has no spaces."
+  },
+  "5g87wq": {
+    "defaultMessage": "Mark as not done"
   },
   "5gRPSo": {
     "defaultMessage": "This program is not connected (any more)."
@@ -1416,6 +1449,9 @@
   "8kDa3Q": {
     "defaultMessage": "The server did not take the part."
   },
+  "8lCjAM": {
+    "defaultMessage": "Priority"
+  },
   "8nazRV": {
     "defaultMessage": "The display name of a mailbox was changed"
   },
@@ -1569,6 +1605,9 @@
   },
   "9lI/d3": {
     "defaultMessage": "Use at most {APP_PASSWORD_NAME_MAX} characters."
+  },
+  "9lbV6s": {
+    "defaultMessage": "Hide done tasks"
   },
   "9nuaaF": {
     "defaultMessage": "Sends up to {hour, number} messages an hour, {day, number} a day"
@@ -1746,6 +1785,9 @@
   "AwcZnj": {
     "defaultMessage": "Add at least one condition."
   },
+  "AxMhQr": {
+    "defaultMessage": "High"
+  },
   "Az8Z+H": {
     "defaultMessage": "New signature key for sent mail"
   },
@@ -1754,6 +1796,9 @@
   },
   "B31Pr7": {
     "defaultMessage": "The password you sign in with here and, unless you allow only app passwords, in mail programs. Choose one you don't use anywhere else."
+  },
+  "B53qD+": {
+    "defaultMessage": "This task repeats; its repetition is changed in a task program."
   },
   "B55IEX": {
     "defaultMessage": "Leave empty to keep the saved key. Enter it again when you change the server, the lines that identify it, the user name or the folder. The private half of the key whose public half you added to the storage. Stored encrypted on this server and never shown again."
@@ -1967,6 +2012,9 @@
   },
   "Cb1We1": {
     "defaultMessage": "Where senders fetch the encryption policy"
+  },
+  "CfJyjp": {
+    "defaultMessage": "New note"
   },
   "Ci7fPb": {
     "defaultMessage": "server settings and accounts",
@@ -2237,6 +2285,9 @@
   "EIP8hk": {
     "defaultMessage": "{place} now keeps every backup."
   },
+  "EJbFi7": {
+    "defaultMessage": "Search notes"
+  },
   "EKKRTh": {
     "defaultMessage": "The update has started."
   },
@@ -2367,6 +2418,9 @@
   },
   "F7jmFc": {
     "defaultMessage": "E-mail must be managed by a person."
+  },
+  "F9TLkB": {
+    "defaultMessage": "The note is deleted on all your devices."
   },
   "FB4HLx": {
     "defaultMessage": "Couldn't load the domain"
@@ -2774,6 +2828,9 @@
   },
   "HzAKVm": {
     "defaultMessage": "Moving mail"
+  },
+  "I0NIMp": {
+    "defaultMessage": "Your tasks"
   },
   "I1Jyzt": {
     "defaultMessage": "Initial password"
@@ -3203,6 +3260,9 @@
   },
   "LFlRyQ": {
     "defaultMessage": "{address} now sends as “{name}”."
+  },
+  "LGfgIS": {
+    "defaultMessage": "Delete this task?"
   },
   "LJ0D3j": {
     "defaultMessage": "Deletes every mailbox with all its stored mail and every forwarding of the domain."
@@ -3652,6 +3712,9 @@
   "ORcS+j": {
     "defaultMessage": "Testing…"
   },
+  "ORvmwP": {
+    "defaultMessage": "Add a task to {list}"
+  },
   "OSDSmb": {
     "defaultMessage": "Save spam checks"
   },
@@ -3688,6 +3751,9 @@
   "OokXh5": {
     "defaultMessage": "Send on behalf",
     "description": "A right on a shared mailbox"
+  },
+  "OqCzNb": {
+    "defaultMessage": "Add a task"
   },
   "OqP50I": {
     "defaultMessage": "What they may do with your mailbox"
@@ -4407,6 +4473,9 @@
   "Ts3DKV": {
     "defaultMessage": "An app password was deleted"
   },
+  "TtyC9C": {
+    "defaultMessage": "Nothing to do"
+  },
   "TurPup": {
     "defaultMessage": "Data on the target is damaged or was not written by a backup of this kind."
   },
@@ -4621,6 +4690,9 @@
   },
   "VhAk6V": {
     "defaultMessage": "Unknown date"
+  },
+  "ViGzfU": {
+    "defaultMessage": "All tasks"
   },
   "Vize6R": {
     "defaultMessage": "Restore from backup"
@@ -4973,6 +5045,10 @@
   "Y52z5R": {
     "defaultMessage": "Follow the mail server’s name"
   },
+  "Y54yZS": {
+    "defaultMessage": "None",
+    "description": "No priority"
+  },
   "Y6cXqV": {
     "defaultMessage": "Save address"
   },
@@ -5186,6 +5262,9 @@
   },
   "ZTLwiN": {
     "defaultMessage": "The server's public addresses are not set; enter them in the settings."
+  },
+  "ZTOnFe": {
+    "defaultMessage": "Write something first."
   },
   "ZTPTS0": {
     "defaultMessage": "Storage and sending limits of {address}."
@@ -5480,6 +5559,9 @@
   },
   "c46Abh": {
     "defaultMessage": "{who} changed how mail programs sign in to a mailbox"
+  },
+  "c6LNcW": {
+    "defaultMessage": "Delete task"
   },
   "c8bPGk": {
     "defaultMessage": "There are no folders yet. Create one in your mail program first."
@@ -6028,6 +6110,9 @@
   "g9o/2L": {
     "defaultMessage": "Delete {name}?"
   },
+  "g9pEhE": {
+    "defaultMessage": "Due"
+  },
   "gCyN+1": {
     "defaultMessage": "Couldn't load connected programs"
   },
@@ -6528,6 +6613,9 @@
   "jJR99o": {
     "defaultMessage": "Finish the address you started typing, or remove it."
   },
+  "jLSXf2": {
+    "defaultMessage": "Tasks you add show here."
+  },
   "jOKhUG": {
     "defaultMessage": "Removed the addresses of the server."
   },
@@ -6746,6 +6834,9 @@
   },
   "kmPmeB": {
     "defaultMessage": "Import not found."
+  },
+  "knUjT2": {
+    "defaultMessage": "Mark as done"
   },
   "kr+xVj": {
     "defaultMessage": "Optional. Empty: from now on."
@@ -7310,6 +7401,9 @@
   "ou9opO": {
     "defaultMessage": "Send mail within your organisation"
   },
+  "ovJ26C": {
+    "defaultMessage": "Medium"
+  },
   "ovRK9Z": {
     "defaultMessage": "Loading activity…"
   },
@@ -7685,8 +7779,14 @@
   "rMgF34": {
     "defaultMessage": "Back up now"
   },
+  "rOAfgQ": {
+    "defaultMessage": "Show {count, plural, one {# done task} other {# done tasks}}"
+  },
   "rOUiZ1": {
     "defaultMessage": "Delete this domain"
+  },
+  "rPCMoP": {
+    "defaultMessage": "Throw away the changes?"
   },
   "rPKOnR": {
     "defaultMessage": "Reply",
@@ -8122,6 +8222,9 @@
   "uHUtmp": {
     "defaultMessage": "Mail record"
   },
+  "uHVyhO": {
+    "defaultMessage": "No notes yet"
+  },
   "uKgBhJ": {
     "defaultMessage": "Open backups"
   },
@@ -8546,6 +8649,9 @@
   "xXbJso": {
     "defaultMessage": "Sign out"
   },
+  "xYMPX8": {
+    "defaultMessage": "Delete note"
+  },
   "xZiCSj": {
     "defaultMessage": "{target} changed its password"
   },
@@ -8563,6 +8669,9 @@
   },
   "xdIzMd": {
     "defaultMessage": "Programs such as AI assistants can read and organise this mailbox's mail with an app password."
+  },
+  "xf1NPv": {
+    "defaultMessage": "The task is deleted on all your devices."
   },
   "xhBLiY": {
     "defaultMessage": "Down"
@@ -8722,6 +8831,9 @@
   },
   "yfxmub": {
     "defaultMessage": "The mail service is not running."
+  },
+  "yhU1et": {
+    "defaultMessage": "Tasks"
   },
   "yhdpUa": {
     "defaultMessage": "This mail server is already set up. Sign in to continue."
