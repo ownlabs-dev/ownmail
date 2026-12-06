@@ -805,6 +805,22 @@ Changing the whole series from one of its occurrences moves the series by
 what that occurrence moved, and its left-out (`EXDATE`) and changed
 occurrences with it.
 
+**Invitations in the webmail** (#138): a message's calendar part (JMAP
+puts `text/calendar` and `.ics` parts among the attachments) is sent to
+`POST /account/api/calendar/invitation` (`{"ics": …}`, at most 1 MiB),
+which reads it like the calendar (first occurrence through
+`davobj.Instances`) and answers the method, UID, `SEQUENCE`, the event,
+the mailbox's own invited address, the entry with that UID in its
+calendars (`DAVObjectsByUID`: its address, ETag, `SEQUENCE`, answer, whether
+cancelled) and the calendar a new entry goes into (the default one).
+Answering writes through `/dav/` like a calendar program, so
+`sched.PlanAttendee` sends the `REPLY`: a new entry is stored without
+`METHOD` and with the answer; a newer version replaces the stored one first
+(a raised `SEQUENCE` answers nothing) and is then answered as a change of
+its own; a cancellation is stored first, so deleting the entry afterwards
+sends no `DECLINED`. Incoming `REQUEST`s are not put into calendars by the
+server itself.
+
 **Tasks and notes** (#33): `/tasks` reads `GET /account/api/tasks` (the
 VTODOs of the calendars that take tasks, at most 2000, with due date,
 done, priority) and writes through `/dav/` like the calendar (new tasks

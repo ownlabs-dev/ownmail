@@ -70,7 +70,9 @@ the page shows and keeps the rest of each vCard. The calendar (`/calendar`) read
 (`dav.Options.Authenticate`), so invitations and bookings run as for
 calendar programs; it lists the calendars as the calendar tree does
 (own, shared with the mailbox, and those of shared mailboxes with a grant,
-with that grant's rights). Tasks (`/tasks`) read `/account/api/tasks` and write through
+with that grant's rights). Invitations in messages are read through
+`/account/api/calendar/invitation` and answered the same way, through
+`/dav/`. Tasks (`/tasks`) read `/account/api/tasks` and write through
 `/dav/` the same way; notes (`/notes`) are messages in the folder `Notes`
 written through JMAP. See [Web paths](/decisions/web-paths-admin-and-mailbox.md).[^web-account] [^docs-usage]
 

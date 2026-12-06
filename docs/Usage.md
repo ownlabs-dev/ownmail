@@ -671,6 +671,14 @@ internet only load after **Show pictures**, so senders can't tell when a
 message is read. Messages are written as plain text. Read-only access to a
 shared mailbox allows marking messages read for oneself, nothing else.
 
+An invitation from someone outside (a message with an event, as other
+calendar programs send it) shows the event above the message: when,
+where, who organises it, and whether it is already in the calendar.
+**Accept**, **Maybe** or **Decline** puts it into the own calendar with that
+answer and sends the answer to the organiser. A changed event can be
+answered again; a cancelled one can be removed from the calendar. When the
+message comes from someone other than the organiser, the page says so.
+
 ### Calendar in the browser
 
 **Calendar** (`/calendar`) shows the

@@ -414,6 +414,11 @@ function bump(lines: string[], start: number, now: Date): string[] {
   return out.flatMap((l) => (l === '__STAMP__' ? [`DTSTAMP:${utcStamp(now)}`, `SEQUENCE:${sequence + 1}`] : [l]))
 }
 
+// An invitation as it came by mail, as a calendar entry: the same without its METHOD (an entry has none).
+export function withoutMethod(ics: string): string {
+  return join(unfold(ics).filter((l, i, all) => !(nameOf(l) === 'METHOD' && all.slice(0, i).filter((x) => /^BEGIN:/i.test(x)).length === 1)))
+}
+
 // Answers an invitation: the PARTSTAT of the person's own ATTENDEE lines in every event of the entry (the series
 // and its changed occurrences). The server sends the answer to the organiser.
 export function answer(ics: string, own: string[], partstat: 'ACCEPTED' | 'TENTATIVE' | 'DECLINED', now = new Date()): string {

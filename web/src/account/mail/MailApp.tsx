@@ -31,6 +31,8 @@ import { changeEmails, downloadUrl, hasRemoteImages, viewUrl, type EmailSummary,
 import { useEmail, useEmails, useMailboxes, useMailPush, useMailSession } from './queries.ts'
 import { addressName, fileSize, listDate, mailboxName, mailboxTree, people, subjectText } from './text.ts'
 import { Avatar } from './Avatar.tsx'
+import { calendarPart } from './calendarPart.ts'
+import { Invitation } from './Invitation.tsx'
 import './mail.css'
 
 type MailRoute = Extract<AccountRoute, { view: 'mail' } | { view: 'compose' }>
@@ -133,7 +135,7 @@ function MailView({ route, session, me }: { route: MailRoute; session: MailSessi
             route={route as ComposeRoute} session={session} me={me} folder={mailboxId} />
         ) : email && mailbox ? (
           <Reader key={email} accountId={account} emailId={email} mailbox={mailbox}
-            mailboxes={mailboxes.data ?? []} search={search} readOnly={readOnly} />
+            mailboxes={mailboxes.data ?? []} search={search} readOnly={readOnly} personal={session.accounts[account]?.isPersonal ?? false} />
         ) : (
           <EmptyState title={t({ defaultMessage: 'No message open' })} description={t({ defaultMessage: 'Choose a message from the list.' })} />
         )}
@@ -283,8 +285,8 @@ function MessageRow({ accountId, mailbox, email, search, current }: {
   )
 }
 
-function Reader({ accountId, emailId, mailbox, mailboxes, search, readOnly }: {
-  accountId: string; emailId: string; mailbox: Mailbox; mailboxes: Mailbox[]; search: string; readOnly: boolean
+function Reader({ accountId, emailId, mailbox, mailboxes, search, readOnly, personal }: {
+  accountId: string; emailId: string; mailbox: Mailbox; mailboxes: Mailbox[]; search: string; readOnly: boolean; personal: boolean
 }) {
   const email = useEmail(accountId, emailId)
   const [images, setImages] = useState(false)
@@ -349,7 +351,9 @@ function Reader({ accountId, emailId, mailbox, mailboxes, search, readOnly }: {
   const reply = composeHref(accountId, { mailbox: mailbox.id, reply: e.id })
   const replyAll = composeHref(accountId, { mailbox: mailbox.id, reply: e.id, all: true })
   const forward = composeHref(accountId, { mailbox: mailbox.id, forward: e.id })
-  const attachments = e.attachments.filter((a) => a.disposition === 'attachment' || !a.cid)
+  const invitation = calendarPart(e.attachments)
+  // The calendar part shown as an invitation is not listed again as a file without a name.
+  const attachments = e.attachments.filter((a) => (a.disposition === 'attachment' || !a.cid) && !(a === invitation && !a.name))
   const sender = e.from?.[0]
   const flagged = !!e.keywords.$flagged
   return (
@@ -428,6 +432,7 @@ function Reader({ accountId, emailId, mailbox, mailboxes, search, readOnly }: {
           <time className="mail-message-date" dateTime={e.sentAt ?? e.receivedAt}>{formatDateTime(e.sentAt ?? e.receivedAt)}</time>
         </div>
       </header>
+      {invitation ? <Invitation accountId={accountId} part={invitation} from={sender?.email ?? ''} mine={personal} /> : null}
       {remote && !images ? (
         <p className="notice mail-images" role="status">
           <span>{t({ defaultMessage: 'Pictures from the internet are not shown, so the sender doesn’t learn that you read the message.' })}</span>

@@ -849,6 +849,9 @@
   "4BG8lU": {
     "defaultMessage": "The service must answer each message automatically with its results. Leave it empty for the built-in one."
   },
+  "4BTgf5": {
+    "defaultMessage": "This message comes from {sender}, not from the organiser."
+  },
   "4BU/eo": {
     "defaultMessage": "Newsletters"
   },
@@ -1773,6 +1776,9 @@
   "Apmv0Y": {
     "defaultMessage": "Every address on {domain} that has no mailbox or forwarding of its own."
   },
+  "ApsSdT": {
+    "defaultMessage": "Cancelled. It is still in your calendar."
+  },
   "AsTYkt": {
     "defaultMessage": "A different signature key is published at this name. At your DNS provider, replace it with the value shown here."
   },
@@ -2585,6 +2591,9 @@
   },
   "GLf85J": {
     "defaultMessage": "One address per line, the ones the internet reaches this server at. Behind a router or a proxy, these are not the addresses the server sees itself."
+  },
+  "GM/hd6": {
+    "defaultMessage": "Invitation"
   },
   "GNVhGQ": {
     "defaultMessage": "No time set"
@@ -3496,6 +3505,9 @@
   "Mpw09J": {
     "defaultMessage": "{host} goes through Cloudflare's proxy, which passes only web pages, not mail. At Cloudflare, set its A and AAAA records to \"DNS only\" (grey cloud)."
   },
+  "Mq0kVP": {
+    "defaultMessage": "This invitation is too large to show."
+  },
   "Ms3Gcc": {
     "defaultMessage": "Looking at what the file holds. Nothing is copied yet."
   },
@@ -3814,6 +3826,9 @@
   },
   "PCaoj8": {
     "defaultMessage": "The name can have at most {max} characters, without line breaks and without < > or \"."
+  },
+  "PIQpog": {
+    "defaultMessage": "Remove from calendar"
   },
   "PL84OH": {
     "defaultMessage": "Mailing lists, automatic messages and junk never get a reply."
@@ -4461,6 +4476,9 @@
   "Tlp+C8": {
     "defaultMessage": "Bring back the mail of this mailbox from a backup, into a new folder."
   },
+  "TlqzT7": {
+    "defaultMessage": "Show in calendar"
+  },
   "Tmj5ME": {
     "defaultMessage": "{domain} waits for its mail records."
   },
@@ -4963,6 +4981,9 @@
   "XUtoNx": {
     "defaultMessage": "There is no backup with mail of {address} yet."
   },
+  "XVTlbO": {
+    "defaultMessage": "An answer to your invitation. It is already in your calendar."
+  },
   "XWYPXx": {
     "defaultMessage": "Until it is turned off"
   },
@@ -5093,6 +5114,9 @@
   },
   "YNHFkE": {
     "defaultMessage": "The mail server's name points to {addresses}. Enter the server's public addresses in the settings to check that this is right."
+  },
+  "YNn3UO": {
+    "defaultMessage": "In your calendar."
   },
   "YQEP5H": {
     "defaultMessage": "An app password was created for {target}"
@@ -6004,6 +6028,9 @@
     "defaultMessage": "waits for its mail records",
     "description": "A domain, after its name"
   },
+  "fH3n0F": {
+    "defaultMessage": "The event was changed."
+  },
   "fI0gZi": {
     "defaultMessage": "Google: export your mail with Google Takeout and choose the .zip format."
   },
@@ -6229,6 +6256,9 @@
   },
   "glMu/t": {
     "defaultMessage": "Only administrators who manage the whole server can add domains."
+  },
+  "glg2mO": {
+    "defaultMessage": "Removed from your calendar."
   },
   "gn+xCc": {
     "defaultMessage": "There are no backups at this place. Check the folder (or the bucket and the folder in it)."
@@ -6892,6 +6922,9 @@
   "l5Y9w1": {
     "defaultMessage": "Something may need a look there."
   },
+  "l7h3jW": {
+    "defaultMessage": "Organised by {who}"
+  },
   "l8K50W": {
     "defaultMessage": "(with attachments)"
   },
@@ -7024,6 +7057,9 @@
   },
   "ltDk7/": {
     "defaultMessage": "That file is too large."
+  },
+  "lvAGIK": {
+    "defaultMessage": "Cancelled."
   },
   "m0Wr9/": {
     "defaultMessage": "the server name",
@@ -7408,6 +7444,9 @@
   },
   "oo4z3h": {
     "defaultMessage": "The server's public addresses are not set, so it cannot be told what to enter here. Enter them in the settings."
+  },
+  "op6XsK": {
+    "defaultMessage": "Add to calendar"
   },
   "opLVe9": {
     "defaultMessage": "Also people outside the organisation, for example customers."
@@ -7828,6 +7867,9 @@
   "rXSmBR": {
     "defaultMessage": "An app password of {target} was deleted"
   },
+  "rYmwVY": {
+    "defaultMessage": "Your calendar has a newer version of this event."
+  },
   "rZ8MgF": {
     "defaultMessage": "Edit contact"
   },
@@ -8057,6 +8099,9 @@
   },
   "t/sl7U": {
     "defaultMessage": "Days ahead"
+  },
+  "t0gGPN": {
+    "defaultMessage": "Added to your calendar."
   },
   "t1/LPQ": {
     "defaultMessage": "Program not connected."
@@ -8775,6 +8820,9 @@
   "y7Wc7o": {
     "defaultMessage": "To delete e-mail for {domain} with all its mailboxes and stored mail, repeat the domain name exactly."
   },
+  "y8WB3z": {
+    "defaultMessage": "This invitation can't be read."
+  },
   "y9RWqI": {
     "defaultMessage": "What"
   },
@@ -8834,6 +8882,9 @@
   },
   "yU067q": {
     "defaultMessage": "The person's filters were written in a mail program. Saving here replaces them; you're asked first."
+  },
+  "yUkael": {
+    "defaultMessage": "In your calendar. Your answer: {answer}"
   },
   "yVmFvA": {
     "defaultMessage": "Example Ltd"

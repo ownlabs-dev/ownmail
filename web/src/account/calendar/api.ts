@@ -115,3 +115,21 @@ export async function storeEntry(href: string, ics: string, etag: string | null)
 export async function deleteEntry(href: string, etag: string): Promise<void> {
   await dav('DELETE', href, undefined, { 'If-Match': etag.startsWith('"') ? etag : `"${etag}"` })
 }
+
+// An invitation that came by mail, as the server reads it (POST /account/api/calendar/invitation).
+export type Invitation = {
+  method: string
+  uid: string
+  sequence: number
+  event: CalendarEvent
+  me: string
+  organizer: boolean
+  existing: { calendar: string; href: string; etag: string; sequence: number; my_answer: string; cancelled: boolean } | null
+  target: string
+}
+
+export const invitationKey = (accountId: string, blobId: string) => ['account', 'calendar', 'invitation', accountId, blobId] as const
+
+export async function readInvitation(ics: string): Promise<Invitation> {
+  return request<Invitation>('/calendar/invitation', { method: 'POST', body: { ics } })
+}

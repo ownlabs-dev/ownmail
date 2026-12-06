@@ -39,6 +39,7 @@ import {
 } from './api.ts'
 import { addDays, browserZone, dayKey, eventTimes, localInput, onDay, parseDay, placeDay, step, timed, viewDays, type Mode } from './dates.ts'
 import { answer, changeEvent, changeOccurrence, newEvent, newUID, skipOccurrence, type EventFields, type Occurrence, type Repeat } from './ical.ts'
+import { answerText, eventTitle, whenText } from './words.ts'
 import '../mail/mail.css'
 import './calendar.css'
 
@@ -59,37 +60,6 @@ function colorOf(cal: Calendar | undefined, index: number): string {
   const c = cal?.color?.trim()
   if (c && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(c)) return c.slice(0, 7)
   return PALETTE[index % PALETTE.length]
-}
-
-function eventTitle(e: CalendarEvent): string {
-  return e.summary.trim() || t({ defaultMessage: '(no title)' })
-}
-
-// When an event takes place, in words.
-function whenText(e: CalendarEvent): string {
-  const { start, end } = eventTimes(e)
-  if (e.all_day) {
-    const last = addDays(end, -1)
-    return dayKey(start) === dayKey(last)
-      ? t({ defaultMessage: '{date}, all day' }, { date: formatLongDate(start) })
-      : t({ defaultMessage: '{from} – {to}' }, { from: formatDate(start), to: formatDate(last) })
-  }
-  if (dayKey(start) === dayKey(end) || (end.getHours() === 0 && end.getMinutes() === 0 && dayKey(addDays(start, 1)) === dayKey(end))) {
-    return t({ defaultMessage: '{date}, {from} – {to}' }, { date: formatLongDate(start), from: formatTime(start), to: formatTime(end) })
-  }
-  return t({ defaultMessage: '{from} – {to}' }, { from: `${formatDate(start)} ${formatTime(start)}`, to: `${formatDate(end)} ${formatTime(end)}` })
-}
-
-function answerText(partstat: string): string {
-  switch (partstat) {
-    case 'ACCEPTED':
-      return t({ defaultMessage: 'Accepted' })
-    case 'TENTATIVE':
-      return t({ defaultMessage: 'Maybe' })
-    case 'DECLINED':
-      return t({ defaultMessage: 'Declined' })
-  }
-  return t({ defaultMessage: 'No answer yet' })
 }
 
 export function CalendarApp({ route, me }: { route: CalendarRoute; me: Me }) {
