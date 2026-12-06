@@ -61,6 +61,7 @@ const (
 	capMail     = "urn:ietf:params:jmap:mail"
 	capSubmit   = "urn:ietf:params:jmap:submission"
 	capVacation = "urn:ietf:params:jmap:vacationresponse"
+	// capContacts is in contacts.go.
 )
 
 // Limits.
@@ -342,6 +343,7 @@ func (h *Handler) sessionObject(r *http.Request, s *session) map[string]any {
 				},
 				capSubmit:   map[string]any{"maxDelayedSend": 0, "submissionExtensions": map[string]any{}},
 				capVacation: map[string]any{},
+				capContacts: map[string]any{"maxAddressBooksPerCard": 1, "mayCreateAddressBook": false},
 			},
 		}
 	}
@@ -361,9 +363,10 @@ func (h *Handler) sessionObject(r *http.Request, s *session) map[string]any {
 			capMail:     map[string]any{},
 			capSubmit:   map[string]any{},
 			capVacation: map[string]any{},
+			capContacts: map[string]any{},
 		},
 		"accounts":        accounts,
-		"primaryAccounts": map[string]string{capMail: own, capSubmit: own, capVacation: own},
+		"primaryAccounts": map[string]string{capMail: own, capSubmit: own, capVacation: own, capContacts: own},
 		"username":        s.me.Address,
 		"apiUrl":          base + apiPath,
 		"downloadUrl":     base + downloadPrefix + "{accountId}/{blobId}/{name}?type={type}",
@@ -471,6 +474,14 @@ func init() {
 		"EmailSubmission/query":        {capSubmit, submissionQuery},
 		"EmailSubmission/queryChanges": {capSubmit, queryChangesUnsupported},
 		"EmailSubmission/set":          {capSubmit, submissionSet},
+		"AddressBook/get":              {capContacts, addressBookGet},
+		"AddressBook/changes":          {capContacts, addressBookChanges},
+		"AddressBook/set":              {capContacts, addressBookSet},
+		"ContactCard/get":              {capContacts, contactCardGet},
+		"ContactCard/changes":          {capContacts, contactCardChanges},
+		"ContactCard/query":            {capContacts, contactCardQuery},
+		"ContactCard/queryChanges":     {capContacts, queryChangesUnsupported},
+		"ContactCard/set":              {capContacts, contactCardSet},
 		"VacationResponse/get":         {capVacation, vacationGet},
 		"VacationResponse/set":         {capVacation, vacationSet},
 	}
@@ -509,7 +520,7 @@ func (h *Handler) api(w http.ResponseWriter, r *http.Request, s *session) {
 	using := map[string]bool{}
 	for _, u := range req.Using {
 		switch u {
-		case capCore, capMail, capSubmit, capVacation:
+		case capCore, capMail, capSubmit, capVacation, capContacts:
 			using[u] = true
 		default:
 			problem(w, http.StatusBadRequest, "urn:ietf:params:jmap:error:unknownCapability", "The capability "+strconv.Quote(cut(u, 100))+" is not supported.")

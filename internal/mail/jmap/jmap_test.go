@@ -95,7 +95,7 @@ func (e *env) do(user, pass, method, path, ctype string, body io.Reader) *http.R
 func (e *env) call(user, pass string, calls ...[]any) [][]any {
 	e.t.Helper()
 	body, _ := json.Marshal(map[string]any{
-		"using":       []string{capCore, capMail, capSubmit, capVacation},
+		"using":       []string{capCore, capMail, capSubmit, capVacation, capContacts},
 		"methodCalls": calls,
 	})
 	resp := e.do(user, pass, "POST", "/jmap/api", "application/json", strings.NewReader(string(body)))

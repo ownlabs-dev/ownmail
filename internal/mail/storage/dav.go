@@ -189,8 +189,11 @@ type DAVObject struct {
 	// SchedSeq is the sequence number of the last change by a client of a
 	// scheduling object; 0 for objects that are none.
 	SchedSeq int64
-	file     string
-	epoch    int64
+	// CreatedSeq is the collection's sequence number when it was created
+	// (0: from before that was kept).
+	CreatedSeq int64
+	file       string
+	epoch      int64
 }
 
 // ETag is the object's entity tag, without quotes.
@@ -348,7 +351,8 @@ func (s *Store) CreateDAVCollection(ctx context.Context, id string, c DAVCollect
 	if !ValidDAVName(c.Name) || c.Kind != davobj.Calendar && c.Kind != davobj.AddressBook {
 		return c, ErrInvalidDAVName
 	}
-	err := s.write(ctx, func(tx *repos, _ *changes) error {
+	err := s.write(ctx, func(tx *repos, ch *changes) error {
+		ch.add(id, Change{Kind: DAVChanged})
 		return s.createCollection(ctx, tx, id, &c)
 	})
 	if err != nil {
@@ -399,7 +403,8 @@ func (s *Store) EnsureDefaultDAVCollections(ctx context.Context, id string) erro
 	if have[davobj.Calendar] && have[davobj.AddressBook] {
 		return nil
 	}
-	return s.write(ctx, func(tx *repos, _ *changes) error {
+	return s.write(ctx, func(tx *repos, ch *changes) error {
+		ch.add(id, Change{Kind: DAVChanged})
 		for _, d := range []DAVCollection{
 			{Kind: davobj.Calendar, Name: DefaultCalendar, DisplayName: "Calendar"},
 			{Kind: davobj.AddressBook, Name: DefaultAddressBook, DisplayName: "Contacts"},
@@ -438,7 +443,8 @@ func (s *Store) UpdateDAVCollection(ctx context.Context, id, coll string, u DAVC
 			set[f.col] = *f.v
 		}
 	}
-	return s.write(ctx, func(tx *repos, _ *changes) error {
+	return s.write(ctx, func(tx *repos, ch *changes) error {
+		ch.add(id, Change{Kind: DAVChanged})
 		n, err := tx.davCollections.Count(ctx, ablage.And(ablage.Eq("id", coll), ablage.Eq("storage_id", id)))
 		if err != nil {
 			return err
@@ -477,6 +483,7 @@ func (s *Store) DeleteDAVCollection(ctx context.Context, id, coll string) error 
 		return ErrNoCollection
 	}
 	return s.write(ctx, func(tx *repos, ch *changes) error {
+		ch.add(id, Change{Kind: DAVChanged})
 		bytes, err := davBytes(ctx, tx, ablage.And(ablage.Eq("collection_id", coll), ablage.Eq("storage_id", id)), ablage.Eq("collection_id", coll))
 		if err != nil {
 			return err
@@ -511,7 +518,7 @@ func (s *Store) trashDir(ch *changes, dir, id string) error {
 
 func (r davObjectRec) object(epoch int64) DAVObject {
 	return DAVObject{ID: r.ID, CollectionID: r.CollectionID, StorageID: r.StorageID, Name: r.Name, UID: r.UID, Component: r.Component,
-		Size: r.Size, Start: r.StartAt, End: r.EndAt, Seq: r.Seq, Modified: local(r.Modified), SchedSeq: r.SchedSeq, file: r.File, epoch: epoch}
+		Size: r.Size, Start: r.StartAt, End: r.EndAt, Seq: r.Seq, Modified: local(r.Modified), SchedSeq: r.SchedSeq, CreatedSeq: r.CreatedSeq, file: r.File, epoch: epoch}
 }
 
 func (s *Store) findObjects(ctx context.Context, epoch int64, q ablage.Query) ([]DAVObject, error) {
@@ -727,7 +734,7 @@ func (s *Store) PutDAVObject(ctx context.Context, c DAVCollection, name string, 
 			schedSeq = seq
 		}
 		o := davObjectRec{ID: old.ID, CollectionID: c.ID, StorageID: id, Name: name, UID: info.UID, Component: info.Component, Size: size,
-			StartAt: info.Start, EndAt: info.End, File: file, Seq: seq, Modified: now, SchedSeq: schedSeq}
+			StartAt: info.Start, EndAt: info.End, File: file, Seq: seq, Modified: now, SchedSeq: schedSeq, CreatedSeq: seq}
 		if exists {
 			if err := tx.davObjects.Patch(ctx, old.ID, ablage.Row{"uid": info.UID, "component": info.Component, "size": size,
 				"start_at": info.Start, "end_at": info.End, "file": file, "seq": seq, "modified": now, "sched_seq": schedSeq}); err != nil {
@@ -752,6 +759,7 @@ func (s *Store) PutDAVObject(ctx context.Context, c DAVCollection, name string, 
 			return err
 		}
 		obj = o.object(epoch)
+		ch.add(id, Change{Kind: DAVChanged})
 		return s.insertSchedJobs(ctx, tx, ch, jobs)
 	})
 	return obj, created, err
@@ -786,7 +794,8 @@ func (s *Store) DeleteDAVObject(ctx context.Context, c DAVCollection, name strin
 		if err := tx.davObjects.Delete(ctx, o.ID); err != nil {
 			return err
 		}
-		if err := tx.davDeletions.UpsertOn(ctx, &davDeletionRec{CollectionID: c.ID, Name: name, Seq: seq, At: sec(s.now())}, "collection_id", "name"); err != nil {
+		ch.add(id, Change{Kind: DAVChanged})
+		if err := tx.davDeletions.UpsertOn(ctx, &davDeletionRec{CollectionID: c.ID, Name: name, Seq: seq, At: sec(s.now()), ObjectID: o.ID}, "collection_id", "name"); err != nil {
 			return err
 		}
 		if err := tx.davCollections.Patch(ctx, c.ID, ablage.Row{"seq": seq}); err != nil {
@@ -859,6 +868,38 @@ func (s *Store) DAVChanges(ctx context.Context, c DAVCollection, token string) (
 		}
 		for _, d := range dels {
 			deleted = append(deleted, d.Name)
+		}
+		return nil
+	})
+	return changed, deleted, err
+}
+
+// DAVObjectChanges returns what changed in a collection after its
+// sequence number since (for JMAP): objects created and changed, and the
+// ids of objects deleted. It refuses (ErrInvalidSyncToken) a number newer
+// than the collection, older than its kept deletions, or one that would
+// need a deletion recorded before object ids were kept.
+func (s *Store) DAVObjectChanges(ctx context.Context, c DAVCollection, since int64) (changed []DAVObject, deleted []string, err error) {
+	if since > c.Seq || since < c.PrunedSeq {
+		return nil, nil, ErrInvalidSyncToken
+	}
+	err = s.read(ctx, func(tx *repos) error {
+		list, err := tx.davObjects.Find(ctx, ablage.Query{Where: ablage.And(ablage.Eq("collection_id", c.ID), ablage.Gt("seq", since)), OrderBy: []ablage.Order{ablage.Asc("seq")}})
+		if err != nil {
+			return err
+		}
+		for _, r := range list {
+			changed = append(changed, r.object(c.Epoch))
+		}
+		dels, err := tx.davDeletions.Find(ctx, ablage.Query{Where: ablage.And(ablage.Eq("collection_id", c.ID), ablage.Gt("seq", since)), OrderBy: []ablage.Order{ablage.Asc("seq")}})
+		if err != nil {
+			return err
+		}
+		for _, d := range dels {
+			if d.ObjectID == "" {
+				return ErrInvalidSyncToken
+			}
+			deleted = append(deleted, d.ObjectID)
 		}
 		return nil
 	})
@@ -1162,7 +1203,7 @@ func (s *Store) indexStray(ctx context.Context, tx *repos, coll davCollectionRec
 		return false, err
 	}
 	err = tx.davObjects.Create(ctx, &davObjectRec{CollectionID: coll.ID, StorageID: coll.StorageID, Name: name, UID: info.UID, Component: info.Component,
-		Size: int64(len(data)), StartAt: info.Start, EndAt: info.End, File: file, Seq: c.Seq, Modified: sec(s.now()), SchedSeq: schedSeqOf(info, c.Seq)})
+		Size: int64(len(data)), StartAt: info.Start, EndAt: info.End, File: file, Seq: c.Seq, Modified: sec(s.now()), SchedSeq: schedSeqOf(info, c.Seq), CreatedSeq: c.Seq})
 	return err == nil, err
 }
 

@@ -668,8 +668,8 @@ Not in G7: calendar and contact tools, filters beyond the simple settings.
 ## JMAP
 
 `internal/mail/jmap`, at `/jmap/` with the session at `/.well-known/jmap`
-(RFC 8620 core, RFC 8621 mail, submission and vacation response; push
-over EventSource). Programs sign in with HTTP Basic: the address and the
+(RFC 8620 core, RFC 8621 mail, submission and vacation response,
+RFC 9610 contacts; push over EventSource). Programs sign in with HTTP Basic: the address and the
 password or an app password, with the same limits as IMAP.
 
 - **Accounts** are the mailboxes the signed-in one reaches as in IMAP: its
@@ -712,10 +712,30 @@ password or an app password, with the same limits as IMAP.
 - **Downloads** are always attachments with a sandboxing Content Security
   Policy, so mail never runs as a page of the server. Uploads wait an hour
   for use (at most 100 or 200 MB per mailbox).
-- **Push:** an EventSource sends the new state when mail changes (for
-  `closeafter=state` the next one) and lasts at most 30 minutes.
-- **Not offered:** calendars and contacts over JMAP (they stay CalDAV and
-  CardDAV for now), WebSocket push, delayed sending, Sieve over JMAP.
+- **Contacts** (RFC 9610, #140): `AddressBook` is each address book of the
+  account's mailbox (as CardDAV shows them; the own mailbox's, and a
+  shared mailbox's with its grant: writable with write), `ContactCard` each
+  vCard as a JSContact card (RFC 9553, mapped after RFC 9555: name and its
+  parts, nicknames, organisations and titles, e-mail addresses, phone
+  numbers, postal addresses, birthday and anniversary, notes, links,
+  kind). A change rewrites only these fields of the vCard and keeps every
+  other line (photos, fields of other programs); a property the mapping
+  can't store is refused, not dropped. A card is in exactly one address
+  book (`maxAddressBooksPerCard` 1; changing `addressBookIds` moves it).
+  Address books are not created, renamed or deleted over JMAP
+  (`mayCreateAddressBook` false), and address books shared with the
+  mailbox by others are not among them. The state of the cards is each
+  address book's change counter, so changes over CardDAV or in the browser
+  show in `ContactCard/changes` (a vCard's creation is kept from now on as
+  `created_seq`, deletions with the card's id); `/query` filters by
+  address book, text, name, e-mail, phone, uid and kind and sorts by name
+  parts, created and updated.
+- **Push:** an EventSource sends the new state when mail or contacts change
+  (for `closeafter=state` the next one) and lasts at most 30 minutes; the
+  contacts' types have their own states.
+- **Not offered:** calendars over JMAP (the specification is still a draft;
+  they stay CalDAV for now), WebSocket push, delayed sending, Sieve over
+  JMAP.
 
 ## Searching
 

@@ -333,10 +333,10 @@ the rest) are listed in the [Reference.md](Reference.md#flags-of-ownmail-serve).
 | Filters (ManageSieve) | port 4190, STARTTLS (see [Filters with a mail program](#filters-with-a-mail-program-managesieve)) |
 | JMAP | `https://<mail server name>/.well-known/jmap`, same user name and password |
 
-Programs that speak JMAP (RFC 8620 and 8621) need only the address of the
-session, `https://mail.example.com/.well-known/jmap`: they read, sort and
-search mail, write drafts, send, change the out-of-office reply and are
-told of new mail at once. They see the own mailbox and the shared and
+Programs that speak JMAP (RFC 8620, 8621 and 9610) need only the address
+of the session, `https://mail.example.com/.well-known/jmap`: they read,
+sort and search mail, write drafts, send, change the out-of-office reply,
+read and change the contacts and are told of changes at once. They see the own mailbox and the shared and
 delegated mailboxes it may read, each as an account of its own. What JMAP
 here does and does not do is in [Groupware.md](Groupware.md#jmap).
 
