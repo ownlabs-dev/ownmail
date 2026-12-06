@@ -3,18 +3,19 @@ import { Button } from '@ui-sdk/react/button'
 import { Field, FieldLabel } from '@ui-sdk/react/field'
 import { Input } from '@ui-sdk/react/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui-sdk/react/select'
-import { Textarea } from '@ui-sdk/react/textarea'
 import { toast } from '@ui-sdk/react/toast'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { t } from '../../shared/i18n/index.ts'
 import { useMutation } from '../../shared/query/index.ts'
 import { AddressPicker, ErrorState, LoadingState } from '../../shared/ui/index.ts'
 import { accountErrorMessage, type Me } from '../api.ts'
 import { mailHref, navigate, type AccountRoute } from '../router.ts'
 import { useRecipientSuggestions } from '../contacts/suggestions.ts'
-import { loadEmail, saveDraft, sendMessage, uploadFile, type Draft, type Email, type Identity, type MailSession } from './jmap.ts'
+import { loadDraftHTML, loadEmail, saveDraft, sendMessage, uploadFile, type Draft, type Email, type Identity, type MailSession } from './jmap.ts'
 import { CloseIcon, PaperclipIcon, SentIcon } from './icons.tsx'
 import { useIdentities, useMailboxes } from './queries.ts'
+import { RichEditor } from './RichEditor.tsx'
+import { blocksToText, htmlToBlocks, isFormatted, messageHTML, textToBlocks, type Block } from './richtext.ts'
 import { answerIdentity, bodyText, fileSize, forwarded, forwardSubject, quoted, replyRecipients, replySubject } from './text.ts'
 
 const MAX_RECIPIENTS = 100
@@ -27,6 +28,8 @@ type Start = {
   bcc: string[]
   subject: string
   text: string
+  // A saved draft's formatted version, if it has one.
+  html: string | null
   inReplyTo: string[] | null
   references: string[] | null
   attachments: Attachment[]
@@ -42,12 +45,13 @@ function emailsOf(list: Email['to']): string[] {
 
 // What the form starts with: empty, an answer, a forwarded message, or a saved draft.
 async function startOf(accountId: string, route: Extract<AccountRoute, { view: 'compose' }>, own: string[]): Promise<Start> {
-  const empty: Start = { to: [], cc: [], bcc: [], subject: '', text: '', inReplyTo: null, references: null, attachments: [], answered: null, draft: null, from: null }
+  const empty: Start = { to: [], cc: [], bcc: [], subject: '', text: '', html: null, inReplyTo: null, references: null, attachments: [], answered: null, draft: null, from: null }
   const id = route.reply ?? route.forward ?? route.draft
   if (!id) return route.to ? { ...empty, to: [route.to] } : empty
   const e = await loadEmail(accountId, id)
   if (!e) return empty
   if (route.draft) {
+    const html = await loadDraftHTML(accountId, id).catch(() => null)
     return {
       ...empty,
       to: emailsOf(e.to),
@@ -55,6 +59,7 @@ async function startOf(accountId: string, route: Extract<AccountRoute, { view: '
       bcc: emailsOf(e.bcc),
       subject: e.subject ?? '',
       text: bodyText(e),
+      html,
       inReplyTo: e.inReplyTo,
       references: e.references,
       attachments: e.attachments.filter((a) => a.blobId).map((a) => ({ blobId: a.blobId!, name: a.name ?? '', type: a.type, size: a.size })),
@@ -140,7 +145,11 @@ function ComposeForm({ accountId, start, identities, draftsId, sentId, back }: {
   const [bcc, setBcc] = useState(start.bcc)
   const [showCopies, setShowCopies] = useState(start.cc.length + start.bcc.length > 0)
   const [subject, setSubject] = useState(start.subject)
-  const [text, setText] = useState(start.text)
+  // The text as the editor holds it; it starts as the draft's formatted version, or the plain text (an answer's
+  // quoted original becomes a quote).
+  const [initial] = useState<Block[]>(() => (start.html ? htmlToBlocks(start.html) : textToBlocks(start.text)))
+  const [blocks, setBlocks] = useState<Block[]>(initial)
+  const textLabel = useId()
   const [attachments, setAttachments] = useState(start.attachments)
   const [pendingText, setPendingText] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -148,18 +157,9 @@ function ComposeForm({ accountId, start, identities, draftsId, sentId, back }: {
   const draftId = useRef(start.draft)
   const fileInput = useRef<HTMLInputElement>(null)
   const changed = useRef(false)
-  const textArea = useRef<HTMLTextAreaElement>(null)
 
-  // An answer or a forwarded message is written above the original: the cursor starts there.
-  useEffect(() => {
-    const el = textArea.current
-    if (!el || !(start.answered || start.text.startsWith('\n'))) return
-    el.focus()
-    el.setSelectionRange(0, 0)
-    el.scrollTop = 0
-  }, [start])
-
-  const draft = (): Draft => ({ identity, to, cc, bcc, subject, text, inReplyTo: start.inReplyTo, references: start.references, attachments })
+  // Sent as plain text unless something is formatted; then as HTML with the plain text beside it.
+  const draft = (): Draft => ({ identity, to, cc, bcc, subject, text: blocksToText(blocks), html: isFormatted(blocks) ? messageHTML(blocks) : null, inReplyTo: start.inReplyTo, references: start.references, attachments })
   const save = useMutation({ mutationFn: () => saveDraft(accountId, draft(), draftsId, draftId.current) })
   const sendIt = useMutation({ mutationFn: () => sendMessage(accountId, draft(), draftsId, sentId, draftId.current, start.answered) })
   const upload = useMutation({ mutationFn: (file: File) => uploadFile(accountId, file) })
@@ -298,10 +298,12 @@ function ComposeForm({ accountId, start, identities, draftsId, sentId, back }: {
           <FieldLabel>{t({ defaultMessage: 'Subject' })}</FieldLabel>
           <Input value={subject} maxLength={998} onValueChange={(v) => { setSubject(v); touch() }} />
         </Field>
-        <Field name="text">
-          <FieldLabel>{t({ defaultMessage: 'Message' })}</FieldLabel>
-          <Textarea ref={textArea} className="mail-text" value={text} rows={16} onValueChange={(v) => { setText(v); touch() }} />
-        </Field>
+        <div className="mail-compose-text">
+          <span id={textLabel} className="mail-compose-label">{t({ defaultMessage: 'Message' })}</span>
+          {/* An answer or a forwarded message is written above the original: the cursor starts there. */}
+          <RichEditor initial={initial} labelledBy={textLabel} autoFocusStart={!!start.answered || start.text.startsWith('\n')}
+            onChange={(b) => { setBlocks(b); touch() }} />
+        </div>
         <div className="mail-compose-attachments">
           <input ref={fileInput} type="file" multiple hidden onChange={(e) => void onFiles(e.target.files)} />
           <Button onClick={() => fileInput.current?.click()} disabled={busy}>

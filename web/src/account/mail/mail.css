@@ -556,6 +556,97 @@ textarea.mail-text {
   min-height: 16rem;
 }
 
+/* Writing a message (RichEditor.tsx): one framed field, the formatting buttons on top, as the other fields look. */
+.mail-compose-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mail-compose-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.mail-editor {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ui-input);
+  border-radius: var(--ui-radius);
+  background: var(--ui-background);
+}
+
+.mail-editor:focus-within {
+  border-color: var(--ui-ring-border);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-ring-border) 25%, transparent);
+}
+
+.mail-editor-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.25rem 0.375rem;
+  border-bottom: 1px solid var(--mail-line);
+}
+
+.mail-editor-tools .mail-icon-button[aria-pressed='true'] {
+  background: var(--mail-selected);
+  color: var(--ui-primary);
+}
+
+.mail-editor-gap {
+  width: 1px;
+  height: 1.25rem;
+  margin-inline: 0.25rem;
+  background: var(--mail-line);
+}
+
+.mail-editor-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  border-bottom: 1px solid var(--mail-line);
+}
+
+.mail-editor-link [data-slot='input'] {
+  flex: 1 1 14rem;
+}
+
+.mail-editor-link-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: light-dark(oklch(0.5 0.18 25), oklch(0.75 0.14 25));
+  font-size: 0.875rem;
+}
+
+.mail-editor-area {
+  min-height: 16rem;
+  padding: 8px 10px;
+  outline: none;
+  overflow-wrap: anywhere;
+  cursor: text;
+}
+
+.mail-editor-area blockquote {
+  margin: 0.25rem 0;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--mail-line);
+  color: var(--ui-muted-foreground);
+}
+
+.mail-editor-area ul,
+.mail-editor-area ol {
+  margin: 0.25rem 0;
+  padding-left: 1.5rem;
+}
+
+.mail-editor-area a {
+  color: var(--ui-primary);
+}
+
 .mail-compose-attachments {
   display: flex;
   flex-direction: column;

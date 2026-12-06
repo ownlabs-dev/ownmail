@@ -700,6 +700,9 @@
   "2yjj2i": {
     "defaultMessage": "\"{domain}\" is not a valid domain name; enter one like example.com."
   },
+  "3/XSUG": {
+    "defaultMessage": "Formatting"
+  },
   "3/YJkO": {
     "defaultMessage": "First steps"
   },
@@ -911,6 +914,9 @@
   },
   "4SN4fC": {
     "defaultMessage": "App passwords"
+  },
+  "4SesdU": {
+    "defaultMessage": "Enter a web address (https://…) or a mail address (mailto:…)."
   },
   "4V4N2u": {
     "defaultMessage": "Longest booking (minutes)"
@@ -2185,6 +2191,9 @@
   "DkkVJF": {
     "defaultMessage": "Missing"
   },
+  "Dkkmwm": {
+    "defaultMessage": "Bold"
+  },
   "DlwtUP": {
     "defaultMessage": "Forwarding addresses"
   },
@@ -2971,6 +2980,9 @@
   "IrFZSY": {
     "defaultMessage": "All records are in place."
   },
+  "IsEG6x": {
+    "defaultMessage": "Remove formatting"
+  },
   "IsN9sw": {
     "defaultMessage": "{who} deleted an app password of {target}"
   },
@@ -3022,6 +3034,9 @@
   "J96E8Y": {
     "defaultMessage": "the access of {address}",
     "description": "Hidden words after a button label, for screen readers"
+  },
+  "JBWS0c": {
+    "defaultMessage": "Link"
   },
   "JBoqZ+": {
     "defaultMessage": "{address} is now a shared mailbox."
@@ -3124,6 +3139,9 @@
   },
   "JnI+kw": {
     "defaultMessage": "Too many changes in a short time. Wait a few minutes and try again."
+  },
+  "JnxkKM": {
+    "defaultMessage": "Add link"
   },
   "Jo00+8": {
     "defaultMessage": "The person who uses this mailbox shares it in their own account settings. Here you can only take access away."
@@ -5483,6 +5501,9 @@
   "asJk+3": {
     "defaultMessage": "A new key is made, and a new record appears in the list above. Enter it at your DNS provider. As soon as it is visible, the new key signs the mail and the current one is replaced; until then nothing changes."
   },
+  "atzUcB": {
+    "defaultMessage": "Quote"
+  },
   "ayJlK1": {
     "defaultMessage": "{value} to copy. The mailbox has no storage limit."
   },
@@ -6114,6 +6135,9 @@
   },
   "g2JKEB": {
     "defaultMessage": "Everyone of the organisation"
+  },
+  "g2V+es": {
+    "defaultMessage": "Italic"
   },
   "g2mnFe": {
     "defaultMessage": "Optional. The name people see when they invite it, for example “Meeting room 2”."
@@ -6770,6 +6794,9 @@
   "k1GZ62": {
     "defaultMessage": "Lets mail programs set themselves up"
   },
+  "k1MVLc": {
+    "defaultMessage": "Bulleted list"
+  },
   "k1mzzD": {
     "defaultMessage": "{who} started a backup"
   },
@@ -7009,6 +7036,9 @@
   },
   "lX2csU": {
     "defaultMessage": "Certificates"
+  },
+  "lbsCQS": {
+    "defaultMessage": "Numbered list"
   },
   "lcoAr7": {
     "defaultMessage": "When off, nothing sends its mail on to other addresses, not even filters the person set up."
@@ -7426,6 +7456,9 @@
   },
   "ofHC1Q": {
     "defaultMessage": "Imports"
+  },
+  "ofZ+d8": {
+    "defaultMessage": "Link address"
   },
   "ogr7un": {
     "defaultMessage": "A CNAME record to {server}. Keeps working when the server’s address changes."

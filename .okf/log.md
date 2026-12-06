@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-06
+* **Update**: formatted messages in the webmail (#139) — an editing field with bold, italic, lists, quotes and links; what it holds (and what is pasted) is rebuilt from a small tree (`web/src/account/mail/richtext.ts`) into clean HTML and a matching text part, both given to JMAP `Email/set`, which builds `multipart/alternative` as before; unformatted messages stay plain text — [Web UI](/subsystems/web-ui.md), [JMAP](/subsystems/jmap.md).
 * **Update**: invitations from outside in the webmail (#138) — `POST /account/api/calendar/invitation` reads a message's calendar part (the event, the own invited address, the entry with that UID); answering stores the entry through `/dav/` so scheduling sends the `REPLY` — [Mailbox self-service](/concepts/mailbox-self-service.md).
 * **Update**: one occurrence of a series can be changed in the browser (#137) — a changed occurrence (`RECURRENCE-ID`) in the same entry; changing the whole series from an occurrence moves it, with its `EXDATE`s and changed occurrences, by what the occurrence moved — [Mailbox self-service](/concepts/mailbox-self-service.md).
 * **Update**: the mailbox area's programs are reached from a dark rail at the left (a bar at the bottom on a phone) with the account menu at its end, instead of buttons along the top; shared mailboxes' folders fold away in the webmail — [Web UI](/subsystems/web-ui.md).

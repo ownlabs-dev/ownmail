@@ -269,6 +269,18 @@ export async function loadEmail(accountId: string, id: string): Promise<Email | 
   return ((r.g.list as Email[])[0] ?? null)
 }
 
+// The HTML version of a saved draft, if it has one (to keep its formatting when it is opened again).
+export async function loadDraftHTML(accountId: string, id: string): Promise<string | null> {
+  const r = await call([
+    'Email/get',
+    { accountId, ids: [id], properties: ['htmlBody', 'textBody', 'bodyValues'], fetchHTMLBodyValues: true, maxBodyValueBytes: 512 * 1024 },
+    'g',
+  ])
+  const e = (r.g.list as { htmlBody: BodyPart[]; textBody: BodyPart[]; bodyValues: Record<string, { value: string }> }[])[0]
+  const part = e?.htmlBody.find((p) => p.type === 'text/html' && p.partId)
+  return part?.partId ? e.bodyValues[part.partId]?.value ?? null : null
+}
+
 export async function loadIdentities(accountId: string): Promise<Identity[]> {
   const r = await call(['Identity/get', { accountId }, 'i'])
   return r.i.list as Identity[]
@@ -300,6 +312,8 @@ export type Draft = {
   bcc: string[]
   subject: string
   text: string
+  // The formatted version (a whole HTML document), or null for a message in plain text.
+  html: string | null
   inReplyTo: string[] | null
   references: string[] | null
   attachments: { blobId: string; name: string; type: string; size: number }[]
@@ -320,8 +334,11 @@ function draftEmail(d: Draft, draftsId: string, keywords: Record<string, boolean
     subject: d.subject,
     inReplyTo: d.inReplyTo,
     references: d.references,
-    bodyValues: { body: { value: d.text } },
+    // A formatted message has both versions; the server puts them together (and side by side for programs that
+    // show only one).
+    bodyValues: d.html ? { body: { value: d.text }, html: { value: d.html } } : { body: { value: d.text } },
     textBody: [{ partId: 'body', type: 'text/plain' }],
+    ...(d.html ? { htmlBody: [{ partId: 'html', type: 'text/html' }] } : {}),
     attachments: d.attachments.map((a) => ({ blobId: a.blobId, name: a.name, type: a.type })),
   }
 }
