@@ -175,7 +175,7 @@ func runServe(args []string) error {
 	}
 	oa = oauth.New(oauth.Options{Backend: srv, Logger: slog.Default()})
 	acct = account.New(account.Options{Backend: srv, Logger: slog.Default(), OAuth: oa, TwoFactorKey: mailBox})
-	davH = dav.New(dav.Options{Backend: srv, Logger: slog.Default()})
+	davH = dav.New(dav.Options{Backend: srv, Logger: slog.Default(), Authenticate: acct.Grant, SessionCookie: account.CookieName})
 	mcpH = mcpd.Handler(mcpd.Options{Backend: srv, Logger: slog.Default(), Version: version, OAuth: oa})
 	jmapH = jmap.New(jmap.Options{Backend: srv, Logger: slog.Default(), Authenticate: acct.Grant,
 		SessionCookie: account.CookieName})
