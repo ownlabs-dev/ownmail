@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/ownlabs-dev/ownmail/internal/mail/config"
 	"github.com/ownlabs-dev/ownmail/internal/mail/davobj"
 	"github.com/ownlabs-dev/ownmail/internal/mail/mailtest"
 	"github.com/ownlabs-dev/ownmail/internal/mail/storage"
@@ -166,5 +167,43 @@ END:VCALENDAR
 	}
 	if b := byName["Call Bob"]; b.Due != "2026-03-11T14:00:00Z" || !b.Done || b.Completed != "2026-03-11T12:00:00Z" {
 		t.Fatalf("bob %+v", b)
+	}
+}
+
+// The calendars of shared mailboxes with a grant show too, with the
+// rights of the grant.
+func TestCalendarOfSharedMailbox(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t)
+	cfg := *e.cfg
+	cfg.Mailboxes = append(append([]config.Mailbox{}, cfg.Mailboxes...),
+		config.Mailbox{StorageID: mailtest.ID('d'), Address: "team@example.org", Kind: config.KindShared,
+			Grants: []config.Grant{{StorageID: idAlice, Rights: []string{"write"}}}},
+		config.Mailbox{StorageID: mailtest.ID('e'), Address: "news@example.org", Kind: config.KindShared,
+			Grants: []config.Grant{{StorageID: idAlice, Rights: []string{"read"}}}})
+	if err := e.srv.Load(context.Background(), &cfg); err != nil {
+		t.Fatal(err)
+	}
+	cookie := e.signIn(address, password)
+	putEvent(t, e, mailtest.ID('d'), "team.ics", "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:x\nBEGIN:VEVENT\nUID:tm\nDTSTAMP:20260101T000000Z\nDTSTART:20260303T100000Z\nDTEND:20260303T110000Z\nSUMMARY:Team day\nEND:VEVENT\nEND:VCALENDAR\n")
+	rec := e.do(req{method: "GET", path: "/account/api/calendar?start=2026-03-01T00:00:00Z&end=2026-04-01T00:00:00Z", cookie: cookie})
+	want(t, rec, 200, `"summary":"Team day"`)
+	var out struct {
+		Calendars []calendarView `json:"calendars"`
+		Events    []eventView    `json:"events"`
+	}
+	json.Unmarshal(rec.Body.Bytes(), &out)
+	byOwner := map[string]calendarView{}
+	for _, c := range out.Calendars {
+		byOwner[c.Owner] = c
+	}
+	team, news := byOwner["team@example.org"], byOwner["news@example.org"]
+	if !team.Writable || news.Writable || news.ID == "" || !strings.Contains(team.Href, "/shared~") {
+		t.Fatalf("calendars %+v", out.Calendars)
+	}
+	for _, ev := range out.Events {
+		if ev.Summary == "Team day" && (ev.Calendar != team.ID || !ev.Editable) {
+			t.Fatalf("event %+v", ev)
+		}
 	}
 }

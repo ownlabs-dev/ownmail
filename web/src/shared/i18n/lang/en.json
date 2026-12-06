@@ -1209,6 +1209,9 @@
   "6gv19d": {
     "defaultMessage": "The messages per day must be between 1 and {max}."
   },
+  "6i+ZwQ": {
+    "defaultMessage": "Calendar of {owner}"
+  },
   "6o3jNB": {
     "defaultMessage": "{who} deleted the access token {target}"
   },
@@ -5247,6 +5250,9 @@
   },
   "ZPAml8": {
     "defaultMessage": "Testing"
+  },
+  "ZPsERD": {
+    "defaultMessage": "Tasks of {owner}"
   },
   "ZQP3Nq": {
     "defaultMessage": "Stops working after"
