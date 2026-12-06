@@ -4582,6 +4582,9 @@
   "UfQ4Eo": {
     "defaultMessage": "{count, plural, one {Bis zu # Nachricht pro Stunde} other {Bis zu # Nachrichten pro Stunde}}"
   },
+  "UfWne2": {
+    "defaultMessage": "Ganze Serie"
+  },
   "UhX5fY": {
     "defaultMessage": "Die Organisationen konnten nicht geladen werden"
   },
@@ -6067,6 +6070,9 @@
   },
   "fyvwlz": {
     "defaultMessage": "ruft <code>{site}</code> mit einem gespeicherten Token auf"
+  },
+  "g/ojWq": {
+    "defaultMessage": "Diesen Termin der Serie bearbeiten"
   },
   "g2JKEB": {
     "defaultMessage": "Alle in der Organisation"
@@ -8049,6 +8055,9 @@
   "t86gQJ": {
     "defaultMessage": "{address} wird ab der nächsten Sicherung wieder gesichert."
   },
+  "t9efH3": {
+    "defaultMessage": "Nur dieser Termin"
+  },
   "tAq0M3": {
     "defaultMessage": "Leg einen Kontakt an oder füg Kontakte aus einer Datei eines anderen Programms hinzu."
   },
@@ -8410,6 +8419,9 @@
   },
   "vXCeIi": {
     "defaultMessage": "Fehlgeschlagen"
+  },
+  "vXUQkj": {
+    "defaultMessage": "Was geändert wird"
   },
   "vZ37Hy": {
     "defaultMessage": "an {name}",

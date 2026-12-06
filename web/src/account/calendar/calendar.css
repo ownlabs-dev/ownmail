@@ -402,6 +402,8 @@
 .calendar-panel {
   min-width: 0;
   overflow: auto;
+  /* Hints of the icon buttons at its edge never make it scroll sideways (as the mail's reading pane). */
+  overflow-x: hidden;
   border-left: 1px solid var(--mail-line);
 }
 
@@ -617,4 +619,43 @@
   .calendar-form-times {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Editing a repeating event: this occurrence or all, as a switch like the views'. */
+.calendar-scope {
+  display: inline-flex;
+  align-self: flex-start;
+  margin: 0;
+  padding: 0.1875rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ui-muted);
+}
+
+.calendar-scope label {
+  position: relative;
+  padding: 0.25rem 0.875rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.calendar-scope input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.calendar-scope label:has(input:checked) {
+  background: var(--ui-background);
+  font-weight: 600;
+  box-shadow: 0 1px 2px color-mix(in oklch, black 15%, transparent);
+}
+
+.calendar-scope label:has(input:focus-visible) {
+  outline: 2px solid var(--ui-ring-border);
+  outline-offset: 1px;
 }

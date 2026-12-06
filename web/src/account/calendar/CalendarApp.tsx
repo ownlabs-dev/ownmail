@@ -38,7 +38,7 @@ import {
   type CalendarEvent,
 } from './api.ts'
 import { addDays, browserZone, dayKey, eventTimes, localInput, onDay, parseDay, placeDay, step, timed, viewDays, type Mode } from './dates.ts'
-import { answer, changeEvent, newEvent, newUID, skipOccurrence, type EventFields, type Repeat } from './ical.ts'
+import { answer, changeEvent, changeOccurrence, newEvent, newUID, skipOccurrence, type EventFields, type Occurrence, type Repeat } from './ical.ts'
 import '../mail/mail.css'
 import './calendar.css'
 
@@ -556,6 +556,12 @@ function EventForm({ route, me, calendars, event }: { route: CalendarRoute; me: 
       organizer: { email: me.address, name: me.display_name },
     }
   })
+  // The occurrence's times when the form was opened: changing the whole series moves it by what they moved.
+  const [opened] = useState<Occurrence>(() => ({ start: fields.start, end: fields.end }))
+  // A repeating event is changed for the open occurrence only, unless "All occurrences" is chosen.
+  const series = !!event?.recurring && !!event.recurrence_id
+  const [scope, setScope] = useState<'one' | 'all'>('one')
+  const onlyThis = series && scope === 'one'
   const [calendarId, setCalendarId] = useState(event?.calendar ?? writable[0]?.id ?? '')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState('')
@@ -572,7 +578,8 @@ function EventForm({ route, me, calendars, event }: { route: CalendarRoute; me: 
       if (!cal) throw new Error('no calendar')
       if (event) {
         const entry = await loadEntry(event.href)
-        await storeEntry(event.href, changeEvent(entry.ics, fields), entry.etag)
+        const next = onlyThis ? changeOccurrence(entry.ics, event.recurrence_id, fields) : changeEvent(entry.ics, fields, undefined, series ? opened : undefined)
+        await storeEntry(event.href, next, entry.etag)
       } else {
         const uid = newUID()
         await storeEntry(`${cal.href}${encodeURIComponent(uid)}.ics`, newEvent(fields, uid), null)
@@ -604,12 +611,23 @@ function EventForm({ route, me, calendars, event }: { route: CalendarRoute; me: 
   return (
     <form className="calendar-form" onSubmit={onSubmit} noValidate>
       <header className="mail-compose-head">
-        <h2>{event ? t({ defaultMessage: 'Edit event' }) : t({ defaultMessage: 'New event' })}</h2>
+        <h2>{onlyThis ? t({ defaultMessage: 'Edit this occurrence' }) : event ? t({ defaultMessage: 'Edit event' }) : t({ defaultMessage: 'New event' })}</h2>
         <a href={back} onClick={go(back)} className="mail-icon-button" aria-label={t({ defaultMessage: 'Close' })} data-tip={t({ defaultMessage: 'Close' })}>
           <CloseIcon />
         </a>
       </header>
       <div className="form">
+        {series ? (
+          <fieldset className="calendar-scope">
+            <legend className="visually-hidden">{t({ defaultMessage: 'What to change' })}</legend>
+            {(['one', 'all'] as const).map((v) => (
+              <label key={v}>
+                <input type="radio" name="scope" value={v} checked={scope === v} onChange={() => setScope(v)} />
+                <span>{v === 'one' ? t({ defaultMessage: 'This occurrence' }) : t({ defaultMessage: 'All occurrences' })}</span>
+              </label>
+            ))}
+          </fieldset>
+        ) : null}
         <Field name="summary">
           <FieldLabel>{t({ defaultMessage: 'Title' })}</FieldLabel>
           <Input value={fields.summary} onValueChange={(summary) => set({ summary })} autoFocus maxLength={500} />
@@ -639,36 +657,38 @@ function EventForm({ route, me, calendars, event }: { route: CalendarRoute; me: 
             <Input type={fields.allDay ? 'date' : 'datetime-local'} value={fields.end} onValueChange={(end) => set({ end })} />
           </Field>
         </div>
-        <div className="calendar-form-times">
-          <Field name="repeat">
-            <FieldLabel>{t({ defaultMessage: 'Repeats' })}</FieldLabel>
-            <Select value={fields.repeat} onValueChange={(v) => v && set({ repeat: v as Repeat })}>
-              <SelectTrigger>
-                <SelectValue>{repeatText(fields.repeat)}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {(['none', 'daily', 'weekly', 'monthly', 'yearly'] as Repeat[]).map((r) => (
-                  <SelectItem key={r} value={r}>{repeatText(r)}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          {writable.length > 1 && !event ? (
-            <Field name="calendar">
-              <FieldLabel>{t({ defaultMessage: 'Calendar' })}</FieldLabel>
-              <Select value={calendarId} onValueChange={(v) => v && setCalendarId(v)}>
+        {onlyThis && event ? null : (
+          <div className="calendar-form-times">
+            <Field name="repeat">
+              <FieldLabel>{t({ defaultMessage: 'Repeats' })}</FieldLabel>
+              <Select value={fields.repeat} onValueChange={(v) => v && set({ repeat: v as Repeat })}>
                 <SelectTrigger>
-                  <SelectValue>{calendarName(writable.find((c) => c.id === calendarId) ?? writable[0])}</SelectValue>
+                  <SelectValue>{repeatText(fields.repeat)}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {writable.map((c) => (
-                    <SelectItem key={c.id} value={c.id}>{calendarName(c)}</SelectItem>
+                  {(['none', 'daily', 'weekly', 'monthly', 'yearly'] as Repeat[]).map((r) => (
+                    <SelectItem key={r} value={r}>{repeatText(r)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </Field>
-          ) : null}
-        </div>
+            {writable.length > 1 && !event ? (
+              <Field name="calendar">
+                <FieldLabel>{t({ defaultMessage: 'Calendar' })}</FieldLabel>
+                <Select value={calendarId} onValueChange={(v) => v && setCalendarId(v)}>
+                  <SelectTrigger>
+                    <SelectValue>{calendarName(writable.find((c) => c.id === calendarId) ?? writable[0])}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {writable.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>{calendarName(c)}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+            ) : null}
+          </div>
+        )}
         <Field name="location">
           <FieldLabel>{t({ defaultMessage: 'Place' })}</FieldLabel>
           <Input value={fields.location} onValueChange={(location) => set({ location })} maxLength={500} />
