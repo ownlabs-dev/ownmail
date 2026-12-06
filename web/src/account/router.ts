@@ -19,6 +19,17 @@ export type AccountRoute =
   // Contacts: "/contacts" with "?q=" for a search, "/contacts/<book>/<contact>" for one, "/contacts/<book>/<contact>/edit"
   // to change it and "/contacts/<book>/new" for a new one.
   | { view: 'contacts'; book?: string; contact?: string; edit: boolean; search: string }
+  // The calendar: "/calendar?mode=month|week|day&date=YYYY-MM-DD", with "&event=<href>&rid=<occurrence>" for an open
+  // event; "/calendar/new" (with "&time=HH:MM") and "/calendar/edit" to write one.
+  | {
+      view: 'calendar'
+      mode: 'month' | 'week' | 'day'
+      date?: string
+      event?: string
+      rid?: string
+      editing: 'new' | 'edit' | null
+      time?: string
+    }
 
 export const RULES_GROUP = 'account-rules'
 export const SIGN_IN_GROUP = 'account-sign-in'
@@ -29,6 +40,22 @@ export const FILTERS_SECTION = 'account-filters'
 export function parseAccountRoute(pathname: string, search: string): AccountRoute {
   const parts = pathname.split('/').filter(Boolean)
   if (parts.length === 1 && parts[0] === 'two-factor') return { view: 'two-factor' }
+  if (parts[0] === 'calendar' && parts.length <= 2) {
+    const q = new URLSearchParams(search)
+    const m = q.get('mode')
+    const date = q.get('date') ?? ''
+    const time = q.get('time') ?? ''
+    const event = q.get('event') ?? ''
+    return {
+      view: 'calendar',
+      mode: m === 'month' || m === 'day' ? m : 'week',
+      date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined,
+      event: event.startsWith('/dav/') ? event : undefined,
+      rid: q.get('rid') || undefined,
+      editing: parts[1] === 'new' ? 'new' : parts[1] === 'edit' ? 'edit' : null,
+      time: /^\d{2}:\d{2}$/.test(time) ? time : undefined,
+    }
+  }
   if (parts[0] === 'contacts' && parts.length <= 4) {
     const decode = (part: string | undefined) => {
       if (part === undefined) return undefined
@@ -272,4 +299,20 @@ export function contactsHref(book?: string, contact?: string, edit = false, sear
     .map(encodeURIComponent)
   const q = search.trim() ? `?${new URLSearchParams({ q: search.trim() })}` : ''
   return `/${parts.join('/')}${q}`
+}
+
+// The address of a place in the calendar.
+export function calendarHref(
+  place: { mode?: 'month' | 'week' | 'day'; date?: string; event?: string; rid?: string; time?: string },
+  editing: 'new' | 'edit' | null = null,
+): string {
+  const q = new URLSearchParams()
+  if (place.mode) q.set('mode', place.mode)
+  if (place.date) q.set('date', place.date)
+  if (place.event) q.set('event', place.event)
+  if (place.rid) q.set('rid', place.rid)
+  if (place.time) q.set('time', place.time)
+  const path = editing ? `/calendar/${editing}` : '/calendar'
+  const qs = q.toString()
+  return qs ? `${path}?${qs}` : path
 }

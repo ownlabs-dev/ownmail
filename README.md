@@ -58,10 +58,10 @@ with a mailbox.
 
 ## What it does not do (yet)
 
-- **No calendar in the browser** yet: mail (`/mail`) and contacts
-  (`/contacts`) work in the browser, calendars need a CalDAV program, such
-  as Apple Calendar or DAVx⁵ on Android. Planned:
-  [calendar #31](https://github.com/ownlabs-dev/ownmail/issues/31).
+- **No tasks or notes in the browser** yet: mail (`/mail`), the calendar
+  (`/calendar`) and contacts (`/contacts`) work in the browser; tasks need a
+  CalDAV program. Planned:
+  [tasks and notes #33](https://github.com/ownlabs-dev/ownmail/issues/33).
 - **No Exchange/ActiveSync**, currently not planned because of Microsoft's
   patents on it ([why](docs/Groupware.md#not-doing),
   [#34](https://github.com/ownlabs-dev/ownmail/issues/34)).

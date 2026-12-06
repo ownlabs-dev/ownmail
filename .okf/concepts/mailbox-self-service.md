@@ -65,7 +65,10 @@ In the browser this is the mailbox area at `https://<mail host>/`
 (`web/src/account/`), which talks to `/account/api/` and, for the webmail
 at `/mail`, to `/jmap/` with the same session. Contacts (`/contacts`) are
 changed through `/account/api/contacts…`, which rewrites only the fields
-the page shows and keeps the rest of each vCard. See [Web paths](/decisions/web-paths-admin-and-mailbox.md).[^web-account] [^docs-usage]
+the page shows and keeps the rest of each vCard. The calendar (`/calendar`) reads
+`/account/api/calendar…` and writes through `/dav/` with the same session
+(`dav.Options.Authenticate`), so invitations and bookings run as for
+calendar programs. See [Web paths](/decisions/web-paths-admin-and-mailbox.md).[^web-account] [^docs-usage]
 
 # Two-factor sign-in
 

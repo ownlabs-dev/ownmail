@@ -774,7 +774,28 @@ every other line of the card; new cards are vCard 3.0. The organisation's
 people come from `/account/api/collections/people` and are suggested as
 recipients in the webmail together with the contacts.
 
-Calendar (#31) in the browser is not built yet.
+The **calendar** (#31) is at `/calendar` (`web/src/account/calendar/`).
+It reads through the account API: `GET /account/api/calendar?start&end`
+(at most 62 days) returns the mailbox's own calendars that take events and
+those shared with it, with their events expanded into occurrences
+(`davobj.Instances`, the same bounds as busy times: 5000 occurrences per
+reading, flagged `incomplete` beyond), each with its calendar entry's
+address in the calendar tree, ETag, answer of the mailbox and whether it may
+change it; `GET /account/api/calendar/busy?address=…` (at most 20,
+counted against the area's limit of changes) answers busy times through
+`sched.ResolveFreeBusy`/`sched.Busy` like the scheduling outbox;
+`GET /account/api/calendar/rooms` lists the organisation's rooms and
+equipment. It writes through `/dav/` itself (`dav.Options.Authenticate`
+with `account.Handler.Grant`, `If-Match`/`If-None-Match`), so implicit
+scheduling, iMIP, internal invitations and bookings run unchanged. New
+events are written whole (`PRODID:-//OwnMail//Calendar in the
+browser//EN`, local times with the browser's IANA `TZID`, which
+the server resolves); changes touch only the lines the page shows (times,
+title, place, notes, rule, organiser and attendees, keeping the lines of
+people already invited) and count `SEQUENCE` up; answering rewrites the own
+`ATTENDEE` lines' `PARTSTAT`; leaving out an occurrence adds `EXDATE`.
+Calendars of shared mailboxes seen through a grant, a single changed
+occurrence of a series and tasks are not shown or written there yet.
 
 ## Libraries
 

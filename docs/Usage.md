@@ -667,6 +667,21 @@ internet only load after **Show pictures**, so senders can't tell when a
 message is read. Messages are written as plain text. Read-only access to a
 shared mailbox allows marking messages read for oneself, nothing else.
 
+### Calendar in the browser
+
+**Calendar** at the top of the mailbox page (`/calendar`) shows the
+mailbox's own calendars and those shared with it by day, week or month.
+**New event** (or a click into the hours) adds one: title, times or a
+whole day, repetition, place, notes, and people and rooms to invite. While
+inviting, a bar shows when the people and rooms of the organisation are
+busy that day (people who hide their busy times show nothing). Saving
+sends the invitations and books the rooms, exactly as calendar programs
+do; a room that is taken or may not be booked refuses. An invitation shows
+**Accept**, **Maybe** and **Decline**; the answer goes to the organiser.
+Events one organises can be edited and deleted (the people invited are
+told); one occurrence of a series can be left out. Changes made on a phone
+or in a calendar program meanwhile are not overwritten.
+
 ### Contacts in the browser
 
 **Contacts** at the top of the mailbox page (`/contacts`) lists the

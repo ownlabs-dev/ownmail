@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { composeHref, contactsHref, mailHref, parseAccountRoute, ruleHref } from './router.ts'
+import { calendarHref, composeHref, contactsHref, mailHref, parseAccountRoute, ruleHref } from './router.ts'
 
 describe('the addresses of the mailbox area', () => {
   it('opens the account page for its own address, its groups and anything unknown', () => {
@@ -51,5 +51,18 @@ describe('contact routes', () => {
     expect(parseAccountRoute('/contacts/own-contacts/new', '')).toMatchObject({ contact: 'new', edit: true })
     expect(contactsHref('own-contacts', 'a.vcf', true)).toBe('/contacts/own-contacts/a.vcf/edit')
     expect(contactsHref('own-contacts', 'new', true)).toBe('/contacts/own-contacts/new')
+  })
+})
+
+describe('calendar routes', () => {
+  it('reads the places of the calendar', () => {
+    expect(parseAccountRoute('/calendar', '')).toMatchObject({ view: 'calendar', mode: 'week', editing: null })
+    expect(parseAccountRoute('/calendar', '?mode=month&date=2026-03-02&event=/dav/calendars/a/b/c.ics&rid=x')).toMatchObject({
+      mode: 'month', date: '2026-03-02', event: '/dav/calendars/a/b/c.ics', rid: 'x',
+    })
+    // Only events of the calendar tree.
+    expect(parseAccountRoute('/calendar', '?event=https://evil.test/x').view === 'calendar' && parseAccountRoute('/calendar', '?event=https://evil.test/x')).toMatchObject({ event: undefined })
+    expect(parseAccountRoute('/calendar/new', '?date=2026-03-02&time=09:30')).toMatchObject({ editing: 'new', time: '09:30' })
+    expect(calendarHref({ mode: 'day', date: '2026-03-02' }, 'new')).toBe('/calendar/new?mode=day&date=2026-03-02')
   })
 })

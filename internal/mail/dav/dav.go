@@ -105,6 +105,14 @@ type Options struct {
 	// answers; 0 means sched.BookInline. Tests running side by side set
 	// more, so a busy machine does not hand the booking to the worker.
 	BookInline time.Duration
+	// Authenticate, when set, signs in a request with the session of the
+	// mailbox area (the calendar in the browser; account.Handler.Grant,
+	// which checks it against the directory and, for changes, the area's
+	// rules); ok false falls back to HTTP Basic.
+	Authenticate func(r *http.Request) (signin.Grant, bool)
+	// SessionCookie names that session's cookie: a request carrying it and
+	// no credentials is refused without asking the browser for a password.
+	SessionCookie string
 }
 
 // Handler serves /dav/… and /.well-known/caldav|carddav.
@@ -396,8 +404,17 @@ func hostOnly(hostport string) string {
 
 // authenticate checks HTTP Basic credentials; on failure it has answered.
 func (h *Handler) authenticate(w http.ResponseWriter, r *http.Request, dir *directory.Directory) (*config.Mailbox, bool) {
+	if h.opts.Authenticate != nil {
+		if g, ok := h.opts.Authenticate(r); ok {
+			if m, ok := dir.MailboxByStorageID(g.StorageID); ok {
+				return m, true
+			}
+		}
+	}
 	challenge := func() {
-		w.Header().Set("WWW-Authenticate", `Basic realm="Calendars and contacts", charset="UTF-8"`)
+		if !h.fromBrowser(r) {
+			w.Header().Set("WWW-Authenticate", `Basic realm="Calendars and contacts", charset="UTF-8"`)
+		}
 		http.Error(w, "Sign in with your e-mail address and password.", http.StatusUnauthorized)
 	}
 	user, pass, ok := basicAuth(r)
@@ -422,6 +439,16 @@ func (h *Handler) authenticate(w http.ResponseWriter, r *http.Request, dir *dire
 		return nil, false
 	}
 	return m, true
+}
+
+// fromBrowser tells whether r comes from the mailbox area's page: it
+// carries the area's session cookie and no credentials.
+func (h *Handler) fromBrowser(r *http.Request) bool {
+	if h.opts.SessionCookie == "" || r.Header.Get("Authorization") != "" {
+		return false
+	}
+	_, err := r.Cookie(h.opts.SessionCookie)
+	return err == nil
 }
 
 // basicAuth reads HTTP Basic credentials, bounded in size.
