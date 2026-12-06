@@ -56,6 +56,9 @@ function go(href: string) {
 
 function listName(c: Calendar): string {
   if (c.own && c.id === 'own-calendar' && (c.name === 'Calendar' || c.name === 'calendar')) return t({ defaultMessage: 'Your tasks' })
+  // The default calendar of another mailbox, as the server names it: "Calendar (<owner>)".
+  const other = /^[Cc]alendar \((.+)\)$/.exec(c.name)
+  if (!c.own && other) return t({ defaultMessage: 'Tasks of {owner}' }, { owner: other[1] })
   return c.name
 }
 

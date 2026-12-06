@@ -794,8 +794,11 @@ the server resolves); changes touch only the lines the page shows (times,
 title, place, notes, rule, organiser and attendees, keeping the lines of
 people already invited) and count `SEQUENCE` up; answering rewrites the own
 `ATTENDEE` lines' `PARTSTAT`; leaving out an occurrence adds `EXDATE`.
-Calendars of shared mailboxes seen through a grant and a single changed
-occurrence of a series are not shown or written there yet.
+The calendars are listed as the calendar tree lists them
+(`dav.Shares.List`): the own ones, those shared with the mailbox and those
+of shared mailboxes it has a grant on, each writable only with the rights
+it has there (#136). A single changed occurrence of a series is not shown
+or written there yet.
 
 **Tasks and notes** (#33): `/tasks` reads `GET /account/api/tasks` (the
 VTODOs of the calendars that take tasks, at most 2000, with due date,

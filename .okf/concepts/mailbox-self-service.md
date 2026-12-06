@@ -3,7 +3,7 @@ type: Core Concept
 title: Mailbox self-service, app passwords and AI access
 description: Mailbox owners never use the admin API; the mail service authenticates them itself for their account, DAV and MCP, and reports their changes back as events.
 tags: [mail, self-service, app-passwords, mcp, oauth]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T20:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T22:00:00Z }
 sources:
   - id: actor-go
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/control/actor.go
@@ -68,7 +68,9 @@ changed through `/account/api/contacts…`, which rewrites only the fields
 the page shows and keeps the rest of each vCard. The calendar (`/calendar`) reads
 `/account/api/calendar…` and writes through `/dav/` with the same session
 (`dav.Options.Authenticate`), so invitations and bookings run as for
-calendar programs. Tasks (`/tasks`) read `/account/api/tasks` and write through
+calendar programs; it lists the calendars as the calendar tree does
+(own, shared with the mailbox, and those of shared mailboxes with a grant,
+with that grant's rights). Tasks (`/tasks`) read `/account/api/tasks` and write through
 `/dav/` the same way; notes (`/notes`) are messages in the folder `Notes`
 written through JMAP. See [Web paths](/decisions/web-paths-admin-and-mailbox.md).[^web-account] [^docs-usage]
 

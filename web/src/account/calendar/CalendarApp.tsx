@@ -222,6 +222,9 @@ export function CalendarApp({ route, me }: { route: CalendarRoute; me: Me }) {
 
 function calendarName(c: Calendar): string {
   if (c.own && c.id === 'own-calendar' && (c.name === 'Calendar' || c.name === 'calendar')) return t({ defaultMessage: 'Your calendar' })
+  // The default calendar of another mailbox, as the server names it: "Calendar (<owner>)".
+  const other = /^[Cc]alendar \((.+)\)$/.exec(c.name)
+  if (!c.own && other) return t({ defaultMessage: 'Calendar of {owner}' }, { owner: other[1] })
   return c.name
 }
 

@@ -670,7 +670,9 @@ shared mailbox allows marking messages read for oneself, nothing else.
 ### Calendar in the browser
 
 **Calendar** at the top of the mailbox page (`/calendar`) shows the
-mailbox's own calendars and those shared with it by day, week or month.
+mailbox's own calendars, those shared with it and those of the shared
+mailboxes one has access to (a team's calendar, for example) by day, week
+or month. With access only to read, a calendar is shown but not changed.
 **New event** (or a click into the hours) adds one: title, times or a
 whole day, repetition, place, notes, and people and rooms to invite. While
 inviting, a bar shows when the people and rooms of the organisation are
@@ -685,7 +687,7 @@ or in a calendar program meanwhile are not overwritten.
 ### Tasks and notes in the browser
 
 **Tasks** (`/tasks`) lists the tasks of one's calendars (and of those
-shared with one): add one by typing its title, tick it off, open it to give
+shared with one or of shared mailboxes one has access to): add one by typing its title, tick it off, open it to give
 it a due date, a priority or notes, or delete it. Overdue tasks are marked.
 They are the same tasks as in Apple Reminders, Thunderbird or tasks.org on
 Android (through the calendar connection). A repeating task is ticked off

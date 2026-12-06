@@ -79,8 +79,8 @@ type calendarSource struct {
 	view calendarView
 	coll storage.DAVCollection
 	// own are the addresses of the calendar's owner (to tell the answer
-	// that is theirs).
-	own []string
+	// that is theirs), me those of the signed-in mailbox.
+	own, me []string
 }
 
 func (h *Handler) calendarSources(r *http.Request, s *session) ([]calendarSource, error) {
@@ -95,42 +95,32 @@ func (h *Handler) collectionSources(r *http.Request, s *session, comp string) ([
 	if err := st.EnsureDefaultDAVCollections(r.Context(), s.mailbox.StorageID); err != nil {
 		return nil, err
 	}
-	own, err := st.DAVCollections(r.Context(), s.mailbox.StorageID, davobj.Calendar)
+	// The calendars as the calendar tree lists them: the own ones, those
+	// shared with the mailbox, and those of shared mailboxes it has a grant
+	// on, each with the rights it has there.
+	views, err := dav.Shares{}.List(r.Context(), st, dir, &s.mailbox, davobj.Calendar)
 	if err != nil {
 		return nil, err
 	}
 	home := dav.Prefix + "calendars/" + url.PathEscape(s.mailbox.Address) + "/"
 	me := sched.Addresses(dir, &s.mailbox)
 	var out []calendarSource
-	for _, c := range own {
+	for _, v := range views {
+		c := v.Coll
 		if len(c.Components) > 0 && !slices.Contains(c.Components, comp) {
 			continue
 		}
-		name := c.DisplayName
-		if name == "" {
-			name = c.Name
+		cv := calendarView{Name: v.DisplayName(), Color: v.Color(), Writable: v.Privs.Has(dav.PrivWriteContent),
+			Href: home + url.PathEscape(v.Name) + "/"}
+		switch {
+		case v.Own():
+			cv.ID, cv.Own = "own-"+c.Name, true
+		case v.Share != nil:
+			cv.ID, cv.Owner = "shared-"+v.Share.ID, v.Owner.Address
+		default:
+			cv.ID, cv.Owner = "team-"+v.Owner.StorageID+"-"+c.Name, v.Owner.Address
 		}
-		out = append(out, calendarSource{view: calendarView{ID: "own-" + c.Name, Name: name, Color: c.Color, Own: true, Writable: true,
-			Href: home + url.PathEscape(c.Name) + "/"}, coll: c, own: me})
-	}
-	received, err := st.ReceivedDAVShares(r.Context(), s.mailbox.StorageID)
-	if err != nil {
-		return nil, err
-	}
-	for _, sh := range received {
-		c := sh.Collection
-		if c.Kind != davobj.Calendar || !dir.MayShareCollection(sh.Owner, s.mailbox.StorageID) {
-			continue
-		}
-		if len(c.Components) > 0 && !slices.Contains(c.Components, comp) {
-			continue
-		}
-		owner, _ := dir.MailboxByStorageID(sh.Owner)
-		share := sh.DAVShare
-		v := dav.View{Owner: owner, Coll: c, Share: &share}
-		out = append(out, calendarSource{view: calendarView{ID: "shared-" + sh.ID, Name: v.DisplayName(), Color: v.Color(),
-			Writable: sh.Access == storage.ShareReadWrite, Owner: owner.Address,
-			Href: home + url.PathEscape(dav.SharedPrefix+sh.ID) + "/"}, coll: c, own: sched.Addresses(dir, owner)})
+		out = append(out, calendarSource{view: cv, coll: c, own: sched.Addresses(dir, v.Owner), me: me})
 	}
 	return out, nil
 }
@@ -249,7 +239,9 @@ func eventOf(src calendarSource, o storage.DAVObject, in davobj.Instance) eventV
 			v.MyAnswer = a.PartStat
 		}
 	}
-	organisesIt := v.Organizer == nil || slices.Contains(src.own, v.Organizer.Email)
+	// Events the calendar's owner organises, or the signed-in mailbox
+	// (an event it put into a shared mailbox's calendar).
+	organisesIt := v.Organizer == nil || slices.Contains(src.own, v.Organizer.Email) || slices.Contains(src.me, v.Organizer.Email)
 	v.Editable = src.view.Writable && organisesIt
 	if len(v.Attendees) > 50 {
 		v.Attendees = v.Attendees[:50]

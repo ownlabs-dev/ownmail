@@ -1208,6 +1208,9 @@
   "6gv19d": {
     "defaultMessage": "Die Nachrichten pro Tag müssen zwischen 1 und {max} liegen."
   },
+  "6i+ZwQ": {
+    "defaultMessage": "Kalender von {owner}"
+  },
   "6o3jNB": {
     "defaultMessage": "{who} hat das Zugangstoken {target} gelöscht"
   },
@@ -5236,6 +5239,9 @@
   },
   "ZPAml8": {
     "defaultMessage": "Wird getestet"
+  },
+  "ZPsERD": {
+    "defaultMessage": "Aufgaben von {owner}"
   },
   "ZQP3Nq": {
     "defaultMessage": "Gültig für"
