@@ -700,6 +700,9 @@
   "2yjj2i": {
     "defaultMessage": "„{domain}“ ist kein gültiger Domainname; gib einen wie example.com ein."
   },
+  "3/XSUG": {
+    "defaultMessage": "Formatierung"
+  },
   "3/YJkO": {
     "defaultMessage": "Erste Schritte"
   },
@@ -910,6 +913,9 @@
   },
   "4SN4fC": {
     "defaultMessage": "App-Passwörter"
+  },
+  "4SesdU": {
+    "defaultMessage": "Gib eine Webadresse (https://…) oder eine Mailadresse (mailto:…) ein."
   },
   "4V4N2u": {
     "defaultMessage": "Längste Buchung (Minuten)"
@@ -2180,6 +2186,9 @@
   "DkkVJF": {
     "defaultMessage": "Fehlt"
   },
+  "Dkkmwm": {
+    "defaultMessage": "Fett"
+  },
   "DlwtUP": {
     "defaultMessage": "Weiterleitungsadressen"
   },
@@ -2964,6 +2973,9 @@
   "IrFZSY": {
     "defaultMessage": "Alle Einträge sind vorhanden."
   },
+  "IsEG6x": {
+    "defaultMessage": "Formatierung entfernen"
+  },
   "IsN9sw": {
     "defaultMessage": "{who} hat ein App-Passwort von {target} gelöscht"
   },
@@ -3015,6 +3027,9 @@
   "J96E8Y": {
     "defaultMessage": "den Zugriff von {address}",
     "description": "Hidden words after a button label, for screen readers"
+  },
+  "JBWS0c": {
+    "defaultMessage": "Link"
   },
   "JBoqZ+": {
     "defaultMessage": "{address} ist jetzt ein geteiltes Postfach."
@@ -3117,6 +3132,9 @@
   },
   "JnI+kw": {
     "defaultMessage": "Zu viele Änderungen in kurzer Zeit. Warte ein paar Minuten und versuch es noch einmal."
+  },
+  "JnxkKM": {
+    "defaultMessage": "Link einfügen"
   },
   "Jo00+8": {
     "defaultMessage": "Die Person, die dieses Postfach nutzt, teilt es in ihren eigenen Kontoeinstellungen. Hier kannst du Zugriff nur entziehen."
@@ -5472,6 +5490,9 @@
   "asJk+3": {
     "defaultMessage": "Ein neuer Schlüssel wird erzeugt, und ein neuer Eintrag erscheint in der Liste oben. Trag ihn bei deinem DNS-Anbieter ein. Sobald er sichtbar ist, signiert der neue Schlüssel die Mails und der jetzige wird ersetzt; bis dahin ändert sich nichts."
   },
+  "atzUcB": {
+    "defaultMessage": "Zitat"
+  },
   "ayJlK1": {
     "defaultMessage": "{value} zu kopieren. Das Postfach hat keine Speichergrenze."
   },
@@ -6103,6 +6124,9 @@
   },
   "g2JKEB": {
     "defaultMessage": "Alle in der Organisation"
+  },
+  "g2V+es": {
+    "defaultMessage": "Kursiv"
   },
   "g2mnFe": {
     "defaultMessage": "Optional. Der Name, den Personen sehen, wenn sie es einladen, zum Beispiel „Besprechungsraum 2“."
@@ -6754,6 +6778,9 @@
   "k1GZ62": {
     "defaultMessage": "Lässt Mailprogramme sich selbst einrichten"
   },
+  "k1MVLc": {
+    "defaultMessage": "Aufzählung"
+  },
   "k1mzzD": {
     "defaultMessage": "{who} hat eine Sicherung gestartet"
   },
@@ -6992,6 +7019,9 @@
   },
   "lX2csU": {
     "defaultMessage": "Zertifikate"
+  },
+  "lbsCQS": {
+    "defaultMessage": "Nummerierte Liste"
   },
   "lcoAr7": {
     "defaultMessage": "Wenn aus, gibt nichts seine Mails an andere Adressen weiter, auch keine Filter, die die Person eingerichtet hat."
@@ -7409,6 +7439,9 @@
   },
   "ofHC1Q": {
     "defaultMessage": "Importe"
+  },
+  "ofZ+d8": {
+    "defaultMessage": "Linkadresse"
   },
   "ogr7un": {
     "defaultMessage": "Ein CNAME-Eintrag auf {server}. Funktioniert weiter, wenn sich die Adresse des Servers ändert."

@@ -668,7 +668,12 @@ mail program meanwhile.
 Messages are shown as their sender wrote them, but they can't run
 anything on the page and don't reach the session. Pictures from the
 internet only load after **Show pictures**, so senders can't tell when a
-message is read. Messages are written as plain text. Read-only access to a
+message is read. Messages can be formatted while writing: bold, italic,
+lists, quotes and links (the buttons above the text; Ctrl+B, Ctrl+I and
+Ctrl+K, or ⌘ on a Mac). A formatted message is sent with a plain-text
+version beside it for programs that show only text; a message without
+formatting is sent as plain text, as before. Pasted text keeps only these
+kinds of formatting. Read-only access to a
 shared mailbox allows marking messages read for oneself, nothing else.
 
 An invitation from someone outside (a message with an event, as other
