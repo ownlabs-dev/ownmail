@@ -64,7 +64,9 @@ with a mailbox.
   [webmail #13](https://github.com/ownlabs-dev/ownmail/issues/13),
   [calendar #31](https://github.com/ownlabs-dev/ownmail/issues/31),
   [contacts #32](https://github.com/ownlabs-dev/ownmail/issues/32).
-- **No Exchange/ActiveSync** ([#34](https://github.com/ownlabs-dev/ownmail/issues/34)).
+- **No Exchange/ActiveSync**, currently not planned because of Microsoft's
+  patents on it ([why](docs/Groupware.md#not-doing),
+  [#34](https://github.com/ownlabs-dev/ownmail/issues/34)).
 - No virus scanning, no reports from receivers about your mail, no
   MTA-STS or DANE for outgoing mail ([docs/Usage.md](docs/Usage.md#what-you-get)).
 

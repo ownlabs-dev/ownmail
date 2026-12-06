@@ -4,7 +4,7 @@ title: Control plane
 description: "internal/control: the desired state, operations and permission checks, the push and the sync loop, events, the mail host's certificate and the DNS records to enter."
 resource: https://github.com/ownlabs-dev/ownmail/tree/main/internal/control
 tags: [control, sync, tls, dns, permissions]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T19:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T22:45:00Z }
 sources:
   - id: hostname-go
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/cmd/ownmail/hostname.go
@@ -45,7 +45,7 @@ loop. It keeps the shape of the panel code it came from.[^control-go] [^pr-2]
 | `mailsync.go` | `buildMailConfig`, push, events |
 | `mailrecords.go`, `mailhealth.go` | DNS records to enter, server health |
 | `mailtls.go` | the mail host's certificate |
-| `mailtransfer.go`, `mailsetup.go`, `mailweb.go` | import/export, mail-program settings, the mail host's web paths |
+| `mailtransfer.go`, `mailsetup.go`, `mailweb.go` | import/export, mail-program settings (the Apple profile signed with the mail host's certificate when devices can trust it, `internal/mailsetup/sign.go`), the mail host's web paths |
 | `settings.go` | mail host, postmaster, server addresses, ACME e-mail, filter settings |
 
 # Settings locked by flags

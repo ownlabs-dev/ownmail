@@ -35,6 +35,7 @@ import (
 	"github.com/ownlabs-dev/ownmail/internal/mail/storage"
 	"github.com/ownlabs-dev/ownmail/internal/mail/submission"
 	"github.com/ownlabs-dev/ownmail/internal/mail/transfer"
+	"github.com/ownlabs-dev/ownmail/internal/mailsetup"
 )
 
 // Options configure the service.
@@ -316,6 +317,12 @@ func (s *Server) quota(storageID string) int64 {
 
 // Directory is the current configuration view.
 func (s *Server) Directory() *directory.Directory { return s.state.Load().dir }
+
+// ProfileSigner is the mail host's certificate to sign setup profiles for
+// Apple devices with (mailsetup.ProfileSigner); nil signs none.
+func (s *Server) ProfileSigner() *tls.Certificate {
+	return mailsetup.ProfileSigner(s.state.Load().certs.certs, time.Now())
+}
 
 // SignIn is the sign-in checker of mail programs (IMAP, SMTP, DAV).
 func (s *Server) SignIn() *signin.Checker { return s.signIn }

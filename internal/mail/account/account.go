@@ -35,6 +35,7 @@ package account
 import (
 	"context"
 	"crypto/sha256"
+	"crypto/tls"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -101,6 +102,9 @@ const (
 // Backend is what the handler needs of the mail service (*server.Server).
 type Backend interface {
 	Directory() *directory.Directory
+	// ProfileSigner is the certificate the setup profile for Apple
+	// devices is signed with; nil delivers it unsigned.
+	ProfileSigner() *tls.Certificate
 	Store() *storage.Store
 	ApplyAccountChange(ctx context.Context, storageID string, ch config.AccountChange) (config.AccountChange, error)
 	RecordEvent(config.Event)
@@ -1069,7 +1073,11 @@ func (h *Handler) revokeAppPassword(w http.ResponseWriter, r *http.Request, s *s
 }
 
 func (h *Handler) appleSetup(w http.ResponseWriter, r *http.Request, s *session) {
-	body := mailsetup.AppleProfile(s.mailbox.Address, h.opts.Backend.Directory().ClientSettings(s.mailbox.Address))
+	body, err := mailsetup.SignedProfile(mailsetup.AppleProfile(s.mailbox.Address, h.opts.Backend.Directory().ClientSettings(s.mailbox.Address)),
+		h.opts.Backend.ProfileSigner(), h.opts.Now())
+	if err != nil {
+		h.log.Warn("setup profile for Apple devices not signed", "err", err)
+	}
 	hd := w.Header()
 	hd.Set("Content-Type", mailsetup.ProfileContentType)
 	hd.Set("Content-Disposition", `attachment; filename="`+mailsetup.ProfileFileName(s.mailbox.Address)+`"`)

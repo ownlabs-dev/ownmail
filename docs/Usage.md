@@ -347,8 +347,11 @@ answers exist only for active mail domains and are the same for every
 address, so they never tell whether a mailbox exists. For iPhone, iPad and
 Mac, **Connect a device → Download setup for Apple devices** gives a
 profile to install with the mail account, calendars and contacts; it
-contains no password and asks for it during installation (it is not
-signed, so the device shows it as unverified).
+contains no password and asks for it during installation. It is signed
+with the mail server's certificate, so the device shows the mail server's
+name as the signer and the profile as verified; with a self-signed
+certificate (`-tls internal`) it stays unsigned and the device shows it as
+unverified.
 
 ### Own name for mail programs
 

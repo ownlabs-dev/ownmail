@@ -1,9 +1,20 @@
 package control
 
 import (
+	"bytes"
 	"context"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/x509"
+	"crypto/x509/pkix"
+	"encoding/pem"
+	"math/big"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/ownlabs-dev/ownmail/internal/mail/config"
 )
 
 func TestMergeHostSPF(t *testing.T) {
@@ -91,5 +102,54 @@ func TestMailboxSetupOf(t *testing.T) {
 	_, err := w.svc.MailboxSetupOf(ctx, bob, "missing")
 	wantKind(t, err, NotFound)
 	_, err = w.svc.MailboxSetupOf(ctx, nobody, w.bobBox)
+	wantKind(t, err, Unauthenticated)
+}
+
+// caSignedCert is a certificate for host issued by a throwaway CA (as a
+// public CA's would be), with its chain.
+func caSignedCert(t *testing.T, host string, now time.Time) config.Certificate {
+	t.Helper()
+	caKey, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	caTmpl := &x509.Certificate{SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "Test CA"},
+		NotBefore: now.Add(-time.Hour), NotAfter: now.Add(time.Hour), IsCA: true, BasicConstraintsValid: true,
+		KeyUsage: x509.KeyUsageCertSign}
+	caDER, _ := x509.CreateCertificate(rand.Reader, caTmpl, caTmpl, caKey.Public(), caKey)
+	ca, _ := x509.ParseCertificate(caDER)
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	tmpl := &x509.Certificate{SerialNumber: big.NewInt(2), Subject: pkix.Name{CommonName: host}, DNSNames: []string{host},
+		NotBefore: now.Add(-time.Hour), NotAfter: now.Add(time.Hour)}
+	der, err := x509.CreateCertificate(rand.Reader, tmpl, ca, key.Public(), caKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keyDER, _ := x509.MarshalPKCS8PrivateKey(key)
+	return config.Certificate{
+		CertPEM: string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})) +
+			string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: caDER})),
+		KeyPEM: string(pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER})),
+	}
+}
+
+func TestAppleProfileOfSigned(t *testing.T) {
+	w := newMailWorld(t)
+	ctx := context.Background()
+
+	// Without a certificate (or a self-signed one) the profile is the
+	// plain property list.
+	addr, p, err := w.svc.AppleProfileOf(ctx, bob, w.bobBox)
+	if err != nil || addr != "info@bobsite.example.com" || !bytes.HasPrefix(p, []byte("<?xml")) {
+		t.Fatalf("unsigned: %q %v %.20q", addr, err, p)
+	}
+
+	// With a certificate from a CA it is signed: DER, the property list
+	// inside.
+	w.svc.certs = &mailCerts{host: testMailHost, certs: []config.Certificate{caSignedCert(t, testMailHost, w.now)}}
+	_, p, err = w.svc.AppleProfileOf(ctx, bob, w.bobBox)
+	if err != nil || len(p) == 0 || p[0] != 0x30 || !bytes.Contains(p, []byte("info@bobsite.example.com")) {
+		t.Fatalf("signed: %v %.20q", err, p)
+	}
+
+	// Permissions are those of the settings.
+	_, _, err = w.svc.AppleProfileOf(ctx, nobody, w.bobBox)
 	wantKind(t, err, Unauthenticated)
 }

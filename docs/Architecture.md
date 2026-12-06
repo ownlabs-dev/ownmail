@@ -274,9 +274,12 @@ says so.
   `autoconfig.<domain>/mail/config-v1.1.xml` and
   `<domain>/.well-known/autoconfig/mail/config-v1.1.xml`, Outlook
   autodiscover ("plain old XML") at
-  `autodiscover.<domain>/autodiscover/autodiscover.xml`, and an unsigned
-  Apple profile (no password) per mailbox with the mail account and, once
-  `mail_host` is set, CalDAV and CardDAV. The public answers exist only for
+  `autodiscover.<domain>/autodiscover/autodiscover.xml`, and an Apple
+  profile (no password) per mailbox with the mail account and, once
+  `mail_host` is set, CalDAV and CardDAV. The profile is signed (CMS
+  SignedData, `internal/mailsetup/sign.go`) with the mail host's
+  certificate when it is valid and not self-signed (RSA preferred), so
+  devices show it as verified; otherwise it is delivered unsigned. The public answers exist only for
   active mail domains and are the same for every address of a domain. The
   reverse proxy must pass `autoconfig.<domain>` and `autodiscover.<domain>`
   on to OwnMail, with certificates for them (clients fetch them over

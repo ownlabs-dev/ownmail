@@ -2,7 +2,9 @@ package control
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
+	"log/slog"
 	"strings"
 
 	"github.com/ownlabs-dev/ownmail/internal/mail/config"
@@ -125,4 +127,32 @@ func (s *Service) MailboxSetupOf(ctx context.Context, a Actor, id string) (Mailb
 		return MailboxSetup{}, storeError(err)
 	}
 	return MailboxSetup{Address: m.LocalPart + "@" + m.Domain, Client: s.clientSettings(host, md)}, nil
+}
+
+// AppleProfileOf is the setup profile for Apple devices of a mailbox
+// (whoever may see the mailbox), signed with the mail host's certificate
+// when it is one devices trust, so they show it as verified.
+func (s *Service) AppleProfileOf(ctx context.Context, a Actor, id string) (address string, profile []byte, err error) {
+	set, err := s.MailboxSetupOf(ctx, a, id)
+	if err != nil {
+		return "", nil, err
+	}
+	profile, err = mailsetup.SignedProfile(mailsetup.AppleProfile(set.Address, set.Client), s.profileSigner(), s.now())
+	if err != nil {
+		slog.Warn("setup profile for Apple devices not signed", "err", err)
+	}
+	return set.Address, profile, nil
+}
+
+// profileSigner is the mail host's certificate to sign setup profiles
+// with (mailsetup.ProfileSigner), nil when there is none to sign with.
+func (s *Service) profileSigner() *tls.Certificate {
+	var certs []tls.Certificate
+	for _, c := range s.mailCertificates() {
+		kp, err := tls.X509KeyPair([]byte(c.CertPEM), []byte(c.KeyPEM))
+		if err == nil {
+			certs = append(certs, kp)
+		}
+	}
+	return mailsetup.ProfileSigner(certs, s.now())
 }

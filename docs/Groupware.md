@@ -767,6 +767,12 @@ Administrators can reset a password and thereby read everything;
 ## Not doing
 
 - **ActiveSync (EAS), EWS, MAPI/HTTP:** huge, partly undocumented
-  protocols, and ActiveSync needs a patent licence from Microsoft.
+  protocols. ActiveSync is currently not planned because of its patents:
+  Microsoft publishes the specifications, but they are not covered by its
+  Open Specifications Promise, and Microsoft licenses the patents in a
+  programme of its own. Whoever runs OwnMail for others would carry that
+  risk. What was checked, and what would change this, is in
+  [#34](https://github.com/ownlabs-dev/ownmail/issues/34). Phones and
+  Outlook connect with IMAP, CalDAV and CardDAV instead.
 - **Public folders** in Exchange's sense: shared mailboxes cover the use.
 - **Chat, video, documents:** out of scope for a mail server.

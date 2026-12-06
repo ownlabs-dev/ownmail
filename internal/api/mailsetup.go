@@ -322,15 +322,14 @@ func (s *Server) proxyCertificate(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) appleMailProfile(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	set, err := s.Control.MailboxSetupOf(r.Context(), actorOf(r), id)
+	address, body, err := s.Control.AppleProfileOf(r.Context(), actorOf(r), id)
 	if err != nil {
 		writeFailure(w, err)
 		return
 	}
-	body := mailsetup.AppleProfile(set.Address, set.Client)
 	h := w.Header()
 	h.Set("Content-Type", mailsetup.ProfileContentType)
-	h.Set("Content-Disposition", `attachment; filename="`+mailsetup.ProfileFileName(set.Address)+`"`)
+	h.Set("Content-Disposition", `attachment; filename="`+mailsetup.ProfileFileName(address)+`"`)
 	h.Set("Cache-Control", "no-store")
 	h.Set("Content-Length", strconv.Itoa(len(body)))
 	w.WriteHeader(http.StatusOK)
