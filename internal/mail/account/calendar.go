@@ -84,6 +84,12 @@ type calendarSource struct {
 }
 
 func (h *Handler) calendarSources(r *http.Request, s *session) ([]calendarSource, error) {
+	return h.collectionSources(r, s, davobj.CompEvent)
+}
+
+// collectionSources lists the own calendars and those shared with the
+// mailbox that take component comp (VEVENT, VTODO).
+func (h *Handler) collectionSources(r *http.Request, s *session, comp string) ([]calendarSource, error) {
 	st := h.opts.Backend.Store()
 	dir := h.opts.Backend.Directory()
 	if err := st.EnsureDefaultDAVCollections(r.Context(), s.mailbox.StorageID); err != nil {
@@ -97,7 +103,7 @@ func (h *Handler) calendarSources(r *http.Request, s *session) ([]calendarSource
 	me := sched.Addresses(dir, &s.mailbox)
 	var out []calendarSource
 	for _, c := range own {
-		if len(c.Components) > 0 && !slices.Contains(c.Components, davobj.CompEvent) {
+		if len(c.Components) > 0 && !slices.Contains(c.Components, comp) {
 			continue
 		}
 		name := c.DisplayName
@@ -116,7 +122,7 @@ func (h *Handler) calendarSources(r *http.Request, s *session) ([]calendarSource
 		if c.Kind != davobj.Calendar || !dir.MayShareCollection(sh.Owner, s.mailbox.StorageID) {
 			continue
 		}
-		if len(c.Components) > 0 && !slices.Contains(c.Components, davobj.CompEvent) {
+		if len(c.Components) > 0 && !slices.Contains(c.Components, comp) {
 			continue
 		}
 		owner, _ := dir.MailboxByStorageID(sh.Owner)

@@ -116,3 +116,55 @@ END:VCALENDAR
 	want(t, e.do(req{method: "GET", path: "/account/api/calendar/rooms", cookie: cookie}), 200, `{"rooms":[]}`)
 	want(t, e.do(req{method: "GET", path: "/account/api/calendar?start=2026-03-01T00:00:00Z&end=2026-04-01T00:00:00Z"}), 401, "")
 }
+
+// Tasks are read from the calendars that take them.
+func TestTasks(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t)
+	cookie := e.signIn(address, password)
+	putEvent(t, e, idAlice, "t1.ics", `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:x
+BEGIN:VTODO
+UID:t1
+DTSTAMP:20260101T000000Z
+SUMMARY:Buy milk
+DUE;VALUE=DATE:20260310
+PRIORITY:1
+END:VTODO
+END:VCALENDAR
+`)
+	putEvent(t, e, idAlice, "t2.ics", `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:x
+BEGIN:VTODO
+UID:t2
+DTSTAMP:20260101T000000Z
+SUMMARY:Call Bob
+DUE;TZID=Europe/Berlin:20260311T150000
+STATUS:COMPLETED
+COMPLETED:20260311T120000Z
+END:VTODO
+END:VCALENDAR
+`)
+	rec := e.do(req{method: "GET", path: "/account/api/tasks", cookie: cookie})
+	want(t, rec, 200, "")
+	var out struct {
+		Lists []calendarView `json:"lists"`
+		Tasks []taskView     `json:"tasks"`
+	}
+	json.Unmarshal(rec.Body.Bytes(), &out)
+	if len(out.Lists) != 1 || len(out.Tasks) != 2 {
+		t.Fatalf("%+v", out)
+	}
+	byName := map[string]taskView{}
+	for _, x := range out.Tasks {
+		byName[x.Summary] = x
+	}
+	if m := byName["Buy milk"]; m.Due != "2026-03-10" || m.Done || m.Priority != 1 || !strings.HasSuffix(m.Href, "/t1.ics") {
+		t.Fatalf("milk %+v", m)
+	}
+	if b := byName["Call Bob"]; b.Due != "2026-03-11T14:00:00Z" || !b.Done || b.Completed != "2026-03-11T12:00:00Z" {
+		t.Fatalf("bob %+v", b)
+	}
+}
