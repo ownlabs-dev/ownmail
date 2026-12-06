@@ -1157,3 +1157,31 @@ func (h *Handler) fail(w http.ResponseWriter, err error) {
 	h.log.Error("mail: self-service request failed", "err", err)
 	writeCoded(w, http.StatusInternalServerError, "server_failed", "Something went wrong on the server. Try again in a moment.")
 }
+
+// Grant tells whether r carries a valid session of the mailbox area, for
+// the mail program in the browser (package jmap, Options.Authenticate):
+// the same checks as the area's own requests, including the rules for
+// requests that change something. ok is false without a session or when a
+// rule is broken; the request is then not signed in.
+func (h *Handler) Grant(r *http.Request) (signin.Grant, bool) {
+	host := h.opts.Backend.Directory().Hostname()
+	if host == "" || !strings.EqualFold(hostOnly(r.Host), host) {
+		return signin.Grant{}, false
+	}
+	token := sessionToken(r)
+	if token == "" {
+		return signin.Grant{}, false
+	}
+	if r.Method != http.MethodGet && r.Method != http.MethodHead && crossSite(r) != "" {
+		return signin.Grant{}, false
+	}
+	_, u, err := h.auth.Session(r.Context(), token)
+	if err != nil {
+		return signin.Grant{}, false
+	}
+	m, ok, err := h.current(r.Context(), u.Username)
+	if err != nil || !ok {
+		return signin.Grant{}, false
+	}
+	return signin.Grant{Mailbox: *m}, true
+}

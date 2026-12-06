@@ -15,6 +15,7 @@ import (
 	"github.com/ownlabs-dev/ownmail/internal/mail/config"
 	"github.com/ownlabs-dev/ownmail/internal/mail/mailtest"
 	"github.com/ownlabs-dev/ownmail/internal/mail/server"
+	"github.com/ownlabs-dev/ownmail/internal/mail/signin"
 	"github.com/ownlabs-dev/ownmail/internal/mail/storage"
 	"github.com/ownlabs-dev/ownmail/internal/mail/web"
 )
@@ -555,5 +556,96 @@ func TestResultReferenceByName(t *testing.T) {
 	}
 	if _, err := resolveRefs(json.RawMessage(`{"#ids":{"resultOf":"c","name":"Email/get","path":"/list"}}`), responses); err == nil {
 		t.Fatal("unknown response accepted")
+	}
+}
+
+// A message as a page: harmless by its policy, pictures of the message
+// inside, pictures from the internet only when asked for.
+func TestView(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t)
+	e.deliver(idAlice, "INBOX", `Subject: html
+Content-Type: multipart/related; boundary=r
+
+--r
+Content-Type: text/html; charset=utf-8
+
+<meta http-equiv="refresh" content="0;url=https://evil.test/"><p>Hi <img src="cid:logo@x"> <img src="https://tracker.test/p.gif"></p><script>alert(1)</script>
+--r
+Content-Type: image/png
+Content-ID: <logo@x>
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgo=
+--r--
+`)
+	r := e.alice([]any{"Email/query", map[string]any{"accountId": idAlice}, "q"})
+	id := ids(want(t, r[0], "Email/query")["ids"])[0]
+	resp := e.do("alice@example.org", "alice-pw", "GET", "/jmap/view/"+idAlice+"/"+id, "", nil)
+	b, _ := io.ReadAll(resp.Body)
+	page := string(b)
+	csp := resp.Header.Get("Content-Security-Policy")
+	if resp.StatusCode != 200 || !strings.HasPrefix(csp, "sandbox") || strings.Contains(csp, "allow-scripts") ||
+		strings.Contains(csp, "allow-same-origin") || strings.Contains(csp, "https:") {
+		t.Fatalf("%d %q", resp.StatusCode, csp)
+	}
+	if !strings.Contains(page, "data:image/png;base64,iVBORw0KGgo=") || strings.Contains(page, "http-equiv") ||
+		resp.Header.Get(remoteImageHeader) != "1" {
+		t.Fatalf("page %q", page)
+	}
+	resp = e.do("alice@example.org", "alice-pw", "GET", "/jmap/view/"+idAlice+"/"+id+"?images=1", "", nil)
+	if !strings.Contains(resp.Header.Get("Content-Security-Policy"), "img-src data: https:") {
+		t.Fatalf("images %q", resp.Header.Get("Content-Security-Policy"))
+	}
+	// Plain text is escaped.
+	e.deliver(idAlice, "INBOX", "Subject: text\n\n<b>not bold</b> https://example.org/x\n")
+	r = e.alice([]any{"Email/query", map[string]any{"accountId": idAlice, "filter": map[string]any{"subject": "text"}}, "q"})
+	id = ids(want(t, r[0], "Email/query")["ids"])[0]
+	resp = e.do("alice@example.org", "alice-pw", "GET", "/jmap/view/"+idAlice+"/"+id, "", nil)
+	b, _ = io.ReadAll(resp.Body)
+	if !strings.Contains(string(b), "&lt;b&gt;not bold&lt;/b&gt;") || !strings.Contains(string(b), `<a href="https://example.org/x"`) ||
+		resp.Header.Get(remoteImageHeader) != "0" {
+		t.Fatalf("text %q", b)
+	}
+	// Another mailbox's message is not found.
+	if resp := e.do("bob@example.org", "bob-pw", "GET", "/jmap/view/"+idAlice+"/"+id, "", nil); resp.StatusCode != 404 {
+		t.Fatalf("bob %d", resp.StatusCode)
+	}
+}
+
+// The session of the mailbox area signs in without a password; without it
+// a browser is not asked for one.
+func TestSessionSignIn(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t)
+	alice, _ := e.srv.Directory().MailboxByStorageID(idAlice)
+	h := New(Options{Backend: e.srv, Logger: slog.New(slog.NewTextHandler(io.Discard, nil)), SessionCookie: "s",
+		Authenticate: func(r *http.Request) (signin.Grant, bool) {
+			if c, err := r.Cookie("s"); err == nil && c.Value == "good" {
+				return signin.Grant{Mailbox: *alice}, true
+			}
+			return signin.Grant{}, false
+		}})
+	srv := httptest.NewServer(web.Handler(web.Options{JMAP: h}))
+	defer srv.Close()
+	get := func(cookie string) *http.Response {
+		req, _ := http.NewRequest("GET", srv.URL+sessionPath, nil)
+		if cookie != "" {
+			req.AddCookie(&http.Cookie{Name: "s", Value: cookie})
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return resp
+	}
+	if resp := get("good"); resp.StatusCode != 200 {
+		t.Fatalf("session %d", resp.StatusCode)
+	}
+	if resp := get("bad"); resp.StatusCode != 401 || resp.Header.Get("WWW-Authenticate") != "" {
+		t.Fatalf("ended session %d %q", resp.StatusCode, resp.Header.Get("WWW-Authenticate"))
+	}
+	if resp := get(""); resp.StatusCode != 401 || resp.Header.Get("WWW-Authenticate") == "" {
+		t.Fatalf("no session %d", resp.StatusCode)
 	}
 }

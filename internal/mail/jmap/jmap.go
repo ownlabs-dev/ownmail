@@ -103,8 +103,14 @@ type Options struct {
 	SearchBytes int64
 	SearchTime  time.Duration
 	// Authenticate, when set, signs in a request in other ways than with
-	// HTTP Basic (the webmail's session): ok false falls back to Basic.
+	// HTTP Basic: the session of the mailbox area, for the mail program in
+	// the browser (account.Handler.Grant, which checked it against the
+	// directory already). ok false falls back to Basic.
 	Authenticate func(r *http.Request) (signin.Grant, bool)
+	// SessionCookie names the cookie of that session: a request that
+	// carries it and no credentials is not asked for a password (the
+	// browser would show its own sign-in prompt), it is refused.
+	SessionCookie string
 }
 
 // Handler serves JMAP.
@@ -197,6 +203,12 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		h.upload(w, r, s)
+	case strings.HasPrefix(p, viewPrefix):
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			methodNotAllowed(w, "GET, HEAD")
+			return
+		}
+		h.view(w, r, s)
 	case p == eventPath:
 		if r.Method != http.MethodGet {
 			methodNotAllowed(w, "GET")
@@ -230,9 +242,12 @@ func (h *Handler) authenticate(w http.ResponseWriter, r *http.Request) (*session
 	if h.o.Authenticate != nil {
 		g, ok = h.o.Authenticate(r)
 	}
+	bySession := ok
 	if !ok {
 		challenge := func() {
-			w.Header().Set("WWW-Authenticate", `Basic realm="Mail", charset="UTF-8"`)
+			if !h.fromBrowser(r) {
+				w.Header().Set("WWW-Authenticate", `Basic realm="Mail", charset="UTF-8"`)
+			}
 			problem(w, http.StatusUnauthorized, "about:blank", "Sign in with your e-mail address and password.")
 		}
 		user, pass, has := basicAuth(r)
@@ -254,8 +269,12 @@ func (h *Handler) authenticate(w http.ResponseWriter, r *http.Request) (*session
 		}
 	}
 	me, found := dir.MailboxByStorageID(g.StorageID)
-	if !found || !signin.Valid(dir, g) {
-		w.Header().Set("WWW-Authenticate", `Basic realm="Mail", charset="UTF-8"`)
+	// A session of the mailbox area was checked by the area; it may be
+	// open while mail programs are held to app passwords.
+	if !found || (!bySession && !signin.Valid(dir, g)) {
+		if !h.fromBrowser(r) {
+			w.Header().Set("WWW-Authenticate", `Basic realm="Mail", charset="UTF-8"`)
+		}
 		problem(w, http.StatusUnauthorized, "about:blank", "Sign in with your e-mail address and password.")
 		return nil, false
 	}
@@ -264,6 +283,16 @@ func (h *Handler) authenticate(w http.ResponseWriter, r *http.Request) (*session
 		client = "[" + ip.String() + "]"
 	}
 	return &session{g: g, dir: dir, me: me, client: client}, true
+}
+
+// fromBrowser tells whether r comes from the mailbox area's page: it
+// carries the area's session cookie (valid or not) and no credentials.
+func (h *Handler) fromBrowser(r *http.Request) bool {
+	if h.o.SessionCookie == "" || r.Header.Get("Authorization") != "" {
+		return false
+	}
+	_, err := r.Cookie(h.o.SessionCookie)
+	return err == nil
 }
 
 // basicAuth reads HTTP Basic credentials, bounded in size.
