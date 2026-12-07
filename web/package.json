@@ -14,8 +14,8 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",
-    "@ui-sdk/core": "^0.1.0-beta.23",
-    "@ui-sdk/react": "^0.1.0-beta.23",
+    "@ui-sdk/core": "^0.1.0-beta.24",
+    "@ui-sdk/react": "^0.1.0-beta.24",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-intl": "^12.2.3"
@@ -27,10 +27,10 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.2",
+    "@vitejs/plugin-react": "^6.3.1",
     "oxlint": "^1.96.0",
     "typescript": "~7.0.2",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2"
   }
 }
