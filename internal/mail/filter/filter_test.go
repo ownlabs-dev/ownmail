@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
+	"encoding/binary"
 	"log/slog"
 	"net"
 	"net/netip"
@@ -174,6 +175,42 @@ func zipOf(t *testing.T, names ...string) []byte {
 	return b.Bytes()
 }
 
+// zipWith builds a zip archive of the given files (name, content).
+func zipWith(t *testing.T, files ...[2]string) []byte {
+	var b bytes.Buffer
+	w := zip.NewWriter(&b)
+	for _, f := range files {
+		fw, err := w.Create(f[0])
+		if err != nil {
+			t.Fatal(err)
+		}
+		fw.Write([]byte(f[1]))
+	}
+	w.Close()
+	return b.Bytes()
+}
+
+// windowsProgram is the start of a Windows program: "MZ", the offset of the
+// "PE" mark at 0x3c, and the mark.
+func windowsProgram() []byte {
+	b := make([]byte, 0x90)
+	copy(b, "MZ")
+	binary.LittleEndian.PutUint32(b[0x3c:], 0x80)
+	copy(b[0x80:], "PE\x00\x00")
+	return b
+}
+
+// oleFile is the start of an old Office file, with or without macros.
+func oleFile(macros bool) []byte {
+	b := append([]byte{}, oleMagic...)
+	b = append(b, make([]byte, 504)...)
+	name := "W\x00o\x00r\x00d\x00D\x00o\x00c\x00u\x00m\x00e\x00n\x00t\x00"
+	if macros {
+		name += string(vbaProject)
+	}
+	return append(b, name...)
+}
+
 func multipart(parts ...string) string {
 	var b strings.Builder
 	b.WriteString("From: a@sender.test\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"b1\"\r\n\r\n")
@@ -207,6 +244,17 @@ func TestDangerousAttachment(t *testing.T) {
 		{"zip with js", multipart(attachment("docs.zip", "application/zip", zipOf(t, "readme.txt", "dir/payload.js"))), "dir/payload.js", true},
 		{"zip clean", multipart(attachment("docs.zip", "application/zip", zipOf(t, "readme.txt"))), "", true},
 		{"nested message", multipart(nested), "run.ps1", true},
+		{"windows program named pdf", multipart(attachment("invoice.pdf", "application/pdf", windowsProgram())), "invoice.pdf", true},
+		{"program without a name", multipart("Content-Type: application/octet-stream\r\nContent-Transfer-Encoding: base64\r\n\r\n" + base64.StdEncoding.EncodeToString(windowsProgram())), "attachment", true},
+		{"text starting with MZ", multipart(attachment("notes.txt", "text/plain", []byte("MZ is the start of a Windows program, but this is a note about it."))), "", true},
+		{"linux program", multipart(attachment("photo.jpg", "image/jpeg", []byte("\x7fELF\x02\x01\x01"))), "photo.jpg", true},
+		{"macos program", multipart(attachment("readme", "application/octet-stream", []byte("\xcf\xfa\xed\xfe\x07"))), "readme", true},
+		{"old word file with macros", multipart(attachment("letter.doc", "application/msword", oleFile(true))), "letter.doc", true},
+		{"old word file", multipart(attachment("letter.doc", "application/msword", oleFile(false))), "", true},
+		{"document with macros", multipart(attachment("report.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", zipWith(t, [2]string{"word/document.xml", "<w/>"}, [2]string{"word/vbaProject.bin", "x"}))), "word/vbaProject.bin", true},
+		{"document", multipart(attachment("report.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", zipWith(t, [2]string{"word/document.xml", "<w/>"}))), "", true},
+		{"zip with a renamed program", multipart(attachment("photos.zip", "application/zip", zipWith(t, [2]string{"a.jpg", "jpeg"}, [2]string{"b.jpg", string(windowsProgram())}))), "b.jpg", true},
+		{"zip named otherwise", multipart(attachment("data.bin", "application/octet-stream", zipWith(t, [2]string{"run.js", "x"}))), "run.js", true},
 		{"broken boundary", "From: a@b.test\r\nContent-Type: multipart/mixed; boundary=\"b1\"\r\n\r\n--b1\r\nContent-Type: text/plain\r\n\r\nno end", "", false},
 	}
 	for _, c := range cases {

@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("Content-TYpe:multipArt/0;BoundArY=\"b1\"\n\n--b1\nContent-TYpe:multipArt/0;BoundArY=\"b2\"\n\n--b1\nContent-Disposition:nAme=0.ps1\n\n0")

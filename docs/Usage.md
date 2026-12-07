@@ -74,7 +74,8 @@ setting alone. Bounces to senders on other servers stay English.
   changes DNS.
 - **Spam checks** on incoming mail: senders' signatures and policies,
   blocklists, a simple score and a Junk folder. Dangerous attachments
-  (programs, scripts, documents with macros) are refused.
+  (programs, scripts, documents with macros) are refused, also when they
+  are renamed or packed into a zip file.
 - **Limits** on how much each mailbox and domain may send. A mailbox that
   behaves as if its password was stolen is stopped from sending until an
   administrator allows it again.

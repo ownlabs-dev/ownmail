@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-07
+* **Update**: attachments are refused by what they are, not only by name (#40) — programs for Windows, Linux and macOS, old Office files with macros, and zip archives found by content (also Office documents) with a refused name, macros or a program inside — [Mail service](/subsystems/mail-service.md).
 * **Update**: the webmail is no longer listed as planned (built in v1.2.0) — [Standalone](/decisions/standalone.md).
 
 ## 2026-12-06

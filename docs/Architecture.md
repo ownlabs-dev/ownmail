@@ -506,8 +506,15 @@ Details:
   file names come from `Content-Disposition` and `Content-Type`. Refused
   extensions: `exe scr com bat cmd pif js jse vbs vbe wsf wsh ps1 msi msp
   jar lnk hta cpl reg scf iso img vhd vhdx docm dotm xlsm xltm xlam pptm
-  potm ppam ppsm sldm`. `.zip` attachments up to 10 MB are looked into one
-  level (names only, nothing unpacked, at most 1000 entries).
+  potm ppam ppsm sldm`. What an attachment up to 10 MB is counts too,
+  whatever its name: a program for Windows (`MZ` leading to the `PE` mark),
+  Linux (ELF) or macOS (Mach-O), or an old Office file (`.doc`, `.xls`,
+  `.ppt`) with macros (a `_VBA_PROJECT` part) is refused. Zip archives up
+  to 10 MB, found by their content (also Office documents such as
+  `.docx`), are looked into one level, at most 1000 entries: a refused
+  name, the macros of an Office document (`vbaProject.bin`) or the start of
+  a program (the first 4 KB of each file are unpacked) refuses the
+  message. The refusal names the attachment, or the file in the archive.
 - **Greylisting:** only for clients without reverse DNS or without an SPF
   pass. Triplet: network (/24, /64), envelope sender, recipient. The first
   attempt and retries within 5 minutes get `451 4.7.1`; a retry after 5
