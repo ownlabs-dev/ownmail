@@ -26,6 +26,7 @@ import {
   type MoreAction,
 } from '../../shared/ui/index.ts'
 import { AIAccessSection } from './AIAccessSection.tsx'
+import { ArchiveSection } from './ArchiveSection.tsx'
 import { DeliverabilitySection } from './DeliverabilitySection.tsx'
 import { EncryptedDeliverySection } from './EncryptedDeliverySection.tsx'
 import { ClientHostSection } from './ClientHostSection.tsx'
@@ -73,8 +74,8 @@ const tabDescription = (domain: string, tab: Exclude<DomainTab, 'addresses'>, wh
   tab === 'dns'
     ? t({ defaultMessage: 'Records to enter at the DNS provider of {domain}.' }, { domain })
     : wholeServer
-      ? t({ defaultMessage: 'The name for mail programs, encrypted delivery, the delivery check, connected programs, the organisation and deleting {domain}.' }, { domain })
-      : t({ defaultMessage: 'The name for mail programs, encrypted delivery, the delivery check, connected programs and the organisation of {domain}.' }, { domain })
+      ? t({ defaultMessage: 'The name for mail programs, encrypted delivery, the delivery check, connected programs, the archive, the organisation and deleting {domain}.' }, { domain })
+      : t({ defaultMessage: 'The name for mail programs, encrypted delivery, the delivery check, connected programs, the archive and the organisation of {domain}.' }, { domain })
 
 // ---- status ----
 
@@ -560,6 +561,7 @@ export function MailDomainPage({ domain, tab }: { domain: string; tab: DomainTab
           <EncryptedDeliverySection mail={mail} />
           <DeliverabilitySection mail={mail} />
           <AIAccessSection mail={mail} />
+          <ArchiveSection mail={mail} />
           <OrganisationSection mail={mail} />
           {wholeServer ? <DangerSection mail={mail} /> : null}
         </>

@@ -24,7 +24,29 @@ export type MailDomain = {
   // The domain's own name for mail programs; null (or, from an older server, missing): they use the mail
   // server's name.
   client_host?: MailDomainClientHost | null
+  // How the domain keeps a copy of all its mail; years 0: it keeps none.
+  archive?: MailDomainArchive
 }
+
+export type MailDomainArchive = { years: number; hold: boolean }
+
+// An archived message as listed: never its content.
+export type ArchiveEntry = {
+  id: string
+  mailbox: string
+  direction: 'in' | 'out'
+  sender: string
+  recipients: string[]
+  subject: string
+  date: string
+  message_id: string
+  size: number
+  archived: string
+}
+
+export type ArchiveResult = { entries: ArchiveEntry[]; next?: string }
+
+export type ArchiveQuery = { text: string; after: string; before: string }
 
 export type MailDomainKeyChange = { selector: string; record: string; started_at: string }
 

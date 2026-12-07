@@ -1,31 +1,6 @@
 import { ApiError, encodeSegment, fallbackMessage, isNotFound, request } from '../../shared/api/index.ts'
 import { t } from '../../shared/i18n/index.ts'
-import type {
-  AppPassword,
-  BookingChange,
-  ClientHostRecord,
-  ImportCheck,
-  ImportChoices,
-  ImportSource,
-  MailImport,
-  LimitsChange,
-  AliasOptions,
-  MailAlias,
-  MailDomain,
-  Mailbox,
-  MailboxChange,
-  MailboxBackups,
-  MailboxKind,
-  MailRestore,
-  NewMailbox,
-  MailboxRules,
-  MailOrganisation,
-  MailRecords,
-  MailTLSReports,
-  MailDeliverability,
-  MailStatus,
-  NewAppPassword,
-} from './types.ts'
+import type { AliasOptions, AppPassword, ArchiveQuery, ArchiveResult, BookingChange, ClientHostRecord, ImportCheck, ImportChoices, ImportSource, LimitsChange, MailAlias, MailDeliverability, MailDomain, MailDomainArchive, MailImport, MailOrganisation, MailRecords, MailRestore, MailStatus, MailTLSReports, Mailbox, MailboxBackups, MailboxChange, MailboxKind, MailboxRules, NewAppPassword, NewMailbox } from './types.ts'
 
 const domainPath = (domain: string) => `/mail/domains/${encodeSegment(domain)}`
 
@@ -95,6 +70,27 @@ export const setMailDomainClientHost = async (domain: string, name: string, reco
 // The domain's mailboxes may be used from AI programs, or none of them.
 export const setMailDomainMayUseAI = async (domain: string, allowed: boolean) =>
   withDomainLists(await request<MailDomain>(`${domainPath(domain)}/may-use-ai`, { method: 'PUT', body: { allowed } }))
+
+export const setMailDomainArchive = async (domain: string, archive: MailDomainArchive) =>
+  withDomainLists(await request<MailDomain>(`${domainPath(domain)}/archive`, { method: 'PUT', body: archive }))
+
+const archiveParams = (query: ArchiveQuery, cursor?: string) => {
+  const params = new URLSearchParams()
+  if (query.text.trim()) params.set('q', query.text.trim())
+  if (query.after) params.set('after', query.after)
+  if (query.before) params.set('before', query.before)
+  if (cursor) params.set('cursor', cursor)
+  const s = params.toString()
+  return s ? `?${s}` : ''
+}
+
+export const searchArchive = async (domain: string, query: ArchiveQuery, cursor?: string) => {
+  const result = await request<ArchiveResult>(`${domainPath(domain)}/archive${archiveParams(query, cursor)}`)
+  return { entries: result.entries ?? [], next: result.next }
+}
+// Downloads, opened as links (the session cookie goes along).
+export const archivedMessageHref = (domain: string, id: string) => `/api${domainPath(domain)}/archive/messages/${encodeSegment(id)}`
+export const archiveExportHref = (domain: string, query: ArchiveQuery) => `/api${domainPath(domain)}/archive/export${archiveParams(query)}`
 
 // Lists may come as null (or, from an older server, not at all); the interface always sees them.
 function withMailboxLists(mailbox: Mailbox): Mailbox {

@@ -142,6 +142,8 @@ type MailDomain struct {
 	// ClientHost is the domain's own name for mail programs; nil when
 	// they use the mail host.
 	ClientHost *MailDomainClientHost `json:"client_host"`
+	// Archive is how the domain keeps a copy of all its mail.
+	Archive MailDomainArchive `json:"archive"`
 }
 
 func (s *Service) mailDomainView(ctx context.Context, d store.MailDomain) (MailDomain, error) {
@@ -149,6 +151,7 @@ func (s *Service) mailDomainView(ctx context.Context, d store.MailDomain) (MailD
 		Domain: d.Domain, Active: d.Active, ActivatedAt: d.ActivatedAt, CheckedAt: d.CheckedAt,
 		Problem: d.CheckError, Mailboxes: d.Mailboxes, Aliases: d.Aliases, CreatedAt: d.CreatedAt,
 		MayUseAI: !d.NoMCP, ClientHost: s.clientHostView(d), MTASTS: mtaSTSMode(d),
+		Archive: MailDomainArchive{Years: d.ArchiveYears, Hold: d.ArchiveHold},
 	}
 	if d.Active {
 		v.Problem = ""

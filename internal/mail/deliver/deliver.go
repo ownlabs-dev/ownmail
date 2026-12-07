@@ -330,6 +330,7 @@ func (p *Pending) Finish(ctx context.Context) {
 	}
 	p.done = true
 	d, box := p.d, p.r.Mailbox
+	d.archive(ctx, p.m, box, p.r.Rcpt)
 	now := d.opts.Now()
 	for _, dm := range p.dups {
 		if _, err := d.opts.Store.SieveDuplicate(ctx, box.StorageID, dm.ID, dm.Period, dm.Last, now); err != nil {
@@ -502,6 +503,26 @@ func (d *Deliverer) store(ctx context.Context, m *Message, box *config.Mailbox, 
 		}
 	}
 	return nil
+}
+
+// archive keeps a copy of a message that reached box when its domain
+// keeps an archive (#41). It is kept whatever the mailbox's filters did
+// with it, and failing to keep it is logged, not a reason to refuse the
+// message, which is stored already.
+func (d *Deliverer) archive(ctx context.Context, m *Message, box *config.Mailbox, rcpt string) {
+	_, domain, _ := config.SplitAddress(box.Address)
+	dom, ok := m.Dir.Domain(domain)
+	if !ok || dom.ArchiveYears <= 0 {
+		return
+	}
+	r, err := m.Open()
+	if err == nil {
+		err = d.opts.Store.Archive(ctx, storage.ArchiveItem{Domain: domain, Years: dom.ArchiveYears, StorageID: box.StorageID, Mailbox: box.Address,
+			Direction: storage.ArchiveIn, Recipients: []string{rcpt}}, r)
+	}
+	if err != nil {
+		d.log.Error("deliver: archive", "storage_id", box.StorageID, "err", err)
+	}
 }
 
 // junkFolder is the folder marked \Junk, else INBOX.

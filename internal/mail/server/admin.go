@@ -32,6 +32,7 @@ func (s *Server) handler() http.Handler {
 	mux.HandleFunc("POST "+config.PathListed, s.handleListed)
 	mux.HandleFunc("GET "+config.PathReplies, s.handleCheckReplies)
 	s.transferRoutes(mux)
+	s.archiveRoutes(mux)
 	s.rulesRoutes(mux)
 	return mux
 }

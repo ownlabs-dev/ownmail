@@ -180,7 +180,17 @@ type Domain struct {
 	// while its certificate is valid; the mailbox's own area shows it
 	// instead of Hostname. Empty: Hostname.
 	ClientHost string `json:"client_host,omitempty"`
+	// ArchiveYears: a copy of every message that reaches or leaves a
+	// mailbox of the domain is kept this many years (0: no archive; at
+	// most MaxArchiveYears).
+	ArchiveYears int `json:"archive_years,omitempty"`
+	// ArchiveHold: nothing is removed from the domain's archive, also past
+	// its years.
+	ArchiveHold bool `json:"archive_hold,omitempty"`
 }
+
+// MaxArchiveYears is the longest a domain keeps its archive.
+const MaxArchiveYears = 30
 
 // DKIMKey is one DKIM key of a domain.
 type DKIMKey struct {
@@ -506,6 +516,9 @@ func validateDomain(d Domain) error {
 	if d.ClientHost != "" && !ValidDomain(d.ClientHost) {
 		return fmt.Errorf("domain %s: own name for mail programs %q is not valid", d.Name, d.ClientHost)
 	}
+	if d.ArchiveYears < 0 || d.ArchiveYears > MaxArchiveYears {
+		return fmt.Errorf("domain %s: archive years %d out of range", d.Name, d.ArchiveYears)
+	}
 	return nil
 }
 
@@ -669,6 +682,11 @@ func (c *Config) DropInvalid() []string {
 		if d.Organisation != "" && !ValidOrganisation(d.Organisation) {
 			note("domain %s: organisation id not valid; it stands alone", d.Name)
 			d.Organisation = ""
+		}
+		if d.ArchiveYears < 0 || d.ArchiveYears > MaxArchiveYears {
+			// Keeping longer than asked is better than losing mail.
+			note("domain %s: archive years out of range; kept for %d", d.Name, MaxArchiveYears)
+			d.ArchiveYears = MaxArchiveYears
 		}
 		if validateDKIM(d.DKIM) != nil {
 			keys := make([]DKIMKey, 0, len(d.DKIM))

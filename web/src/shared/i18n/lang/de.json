@@ -331,6 +331,9 @@
   "0M1bEb": {
     "defaultMessage": "{place} wird jeden Tag um {times} gesichert."
   },
+  "0QRllH": {
+    "defaultMessage": "Kopien aufbewahren für"
+  },
   "0Y3pZj": {
     "defaultMessage": "Ein KI-Assistent kann deine Mails durchsuchen und lesen, auch die der Postfächer, auf die du Zugriff hast. Was er sonst noch darf, entscheidest du, wenn du ihn verbindest."
   },
@@ -376,6 +379,9 @@
   },
   "0qlNPe": {
     "defaultMessage": "Erstellt am <time>{when}</time>"
+  },
+  "0qqjR0": {
+    "defaultMessage": "Das Archiv konnte nicht durchsucht werden"
   },
   "0sq3+Y": {
     "defaultMessage": "{done} von {count} eingerichtet"
@@ -425,8 +431,14 @@
   "1ALitF": {
     "defaultMessage": "Postfächer dieser Domain dürfen von verbundenen Programmen verwendet werden"
   },
+  "1Aa34a": {
+    "defaultMessage": "Suche nach höchstens 200 Zeichen."
+  },
   "1CTmJK": {
     "defaultMessage": "Andere Postfächer, die du neben deinem eigenen mit deiner eigenen Anmeldung nutzen darfst."
+  },
+  "1DLskH": {
+    "defaultMessage": "Archiv wird durchsucht…"
   },
   "1FrIUP": {
     "defaultMessage": "„{rule}“ ändern"
@@ -469,6 +481,9 @@
   },
   "1Z1mAS": {
     "defaultMessage": "Gesuchter Text, Bedingung {number}"
+  },
+  "1ZRx7M": {
+    "defaultMessage": "Archiv öffnen"
   },
   "1ad1KS": {
     "defaultMessage": "Buchung und Zugriff"
@@ -799,6 +814,9 @@
   "3lLwIq": {
     "defaultMessage": "Jeden Tag, in der Zeitzone des Servers. Eine Sicherung beginnt wenige Minuten nach ihrer Uhrzeit."
   },
+  "3mF6cJ": {
+    "defaultMessage": "Absender, Empfänger, Betreff oder Postfach"
+  },
   "3qnTB7": {
     "defaultMessage": "Andere in deiner Organisation sehen wieder, wann du beschäftigt bist."
   },
@@ -931,9 +949,6 @@
   },
   "4bC24B": {
     "defaultMessage": "Deine Nachricht wurde gesendet."
-  },
-  "4bj7yW": {
-    "defaultMessage": "Der Name für Mailprogramme, verschlüsselte Zustellung, die Zustellprüfung, verbundene Programme und die Organisation von {domain}."
   },
   "4cOy36": {
     "defaultMessage": "Dein Postfach erscheint in ihrem Mailprogramm neben ihrem eigenen, zum Beispiel für eine Assistenz."
@@ -1211,6 +1226,9 @@
   "6ehG1W": {
     "defaultMessage": "Der Maildienst wird gefragt …"
   },
+  "6fvLDb": {
+    "defaultMessage": "{count, plural, one {# Mail passt} other {# Mails passen}}."
+  },
   "6g5cOV": {
     "defaultMessage": "{name} verbinden"
   },
@@ -1378,6 +1396,9 @@
   },
   "86Xy/2": {
     "defaultMessage": "Wird fortgesetzt…"
+  },
+  "86bvZW": {
+    "defaultMessage": "Die neuesten {count}, die passen."
   },
   "88f5Dt": {
     "defaultMessage": "Das Kopieren der Mails nach {address} hat begonnen. Du kannst diese Seite verlassen; es läuft weiter."
@@ -1628,6 +1649,9 @@
   },
   "9nuaaF": {
     "defaultMessage": "Sendet bis zu {hour, number} Nachrichten pro Stunde, {day, number} pro Tag"
+  },
+  "9qCyGd": {
+    "defaultMessage": "Dieser Mailserver führt kein Archiv."
   },
   "9qNTOQ": {
     "defaultMessage": "Der Maildienst antwortet nicht. Bis er es tut, werden keine Mails empfangen oder gesendet."
@@ -2680,6 +2704,9 @@
   "GlpSyy": {
     "defaultMessage": "Kommen die Mails auf anderem Weg zu diesem Server, zum Beispiel über ein Gateway, oder probierst du etwas aus?"
   },
+  "Gm7VKw": {
+    "defaultMessage": "Mails werden 1 bis {max} Jahre aufbewahrt oder gar nicht."
+  },
   "GmzI6c": {
     "defaultMessage": "Alle Termine der Serie löschen"
   },
@@ -2736,6 +2763,9 @@
   },
   "H0RbcU": {
     "defaultMessage": "Wiederholung"
+  },
+  "H10Kp4": {
+    "defaultMessage": "{mailbox} an {recipients}"
   },
   "H2Sbsr": {
     "defaultMessage": "{who} hat eine Sicherung an {target} gestartet"
@@ -3142,6 +3172,9 @@
   },
   "JgZtQm": {
     "defaultMessage": "Der Maildienst hat kein Zertifikat, daher können sich Mailprogramme nicht sicher verbinden. Es wird automatisch angefordert, sobald der Name des Mailservers hierher zeigt."
+  },
+  "JgkilY": {
+    "defaultMessage": "Es werden keine neuen Kopien angelegt; alles bisher Aufbewahrte bleibt."
   },
   "JiaScE": {
     "defaultMessage": "Weitermachen"
@@ -4087,6 +4120,9 @@
   "R2zJFp": {
     "defaultMessage": "Als Entwurf speichern"
   },
+  "R41juP": {
+    "defaultMessage": "Diese Mail ist nicht im Archiv."
+  },
   "RA516L": {
     "defaultMessage": "Wie es ausgestellt wird"
   },
@@ -4194,6 +4230,9 @@
   },
   "Rs1CKV": {
     "defaultMessage": "Angemeldet als {email}"
+  },
+  "Rsypn3": {
+    "defaultMessage": "Der Name für Mailprogramme, verschlüsselte Zustellung, die Zustellprüfung, verbundene Programme, das Archiv, die Organisation und das Löschen von {domain}."
   },
   "Rw219e": {
     "defaultMessage": "Gib das Passwort ein."
@@ -4555,6 +4594,9 @@
   "U0MPE7": {
     "defaultMessage": "Serverstatus"
   },
+  "U1tHX0": {
+    "defaultMessage": "Ältere Kopien werden entfernt. Eine Änderung gilt auch für die bisherigen Kopien. Ohne Kopien bleiben die bisherigen, bis ihre Zeit um ist."
+  },
   "U5Lp1W": {
     "defaultMessage": "Nutze eine einzige Zeile ohne < > und \"."
   },
@@ -4664,6 +4706,9 @@
   "UtNvfq": {
     "defaultMessage": "Dienst speichern"
   },
+  "Uvcufv": {
+    "defaultMessage": "Solange das an ist, wird nichts aus dem Archiv entfernt, auch nicht nach Ablauf der Zeit, etwa während eines Rechtsstreits."
+  },
   "UwiaD8": {
     "defaultMessage": "Der aktuelle Stand der Sicherungen konnte nicht geladen werden, was du siehst, ist vielleicht veraltet."
   },
@@ -4720,6 +4765,12 @@
   },
   "VOBNJf": {
     "defaultMessage": "{email} kann sich hier nicht mehr anmelden und wird überall abgemeldet. Postfächer sind nicht betroffen."
+  },
+  "VOxwkm": {
+    "defaultMessage": "Eine Kopie jeder Mail, die ein Postfach von {domain} erreicht oder verlässt, getrennt von den Postfächern aufbewahrt: Das Löschen einer Mail, eines Ordners oder eines Postfachs ändert daran nichts."
+  },
+  "VP/v5I": {
+    "defaultMessage": "Keine aufbewahrte Mail passt. Mails werden erst aufbewahrt, seit das Archiv eingeschaltet ist."
   },
   "VSBpaJ": {
     "defaultMessage": "Adressen des Servers"
@@ -5277,6 +5328,9 @@
   "Z8r6SD": {
     "defaultMessage": "Wähle einen Ordner."
   },
+  "Z9Az3F": {
+    "defaultMessage": "Es werden keine neuen Kopien angelegt; die bisherigen bleiben, bis ihre Zeit um ist."
+  },
   "ZA1cXM": {
     "defaultMessage": "{who} hat geändert, wie sich Mailprogramme bei {target} anmelden"
   },
@@ -5357,6 +5411,9 @@
   },
   "ZkQWb7": {
     "defaultMessage": "{place} behält jetzt {list}."
+  },
+  "ZkWzek": {
+    "defaultMessage": "Vorerst alles behalten"
   },
   "ZmlNQ3": {
     "defaultMessage": "Aktivität"
@@ -5836,6 +5893,9 @@
   "dKUUyT": {
     "defaultMessage": "Löschen funktioniert, sobald der Name übereinstimmt."
   },
+  "dM+p3/": {
+    "defaultMessage": "Von"
+  },
   "dO1oFG": {
     "defaultMessage": "Alle {total, number} Verbindungen waren verschlüsselt ({reports} in den letzten {days} Tagen)."
   },
@@ -6015,6 +6075,9 @@
   },
   "esUYFu": {
     "defaultMessage": "{who} hat geändert, ob {target} Kopien der dafür gesendeten Mails behält"
+  },
+  "exaHy4": {
+    "defaultMessage": "Alle passenden herunterladen"
   },
   "eyw34W": {
     "defaultMessage": "Aus meiner Liste entfernen"
@@ -6244,6 +6307,9 @@
   "gQQhKC": {
     "defaultMessage": "Bis jetzt zurückgelegte Mails bleiben im Postfach."
   },
+  "gQiwNd": {
+    "defaultMessage": "Jede Mail wird {years, plural, one {# Jahr} other {# Jahre}} aufbewahrt; vorerst wird nichts entfernt."
+  },
   "gR8t9L": {
     "defaultMessage": "an {forward_to} weiterleiten"
   },
@@ -6312,6 +6378,9 @@
   },
   "gsboNP": {
     "defaultMessage": "OwnMail startet mit der neuen Version neu. Mailprogramme verbinden sich von selbst wieder, und Mails, die in der Zwischenzeit ankommen, werden zugestellt, sobald der Server wieder da ist. Startet die neue Version nicht richtig, kommt die alte zurück."
+  },
+  "gtCv4B": {
+    "defaultMessage": "Der Name für Mailprogramme, verschlüsselte Zustellung, die Zustellprüfung, verbundene Programme, das Archiv und die Organisation von {domain}."
   },
   "gtQnJi": {
     "defaultMessage": "{mailbox, select, none {Deine Abwesenheitsnotiz ist an.} other {Die Abwesenheitsnotiz von {mailbox} ist an.}} {when}."
@@ -6943,9 +7012,6 @@
   "ku+mDU": {
     "defaultMessage": "Zustand"
   },
-  "kvFQET": {
-    "defaultMessage": "Der Name für Mailprogramme, verschlüsselte Zustellung, die Zustellprüfung, verbundene Programme, die Organisation und das Löschen von {domain}."
-  },
   "kw5hAh": {
     "defaultMessage": "Dein Postfach ist geteilt mit"
   },
@@ -7126,6 +7192,9 @@
   },
   "m51Q2n": {
     "defaultMessage": "Die Adresse des Sicherungsorts ist nicht erreichbar; prüfe Hostnamen oder Adresse und den Port."
+  },
+  "m5YzyR": {
+    "defaultMessage": "{sender} an {mailbox}"
   },
   "m7aAJk": {
     "defaultMessage": "Der Import wurde abgebrochen."
@@ -8579,6 +8648,9 @@
   "vu7jMD": {
     "defaultMessage": "Ein persönliches Postfach teilen die Personen selbst, in ihren eigenen Einstellungen; mach das Postfach zu einem geteilten, um hier Zugriff zu geben."
   },
+  "vv6PLs": {
+    "defaultMessage": "Kopien der Mails, die die Postfächer von {domain} erreicht oder verlassen haben. Jede Suche und jeder Download wird im Aktivitätsprotokoll festgehalten."
+  },
   "vxFJTQ": {
     "defaultMessage": "Serveradresse"
   },
@@ -8596,6 +8668,9 @@
   },
   "w4c6u3": {
     "defaultMessage": "Der vorige Signaturschlüssel. Behalte diesen Eintrag bis {date}, damit Mails, die vor dem Wechsel damit signiert wurden, weiter geprüft werden können."
+  },
+  "w97P2d": {
+    "defaultMessage": "{n, plural, one {# Jahr} other {# Jahre}}"
   },
   "w9pX3z": {
     "defaultMessage": "{who} hat einen Mail-Import nach {target} gestartet"
@@ -8804,6 +8879,9 @@
   "xdIzMd": {
     "defaultMessage": "Programme wie KI-Assistenten können die Mails dieses Postfachs mit einem App-Passwort lesen und ordnen."
   },
+  "xddk9a": {
+    "defaultMessage": "Keine Kopien"
+  },
   "xf1NPv": {
     "defaultMessage": "Die Aufgabe wird auf allen deinen Geräten gelöscht."
   },
@@ -8924,6 +9002,9 @@
   "yPOxKV": {
     "defaultMessage": "Abgelaufen am {when}"
   },
+  "yPg8s6": {
+    "defaultMessage": "Bis"
+  },
   "yPl5lZ": {
     "defaultMessage": "{who} hat bestätigt, dass der Wiederherstellungsschlüssel der Sicherungen sicher aufbewahrt wird"
   },
@@ -8941,6 +9022,9 @@
   },
   "yU067q": {
     "defaultMessage": "Die Filter der Person wurden in einem Mailprogramm geschrieben. Speichern ersetzt sie hier; du wirst vorher gefragt."
+  },
+  "yUaUlp": {
+    "defaultMessage": "Jede Mail wird {years, plural, one {# Jahr} other {# Jahre}} aufbewahrt."
   },
   "yUkael": {
     "defaultMessage": "In deinem Kalender. Deine Antwort: {answer}"
@@ -9004,6 +9088,9 @@
   },
   "yznp2O": {
     "defaultMessage": "Ein Postfach hat neue Backup-Codes für die Zwei-Faktor-Anmeldung erstellt"
+  },
+  "z/wUXE": {
+    "defaultMessage": "Empfangen"
   },
   "z1BdPO": {
     "defaultMessage": "{who} hat die Mails zu Problemen ein- oder ausgeschaltet"

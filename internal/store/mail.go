@@ -29,6 +29,9 @@ type MailDomain struct {
 	ClientHostRecord string
 	// MTASTSMode: see mailDomainRow.
 	MTASTSMode string
+	// ArchiveYears and ArchiveHold: see mailDomainRow.
+	ArchiveYears int
+	ArchiveHold  bool
 }
 
 // MTA-STS modes of a domain ("" is MTASTSTesting).
@@ -185,7 +188,8 @@ func mailDomainsOf(ctx context.Context, r repos, rows []mailDomainRow) ([]MailDo
 	for i, d := range rows {
 		m := MailDomain{Domain: d.ID, Active: d.Active, ActivatedAt: d.ActivatedAt,
 			CheckedAt: d.CheckedAt, CheckError: d.CheckError, CreatedAt: d.CreatedAt, Mailboxes: mailboxes[d.ID], Aliases: aliases[d.ID], NoMCP: d.NoMCP,
-			ClientHost: d.ClientHost, ClientHostRecord: d.ClientHostRecord, MTASTSMode: d.MTASTSMode}
+			ClientHost: d.ClientHost, ClientHostRecord: d.ClientHostRecord, MTASTSMode: d.MTASTSMode,
+			ArchiveYears: d.ArchiveYears, ArchiveHold: d.ArchiveHold}
 		if o, ok := orgs[deref(d.OrganisationID)]; ok {
 			m.OrganisationID, m.OrganisationName = o.ID, o.Name
 		}
@@ -584,6 +588,15 @@ func (s *Store) SetMailDomainNoMCP(ctx context.Context, domain string, off bool)
 		return errMailDomainNotFound
 	}
 	return missing(s.r.mailDomains.Patch(ctx, domain, ablage.Row{"no_mcp": off}), errMailDomainNotFound)
+}
+
+// SetMailDomainArchive sets how long the domain keeps its archive (0:
+// none) and whether it is on hold.
+func (s *Store) SetMailDomainArchive(ctx context.Context, domain string, years int, hold bool) error {
+	if domain == "" {
+		return errMailDomainNotFound
+	}
+	return missing(s.r.mailDomains.Patch(ctx, domain, ablage.Row{"archive_years": years, "archive_hold": hold}), errMailDomainNotFound)
 }
 
 // SetMailDomainMTASTSMode sets the mode of the domain's MTA-STS policy.

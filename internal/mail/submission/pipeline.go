@@ -408,10 +408,39 @@ func (tx *transaction) data(ctx context.Context, f *os.File, via Via) error {
 		tx.keepSentCopy(ctx, fromOwner, message)
 	}
 	accepted = true
+	sender := tx.me
+	if fromOwner != nil {
+		sender = fromOwner
+	}
+	tx.archive(ctx, sender, message)
 	p.o.Store.CountTraffic(storage.TrafficSubmitted, 1)
 	p.log.Info("submission: message accepted", "storage_id", tx.me.StorageID,
 		"local", len(tx.local)-len(full), "external", len(tx.external), "signed", sig != "")
 	return nil
+}
+
+// archive keeps a copy of a message sent from box, as it left (signed),
+// when box's domain keeps an archive (#41). Failing to keep it is logged:
+// the message is on its way already.
+func (tx *transaction) archive(ctx context.Context, box *config.Mailbox, message func() (io.Reader, error)) {
+	_, domain, _ := config.SplitAddress(box.Address)
+	dom, ok := tx.dir.Domain(domain)
+	if !ok || dom.ArchiveYears <= 0 {
+		return
+	}
+	var rcpts []string
+	for _, m := range tx.local {
+		rcpts = append(rcpts, tx.rcptOf[m.StorageID])
+	}
+	rcpts = append(rcpts, tx.external...)
+	r, err := message()
+	if err == nil {
+		err = tx.p.o.Store.Archive(ctx, storage.ArchiveItem{Domain: domain, Years: dom.ArchiveYears, StorageID: box.StorageID, Mailbox: box.Address,
+			Direction: storage.ArchiveOut, Recipients: rcpts}, r)
+	}
+	if err != nil {
+		tx.p.log.Error("submission: archive", "storage_id", box.StorageID, "err", err)
+	}
 }
 
 // spooledSize is the size of the message as stored.

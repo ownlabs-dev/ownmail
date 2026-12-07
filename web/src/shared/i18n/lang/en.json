@@ -331,6 +331,9 @@
   "0M1bEb": {
     "defaultMessage": "{place} is backed up every day at {times}."
   },
+  "0QRllH": {
+    "defaultMessage": "Keep copies for"
+  },
   "0Y3pZj": {
     "defaultMessage": "An AI assistant can search and read your mail, and that of mailboxes you have access to. What else it may do, you decide when you connect it."
   },
@@ -376,6 +379,9 @@
   },
   "0qlNPe": {
     "defaultMessage": "Created <time>{when}</time>"
+  },
+  "0qqjR0": {
+    "defaultMessage": "Couldn't search the archive"
   },
   "0sq3+Y": {
     "defaultMessage": "{done} of {count} set up"
@@ -425,8 +431,14 @@
   "1ALitF": {
     "defaultMessage": "Mailboxes of this domain may be used by connected programs"
   },
+  "1Aa34a": {
+    "defaultMessage": "Search for at most 200 characters."
+  },
   "1CTmJK": {
     "defaultMessage": "Other mailboxes you may use with your own sign-in, besides your own."
+  },
+  "1DLskH": {
+    "defaultMessage": "Searching the archive…"
   },
   "1FrIUP": {
     "defaultMessage": "Change “{rule}”"
@@ -469,6 +481,9 @@
   },
   "1Z1mAS": {
     "defaultMessage": "Text to look for, condition {number}"
+  },
+  "1ZRx7M": {
+    "defaultMessage": "Open the archive"
   },
   "1ad1KS": {
     "defaultMessage": "Booking and access"
@@ -800,6 +815,9 @@
   "3lLwIq": {
     "defaultMessage": "Every day, in the server's time zone. A backup starts within a few minutes after its time."
   },
+  "3mF6cJ": {
+    "defaultMessage": "Sender, recipient, subject or mailbox"
+  },
   "3qnTB7": {
     "defaultMessage": "Others in your organisation can see when you’re busy again."
   },
@@ -932,9 +950,6 @@
   },
   "4bC24B": {
     "defaultMessage": "Your message was sent."
-  },
-  "4bj7yW": {
-    "defaultMessage": "The name for mail programs, encrypted delivery, the delivery check, connected programs and the organisation of {domain}."
   },
   "4cOy36": {
     "defaultMessage": "Your mailbox shows up in their mail program next to their own, for example for an assistant."
@@ -1212,6 +1227,9 @@
   "6ehG1W": {
     "defaultMessage": "Asking the mail service…"
   },
+  "6fvLDb": {
+    "defaultMessage": "{count, plural, one {# message} other {# messages}} match."
+  },
   "6g5cOV": {
     "defaultMessage": "Connect {name}"
   },
@@ -1379,6 +1397,9 @@
   },
   "86Xy/2": {
     "defaultMessage": "Continuing…"
+  },
+  "86bvZW": {
+    "defaultMessage": "The newest {count} that match."
   },
   "88f5Dt": {
     "defaultMessage": "Copying mail into {address} started. You can leave this page; it goes on."
@@ -1629,6 +1650,9 @@
   },
   "9nuaaF": {
     "defaultMessage": "Sends up to {hour, number} messages an hour, {day, number} a day"
+  },
+  "9qCyGd": {
+    "defaultMessage": "This mail service keeps no archive."
   },
   "9qNTOQ": {
     "defaultMessage": "The mail service doesn't answer. No mail is received or sent until it does."
@@ -2686,6 +2710,9 @@
   "GlpSyy": {
     "defaultMessage": "Mail reaches this server another way, for example through a gateway, or you are trying things out?"
   },
+  "Gm7VKw": {
+    "defaultMessage": "Mail is kept between 1 and {max} years, or not at all."
+  },
   "GmzI6c": {
     "defaultMessage": "Delete all occurrences"
   },
@@ -2742,6 +2769,9 @@
   },
   "H0RbcU": {
     "defaultMessage": "Repeats"
+  },
+  "H10Kp4": {
+    "defaultMessage": "{mailbox} to {recipients}"
   },
   "H2Sbsr": {
     "defaultMessage": "{who} started a backup to {target}"
@@ -3149,6 +3179,9 @@
   },
   "JgZtQm": {
     "defaultMessage": "The mail service has no certificate, so mail programs cannot connect securely. It is requested automatically once the mail server's name points here."
+  },
+  "JgkilY": {
+    "defaultMessage": "No new copies are made; everything kept so far stays."
   },
   "JiaScE": {
     "defaultMessage": "Keep going"
@@ -4097,6 +4130,9 @@
   "R2zJFp": {
     "defaultMessage": "Save draft"
   },
+  "R41juP": {
+    "defaultMessage": "The archive has no such message."
+  },
   "RA516L": {
     "defaultMessage": "How it is issued"
   },
@@ -4204,6 +4240,9 @@
   },
   "Rs1CKV": {
     "defaultMessage": "Signed in as {email}"
+  },
+  "Rsypn3": {
+    "defaultMessage": "The name for mail programs, encrypted delivery, the delivery check, connected programs, the archive, the organisation and deleting {domain}."
   },
   "Rw219e": {
     "defaultMessage": "Enter the password."
@@ -4565,6 +4604,9 @@
   "U0MPE7": {
     "defaultMessage": "Server status"
   },
+  "U1tHX0": {
+    "defaultMessage": "Copies older than this are removed. Changing it applies to the copies kept so far too. With no copies, those kept so far stay until their time is up."
+  },
   "U5Lp1W": {
     "defaultMessage": "Use a single line without < > and \"."
   },
@@ -4674,6 +4716,9 @@
   "UtNvfq": {
     "defaultMessage": "Save service"
   },
+  "Uvcufv": {
+    "defaultMessage": "Nothing is removed from the archive while this is on, also past its time, for example while a dispute is under way."
+  },
   "UwiaD8": {
     "defaultMessage": "Couldn't load the latest state of the backups, so what you see may be out of date."
   },
@@ -4730,6 +4775,12 @@
   },
   "VOBNJf": {
     "defaultMessage": "{email} can no longer sign in here and is signed out everywhere. Mailboxes are not affected."
+  },
+  "VOxwkm": {
+    "defaultMessage": "A copy of every message that reaches or leaves a mailbox of {domain}, kept apart from the mailboxes: deleting a message, a folder or a mailbox does not touch it."
+  },
+  "VP/v5I": {
+    "defaultMessage": "No kept message matches. Mail is only kept from the moment the archive was turned on."
   },
   "VSBpaJ": {
     "defaultMessage": "Addresses of the server"
@@ -5288,6 +5339,9 @@
   "Z8r6SD": {
     "defaultMessage": "Choose a folder."
   },
+  "Z9Az3F": {
+    "defaultMessage": "No new copies are made; those kept so far stay until their time is up."
+  },
   "ZA1cXM": {
     "defaultMessage": "{who} changed how mail programs sign in to {target}"
   },
@@ -5368,6 +5422,9 @@
   },
   "ZkQWb7": {
     "defaultMessage": "{place} now keeps {list}."
+  },
+  "ZkWzek": {
+    "defaultMessage": "Keep everything for now"
   },
   "ZmlNQ3": {
     "defaultMessage": "Activity"
@@ -5847,6 +5904,9 @@
   "dKUUyT": {
     "defaultMessage": "The Delete button works once the name matches."
   },
+  "dM+p3/": {
+    "defaultMessage": "From"
+  },
   "dO1oFG": {
     "defaultMessage": "All {total, number} connections were encrypted ({reports} in the last {days} days)."
   },
@@ -6026,6 +6086,9 @@
   },
   "esUYFu": {
     "defaultMessage": "{who} changed whether {target} keeps copies of the mail sent for it"
+  },
+  "exaHy4": {
+    "defaultMessage": "Download all that match"
   },
   "eyw34W": {
     "defaultMessage": "Remove from my list"
@@ -6255,6 +6318,9 @@
   "gQQhKC": {
     "defaultMessage": "Mail put back until now stays in the mailbox."
   },
+  "gQiwNd": {
+    "defaultMessage": "Every message is kept for {years, plural, one {# year} other {# years}}; nothing is removed for now."
+  },
   "gR8t9L": {
     "defaultMessage": "forward to {forward_to}"
   },
@@ -6323,6 +6389,9 @@
   },
   "gsboNP": {
     "defaultMessage": "OwnMail restarts with the new version. Mail programs reconnect by themselves, and mail that arrives meanwhile is delivered once the server is back. If the new version doesn’t start properly, the old one comes back."
+  },
+  "gtCv4B": {
+    "defaultMessage": "The name for mail programs, encrypted delivery, the delivery check, connected programs, the archive and the organisation of {domain}."
   },
   "gtQnJi": {
     "defaultMessage": "{mailbox, select, none {Your out-of-office reply is on.} other {The out-of-office reply of {mailbox} is on.}} {when}."
@@ -6959,9 +7028,6 @@
   "ku+mDU": {
     "defaultMessage": "State"
   },
-  "kvFQET": {
-    "defaultMessage": "The name for mail programs, encrypted delivery, the delivery check, connected programs, the organisation and deleting {domain}."
-  },
   "kw5hAh": {
     "defaultMessage": "Your mailbox is shared with"
   },
@@ -7143,6 +7209,9 @@
   },
   "m51Q2n": {
     "defaultMessage": "The address of the target cannot be reached; check the host name or address and the port."
+  },
+  "m5YzyR": {
+    "defaultMessage": "{sender} to {mailbox}"
   },
   "m7aAJk": {
     "defaultMessage": "The import was cancelled."
@@ -8598,6 +8667,9 @@
   "vu7jMD": {
     "defaultMessage": "People share a personal mailbox themselves, in their own settings; make the mailbox shared to give access to it here."
   },
+  "vv6PLs": {
+    "defaultMessage": "Copies of the mail that reached or left the mailboxes of {domain}. Every search and download is recorded in the activity log."
+  },
   "vxFJTQ": {
     "defaultMessage": "Server address"
   },
@@ -8616,6 +8688,9 @@
   },
   "w4c6u3": {
     "defaultMessage": "The previous signature key. Keep this record until {date}, so mail signed with it before the change still checks out."
+  },
+  "w97P2d": {
+    "defaultMessage": "{n, plural, one {# year} other {# years}}"
   },
   "w9pX3z": {
     "defaultMessage": "{who} started importing mail into {target}"
@@ -8825,6 +8900,9 @@
   "xdIzMd": {
     "defaultMessage": "Programs such as AI assistants can read and organise this mailbox's mail with an app password."
   },
+  "xddk9a": {
+    "defaultMessage": "No copies"
+  },
   "xf1NPv": {
     "defaultMessage": "The task is deleted on all your devices."
   },
@@ -8945,6 +9023,9 @@
   "yPOxKV": {
     "defaultMessage": "Expired {when}"
   },
+  "yPg8s6": {
+    "defaultMessage": "Until"
+  },
   "yPl5lZ": {
     "defaultMessage": "{who} confirmed that the recovery key of the backups is kept safe"
   },
@@ -8962,6 +9043,9 @@
   },
   "yU067q": {
     "defaultMessage": "The person's filters were written in a mail program. Saving here replaces them; you're asked first."
+  },
+  "yUaUlp": {
+    "defaultMessage": "Every message is kept for {years, plural, one {# year} other {# years}}."
   },
   "yUkael": {
     "defaultMessage": "In your calendar. Your answer: {answer}"
@@ -9025,6 +9109,9 @@
   },
   "yznp2O": {
     "defaultMessage": "A mailbox made new backup codes for two-factor sign-in"
+  },
+  "z/wUXE": {
+    "defaultMessage": "Received"
   },
   "z1BdPO": {
     "defaultMessage": "{who} changed whether they get mails about problems"

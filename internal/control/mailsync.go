@@ -71,7 +71,8 @@ func (s *Service) buildMailConfig(ctx context.Context) (*config.Config, error) {
 			// "dom-" and a domain of up to 253 characters would not fit an
 			// organisation id and fail the push for everyone.
 			cd := config.Domain{Name: d.Domain, DKIM: []config.DKIMKey{}, SendPerHour: config.DefaultDomainSendPerHour,
-				Organisation: d.OrganisationID, NoMCP: d.NoMCP, ClientHost: s.clientHostInUse(d)}
+				Organisation: d.OrganisationID, NoMCP: d.NoMCP, ClientHost: s.clientHostInUse(d),
+				ArchiveYears: d.ArchiveYears, ArchiveHold: d.ArchiveHold}
 			keys, err := s.store.DKIMKeys(ctx, d.Domain)
 			if err != nil {
 				return nil, err

@@ -772,6 +772,8 @@ func (s *Server) Run(ctx context.Context) error {
 	go s.indexText(ctx)
 	// The spam filter learns from mail people moved into or out of Junk.
 	go s.learnJunk(ctx)
+	// Archived messages past their time go.
+	go s.sweepArchive(ctx)
 	for {
 		select {
 		case <-ctx.Done():
