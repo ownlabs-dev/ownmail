@@ -130,6 +130,11 @@ type mailDomainRow struct {
 	// "testing" (the default), MTASTSEnforce asks senders to refuse
 	// delivery without a valid encrypted connection.
 	MTASTSMode string `db:"mta_sts_mode"`
+	// ArchiveYears: a copy of every message that reaches or leaves a
+	// mailbox of the domain is kept this many years (0: no archive);
+	// ArchiveHold: nothing is removed from the archive.
+	ArchiveYears int  `db:"archive_years"`
+	ArchiveHold  bool `db:"archive_hold"`
 }
 
 // dkimKeyRow: ActiveDomain holds the domain while the key is active and is

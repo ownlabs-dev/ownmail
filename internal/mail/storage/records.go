@@ -428,6 +428,7 @@ type repos struct {
 	learnModels     *ablage.Repository[learnModelRec]
 	learned         *ablage.Repository[learnedRec]
 	learnJobs       *ablage.Repository[learnJobRec]
+	archive         *ablage.Repository[archiveRec]
 }
 
 // newRepos declares every table of mail.db on st.
@@ -482,6 +483,7 @@ func newRepos(st ablage.Store) (*repos, error) {
 		learnModels:   mk[learnModelRec](st, &err, "learn_models"),
 		learned:       mk[learnedRec](st, &err, "learned", ablage.WithIndex("scope")),
 		learnJobs:     mk[learnJobRec](st, &err, "learn_jobs", ablage.WithIndex("storage_id")),
+		archive:       mk[archiveRec](st, &err, "archive", ablage.WithIndex("domain", "archived", "id")),
 	}
 	if err != nil {
 		return nil, err
@@ -544,6 +546,7 @@ func (r *repos) with(st ablage.Store) *repos {
 		learnModels:     r.learnModels.With(st),
 		learned:         r.learned.With(st),
 		learnJobs:       r.learnJobs.With(st),
+		archive:         r.archive.With(st),
 	}
 }
 

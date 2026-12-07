@@ -52,6 +52,16 @@ need SPF or DKIM to pass for exactly their domain. `HideFromDirectory` keeps it 
 `mailbox_no_forwarding` lists mailboxes whose own filters may not forward
 mail.[^repos-go] [^docs-usage]
 
+# Archive
+
+A domain can keep a copy of every message that reaches or leaves one of
+its mailboxes for 1–30 years (`ArchiveYears`, with `ArchiveHold` to keep
+everything), apart from the mailboxes, in the mail service's
+`archive/<domain>/` and its table `archive` (#41). Each copy carries the
+time its years ran out when it was made, so turning archiving off or
+deleting the domain leaves no copy forever. Looking into it needs a
+password session and every look is recorded in the activity log.[^docs-usage]
+
 # Organisations
 
 Every domain stands alone by default; admins group domains into an

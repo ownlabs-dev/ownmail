@@ -34,6 +34,12 @@ import (
 //	POST   /checks/listed                   body ListedRequest → []ListedResult (the addresses in the sender blocklists)
 //	GET    /check-replies?domain=<domain>   []CheckReply to CheckReplyPrefix addresses of the domain, newest first
 //
+// The archive of a domain (#41; 404 for an unknown archived message):
+//
+//	GET    /archive?domain=&q=&after=&before=&cursor=   ArchiveResult, newest first (after, before: RFC 3339)
+//	GET    /archive/message?domain=&id=                 message/rfc822
+//	GET    /archive/export?domain=&q=&after=&before=    application/zip of the matching messages, streamed
+//
 // Import and export of a mailbox (the mailbox must be configured, else
 // 404; see "Import and export" in docs/Architecture.md):
 //
@@ -73,6 +79,9 @@ const (
 	PathTLSReports = "/tls-reports"
 	PathListed     = "/checks/listed"
 	PathReplies    = "/check-replies"
+	PathArchive    = "/archive"
+	PathArchiveMsg = "/archive/message"
+	PathArchiveZip = "/archive/export"
 
 	// Below PathMailbox + storage id.
 	PathImports      = "/imports"
@@ -974,6 +983,99 @@ func (c *Client) Export(ctx context.Context, storageID string) (io.ReadCloser, e
 		return nil, err
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+p+PathExport, nil)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := c.stream.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode/100 != 2 {
+		defer resp.Body.Close()
+		return nil, answerError(resp)
+	}
+	return resp.Body, nil
+}
+
+// Directions of an archived message.
+const (
+	ArchiveIn  = "in"
+	ArchiveOut = "out"
+)
+
+// ArchiveEntry is an archived message as listed (#41).
+type ArchiveEntry struct {
+	ID string `json:"id"`
+	// Mailbox is the address of the mailbox the message reached or left.
+	Mailbox    string    `json:"mailbox"`
+	Direction  string    `json:"direction"`
+	Sender     string    `json:"sender"`
+	Recipients []string  `json:"recipients"`
+	Subject    string    `json:"subject"`
+	Date       time.Time `json:"date"`
+	MessageID  string    `json:"message_id"`
+	Size       int64     `json:"size"`
+	Archived   time.Time `json:"archived"`
+}
+
+// ArchiveResult is one page of an archive search, newest first. Next
+// continues it ("" when nothing more was found).
+type ArchiveResult struct {
+	Entries []ArchiveEntry `json:"entries"`
+	Next    string         `json:"next,omitempty"`
+}
+
+// ArchiveSearch says what to look for in a domain's archive: Text in
+// sender, recipients, subject and mailbox (without case), the time it was
+// archived, and Cursor to go on (an ArchiveResult's Next).
+type ArchiveSearch struct {
+	Domain string
+	Text   string
+	After  time.Time
+	Before time.Time
+	Cursor string
+}
+
+func (q ArchiveSearch) values() url.Values {
+	v := url.Values{"domain": {q.Domain}}
+	if q.Text != "" {
+		v.Set("q", q.Text)
+	}
+	if !q.After.IsZero() {
+		v.Set("after", q.After.UTC().Format(time.RFC3339))
+	}
+	if !q.Before.IsZero() {
+		v.Set("before", q.Before.UTC().Format(time.RFC3339))
+	}
+	if q.Cursor != "" {
+		v.Set("cursor", q.Cursor)
+	}
+	return v
+}
+
+// SearchArchive lists a page of a domain's archived messages.
+func (c *Client) SearchArchive(ctx context.Context, q ArchiveSearch) (ArchiveResult, error) {
+	var r ArchiveResult
+	err := c.do(ctx, http.MethodGet, PathArchive+"?"+q.values().Encode(), nil, &r)
+	return r, err
+}
+
+// ArchivedMessage streams an archived message of a domain. The caller
+// closes it.
+func (c *Client) ArchivedMessage(ctx context.Context, domain, id string) (io.ReadCloser, error) {
+	return c.get(ctx, PathArchiveMsg+"?"+url.Values{"domain": {domain}, "id": {id}}.Encode())
+}
+
+// ExportArchive streams the matching messages of a domain's archive as a
+// zip file. The caller closes it.
+func (c *Client) ExportArchive(ctx context.Context, q ArchiveSearch) (io.ReadCloser, error) {
+	q.Cursor = ""
+	return c.get(ctx, PathArchiveZip+"?"+q.values().Encode())
+}
+
+// get streams the answer to a GET.
+func (c *Client) get(ctx context.Context, path string) (io.ReadCloser, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+path, nil)
 	if err != nil {
 		return nil, err
 	}

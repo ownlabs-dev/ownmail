@@ -658,6 +658,37 @@ not a broken connection.
 (flags as `Status:`/`X-Status:`/`X-Keywords:` lines), plus the mailbox's
 calendars and address books. OwnMail's own zip imports back without loss.
 
+## Archive
+
+A domain with `archive_years` (1–30, `config.Domain.ArchiveYears`) keeps
+a copy of every message that reaches or leaves one of its mailboxes
+(`internal/mail/storage/archive.go`):
+
+- **When:** received copies when delivery to the mailbox is final
+  (`deliver.Pending.Finish`, so a message refused for another mailbox and
+  tried again is not kept twice), as stored, for every local delivery
+  (port 25, submission to local recipients, forwarding addresses, filter
+  redirects); sent copies when the submission pipeline accepted the
+  message (`submission` `transaction.archive`), signed, with every
+  envelope recipient, under the mailbox of the From address (a shared
+  mailbox sent as or on behalf of). Imports and IMAP `APPEND` are not
+  kept. Failing to keep a copy is logged, never a reason to refuse mail.
+- **Where:** files below `<data>/mail/archive/<domain>/<year>/` (so
+  backups include them; also those of mailboxes left out of backups), an
+  index in the table `archive` of `mail.db` (domain, mailbox, direction,
+  sender, recipients, subject, date, Message-ID, size, file, when, and
+  `until`: when the years at the time run out).
+- **Removal**, once an hour: of a domain with years, copies older than its
+  years now; of one on hold (`archive_hold`) none; of one with no years or
+  no longer configured, those past their `until`.
+- **Search:** by domain, newest first, a text in sender, recipients,
+  subject and mailbox without case, and a time span; at most 200 entries
+  and 20 000 rows looked at per request, with a cursor to go on. The admin
+  socket answers `GET /archive`, `/archive/message` and `/archive/export`
+  (a zip streamed page by page, at most 50 000 messages); the control
+  plane allows them only to admins of the domain with a password session
+  and records each in the activity log.
+
 ## Webmail
 
 Mail in the browser is part of the mailbox area at `/mail`, on top of
