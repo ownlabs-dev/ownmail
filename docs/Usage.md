@@ -655,7 +655,9 @@ the bottom on a phone) switches between **Mail**, **Calendar**,
 the account and its settings, the language and signing out. **Mail** opens
 the mailbox in the browser (`/mail`): the folders of the own mailbox and
 of the shared and delegated mailboxes one may read (folded under their
-address until opened), the messages of a
+address until opened; folders with folders inside fold too, and folders
+named in levels such as `Old/Projects/2025` show as such a tree even
+without folders for the levels), the messages of a
 folder with a search, and the message itself. From there one answers,
 answers everyone, forwards (with the attachments), marks as unread or
 flagged, moves to another folder or deletes (into the trash; in the trash

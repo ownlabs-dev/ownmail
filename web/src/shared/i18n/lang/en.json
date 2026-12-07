@@ -1956,6 +1956,9 @@
   "BlSeOP": {
     "defaultMessage": "Reply all"
   },
+  "BrgZpE": {
+    "defaultMessage": "Fold {folder}"
+  },
   "BvCH6M": {
     "defaultMessage": "{count, number} already there"
   },
@@ -7154,6 +7157,9 @@
   },
   "lfZEb9": {
     "defaultMessage": "Programs such as AI assistants can read and organise the mail of these mailboxes with an app password. When off, no mailbox of this domain can be used that way; when on, each mailbox can still be turned off on its own."
+  },
+  "lhko3T": {
+    "defaultMessage": "Unfold {folder}"
   },
   "ll6pKg": {
     "defaultMessage": "You cannot change what you manage yourself; ask another administrator."

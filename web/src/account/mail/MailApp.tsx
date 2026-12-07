@@ -25,10 +25,10 @@ import {
   SearchIcon,
   StarIcon,
   TrashIcon,
-  UnreadIcon, InboxIcon, JunkIcon } from './icons.tsx'
+  UnreadIcon, InboxIcon, JunkIcon, FolderIcon } from './icons.tsx'
 import { changeEmails, downloadUrl, hasRemoteImages, viewUrl, type EmailSummary, type Mailbox, type MailSession } from './jmap.ts'
 import { useEmail, useEmails, useMailboxes, useMailPush, useMailSession } from './queries.ts'
-import { addressName, fileSize, listDate, mailboxName, mailboxTree, people, subjectText } from './text.ts'
+import { addressName, fileSize, folderTree, holds, listDate, mailboxName, mailboxTitle, mailboxTree, people, subjectText, unreadBelow, type FolderNode } from './text.ts'
 import { Avatar } from './Avatar.tsx'
 import { calendarPart } from './calendarPart.ts'
 import { Invitation } from './Invitation.tsx'
@@ -172,27 +172,64 @@ function FolderList({ accountId, name, current, foldable }: { accountId: string;
         <p className="muted">{t({ defaultMessage: "The folders couldn't be loaded." })}</p>
       ) : (
         <ul className="mail-folder-list" id={listId}>
-          {mailboxTree(mailboxes.data).map(({ mailbox, depth }) => {
-            const href = mailHref(accountId, mailbox.id)
-            return (
-              <li key={mailbox.id}>
-                <a href={href} onClick={go(href)} className="mail-folder" aria-current={mailbox.id === current ? 'page' : undefined}
-                  data-depth={Math.min(depth, 4)}>
-                  <RoleIcon role={mailbox.role} />
-                  <span className="mail-folder-name">{mailboxName(mailbox)}</span>
-                  {mailbox.unreadEmails > 0 ? (
-                    <span className="mail-count">
-                      {mailbox.unreadEmails}
-                      <span className="visually-hidden"> {t({ defaultMessage: 'unread', description: 'After the number of unread messages of a folder' })}</span>
-                    </span>
-                  ) : null}
-                </a>
-              </li>
-            )
-          })}
+          {folderTree(mailboxes.data).map((node) => (
+            <FolderBranch key={node.key} accountId={accountId} node={node} depth={0} current={current} />
+          ))}
         </ul>
       )}
     </div>
+  )
+}
+
+// FolderBranch is one folder of the list with what is below it. A folder with folders below folds; a group
+// (levels without a folder of their own) starts folded unless the open folder is inside it, and only folds.
+function FolderBranch({ accountId, node, depth, current }: { accountId: string; node: FolderNode; depth: number; current?: string }) {
+  const [open, setOpen] = useState(node.mailbox !== null || holds(node, current))
+  const childrenId = useId()
+  const mailbox = node.mailbox
+  // Open, a folder counts its own unread messages and a group none; folded, both count what is below.
+  const unread = open ? (mailbox?.unreadEmails ?? 0) : unreadBelow(node)
+  const count =
+    unread > 0 ? (
+      <span className="mail-count">
+        {unread}
+        <span className="visually-hidden"> {t({ defaultMessage: 'unread', description: 'After the number of unread messages of a folder' })}</span>
+      </span>
+    ) : null
+  const toggle =
+    node.children.length > 0 ? (
+      <button type="button" className="mail-folder-toggle" aria-expanded={open} aria-controls={childrenId} onClick={() => setOpen(!open)}
+        aria-label={open ? t({ defaultMessage: 'Fold {folder}' }, { folder: node.label }) : t({ defaultMessage: 'Unfold {folder}' }, { folder: node.label })}>
+        <ChevronIcon />
+      </button>
+    ) : null
+  const href = mailbox ? mailHref(accountId, mailbox.id) : ''
+  return (
+    <li className="mail-folder-item" data-depth={Math.min(depth, 4)}>
+      {mailbox ? (
+        <a href={href} onClick={go(href)} className="mail-folder" aria-current={mailbox.id === current ? 'page' : undefined}
+          data-folds={node.children.length > 0 || undefined}>
+          <RoleIcon role={mailbox.role} />
+          <span className="mail-folder-name">{node.label}</span>
+          {count}
+        </a>
+      ) : (
+        <button type="button" className="mail-folder mail-folder-group" aria-expanded={open} aria-controls={childrenId} onClick={() => setOpen(!open)}>
+          <ChevronIcon />
+          <FolderIcon />
+          <span className="mail-folder-name">{node.label}</span>
+          {count}
+        </button>
+      )}
+      {mailbox ? toggle : null}
+      {open && node.children.length > 0 ? (
+        <ul className="mail-folder-list" id={childrenId}>
+          {node.children.map((child) => (
+            <FolderBranch key={child.key} accountId={accountId} node={child} depth={depth + 1} current={current} />
+          ))}
+        </ul>
+      ) : null}
+    </li>
   )
 }
 
@@ -207,7 +244,7 @@ function MessageList({ accountId, mailbox, search, current }: { accountId: strin
   return (
     <>
       <header className="mail-list-head">
-        <h1 className="mail-title">{mailboxName(mailbox)}</h1>
+        <h1 className="mail-title">{mailboxTitle(mailbox)}</h1>
         <form role="search" className="mail-search" onSubmit={submit}>
           <SearchIcon />
           <Input type="search" value={text} onValueChange={setText}

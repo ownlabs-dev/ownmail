@@ -1953,6 +1953,9 @@
   "BlSeOP": {
     "defaultMessage": "Allen antworten"
   },
+  "BrgZpE": {
+    "defaultMessage": "{folder} zuklappen"
+  },
   "BvCH6M": {
     "defaultMessage": "{count, number} schon vorhanden"
   },
@@ -7137,6 +7140,9 @@
   },
   "lfZEb9": {
     "defaultMessage": "Programme wie KI-Assistenten können die Mails dieser Postfächer mit einem App-Passwort lesen und ordnen. Wenn aus, kann kein Postfach dieser Domain so verwendet werden; wenn an, lässt sich jedes Postfach noch einzeln ausschalten."
+  },
+  "lhko3T": {
+    "defaultMessage": "{folder} aufklappen"
   },
   "ll6pKg": {
     "defaultMessage": "Was du selbst verwaltest, kannst du nicht ändern; frag einen anderen Administrator."

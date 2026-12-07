@@ -132,10 +132,75 @@
   color: var(--ui-muted-foreground);
 }
 
-.mail-folder[data-depth='1'] { padding-left: 1.5rem; }
-.mail-folder[data-depth='2'] { padding-left: 2.25rem; }
-.mail-folder[data-depth='3'],
-.mail-folder[data-depth='4'] { padding-left: 3rem; }
+/* The tree: each level indents its folders; a folder with folders below has its chevron in front. */
+.mail-folder-item {
+  position: relative;
+  --indent: 0rem;
+}
+.mail-folder-item[data-depth='1'] { --indent: 1rem; }
+.mail-folder-item[data-depth='2'] { --indent: 2rem; }
+.mail-folder-item[data-depth='3'],
+.mail-folder-item[data-depth='4'] { --indent: 3rem; }
+
+/* Below the top, every row keeps room for a chevron, so a folder's icon lines up under its parent's name. */
+.mail-folder {
+  padding-left: 0.625rem;
+}
+
+.mail-folder-item:not([data-depth='0']) > .mail-folder,
+.mail-folder[data-folds] {
+  padding-left: calc(1.625rem + var(--indent));
+}
+
+.mail-folder-group {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding-left: calc(0.375rem + var(--indent));
+  gap: 0.375rem;
+}
+
+.mail-folder-group > svg:first-child,
+.mail-folder-toggle svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  transition: transform 120ms ease-out;
+}
+
+.mail-folder-group[aria-expanded='true'] > svg:first-child,
+.mail-folder-toggle[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+
+.mail-folder-group > svg:nth-child(2) {
+  margin-right: 0.25rem;
+}
+
+.mail-folder-toggle {
+  position: absolute;
+  top: 0;
+  left: calc(0.25rem + var(--indent));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 2.125rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-muted-foreground);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mail-folder-group > svg:first-child,
+  .mail-folder-toggle svg {
+    transition: none;
+  }
+}
 
 .mail-folder:hover {
   background: var(--mail-hover);
