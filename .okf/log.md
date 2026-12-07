@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-07
+* **Update**: the webmail is no longer listed as planned (built in v1.2.0) — [Standalone](/decisions/standalone.md).
+
 ## 2026-12-06
 * **Update**: contacts over JMAP (#140, RFC 9610) — AddressBook and ContactCard on the CardDAV address books, vCards mapped to JSContact keeping unmapped lines; DAV objects gain `created_seq`, DAV deletions `object_id`, DAV writes emit `DAVChanged` for push; calendars over JMAP not served (draft) — [JMAP](/subsystems/jmap.md).
 * **Update**: formatted messages in the webmail (#139) — an editing field with bold, italic, lists, quotes and links; what it holds (and what is pasted) is rebuilt from a small tree (`web/src/account/mail/richtext.ts`) into clean HTML and a matching text part, both given to JMAP `Email/set`, which builds `multipart/alternative` as before; unformatted messages stay plain text — [Web UI](/subsystems/web-ui.md), [JMAP](/subsystems/jmap.md).

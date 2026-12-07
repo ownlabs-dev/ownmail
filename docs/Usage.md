@@ -87,7 +87,7 @@ setting alone. Bounces to senders on other servers stay English.
 - **Mail traffic** on the Overview: how much mail came in, went out and
   was turned away over the last 24 hours or 7 days.
 
-Not there yet: a webmail in the browser, virus scanning, reports from receivers about your mail, and
+Not there yet: virus scanning, reports from receivers about your mail, and
 outgoing encryption policies (DANE).
 
 ## Running it

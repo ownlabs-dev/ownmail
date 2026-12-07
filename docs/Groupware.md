@@ -26,7 +26,7 @@ with the mail service, in phases G1 to G7:
 | G5a | Free/busy, invitations to and from outside | built |
 | G5b | Scheduling between mailboxes, rooms and equipment | built |
 | G7 | AI programs per mailbox (MCP, OAuth) | built |
-| G6 | Webmail, web calendar and contacts | not built |
+| G6 | Mail, calendar, contacts, tasks and notes in the browser | built in OwnMail |
 
 ## Decisions
 
@@ -560,8 +560,7 @@ yet**; the protocol shapes are covered by scripted tests.
 G7. Every mailbox can be used from AI programs through the Model Context
 Protocol at `https://<mail server name>/mcp` (`internal/mail/mcpd`;
 streamable HTTP, stateless, JSON responses). The operations behind the
-tools live in `internal/mail/client`, which knows nothing of MCP, so a
-later webmail can use the same package.
+tools live in `internal/mail/client`, which knows nothing of MCP.
 
 **Sign-in, two ways** (the main password is never accepted):
 
