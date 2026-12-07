@@ -42,6 +42,69 @@ export function mailboxTree(list: Mailbox[]): { mailbox: Mailbox; depth: number 
   return out
 }
 
+// The title of a folder above its messages: its name, and for a folder named with levels ("A/B/C") the level
+// above it too ("C · B"), since names like INBOX repeat.
+export function mailboxTitle(m: Pick<Mailbox, 'name' | 'role'>): string {
+  const parts = m.role ? [] : m.name.split('/').filter(Boolean)
+  return parts.length >= 2 ? `${parts[parts.length - 1]} · ${parts[parts.length - 2]}` : mailboxName(m)
+}
+
+// A folder in the tree of the folder list: a mailbox folder, or a group standing for the levels of folders named
+// "A/B/C" whose parents don't exist as folders (for example copies of other mailboxes' folders from another
+// server: "Shared/team@example.com/INBOX").
+export type FolderNode = { key: string; label: string; mailbox: Mailbox | null; children: FolderNode[] }
+
+export function folderTree(list: Mailbox[]): FolderNode[] {
+  const ids = new Set(list.map((m) => m.id))
+  const byParent = new Map<string | null, Mailbox[]>()
+  for (const m of list) {
+    const parent = m.parentId && ids.has(m.parentId) ? m.parentId : null
+    byParent.set(parent, [...(byParent.get(parent) ?? []), m])
+  }
+  const build = (m: Mailbox, depth: number): FolderNode => ({
+    key: m.id,
+    label: mailboxName(m),
+    mailbox: m,
+    children: depth < 20 ? (byParent.get(m.id) ?? []).map((c) => build(c, depth + 1)) : [],
+  })
+  const roots: FolderNode[] = []
+  const groups = new Map<string, FolderNode>()
+  for (const m of byParent.get(null) ?? []) {
+    const node = build(m, 0)
+    const parts = m.role ? [] : m.name.split('/').filter(Boolean)
+    if (parts.length < 2) {
+      roots.push(node)
+      continue
+    }
+    node.label = parts[parts.length - 1]
+    let level = roots
+    let path = ''
+    for (const part of parts.slice(0, -1)) {
+      path += '/' + part
+      let group = groups.get(path)
+      if (!group) {
+        group = { key: 'group:' + path, label: part, mailbox: null, children: [] }
+        groups.set(path, group)
+        level.push(group)
+      }
+      level = group.children
+    }
+    level.push(node)
+  }
+  return roots
+}
+
+// The unread messages of a folder and everything below it, without Junk and Trash.
+export function unreadBelow(node: FolderNode): number {
+  const own = node.mailbox && node.mailbox.role !== 'junk' && node.mailbox.role !== 'trash' ? node.mailbox.unreadEmails : 0
+  return node.children.reduce((n, c) => n + unreadBelow(c), own)
+}
+
+// Whether the folder with id is the node or below it.
+export function holds(node: FolderNode, id: string | undefined): boolean {
+  return id !== undefined && (node.mailbox?.id === id || node.children.some((c) => holds(c, id)))
+}
+
 export function addressName(a: Address): string {
   return a.name?.trim() || a.email
 }

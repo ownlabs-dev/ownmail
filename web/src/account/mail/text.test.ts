@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { Email, Mailbox } from './jmap.ts'
-import { answerIdentity, forwardSubject, listDate, mailboxTree, quoted, replyRecipients, replySubject } from './text.ts'
+import { answerIdentity, folderTree, forwardSubject, holds, listDate, mailboxTitle, mailboxTree, quoted, replyRecipients, replySubject, unreadBelow, type FolderNode } from './text.ts'
 
-const box = (id: string, name: string, parentId: string | null = null, role: string | null = null) =>
-  ({ id, name, parentId, role }) as Mailbox
+const box = (id: string, name: string, parentId: string | null = null, role: string | null = null, unreadEmails = 0) =>
+  ({ id, name, parentId, role, unreadEmails }) as Mailbox
 
 function email(over: Partial<Email>): Email {
   return {
@@ -24,6 +24,30 @@ describe('mail text', () => {
   it('orders folders as a tree', () => {
     const tree = mailboxTree([box('a', 'Work'), box('b', 'Apollo', 'a'), box('c', 'Inbox', null, 'inbox')])
     expect(tree.map((x) => `${x.depth}:${x.mailbox.name}`)).toEqual(['0:Work', '1:Apollo', '0:Inbox'])
+  })
+
+  it('groups folders whose names have levels without folders of their own', () => {
+    const tree = folderTree([
+      box('i', 'Inbox', null, 'inbox', 3),
+      box('w', 'Work'),
+      box('a', 'Apollo', 'w', null, 2),
+      box('s1', 'Shared/hello@example.com/INBOX', null, null, 24),
+      box('s2', 'Shared/hello@example.com/Sent'),
+      box('s3', 'Shared/invoices@example.com/INBOX', null, null, 1),
+      box('j', 'Junk', null, 'junk', 9),
+    ])
+    const show = (nodes: FolderNode[], depth = 0): string[] =>
+      nodes.flatMap((n) => [`${depth}:${n.mailbox ? n.label : `[${n.label}]`}`, ...show(n.children, depth + 1)])
+    expect(show(tree)).toEqual([
+      '0:Inbox', '0:Work', '1:Apollo', '0:[Shared]', '1:[hello@example.com]', '2:INBOX', '2:Sent', '1:[invoices@example.com]', '2:INBOX', '0:Junk',
+    ])
+    const shared = tree[2]
+    expect(unreadBelow(shared)).toBe(25)
+    expect(unreadBelow(tree[3])).toBe(0) // Junk does not count
+    expect(holds(shared, 's3')).toBe(true)
+    expect(holds(shared, 'a')).toBe(false)
+    expect(mailboxTitle(box('x', 'Shared/hello@example.com/INBOX'))).toBe('INBOX · hello@example.com')
+    expect(mailboxTitle(box('y', 'Work'))).toBe('Work')
   })
 
   it('answers the right people', () => {
