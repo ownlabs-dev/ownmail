@@ -1443,6 +1443,9 @@
   "8Zuj3n": {
     "defaultMessage": "Off."
   },
+  "8asQ5v": {
+    "defaultMessage": "Moved to Junk. Mail like this goes there more and more on its own."
+  },
   "8axMZY": {
     "defaultMessage": "Found now"
   },
@@ -1629,6 +1632,10 @@
   },
   "9qNTOQ": {
     "defaultMessage": "The mail service doesn't answer. No mail is received or sent until it does."
+  },
+  "9qcz8n": {
+    "defaultMessage": "Junk",
+    "description": "Button: move a message to the junk folder"
   },
   "9rR9Nd": {
     "defaultMessage": "What they manage"
@@ -7212,6 +7219,9 @@
   "mskFbC": {
     "defaultMessage": "OwnMail asks the list of its published versions. Nothing about this server is sent."
   },
+  "mu6JQA": {
+    "defaultMessage": "Moved to the inbox. Mail like this is kept out of Junk more and more."
+  },
   "muZUa/": {
     "defaultMessage": "{address} signs in to its mailbox page with the password alone now."
   },
@@ -8024,6 +8034,10 @@
   "s6vNTF": {
     "defaultMessage": "of {count, number}",
     "description": "After the counts of an import: of how many messages"
+  },
+  "s7MBoE": {
+    "defaultMessage": "Not junk",
+    "description": "Button: move a message out of the junk folder"
   },
   "s8IEXM": {
     "defaultMessage": "Start setting up two-factor sign-in first."

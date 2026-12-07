@@ -1442,6 +1442,9 @@
   "8Zuj3n": {
     "defaultMessage": "Aus."
   },
+  "8asQ5v": {
+    "defaultMessage": "In den Spam verschoben. Mails wie diese landen mit der Zeit von selbst dort."
+  },
   "8axMZY": {
     "defaultMessage": "Jetzt gefunden"
   },
@@ -1628,6 +1631,10 @@
   },
   "9qNTOQ": {
     "defaultMessage": "Der Maildienst antwortet nicht. Bis er es tut, werden keine Mails empfangen oder gesendet."
+  },
+  "9qcz8n": {
+    "defaultMessage": "Spam",
+    "description": "Button: move a message to the junk folder"
   },
   "9rR9Nd": {
     "defaultMessage": "Was die Person verwaltet"
@@ -7195,6 +7202,9 @@
   "mskFbC": {
     "defaultMessage": "OwnMail fragt die Liste seiner veröffentlichten Versionen ab. Über diesen Server wird nichts gesendet."
   },
+  "mu6JQA": {
+    "defaultMessage": "In den Posteingang verschoben. Mails wie diese bleiben mit der Zeit aus dem Spam heraus."
+  },
   "muZUa/": {
     "defaultMessage": "{address} meldet sich jetzt allein mit dem Passwort auf seiner Postfachseite an."
   },
@@ -8006,6 +8016,10 @@
   "s6vNTF": {
     "defaultMessage": "von {count, number}",
     "description": "After the counts of an import: of how many messages"
+  },
+  "s7MBoE": {
+    "defaultMessage": "Kein Spam",
+    "description": "Button: move a message out of the junk folder"
   },
   "s8IEXM": {
     "defaultMessage": "Fang zuerst mit dem Einrichten der Zwei-Faktor-Anmeldung an."

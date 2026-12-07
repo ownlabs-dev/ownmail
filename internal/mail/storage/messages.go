@@ -655,6 +655,15 @@ func (s *Store) copyOrMove(ctx context.Context, id, from string, uids []uint32, 
 				return err
 			}
 			res.Source = existing
+			if spam, learn := learnClass(src, dst); learn && len(existing) > 0 {
+				files, err := messageFiles(ctx, tx, src.ID, existing)
+				if err != nil {
+					return err
+				}
+				if err := s.addLearnJobs(ctx, tx, ch, id, files, spam); err != nil {
+					return err
+				}
+			}
 			if res.Dest, err = moveRows(ctx, tx, ch, id, src.ID, dst.ID, existing); err != nil {
 				return err
 			}
@@ -690,6 +699,15 @@ func (s *Store) copyOrMove(ctx context.Context, id, from string, uids []uint32, 
 		}
 		if len(res.Dest) == 0 {
 			return nil
+		}
+		if spam, learn := learnClass(src, dst); learn {
+			files := make([]string, 0, len(recs))
+			for _, m := range recs {
+				files = append(files, m.File)
+			}
+			if err := s.addLearnJobs(ctx, tx, ch, id, files, spam); err != nil {
+				return err
+			}
 		}
 		// In a shared mailbox every reader's read state goes with the copy.
 		if err := copySeen(ctx, tx, copies); err != nil {
@@ -750,6 +768,23 @@ func existingUIDs(ctx context.Context, tx *repos, folderID string, uids []uint32
 	var out []uint32
 	for _, m := range recs {
 		out = append(out, uint32(m.UID))
+	}
+	return out, nil
+}
+
+// messageFiles returns the files of the messages with the given UIDs in a
+// folder.
+func messageFiles(ctx context.Context, tx *repos, folderID string, uids []uint32) ([]string, error) {
+	recs, err := tx.messages.Find(ctx, ablage.Query{
+		Where:   ablage.And(ablage.Eq("folder_id", folderID), ablage.In("uid", sortedUnique(uids)...)),
+		OrderBy: []ablage.Order{ablage.Asc("uid")},
+	})
+	if err != nil {
+		return nil, err
+	}
+	out := make([]string, len(recs))
+	for i, m := range recs {
+		out[i] = m.File
 	}
 	return out, nil
 }

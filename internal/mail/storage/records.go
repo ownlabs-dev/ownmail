@@ -424,6 +424,10 @@ type repos struct {
 	checkReplies    *ablage.Repository[checkReplyRec]
 	quotaWarnings   *ablage.Repository[quotaWarningRec]
 	mailGone        *ablage.Repository[mailGoneRec]
+	learnTokens     *ablage.Repository[learnTokenRec]
+	learnModels     *ablage.Repository[learnModelRec]
+	learned         *ablage.Repository[learnedRec]
+	learnJobs       *ablage.Repository[learnJobRec]
 }
 
 // newRepos declares every table of mail.db on st.
@@ -474,6 +478,10 @@ func newRepos(st ablage.Store) (*repos, error) {
 		checkReplies:  mk[checkReplyRec](st, &err, "check_replies"),
 		quotaWarnings: mk[quotaWarningRec](st, &err, "quota_warnings"),
 		mailGone:      mk[mailGoneRec](st, &err, "mail_gone", ablage.WithIndex("storage_id", "modseq")),
+		learnTokens:   mk[learnTokenRec](st, &err, "learn_tokens", ablage.WithIndex("scope", "seen")),
+		learnModels:   mk[learnModelRec](st, &err, "learn_models"),
+		learned:       mk[learnedRec](st, &err, "learned", ablage.WithIndex("scope")),
+		learnJobs:     mk[learnJobRec](st, &err, "learn_jobs", ablage.WithIndex("storage_id")),
 	}
 	if err != nil {
 		return nil, err
@@ -532,6 +540,10 @@ func (r *repos) with(st ablage.Store) *repos {
 		checkReplies:    r.checkReplies.With(st),
 		quotaWarnings:   r.quotaWarnings.With(st),
 		mailGone:        r.mailGone.With(st),
+		learnTokens:     r.learnTokens.With(st),
+		learnModels:     r.learnModels.With(st),
+		learned:         r.learned.With(st),
+		learnJobs:       r.learnJobs.With(st),
 	}
 }
 

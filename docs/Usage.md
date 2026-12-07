@@ -73,7 +73,8 @@ setting alone. Bounces to senders on other servers stay English.
   checked. You enter them at your DNS provider yourself; OwnMail never
   changes DNS.
 - **Spam checks** on incoming mail: senders' signatures and policies,
-  blocklists, a simple score and a Junk folder. Dangerous attachments
+  blocklists, a simple score and a Junk folder, and a filter that learns
+  from the mail people move into and out of Junk. Dangerous attachments
   (programs, scripts, documents with macros) are refused, also when they
   are renamed or packed into a zip file.
 - **Limits** on how much each mailbox and domain may send. A mailbox that
@@ -1470,6 +1471,19 @@ Server status then shows the relay instead of the port 25 check.
 - **Points for Junk** (1–50, default 5): every sign of spam adds points
   (failed sender checks, suspicious content). Mail with at least this many
   points goes to the Junk folder and is not forwarded to outside addresses.
+
+**Learning from Junk.** Every time someone moves a message into Junk (in
+the webmail with **Junk**, or in any mail program), OwnMail learns it as
+spam; moving one out of Junk (**Not junk**, or into any folder except the
+trash) learns it as wanted mail. Once a mailbox has learned at least 30 of
+each, mail for it is judged by what it learned: mail like its spam gets
+points up to the full **Points for Junk** and goes to Junk; mail like its
+wanted mail loses points and stays in the inbox. Until then the mailbox
+uses what all mailboxes of the server taught together, once that is 30 of
+each. Only the person's own moves count, not filters. What is learned is
+kept as counts of scrambled words, never the words themselves; deleting a
+mailbox deletes what it learned. Each message shows what was learned in
+the header field `X-Ownmail-Learned`.
 - **Hold back first mail from unknown servers** (off by default): the first
   message from a server that cannot show it may send for its domain is
   accepted only when it tries again. Real mail servers do, so such mail

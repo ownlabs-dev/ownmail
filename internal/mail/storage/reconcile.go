@@ -302,6 +302,9 @@ func (s *Store) DeleteMailbox(ctx context.Context, id string) error {
 		if err := s.deleteDAV(ctx, tx, ch, id); err != nil {
 			return err
 		}
+		if err := deleteLearned(ctx, tx, id); err != nil {
+			return err
+		}
 		ch.add(id, Change{Kind: MailboxDeleted})
 		return nil
 	})
