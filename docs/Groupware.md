@@ -408,6 +408,14 @@ mailbox.
   only those). The receiver's DELETE removes only the share.
 - Like grants, the organisation is checked on every request; a share that
   no longer fits is kept and shown to the owner as not in effect.
+- **Groups** (#155): a collection can also be shared with up to 20
+  aliases of the organisation (`dav_group_shares`). Their members, as far
+  as mail goes (nested, no catch-all, personal mailboxes the share may go
+  to), get rows in `dav_shares` with `group_access`, kept in step on every
+  configuration load (`storage.SyncGroupShares`), so every reader works
+  unchanged. A direct share and the group's add up (`own_access` keeps the
+  direct one); the owner sees only the direct shares and the groups; a
+  receiver cannot DELETE what a group gives (403).
 - **Team collections:** shared mailboxes and rooms get a calendar and an
   address book too, reached through the mailbox's grants (Read gives
   read, Write gives read-write) as `shared~<storage id>~<name>`, named

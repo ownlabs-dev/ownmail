@@ -341,9 +341,13 @@ function ReceivedList({
               </span>
             </div>
             <div className="account-collection-actions">
-              <Button data-variant="destructive" pendingAnnouncement={t({ defaultMessage: 'Removing' })} onClick={() => onRemove(item)}>
-                {t({ defaultMessage: 'Remove from my list' })}<span className="visually-hidden"> {item.display_name}</span>
-              </Button>
+              {item.from_group ? (
+                <span className="muted">{t({ defaultMessage: 'Shared with a forwarding address you are in' })}</span>
+              ) : (
+                <Button data-variant="destructive" pendingAnnouncement={t({ defaultMessage: 'Removing' })} onClick={() => onRemove(item)}>
+                  {t({ defaultMessage: 'Remove from my list' })}<span className="visually-hidden"> {item.display_name}</span>
+                </Button>
+              )}
             </div>
           </li>
         ))}

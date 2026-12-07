@@ -2394,6 +2394,9 @@
   "EBdwI0": {
     "defaultMessage": "Wenn sie dich einladen, zeigt ihr Kalenderprogramm die Zeiten, in denen du beschäftigt bist, nie, was du machst. Schalte es aus, um auch die Zeiten für dich zu behalten."
   },
+  "EBpipg": {
+    "defaultMessage": "{address} (alle, an die sie zustellt)"
+  },
   "EDgQN5": {
     "defaultMessage": "Gib eine Domain ein."
   },
@@ -2526,6 +2529,9 @@
   },
   "F3lOni": {
     "defaultMessage": "Dieses Postfach hat so viele verbundene Programme, wie es haben darf. Entferne zuerst eines auf der Seite deines Postfachs."
+  },
+  "F4MGLw": {
+    "defaultMessage": "Ein Kalender oder Adressbuch kann mit höchstens {max} Weiterleitungsadressen geteilt werden."
   },
   "F4PgAk": {
     "defaultMessage": "{who} hat geändert, ob verbundene Programme ein Postfach verwenden dürfen"
@@ -2727,9 +2733,6 @@
   },
   "GQyJXX": {
     "defaultMessage": "Gib eine Zahl von 1 bis 65535 ein."
-  },
-  "GRIXXv": {
-    "defaultMessage": "Jemand mit einem Postfach in deiner Organisation."
   },
   "GSdmeQ": {
     "defaultMessage": "OwnMail war nicht erreichbar und weiß deshalb noch nicht, dass du den Schlüssel gespeichert hast. Prüfe deine Verbindung und wähle noch einmal Fertig."
@@ -4720,6 +4723,9 @@
   "U5vKbh": {
     "defaultMessage": "Namen anzeigen"
   },
+  "U8ZEoK": {
+    "defaultMessage": "Jemand mit einem Postfach in deiner Organisation, oder eine ihrer Weiterleitungsadressen: dann alle, an die sie zustellt."
+  },
   "U9ajNU": {
     "defaultMessage": "Eigenen Namen verwenden"
   },
@@ -4958,6 +4964,9 @@
   },
   "VsQ+St": {
     "defaultMessage": "Konnte nicht prüfen, welchen Namen die Adressen des Servers tragen."
+  },
+  "Vuqgov": {
+    "defaultMessage": "Er ist mit einer Weiterleitungsadresse geteilt, zu der du gehörst, und bleibt, solange du dazugehörst."
   },
   "Vxq9fm": {
     "defaultMessage": "Signatur der Nachricht"
@@ -7350,6 +7359,9 @@
   },
   "lvAGIK": {
     "defaultMessage": "Abgesagt."
+  },
+  "m/isVg": {
+    "defaultMessage": "Mit einer Weiterleitungsadresse geteilt, zu der du gehörst"
   },
   "m0Wr9/": {
     "defaultMessage": "den Servernamen",

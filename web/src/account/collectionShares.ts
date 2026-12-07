@@ -15,8 +15,9 @@ export function sharedWithText(shares: readonly CollectionShare[]): string {
   return t({ defaultMessage: 'Shared with {count} people' }, { count: shares.length })
 }
 
-export function shareName(share: Pick<CollectionShare, 'address' | 'display_name'>): string {
+export function shareName(share: Pick<CollectionShare, 'address' | 'display_name' | 'group'>): string {
   if (!share.address) return t({ defaultMessage: 'A removed mailbox' })
+  if (share.group) return t({ defaultMessage: '{address} (everyone it delivers to)' }, { address: share.address })
   return share.display_name ? `${share.display_name} (${share.address})` : share.address
 }
 

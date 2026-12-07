@@ -56,9 +56,42 @@ func (h *Handler) writeShares(w http.ResponseWriter, r *http.Request, s *session
 		h.fail(w, err)
 		return
 	}
+	groups, err := h.opts.Backend.Store().DAVGroupShares(r.Context(), s.mailbox.StorageID, c.ID)
+	if err != nil {
+		h.fail(w, err)
+		return
+	}
+	dir := h.opts.Backend.Directory()
+	gv := []groupShareView{}
+	for _, g := range groups {
+		gv = append(gv, groupShareView{Address: g.Group, Access: g.Access, Active: h.groupOfOrganisation(dir, s, g.Group)})
+	}
 	writeJSON(w, http.StatusOK, struct {
-		Shares []shareView `json:"shares"`
-	}{h.shareViews(h.opts.Backend.Directory(), s.mailbox.StorageID, list)})
+		Shares []shareView      `json:"shares"`
+		Groups []groupShareView `json:"groups"`
+	}{h.shareViews(dir, s.mailbox.StorageID, list), gv})
+}
+
+// groupShareView is a forwarding address (a distribution group) a
+// collection is shared with: everyone it delivers to gets it.
+type groupShareView struct {
+	Address string `json:"address"`
+	Access  string `json:"access"`
+	// Active is false when the group is gone or in another organisation.
+	Active bool `json:"active"`
+}
+
+// groupOfOrganisation tells whether addr is a group of the person's
+// organisation (not a catch-all).
+func (h *Handler) groupOfOrganisation(dir *directory.Directory, s *session, addr string) bool {
+	g, ok := dir.Group(addr)
+	if !ok || strings.HasPrefix(g.Address, "*@") {
+		return false
+	}
+	_, d, _ := strings.Cut(g.Address, "@")
+	org, _ := dir.Organisation(d)
+	own, _ := dir.OrganisationOf(s.mailbox.StorageID)
+	return org != "" && org == own
 }
 
 func (h *Handler) setCollectionShares(w http.ResponseWriter, r *http.Request, s *session) {
@@ -97,8 +130,26 @@ func (h *Handler) setCollectionShares(w http.ResponseWriter, r *http.Request, s 
 		writeCoded(w, http.StatusBadRequest, "mailbox_unknown", "There is no mailbox {address} in your organisation.", "address", addr)
 	}
 	specs := []storage.DAVShareSpec{}
+	groupSpecs := []storage.DAVGroupShare{}
 	for _, x := range in.Shares {
 		addr := directory.Normalize(x.Address)
+		if _, isBox := dir.Mailbox(addr); !isBox && h.groupOfOrganisation(dir, s, addr) {
+			// A forwarding address of the organisation: everyone it
+			// delivers to gets the share.
+			switch {
+			case !storage.ValidShareAccess(x.Access):
+				writeCoded(w, http.StatusBadRequest, "rights_needed", "Choose what {address} may do.", "address", addr)
+				return
+			case slices.ContainsFunc(groupSpecs, func(g storage.DAVGroupShare) bool { return g.Group == addr }):
+				writeCoded(w, http.StatusBadRequest, "listed_twice", "{address} is listed twice.", "address", addr)
+				return
+			case len(groupSpecs) == storage.MaxDAVGroupShares:
+				writeCoded(w, http.StatusBadRequest, "group_shares_max", "A calendar or address book can be shared with at most {max} forwarding addresses.", "max", strconv.Itoa(storage.MaxDAVGroupShares))
+				return
+			}
+			groupSpecs = append(groupSpecs, storage.DAVGroupShare{Group: addr, Access: x.Access})
+			continue
+		}
 		if addr == s.mailbox.Address {
 			if calendar {
 				writeCoded(w, http.StatusBadRequest, "calendar_share_self", "You can't share a calendar with yourself.")
@@ -140,6 +191,12 @@ func (h *Handler) setCollectionShares(w http.ResponseWriter, r *http.Request, s 
 		specs = append(specs, storage.DAVShareSpec{Receiver: other.StorageID, Access: x.Access})
 	}
 	err = st.SetDAVShares(r.Context(), s.mailbox.StorageID, c.ID, specs, dir.MayShareCollection)
+	if err == nil {
+		err = st.SetDAVGroupShares(r.Context(), s.mailbox.StorageID, c.ID, groupSpecs)
+	}
+	if err == nil {
+		err = h.opts.Backend.SyncGroupShares(r.Context())
+	}
 	var tooMany *storage.TooManyReceivedError
 	var mayNot *storage.MayNotReceiveError
 	switch {
@@ -180,6 +237,9 @@ type receivedView struct {
 	OwnerAddress     string `json:"owner_address"`
 	OwnerDisplayName string `json:"owner_display_name"`
 	Access           string `json:"access"`
+	// FromGroup: shared with a forwarding address the person is in; it
+	// stays while they are.
+	FromGroup bool `json:"from_group"`
 }
 
 func (h *Handler) receivedCollections(w http.ResponseWriter, r *http.Request, s *session) {
@@ -205,13 +265,17 @@ func (h *Handler) receivedCollections(w http.ResponseWriter, r *http.Request, s 
 			name = sh.Collection.Name
 		}
 		out.Received = append(out.Received, receivedView{ID: sh.ID, Kind: sh.Collection.Kind, DisplayName: v.DisplayName(), Name: name,
-			Color: v.Color(), OwnerAddress: owner.Address, OwnerDisplayName: owner.DisplayName, Access: sh.Access})
+			Color: v.Color(), OwnerAddress: owner.Address, OwnerDisplayName: owner.DisplayName, Access: sh.Access, FromGroup: sh.FromGroup})
 	}
 	writeJSON(w, http.StatusOK, out)
 }
 
 func (h *Handler) removeReceived(w http.ResponseWriter, r *http.Request, s *session) {
 	err := h.opts.Backend.Store().DeleteReceivedDAVShare(r.Context(), s.mailbox.StorageID, r.PathValue("id"))
+	if errors.Is(err, storage.ErrShareFromGroup) {
+		writeCoded(w, http.StatusConflict, "share_from_group", "It is shared with a forwarding address you are in, so it stays while you are in it.")
+		return
+	}
 	if errors.Is(err, storage.ErrNoShare) {
 		writeCoded(w, http.StatusNotFound, "collection_not_shared", "That calendar or address book isn't shared with you (anymore).")
 		return

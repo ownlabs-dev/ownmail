@@ -854,8 +854,17 @@ sees them in their programs, named "Calendar (Team name)"; those who may
 change its mail may also change the entries. Entries count towards the
 shared mailbox's storage.
 
-Limits: a calendar or address book can be shared with 100 people, and a
-mailbox can receive 200 shared calendars and address books.
+**With a forwarding address:** entering a forwarding address of the
+organisation (for example `team@example.com`) shares it with everyone the
+address delivers to, also through forwarding addresses inside it, and
+follows them: whoever joins gets it, whoever leaves loses it. It shows in
+the list as "team@example.com (everyone it delivers to)". Someone who also
+got it on their own gets the wider of both. The people who get it through
+the address cannot remove it from their list while they are in it.
+
+Limits: a calendar or address book can be shared with 100 people and 20
+forwarding addresses, and a mailbox can receive 200 shared calendars and
+address books (beyond that, a forwarding address does not reach it).
 
 #### Invitations and busy times
 

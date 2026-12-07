@@ -208,7 +208,7 @@ export function CollectionShareForm({
               </option>
             ))}
           </datalist>
-          <FieldDescription>{t({ defaultMessage: 'Someone with a mailbox in your organisation.' })}</FieldDescription>
+          <FieldDescription>{t({ defaultMessage: 'Someone with a mailbox in your organisation, or a forwarding address of it: then everyone it delivers to.' })}</FieldDescription>
           {addError ? <FieldError match>{addError}</FieldError> : null}
         </Field>
         <AccessSelect value={access} label={t({ defaultMessage: 'What they may do' })} disabled={busy} onChange={setAccess} />
@@ -224,7 +224,7 @@ export function CollectionShareForm({
       <div className="form-actions">
         <DialogClose disabled={busy}>{t({ defaultMessage: 'Cancel' })}</DialogClose>
         <Button type="submit" data-variant="solid" disabled={busy}>
-          {busy ? t({ defaultMessage: 'Saving…' }) : 'Save'}
+          {busy ? t({ defaultMessage: 'Saving…' }) : t({ defaultMessage: 'Save' })}
         </Button>
       </div>
     </form>

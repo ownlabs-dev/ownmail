@@ -309,6 +309,23 @@ type davShareRec struct {
 	DisplayName  string    `db:"display_name"`
 	Color        string    `db:"color"`
 	Created      time.Time `db:"created"`
+	// GroupAccess is what shares to distribution groups give the receiver
+	// (#155; "" none); OwnAccess, with it, what the owner gave the
+	// receiver directly ("" none). Without GroupAccess, Access is the
+	// direct share.
+	GroupAccess string `db:"group_access"`
+	OwnAccess   string `db:"own_access"`
+}
+
+// davGroupShareRec: a collection shared with a distribution group (its
+// address); its members get rows in dav_shares (SyncGroupShares).
+type davGroupShareRec struct {
+	ID           string    `db:"id,id"`
+	CollectionID string    `db:"collection_id,ref=dav_collections,cascade"`
+	Owner        string    `db:"owner,index"`
+	Group        string    `db:"grp"`
+	Access       string    `db:"access"`
+	Created      time.Time `db:"created"`
 }
 
 // sieveScriptRec: ActiveFor holds the storage id while the script is the
@@ -414,6 +431,7 @@ type repos struct {
 	davObjects      *ablage.Repository[davObjectRec]
 	davDeletions    *ablage.Repository[davDeletionRec]
 	davShares       *ablage.Repository[davShareRec]
+	davGroupShares  *ablage.Repository[davGroupShareRec]
 	sieveScripts    *ablage.Repository[sieveScriptRec]
 	sieveReplies    *ablage.Repository[sieveReplyRec]
 	sieveDuplicates *ablage.Repository[sieveDuplicateRec]
@@ -470,6 +488,7 @@ func newRepos(st ablage.Store) (*repos, error) {
 		davDeletions: mk[davDeletionRec](st, &err, "dav_deletions", ablage.WithUniqueIndex("collection_id", "name"),
 			ablage.WithIndex("collection_id", "seq")),
 		davShares:       mk[davShareRec](st, &err, "dav_shares", ablage.WithUniqueIndex("collection_id", "receiver")),
+		davGroupShares:  mk[davGroupShareRec](st, &err, "dav_group_shares", ablage.WithUniqueIndex("collection_id", "grp")),
 		sieveScripts:    mk[sieveScriptRec](st, &err, "sieve_scripts", ablage.WithUniqueIndex("storage_id", "name")),
 		sieveReplies:    mk[sieveReplyRec](st, &err, "sieve_replies", ablage.WithUniqueIndex("storage_id", "handle", "sender")),
 		sieveDuplicates: mk[sieveDuplicateRec](st, &err, "sieve_duplicates", ablage.WithUniqueIndex("storage_id", "key")),
@@ -535,6 +554,7 @@ func (r *repos) with(st ablage.Store) *repos {
 		davCollections:  r.davCollections.With(st),
 		davObjects:      r.davObjects.With(st),
 		davDeletions:    r.davDeletions.With(st),
+		davGroupShares:  r.davGroupShares.With(st),
 		davShares:       r.davShares.With(st),
 		sieveScripts:    r.sieveScripts.With(st),
 		sieveReplies:    r.sieveReplies.With(st),

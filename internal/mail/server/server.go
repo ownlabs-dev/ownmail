@@ -413,6 +413,11 @@ func (s *Server) Load(ctx context.Context, cfg *config.Config) error {
 	}
 	s.syncListeners()
 	s.checkQuotasSoon()
+	// Members of groups that calendars and address books are shared with
+	// may have changed.
+	if err := s.SyncGroupShares(ctx); err != nil {
+		s.log.Error("mail: shares with groups", "err", err)
+	}
 	s.log.Info("mail: configuration loaded", "domains", len(cfg.Domains), "mailboxes", len(cfg.Mailboxes), "aliases", len(cfg.Aliases))
 	return nil
 }

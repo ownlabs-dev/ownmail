@@ -111,6 +111,9 @@ type Backend interface {
 	// ReleaseHeld lets a message waiting for moderators through to its
 	// group (#154).
 	ReleaseHeld(ctx context.Context, id string) error
+	// SyncGroupShares gives the members of groups that calendars and
+	// address books are shared with their shares (#155).
+	SyncGroupShares(ctx context.Context) error
 }
 
 // Options configure a Handler.

@@ -121,3 +121,33 @@ func (s *Server) sweepHeld(ctx context.Context) {
 		}
 	}
 }
+
+// SyncGroupShares gives the members of groups that calendars and address
+// books are shared with their shares (#155), as the groups are now.
+func (s *Server) SyncGroupShares(ctx context.Context) error {
+	dir := s.Directory()
+	members := func(owner, group string) []string {
+		g, ok := dir.Group(group)
+		if !ok {
+			return nil
+		}
+		_, gd, _ := config.SplitAddress(g.Address)
+		og, _ := dir.Organisation(gd)
+		oo, _ := dir.OrganisationOf(owner)
+		if og == "" || og != oo {
+			return nil
+		}
+		var out []string
+		for _, m := range dir.GroupMembers(group) {
+			if dir.MayShareCollection(owner, m.StorageID) {
+				out = append(out, m.StorageID)
+			}
+		}
+		return out
+	}
+	n, err := s.store.SyncGroupShares(ctx, members)
+	if n > 0 {
+		s.log.Info("mail: shares with groups follow their members", "changed", n)
+	}
+	return err
+}
