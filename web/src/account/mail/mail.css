@@ -21,6 +21,9 @@
 .mail-folders,
 .mail-list,
 .mail-reader {
+  /* Positioned, so what is placed absolutely inside (texts only for screen readers, hints) scrolls with the
+     column instead of making the whole page taller. */
+  position: relative;
   min-width: 0;
   min-height: 0;
   overflow: auto;
