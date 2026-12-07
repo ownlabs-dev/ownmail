@@ -108,6 +108,9 @@ type Backend interface {
 	Store() *storage.Store
 	ApplyAccountChange(ctx context.Context, storageID string, ch config.AccountChange) (config.AccountChange, error)
 	RecordEvent(config.Event)
+	// ReleaseHeld lets a message waiting for moderators through to its
+	// group (#154).
+	ReleaseHeld(ctx context.Context, id string) error
 }
 
 // Options configure a Handler.
@@ -204,6 +207,10 @@ func New(opts Options) *Handler {
 	mux.HandleFunc("PUT /account/api/invitation-mail", h.authed(h.setInvitationMail))
 	mux.HandleFunc("PUT /account/api/language", h.authed(h.setLanguage))
 	mux.HandleFunc("PUT /account/api/signature", h.authed(h.setSignature))
+	mux.HandleFunc("GET /account/api/moderation", h.authed(h.moderation))
+	mux.HandleFunc("GET /account/api/moderation/{id}", h.authed(h.heldMessage))
+	mux.HandleFunc("POST /account/api/moderation/{id}/release", h.authed(h.releaseHeld))
+	mux.HandleFunc("DELETE /account/api/moderation/{id}", h.authed(h.discardHeld))
 	mux.HandleFunc("GET /account/api/collections", h.authed(h.collections))
 	mux.HandleFunc("GET /account/api/collections/{kind}/{name}/export", h.authed(h.exportCollection))
 	mux.HandleFunc("POST /account/api/collections/{kind}/{name}/import", h.authed(h.importCollection))
@@ -631,6 +638,8 @@ type meView struct {
 	Language string `json:"language"`
 	// Signature is the text the person signs their mail with ("" none).
 	Signature string `json:"signature"`
+	// Moderates are the groups whose waiting mail the person decides on.
+	Moderates []string `json:"moderates"`
 }
 
 // aiProgramsView: Allowed is false when the domain owner kept the mailbox
@@ -691,6 +700,10 @@ func (h *Handler) view(ctx context.Context, m *config.Mailbox) (meView, error) {
 	}
 	if v.Language, err = st.Language(ctx, m.StorageID); err != nil {
 		return meView{}, err
+	}
+	v.Moderates = dir.Moderates(m.StorageID)
+	if v.Moderates == nil {
+		v.Moderates = []string{}
 	}
 	v.SharedWith, v.Access = []delegateView{}, []accessView{}
 	for _, g := range dir.Grantees(m.StorageID) {

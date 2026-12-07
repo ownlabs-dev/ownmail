@@ -6,9 +6,11 @@ import (
 	"crypto/rand"
 	"crypto/tls"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/netip"
 	"os"
 	"slices"
@@ -113,6 +115,10 @@ type session struct {
 	// toGroup: a recipient is a group restricted by its sender policy, so
 	// the envelope sender must be authenticated exactly (exactSender).
 	toGroup bool
+	// moderated are recipients that are moderated groups (#154): whether
+	// the message goes to them or waits for a moderator is decided at DATA,
+	// once the sender's authentication is known.
+	moderated []string
 }
 
 func (s *Server) newSession(c *smtp.Conn) (smtp.Session, error) {
@@ -146,6 +152,7 @@ func (ss *session) Reset() {
 	ss.checkTo = nil
 	ss.notes = nil
 	ss.toGroup = false
+	ss.moderated = nil
 }
 
 func (ss *session) Logout() error { return nil }
@@ -279,14 +286,30 @@ func (ss *session) rcpt(to string) error {
 	// message is only accepted with an SPF or DKIM pass for exactly its
 	// domain (exactSender at DATA), whether it is one of ours or not.
 	if g, ok := ss.dir.Group(addr); ok {
+		restricted := g.SenderPolicy == config.SenderOrganisation || g.SenderPolicy == config.SenderMembers || g.SenderPolicy == config.SenderChosen
+		if restricted && len(ss.dir.Moderators(g)) > 0 {
+			// Moderated: taken now, decided at DATA.
+			if err := ss.greylist(addr); err != nil {
+				return err
+			}
+			if !slices.Contains(ss.moderated, addr) {
+				ss.moderated = append(ss.moderated, addr)
+			}
+			return nil
+		}
 		if !ss.dir.GroupAllows(g, directory.Normalize(ss.from)) {
 			return errGroupDenied
 		}
-		ss.toGroup = ss.toGroup || g.SenderPolicy == config.SenderOrganisation || g.SenderPolicy == config.SenderMembers || g.SenderPolicy == config.SenderChosen
+		ss.toGroup = ss.toGroup || restricted
 	}
 	if err := ss.greylist(addr); err != nil {
 		return err
 	}
+	return ss.addRoute(addr, dom, route)
+}
+
+// addRoute adds what the recipient addr (of our domain dom) delivers to.
+func (ss *session) addRoute(addr, dom string, route directory.Route) error {
 	// Refuse at once when every mailbox behind the address is full and
 	// nothing goes elsewhere.
 	var room []*config.Mailbox
@@ -447,7 +470,7 @@ func (ss *session) Data(r io.Reader) error {
 }
 
 func (ss *session) data(r io.Reader) error {
-	if ss.dir == nil || (len(ss.boxes) == 0 && len(ss.forwards) == 0 && len(ss.reports) == 0 && !ss.tlsReport && len(ss.checkTo) == 0) {
+	if ss.dir == nil || (len(ss.boxes) == 0 && len(ss.forwards) == 0 && len(ss.reports) == 0 && !ss.tlsReport && len(ss.checkTo) == 0 && len(ss.moderated) == 0) {
 		return errLocal
 	}
 	store := ss.s.opts.Store
@@ -507,6 +530,26 @@ func (ss *session) data(r io.Reader) error {
 		ss.s.log.Info("smtp: group refused a sender not authenticated exactly", "remote", ss.remote)
 		return errGroupDenied
 	}
+	// Moderated groups: a sender the group takes (and who is who they
+	// claim) goes through like to any group; anyone else waits.
+	var hold []string
+	for _, addr := range ss.moderated {
+		g, ok := ss.dir.Group(addr)
+		if ok && ss.dir.GroupAllows(g, directory.Normalize(ss.from)) && ss.exactSender(v) {
+			route, _ := ss.dir.Resolve(addr)
+			_, dom, _ := config.SplitAddress(addr)
+			if err := ss.addRoute(addr, dom, route); err != nil {
+				ss.s.log.Info("smtp: moderated group not reached", "group", addr, "err", err)
+			}
+			continue
+		}
+		hold = append(hold, addr)
+	}
+	if len(hold) > 0 && len(ss.boxes) == 0 && len(ss.forwards) == 0 && len(ss.reports) == 0 && v.junk {
+		// Junk is not put before the moderators.
+		ss.s.log.Info("smtp: junk to a moderated group dropped", "remote", ss.remote, "score", v.score.Points)
+		return nil
+	}
 
 	// What every copy starts with: trace, verdicts, the header without
 	// fields that claim to come from us.
@@ -556,12 +599,24 @@ func (ss *session) data(r io.Reader) error {
 		if len(ss.reports) > 0 {
 			reportsRes = ss.reserveReports(ctx)
 		}
-		if len(ss.boxes) == 0 && len(sendable) == 0 && reportsRes == nil {
+		if len(ss.boxes) == 0 && len(sendable) == 0 && reportsRes == nil && len(hold) == 0 {
 			return errForwardLimited
 		}
 	}
 
 	dm := ss.deliverMessage(v, size, func() (io.Reader, error) { return message("") })
+	if !v.junk {
+		for _, addr := range hold {
+			if err := ss.hold(ctx, addr, dm, message); err != nil {
+				return err
+			}
+		}
+	}
+	if len(ss.boxes) == 0 && len(ss.forwards) == 0 && len(ss.reports) == 0 {
+		store.CountTraffic(storage.TrafficReceived, 1)
+		ss.s.log.Info("smtp: message held for moderators", "remote", ss.remote, "bytes", size, "groups", len(hold))
+		return nil
+	}
 	delivered, full, failed := 0, 0, 0
 	// Every mailbox stores first; what leaves the server (forwards and
 	// replies of filters) follows only once the message is accepted, so a
@@ -1077,4 +1132,121 @@ func randomKey() []byte {
 	k := make([]byte, 32)
 	rand.Read(k)
 	return k
+}
+
+// heldFlags is what delivery of a held message needs later from the checks
+// made when it came in.
+type heldFlags struct {
+	EnvelopeFrom        string `json:"envelope_from"`
+	ForwardSender       string `json:"forward_sender,omitempty"`
+	SenderVerified      bool   `json:"sender_verified,omitempty"`
+	SenderAuthenticated bool   `json:"sender_authenticated,omitempty"`
+	FromAligned         bool   `json:"from_aligned,omitempty"`
+	AuthFail            bool   `json:"auth_fail,omitempty"`
+	DMARCFail           bool   `json:"dmarc_fail,omitempty"`
+	SpamTest            string `json:"spam_test,omitempty"`
+	SpamPercent         string `json:"spam_percent,omitempty"`
+}
+
+// hold keeps the message for the moderators of group (#154). A group or
+// sender with too many messages waiting already gets nothing more: the
+// message is dropped for that group, as the sender is never told.
+func (ss *session) hold(ctx context.Context, group string, dm *deliver.Message, message func(string) (io.Reader, error)) error {
+	_, dom, _ := config.SplitAddress(group)
+	fwd, _ := ss.forwardSender(dom)
+	flags, _ := json.Marshal(heldFlags{EnvelopeFrom: ss.from, ForwardSender: fwd, SenderVerified: dm.SenderVerified,
+		SenderAuthenticated: dm.SenderAuthenticated, FromAligned: dm.FromAligned, AuthFail: dm.AuthFail, DMARCFail: dm.DMARCFail,
+		SpamTest: dm.SpamTest, SpamPercent: dm.SpamPercent})
+	r, err := message("")
+	if err != nil {
+		return errLocal
+	}
+	h, err := ss.s.opts.Store.Hold(ctx, group, directory.Normalize(ss.from), string(flags), r)
+	if errors.Is(err, storage.ErrHeldFull) {
+		ss.s.log.Info("smtp: too many messages wait for a moderated group; dropped", "group", group, "remote", ss.remote)
+		return nil
+	}
+	if err != nil {
+		ss.s.log.Error("smtp: hold message", "group", group, "err", err)
+		return errLocal
+	}
+	if ss.s.opts.Held != nil {
+		ss.s.opts.Held(h)
+	}
+	return nil
+}
+
+// ErrGroupGone: a held message's group no longer delivers anywhere.
+var ErrGroupGone = errors.New("the group no longer delivers anywhere")
+
+// ReleaseHeld delivers a held message to its group as it is now, as if it
+// had just come in, and removes it from what waits. A message decided
+// already gives storage.ErrNotHeld.
+func (s *Server) ReleaseHeld(ctx context.Context, id string) error {
+	return ReleaseHeld(ctx, s.opts, id)
+}
+
+// ReleaseHeld is Server.ReleaseHeld with the options of a server that need
+// not listen.
+func ReleaseHeld(ctx context.Context, o Options, id string) error {
+	s := struct {
+		opts Options
+		log  *slog.Logger
+	}{o, o.Logger}
+	if s.log == nil {
+		s.log = slog.Default()
+	}
+	h, f, err := s.opts.Store.OpenHeld(ctx, id)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	// Taken out first: two moderators letting it through at once deliver it
+	// once. The open file stays readable.
+	if err := s.opts.Store.DropHeld(ctx, id); err != nil {
+		return err
+	}
+	var fl heldFlags
+	json.Unmarshal([]byte(h.Flags), &fl)
+	dir := s.opts.Directory()
+	route, out := dir.Resolve(h.Group)
+	if out == directory.Unknown || out == directory.NoPostmaster {
+		return ErrGroupGone
+	}
+	open := func() (io.Reader, error) {
+		if _, err := f.Seek(0, io.SeekStart); err != nil {
+			return nil, err
+		}
+		return f, nil
+	}
+	dm := &deliver.Message{Dir: dir, Open: open, Size: h.Size, EnvelopeFrom: fl.EnvelopeFrom, SenderVerified: fl.SenderVerified,
+		SenderAuthenticated: fl.SenderAuthenticated, FromAligned: fl.FromAligned, AuthFail: fl.AuthFail, DMARCFail: fl.DMARCFail,
+		SpamTest: fl.SpamTest, SpamPercent: fl.SpamPercent}
+	var pending []*deliver.Pending
+	var errs []error
+	for _, m := range route.Mailboxes {
+		p, err := s.opts.Deliver.Store(ctx, dm, deliver.Recipient{Mailbox: m, Rcpt: h.Group})
+		switch {
+		case err == nil:
+			pending = append(pending, p)
+		case errors.Is(err, storage.ErrOverQuota):
+			s.log.Info("smtp: released message not stored: mailbox full", "mailbox", m.Address)
+		default:
+			errs = append(errs, err)
+		}
+	}
+	for _, p := range pending {
+		p.Finish(ctx)
+	}
+	if len(route.External) > 0 && s.opts.Queue != nil {
+		r, err := open()
+		if err == nil {
+			err = s.opts.Queue.Enqueue(ctx, r, fl.ForwardSender, "", route.External)
+		}
+		if err != nil {
+			errs = append(errs, err)
+		}
+	}
+	s.log.Info("smtp: held message let through", "group", h.Group, "mailboxes", len(pending), "external", len(route.External))
+	return errors.Join(errs...)
 }

@@ -53,6 +53,8 @@ export type Me = {
   language?: string
   // The text the person signs their mail with ("" for none).
   signature?: string
+  // The forwarding addresses whose waiting mail the person decides on; older servers don't send it.
+  moderates?: string[]
 }
 
 export type AIPrograms = { allowed: boolean; url: string }
@@ -240,6 +242,28 @@ export const setAppPasswordsOnly = (on: boolean) =>
 export const setFreeBusyShown = (shown: boolean) => account('/free-busy', { method: 'PUT', body: { shown } })
 
 export const setInvitationMail = (on: boolean) => account('/invitation-mail', { method: 'PUT', body: { on } })
+
+// A message that waits for a moderator of a forwarding address.
+export type HeldMessage = {
+  id: string
+  group: string
+  sender: string
+  from: string
+  subject: string
+  size: number
+  received: string
+  until: string
+}
+
+export const heldMessagesKey = ['account', 'moderation'] as const
+export const loadHeldMessages = async () => {
+  const r = await request<{ groups: string[] | null; messages: HeldMessage[] | null }>('/moderation')
+  return { groups: r.groups ?? [], messages: r.messages ?? [] }
+}
+export const loadHeldText = (id: string) =>
+  request<{ message: HeldMessage; text: string }>(`/moderation/${encodeURIComponent(id)}`)
+export const releaseHeld = (id: string) => request<void>(`/moderation/${encodeURIComponent(id)}/release`, { method: 'POST' })
+export const discardHeld = (id: string) => request<void>(`/moderation/${encodeURIComponent(id)}`, { method: 'DELETE' })
 
 export const setSignature = (signature: string) => account('/signature', { method: 'PUT', body: { signature } })
 

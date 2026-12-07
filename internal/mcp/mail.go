@@ -131,11 +131,13 @@ type mailAliasInfo struct {
 	SenderPolicy      string   `json:"sender_policy" jsonschema:"who may write to the address: anyone, organisation (addresses of the domain's organisation), members (the addresses it delivers to) or chosen (the addresses and domains in senders)"`
 	Senders           []string `json:"senders" jsonschema:"under the policy chosen: the addresses and domains that may write to the address"`
 	HideFromDirectory bool     `json:"hide_from_directory" jsonschema:"whether it is left out of the organisation's address book"`
+	Moderators        []string `json:"moderators" jsonschema:"mailboxes that decide on mail the sender policy refuses: it waits for them instead of being refused"`
 }
 
 func mailAliasInfoOf(a control.MailAlias) mailAliasInfo {
 	return mailAliasInfo{ID: a.ID, Address: a.Address, CatchAll: a.CatchAll, Targets: a.Targets,
-		CreatedAt: stamp(a.CreatedAt), SenderPolicy: a.SenderPolicy, Senders: a.Senders, HideFromDirectory: a.HideFromDirectory}
+		CreatedAt: stamp(a.CreatedAt), SenderPolicy: a.SenderPolicy, Senders: a.Senders, HideFromDirectory: a.HideFromDirectory,
+		Moderators: a.Moderators}
 }
 
 type mailDomainInput struct {
@@ -217,6 +219,7 @@ type setAliasInput struct {
 	SenderPolicy      *string   `json:"sender_policy,omitempty" jsonschema:"who may write to the address (a distribution group): anyone, organisation, members or chosen (with senders); leave out to keep it (anyone for a new alias). Not for the catch-all"`
 	Senders           *[]string `json:"senders,omitempty" jsonschema:"with sender_policy chosen: the addresses (bob@example.org) and domains (example.org, every address of it) that may write to the address, also outside ones, at most 100; leave out to keep them"`
 	HideFromDirectory *bool     `json:"hide_from_directory,omitempty" jsonschema:"true leaves the address out of the organisation's address book; leave out to keep it"`
+	Moderators        *[]string `json:"moderators,omitempty" jsonschema:"with a sender_policy other than anyone: personal mailboxes of the organisation (addresses, at most 20) that let through or discard mail the policy refuses, which then waits for them (up to 7 days) instead of being refused; the sender is not told. Empty list: refused again. Leave out to keep them"`
 }
 
 type deleteAliasInput struct {
@@ -545,7 +548,11 @@ func addMailTools(s *sdk.Server, svc *control.Service) {
 			if err != nil {
 				return aliasOutput{}, err
 			}
-			g = control.AliasGroup{SenderPolicy: cur.SenderPolicy, HideFromDirectory: cur.HideFromDirectory, Senders: cur.Senders}
+			g = control.AliasGroup{SenderPolicy: cur.SenderPolicy, HideFromDirectory: cur.HideFromDirectory, Senders: cur.Senders,
+				Moderators: cur.Moderators}
+		}
+		if in.Moderators != nil {
+			g.Moderators = *in.Moderators
 		}
 		if in.SenderPolicy != nil {
 			g.SenderPolicy = *in.SenderPolicy

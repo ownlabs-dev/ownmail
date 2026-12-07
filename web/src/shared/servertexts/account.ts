@@ -15,6 +15,8 @@ export const ACCOUNT_ERRORS = defineMessages({
   calendar_share_self: { defaultMessage: "You can't share a calendar with yourself." },
   calendar_shares_max: { defaultMessage: 'A calendar can be shared with at most {max} people.' },
   calendar_span_invalid: { defaultMessage: 'Choose a time span of at most two months.' },
+  held_failed: { defaultMessage: 'The message could not be delivered to everyone the address delivers to.' },
+  held_gone: { defaultMessage: 'This message no longer waits: someone decided on it already, or it was removed.' },
   invitation_too_large: { defaultMessage: 'This invitation is too large to show.' },
   invitation_unreadable: { defaultMessage: "This invitation can't be read." },
   change_impossible: { defaultMessage: "That change isn't possible." },

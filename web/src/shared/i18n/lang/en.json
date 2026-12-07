@@ -89,6 +89,9 @@
   "+iYu2O": {
     "defaultMessage": "The server accepted the connection and the sign-in."
   },
+  "+iqrnL": {
+    "defaultMessage": "Loading waiting mail…"
+  },
   "+ji5Sy": {
     "defaultMessage": "{who} created an organisation"
   },
@@ -781,6 +784,9 @@
   "3Rx6Qo": {
     "defaultMessage": "Advanced"
   },
+  "3TJdt/": {
+    "defaultMessage": "Couldn't load the waiting mail"
+  },
   "3Vt9Px": {
     "defaultMessage": "Deleted."
   },
@@ -1359,6 +1365,9 @@
   "7iD8O7": {
     "defaultMessage": "{used} of {quota} used"
   },
+  "7ifcSk": {
+    "defaultMessage": "Waiting for you"
+  },
   "7j2VNb": {
     "defaultMessage": "This place holds backups made with another recovery key; choose an empty place (another bucket or folder), or add it as a place with backups from another server to restore mailboxes from it."
   },
@@ -1457,6 +1466,9 @@
   },
   "8PHbdv": {
     "defaultMessage": "Always 23 for a Storage Box."
+  },
+  "8PrB5i": {
+    "defaultMessage": "From {from} to {group}, {date}"
   },
   "8Pyrcx": {
     "defaultMessage": "The request isn't valid."
@@ -1900,6 +1912,9 @@
   "BH6v09": {
     "defaultMessage": "Remove {address}"
   },
+  "BJfPM6": {
+    "defaultMessage": "Waiting mail"
+  },
   "BKcX3D": {
     "defaultMessage": "Connected <time>{when}</time>"
   },
@@ -2062,6 +2077,9 @@
   "CRZBhB": {
     "defaultMessage": "Back to the list"
   },
+  "CRe870": {
+    "defaultMessage": "Loading the text…"
+  },
   "CUT76N": {
     "defaultMessage": "Can also add and delete domains and mailboxes and change settings, like you. It can't read or move mail, set or see passwords, or add administrators."
   },
@@ -2088,6 +2106,9 @@
   },
   "Cb1We1": {
     "defaultMessage": "Where senders fetch the encryption policy"
+  },
+  "CbZxHI": {
+    "defaultMessage": "Nothing waits."
   },
   "CfJyjp": {
     "defaultMessage": "New note"
@@ -2266,6 +2287,9 @@
   },
   "DpHjlk": {
     "defaultMessage": "In your mail program: the folder {folder}"
+  },
+  "DpumoE": {
+    "defaultMessage": "Let through"
   },
   "DqE0yr": {
     "defaultMessage": "Enter these in a mail program or on a phone to read and send mail of a mailbox."
@@ -4256,6 +4280,9 @@
   "Rfr2EF": {
     "defaultMessage": "Shared with {count} people"
   },
+  "RimqV+": {
+    "defaultMessage": "The message could not be delivered to everyone the address delivers to."
+  },
   "RkQ72v": {
     "defaultMessage": "Mail isn't compared against any list."
   },
@@ -4533,8 +4560,14 @@
   "TOrpms": {
     "defaultMessage": "No mailboxes yet"
   },
+  "TQDTQa": {
+    "defaultMessage": "Show text"
+  },
   "TQx5Ip": {
     "defaultMessage": "What is backed up to {name} was saved."
+  },
+  "TS3X/E": {
+    "defaultMessage": "This message no longer waits: someone decided on it already, or it was removed."
   },
   "TTei7B": {
     "defaultMessage": "{who} added the domain {target}"
@@ -4602,6 +4635,9 @@
   },
   "TnFjmt": {
     "defaultMessage": "Create a bucket for the backups first, and an access key that may read, write, list and delete in it. Don't turn on rules that delete or lock old files on their own: OwnMail removes old backups itself."
+  },
+  "TnzqCj": {
+    "defaultMessage": "The message now goes to {group}."
   },
   "Tp9knH": {
     "defaultMessage": "Mailboxes this one can use, and who it is shared with. Only mailboxes of the same organisation can share."
@@ -4700,6 +4736,9 @@
   "UXDWQD": {
     "defaultMessage": "Backups are encrypted on this server before they leave it. The storage only ever sees scrambled data. After setting it up you get a recovery key: keep it ready to write down."
   },
+  "UXO6RX": {
+    "defaultMessage": "Search or type a person’s address, like anna@{domain}"
+  },
   "UXyOCI": {
     "defaultMessage": "{count, plural, one {{lists} doesn't answer this server, so mail isn't checked against it.} other {{lists} don't answer this server, so mail isn't checked against them.}}"
   },
@@ -4739,6 +4778,9 @@
   },
   "UlE0Jc": {
     "defaultMessage": "Out-of-office and forwarding"
+  },
+  "UmFjUi": {
+    "defaultMessage": "Hide text"
   },
   "Un3UzX": {
     "defaultMessage": "A password of its own for each phone or mail program. A lost device is locked out by revoking its app password, without changing the others or your mailbox password."
@@ -5013,6 +5055,9 @@
   },
   "WqIWQZ": {
     "defaultMessage": "Only for restoring. OwnMail reads the backups there and never adds, changes or removes any."
+  },
+  "WrqgD7": {
+    "defaultMessage": "Optional. Mail from anyone else then waits for one of these people to let it through or discard it, instead of being refused. They find it on their account page. The sender is not told. Mail nobody decides on is removed after 7 days."
   },
   "WthY6B": {
     "defaultMessage": "Signs in to your old provider and copies the folders you choose."
@@ -6493,6 +6538,9 @@
   "h/nVd4": {
     "defaultMessage": "Choose what the program may do."
   },
+  "h0NWyw": {
+    "defaultMessage": "(no text)"
+  },
   "h0nb+F": {
     "defaultMessage": "The rule “{name}” was saved."
   },
@@ -7058,6 +7106,12 @@
   "khvvt9": {
     "defaultMessage": "{count, plural, one {# day left} other {# days left}}"
   },
+  "kiO+Ib": {
+    "defaultMessage": "Discard this message?"
+  },
+  "kia9Mr": {
+    "defaultMessage": "Discard message"
+  },
   "kilfGV": {
     "defaultMessage": "Removed the name of the mail server."
   },
@@ -7267,6 +7321,9 @@
   "m51Q2n": {
     "defaultMessage": "The address of the target cannot be reached; check the host name or address and the port."
   },
+  "m5DfQ/": {
+    "defaultMessage": "The message was discarded."
+  },
   "m5YzyR": {
     "defaultMessage": "{sender} to {mailbox}"
   },
@@ -7470,6 +7527,9 @@
   },
   "nkDF9O": {
     "defaultMessage": "No access tokens yet"
+  },
+  "nmpevl": {
+    "defaultMessage": "Discard"
   },
   "nncVCb": {
     "defaultMessage": "What {address} may do with your mailbox."
@@ -7726,6 +7786,9 @@
   "pDNU9s": {
     "defaultMessage": "Optional. {hint}"
   },
+  "pFa+k3": {
+    "defaultMessage": "Mail to {groups} from senders who may not write there waits until you or another moderator let it through. Mail nobody decides on is removed after 7 days."
+  },
   "pHipMA": {
     "defaultMessage": "Couldn't load your tokens"
   },
@@ -7934,6 +7997,9 @@
   },
   "qNotdN": {
     "defaultMessage": "Removed the e-mail for certificate notices."
+  },
+  "qP6RWY": {
+    "defaultMessage": "Moderators"
   },
   "qPRl1e": {
     "defaultMessage": "Your mailbox is no longer shared with {address}."
@@ -8915,6 +8981,9 @@
   "xLadkW": {
     "defaultMessage": "The entry that lists who may send for this name forbids the mail server itself ({part}). At your DNS provider, remove that part and use the value shown here."
   },
+  "xMRoVj": {
+    "defaultMessage": "A forwarding address has at most {max} moderators."
+  },
   "xNSBn4": {
     "defaultMessage": "Keep writing"
   },
@@ -9304,6 +9373,9 @@
   },
   "ztM7Af": {
     "defaultMessage": "The name must end in .{domain}, like {value}."
+  },
+  "zxuw/s": {
+    "defaultMessage": "Nobody at {group} gets it, and the sender is not told."
   },
   "zyyRSx": {
     "defaultMessage": "Parts of the mail server don't accept connections yet."

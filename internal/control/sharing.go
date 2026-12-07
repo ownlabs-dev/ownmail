@@ -70,6 +70,10 @@ type AliasGroup struct {
 	// Senders are the addresses and domains that may write under
 	// SenderChosen; kept only with that policy.
 	Senders []string
+	// Moderators are personal mailboxes of the organisation (addresses)
+	// that let through, or discard, mail the policy refuses (#154); kept
+	// only with a policy that refuses someone.
+	Moderators []string
 }
 
 // mailboxKind normalizes a kind; "" is personal.
@@ -508,7 +512,7 @@ func configGrants(grants []store.MailboxGrant) map[string][]config.Grant {
 }
 
 // groupDetail describes the group settings of an alias for the activity log.
-func groupDetail(policy string, senders []string, hide bool) string {
+func groupDetail(policy string, senders []string, hide bool, mods []string) string {
 	d := ""
 	switch policy {
 	case config.SenderOrganisation:
@@ -520,6 +524,9 @@ func groupDetail(policy string, senders []string, hide bool) string {
 		if len(d) > 300 {
 			d = d[:297] + "…"
 		}
+	}
+	if len(mods) > 0 && d != "" {
+		d += "; others wait for " + strings.Join(mods, ", ")
 	}
 	if hide {
 		if d != "" {

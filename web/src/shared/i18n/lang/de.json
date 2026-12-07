@@ -89,6 +89,9 @@
   "+iYu2O": {
     "defaultMessage": "Der Server hat die Verbindung und die Anmeldung angenommen."
   },
+  "+iqrnL": {
+    "defaultMessage": "Wartende Mails werden geladen …"
+  },
   "+ji5Sy": {
     "defaultMessage": "{who} hat eine Organisation angelegt"
   },
@@ -781,6 +784,9 @@
   "3Rx6Qo": {
     "defaultMessage": "Erweitert"
   },
+  "3TJdt/": {
+    "defaultMessage": "Die wartenden Mails konnten nicht geladen werden"
+  },
   "3Vt9Px": {
     "defaultMessage": "Gelöscht."
   },
@@ -1358,6 +1364,9 @@
   "7iD8O7": {
     "defaultMessage": "{used} von {quota} belegt"
   },
+  "7ifcSk": {
+    "defaultMessage": "Wartet auf dich"
+  },
   "7j2VNb": {
     "defaultMessage": "An diesem Ort liegen Sicherungen mit einem anderen Wiederherstellungsschlüssel; wähle einen leeren Ort (einen anderen Bucket oder Ordner) oder füge ihn als Ort mit Sicherungen eines anderen Servers hinzu, um Postfächer daraus wiederherzustellen."
   },
@@ -1456,6 +1465,9 @@
   },
   "8PHbdv": {
     "defaultMessage": "Bei einer Storage Box immer 23."
+  },
+  "8PrB5i": {
+    "defaultMessage": "Von {from} an {group}, {date}"
   },
   "8Pyrcx": {
     "defaultMessage": "Die Anfrage ist nicht gültig."
@@ -1898,6 +1910,9 @@
   "BH6v09": {
     "defaultMessage": "{address} entfernen"
   },
+  "BJfPM6": {
+    "defaultMessage": "Wartende Mails"
+  },
   "BKcX3D": {
     "defaultMessage": "Verbunden am <time>{when}</time>"
   },
@@ -2058,6 +2073,9 @@
   "CRZBhB": {
     "defaultMessage": "Zurück zur Liste"
   },
+  "CRe870": {
+    "defaultMessage": "Der Text wird geladen …"
+  },
   "CUT76N": {
     "defaultMessage": "Kann außerdem Domains und Postfächer hinzufügen und löschen und Einstellungen ändern, wie du. Es kann keine Mails lesen oder verschieben, keine Passwörter festlegen oder sehen und keine Administratoren hinzufügen."
   },
@@ -2084,6 +2102,9 @@
   },
   "Cb1We1": {
     "defaultMessage": "Wo Absender die Verschlüsselungsrichtlinie abrufen"
+  },
+  "CbZxHI": {
+    "defaultMessage": "Nichts wartet."
   },
   "CfJyjp": {
     "defaultMessage": "Neue Notiz"
@@ -2261,6 +2282,9 @@
   },
   "DpHjlk": {
     "defaultMessage": "In deinem Mailprogramm: der Ordner {folder}"
+  },
+  "DpumoE": {
+    "defaultMessage": "Durchlassen"
   },
   "DqE0yr": {
     "defaultMessage": "Gib diese in einem Mailprogramm oder auf einem Telefon ein, um die Mails eines Postfachs zu lesen und zu senden."
@@ -4246,6 +4270,9 @@
   "Rfr2EF": {
     "defaultMessage": "Mit {count} Personen geteilt"
   },
+  "RimqV+": {
+    "defaultMessage": "Die Nachricht konnte nicht allen zugestellt werden, an die die Adresse zustellt."
+  },
   "RkQ72v": {
     "defaultMessage": "Mails werden mit keiner Liste abgeglichen."
   },
@@ -4523,8 +4550,14 @@
   "TOrpms": {
     "defaultMessage": "Noch keine Postfächer"
   },
+  "TQDTQa": {
+    "defaultMessage": "Text zeigen"
+  },
   "TQx5Ip": {
     "defaultMessage": "Was an {name} gesichert wird, wurde gespeichert."
+  },
+  "TS3X/E": {
+    "defaultMessage": "Diese Nachricht wartet nicht mehr: Jemand hat schon entschieden, oder sie wurde entfernt."
   },
   "TTei7B": {
     "defaultMessage": "{who} hat die Domain {target} hinzugefügt"
@@ -4592,6 +4625,9 @@
   },
   "TnFjmt": {
     "defaultMessage": "Lege zuerst einen Bucket für die Sicherungen an und einen Zugangsschlüssel, der darin lesen, schreiben, auflisten und löschen darf. Schalte keine Regeln ein, die alte Dateien von selbst löschen oder sperren: OwnMail entfernt alte Sicherungen selbst."
+  },
+  "TnzqCj": {
+    "defaultMessage": "Die Nachricht geht jetzt an {group}."
   },
   "Tp9knH": {
     "defaultMessage": "Postfächer, die dieses nutzen kann, und mit wem es geteilt ist. Nur Postfächer derselben Organisation können teilen."
@@ -4690,6 +4726,9 @@
   "UXDWQD": {
     "defaultMessage": "Sicherungen werden auf diesem Server verschlüsselt, bevor sie ihn verlassen. Der Speicher sieht immer nur unlesbare Daten. Nach dem Einrichten bekommst du einen Wiederherstellungsschlüssel: Halte etwas zum Aufschreiben bereit."
   },
+  "UXO6RX": {
+    "defaultMessage": "Adresse einer Person suchen oder eingeben, etwa anna@{domain}"
+  },
   "UXyOCI": {
     "defaultMessage": "{count, plural, one {{lists} antwortet diesem Server nicht, deshalb werden Mails nicht damit abgeglichen.} other {{lists} antworten diesem Server nicht, deshalb werden Mails nicht damit abgeglichen.}}"
   },
@@ -4729,6 +4768,9 @@
   },
   "UlE0Jc": {
     "defaultMessage": "Abwesenheit und Weiterleitung"
+  },
+  "UmFjUi": {
+    "defaultMessage": "Text ausblenden"
   },
   "Un3UzX": {
     "defaultMessage": "Ein eigenes Passwort für jedes Handy und jedes Mailprogramm. Ein verlorenes Gerät sperrst du aus, indem du sein App-Passwort löschst, ohne die anderen oder dein Postfach-Passwort zu ändern."
@@ -5003,6 +5045,9 @@
   },
   "WqIWQZ": {
     "defaultMessage": "Nur zum Wiederherstellen. OwnMail liest die Sicherungen dort und fügt nie welche hinzu, ändert oder entfernt sie."
+  },
+  "WrqgD7": {
+    "defaultMessage": "Optional. Mails von allen anderen warten dann darauf, dass eine dieser Personen sie durchlässt oder verwirft, statt abgelehnt zu werden. Sie finden sie auf ihrer Kontoseite. Der Absender erfährt davon nichts. Mails, über die niemand entscheidet, werden nach 7 Tagen entfernt."
   },
   "WthY6B": {
     "defaultMessage": "Meldet sich bei deinem alten Anbieter an und kopiert die Ordner, die du wählst."
@@ -6481,6 +6526,9 @@
   "h/nVd4": {
     "defaultMessage": "Wähle, was das Programm darf."
   },
+  "h0NWyw": {
+    "defaultMessage": "(kein Text)"
+  },
   "h0nb+F": {
     "defaultMessage": "Die Regel „{name}“ wurde gespeichert."
   },
@@ -7042,6 +7090,12 @@
   "khvvt9": {
     "defaultMessage": "{count, plural, one {noch # Tag} other {noch # Tage}}"
   },
+  "kiO+Ib": {
+    "defaultMessage": "Diese Nachricht verwerfen?"
+  },
+  "kia9Mr": {
+    "defaultMessage": "Nachricht verwerfen"
+  },
   "kilfGV": {
     "defaultMessage": "Der Name des Mailservers wurde entfernt."
   },
@@ -7250,6 +7304,9 @@
   "m51Q2n": {
     "defaultMessage": "Die Adresse des Sicherungsorts ist nicht erreichbar; prüfe Hostnamen oder Adresse und den Port."
   },
+  "m5DfQ/": {
+    "defaultMessage": "Die Nachricht wurde verworfen."
+  },
   "m5YzyR": {
     "defaultMessage": "{sender} an {mailbox}"
   },
@@ -7453,6 +7510,9 @@
   },
   "nkDF9O": {
     "defaultMessage": "Noch keine Zugangstokens"
+  },
+  "nmpevl": {
+    "defaultMessage": "Verwerfen"
   },
   "nncVCb": {
     "defaultMessage": "Was {address} mit deinem Postfach darf."
@@ -7709,6 +7769,9 @@
   "pDNU9s": {
     "defaultMessage": "Optional. {hint}"
   },
+  "pFa+k3": {
+    "defaultMessage": "Mails an {groups} von Absendern, die dorthin nicht schreiben dürfen, warten, bis du oder ein anderer Moderator sie durchlässt. Mails, über die niemand entscheidet, werden nach 7 Tagen entfernt."
+  },
   "pHipMA": {
     "defaultMessage": "Deine Tokens konnten nicht geladen werden"
   },
@@ -7917,6 +7980,9 @@
   },
   "qNotdN": {
     "defaultMessage": "Die E-Mail für Zertifikatshinweise wurde entfernt."
+  },
+  "qP6RWY": {
+    "defaultMessage": "Moderatoren"
   },
   "qPRl1e": {
     "defaultMessage": "Dein Postfach ist nicht mehr mit {address} geteilt."
@@ -8894,6 +8960,9 @@
   "xLadkW": {
     "defaultMessage": "Der Eintrag, der festlegt, wer für diesen Namen senden darf, verbietet den Mailserver selbst ({part}). Entferne diesen Teil bei deinem DNS-Anbieter und nutze den hier gezeigten Wert."
   },
+  "xMRoVj": {
+    "defaultMessage": "Eine Weiterleitungsadresse hat höchstens {max} Moderatoren."
+  },
   "xNSBn4": {
     "defaultMessage": "Weiterschreiben"
   },
@@ -9283,6 +9352,9 @@
   },
   "ztM7Af": {
     "defaultMessage": "Der Name muss auf .{domain} enden, etwa {value}."
+  },
+  "zxuw/s": {
+    "defaultMessage": "Niemand bei {group} bekommt sie, und der Absender erfährt davon nichts."
   },
   "zyyRSx": {
     "defaultMessage": "Teile des Mailservers nehmen noch keine Verbindungen an."
