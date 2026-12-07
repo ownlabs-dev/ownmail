@@ -42,6 +42,9 @@ type Mailbox struct {
 	// those this one has access to.
 	SharedWith []MailboxGrant  `json:"shared_with"`
 	AccessTo   []MailboxAccess `json:"access_to"`
+	// SharedWithGroups are the distribution groups whose members have
+	// access to this one (shared mailboxes and resources only).
+	SharedWithGroups []MailboxGroupGrant `json:"shared_with_groups"`
 	// BackupExcluded: its mail, calendars and contacts are left out of
 	// every backup. BackupExclusionOffered: the switch for it is offered
 	// (a backup target backs up mail, or the mailbox is left out).
@@ -113,7 +116,7 @@ func mailboxView(m store.Mailbox, usage map[string]config.MailboxStatus) Mailbox
 		ID: m.ID, Address: m.LocalPart + "@" + m.Domain, Domain: m.Domain, LocalPart: m.LocalPart,
 		QuotaBytes: m.QuotaBytes, SendPerHour: m.SendPerHour, SendPerDay: m.SendPerDay, CreatedAt: m.CreatedAt,
 		DisplayName: m.DisplayName, AppPasswordsOnly: m.AppPasswordsOnly,
-		Kind: m.Kind, KeepSentCopy: m.KeepSentCopy, SharedWith: []MailboxGrant{}, AccessTo: []MailboxAccess{},
+		Kind: m.Kind, KeepSentCopy: m.KeepSentCopy, SharedWith: []MailboxGrant{}, AccessTo: []MailboxAccess{}, SharedWithGroups: []MailboxGroupGrant{},
 		BackupExcluded: m.BackupExcluded, MayUseAI: !m.NoMCP, Booking: bookingView(m),
 	}
 	if v.Kind == "" {

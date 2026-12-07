@@ -843,6 +843,9 @@
   "3ykbNN": {
     "defaultMessage": "Domain waits for its mail records"
   },
+  "4+b7gb": {
+    "defaultMessage": "Forwarding address"
+  },
   "4+zeip": {
     "defaultMessage": "Checking the records…"
   },
@@ -1579,6 +1582,9 @@
   "9QDRR4": {
     "defaultMessage": "Incoming mail isn't checked against lists of known spam senders."
   },
+  "9QJlYM": {
+    "defaultMessage": "A personal mailbox or a forwarding address of the same organisation. People use their own sign-in. With a forwarding address, everyone it delivers to gets access, also those who join later."
+  },
   "9RbIO2": {
     "defaultMessage": "Backups stored there"
   },
@@ -1712,6 +1718,9 @@
   "A37p0v": {
     "defaultMessage": "all other addresses",
     "description": "Before @domain"
+  },
+  "A4oXX8": {
+    "defaultMessage": "Everyone {address} delivers to can no longer read {address2} or send from it, unless they have access of their own."
   },
   "A4udT7": {
     "defaultMessage": "leave empty"
@@ -2460,9 +2469,6 @@
   },
   "F0Xzhy": {
     "defaultMessage": "The rule “{title}” was deleted."
-  },
-  "F1JRT+": {
-    "defaultMessage": "A personal mailbox of the same organisation. The person uses their own sign-in."
   },
   "F3lOni": {
     "defaultMessage": "This mailbox has as many connected programs as it may have. Remove one on your mailbox's page first."
@@ -4317,9 +4323,6 @@
   "SJahsi": {
     "defaultMessage": "Records to enter at the DNS provider of {domain}."
   },
-  "SJqhJ9": {
-    "defaultMessage": "Give a person access"
-  },
   "SK2heS": {
     "defaultMessage": "Backup of {when}"
   },
@@ -5873,6 +5876,9 @@
   },
   "d1Bdm6": {
     "defaultMessage": "The server doesn't match the lines that identify it, which you entered. Check them again before you continue."
+  },
+  "d1EXhJ": {
+    "defaultMessage": "A person’s mailbox or a forwarding address"
   },
   "d2CYAE": {
     "defaultMessage": "The records point to the name of the mail server. An administrator of the whole server names it first."
@@ -8491,9 +8497,6 @@
   "uLuFqJ": {
     "defaultMessage": "The code is wrong or was already used."
   },
-  "uM3FzP": {
-    "defaultMessage": "The person’s mailbox"
-  },
   "uMD4cT": {
     "defaultMessage": "Couldn't check"
   },
@@ -8619,6 +8622,9 @@
   },
   "vAbBwL": {
     "defaultMessage": "Gets mails about problems"
+  },
+  "vB0EZ+": {
+    "defaultMessage": "Everyone it delivers to"
   },
   "vCBSZA": {
     "defaultMessage": "Mail for this domain goes to {hosts} now. At your DNS provider, replace those records with the value shown here to move the domain's mail to this server."

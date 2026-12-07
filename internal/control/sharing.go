@@ -3,6 +3,7 @@ package control
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 
 	"github.com/ownlabs-dev/ownmail/internal/mail/config"
@@ -36,6 +37,18 @@ type MailboxGrant struct {
 	Rights      []string `json:"rights"`
 	// Active is false when the grant does not count (the two mailboxes are
 	// no longer in the same organisation).
+	Active bool `json:"active"`
+}
+
+// MailboxGroupGrant is a distribution group whose members have access to
+// the mailbox shown: every personal mailbox of the organisation it
+// delivers to, also through groups inside it, as its members change.
+type MailboxGroupGrant struct {
+	GroupID string   `json:"group_id"`
+	Address string   `json:"address"`
+	Rights  []string `json:"rights"`
+	// Active is false when the grant does not count (the group is no
+	// longer in the mailbox's organisation).
 	Active bool `json:"active"`
 }
 
@@ -148,6 +161,18 @@ func (s *Service) addSharing(ctx context.Context, views []Mailbox) ([]Mailbox, e
 		if i, ok := byID[g.GranteeID]; ok {
 			views[i].AccessTo = append(views[i].AccessTo, MailboxAccess{
 				MailboxID: g.MailboxID, Address: g.MailboxAddress, Kind: g.MailboxKind, Rights: g.Rights, Active: active,
+			})
+		}
+	}
+	groupGrants, err := s.store.MailboxGroupGrants(ctx, "")
+	if err != nil {
+		return nil, storeError(err)
+	}
+	for _, g := range groupGrants {
+		if i, ok := byID[g.MailboxID]; ok {
+			md := views[i].Domain
+			views[i].SharedWithGroups = append(views[i].SharedWithGroups, MailboxGroupGrant{
+				GroupID: g.AliasID, Address: g.Group, Rights: g.Rights, Active: orgs[md] != "" && orgs[md] == orgs[g.GroupDomain],
 			})
 		}
 	}
@@ -297,6 +322,11 @@ func (s *Service) SetMailboxGrant(ctx context.Context, a Actor, id string, grant
 	if err != nil {
 		return Mailbox{}, err
 	}
+	if group, ok, err := s.groupFor(ctx, a, m, grantee); err != nil {
+		return Mailbox{}, err
+	} else if ok {
+		return s.setGroupGrant(ctx, a, m, group, r)
+	}
 	g, err := s.granteeFor(ctx, a, m, grantee)
 	if err != nil {
 		return Mailbox{}, err
@@ -350,6 +380,54 @@ func (s *Service) granteeFor(ctx context.Context, a Actor, m store.Mailbox, addr
 	return g, nil
 }
 
+// groupFor finds the distribution group with address in the organisation
+// of m, in a domain the actor manages; ok false when address is no alias
+// there (it may still be a mailbox).
+func (s *Service) groupFor(ctx context.Context, a Actor, m store.Mailbox, address string) (store.MailAlias, bool, error) {
+	addr := strings.ToLower(strings.TrimSpace(address))
+	local, domain, ok := config.SplitAddress(addr)
+	if !ok || local == "*" || !a.seesDomain(domain) {
+		return store.MailAlias{}, false, nil
+	}
+	aliases, err := s.store.MailAliases(ctx, domain)
+	if err != nil {
+		return store.MailAlias{}, false, storeError(err)
+	}
+	for _, al := range aliases {
+		if al.LocalPart != local {
+			continue
+		}
+		orgs, err := s.organisations(ctx)
+		if err != nil {
+			return store.MailAlias{}, false, err
+		}
+		if orgs[domain] == "" || orgs[domain] != orgs[m.Domain] {
+			return store.MailAlias{}, false, nil
+		}
+		return al, true, nil
+	}
+	return store.MailAlias{}, false, nil
+}
+
+// setGroupGrant gives the members of group r on the shared mailbox or
+// resource m.
+func (s *Service) setGroupGrant(ctx context.Context, a Actor, m store.Mailbox, group store.MailAlias, r []string) (Mailbox, error) {
+	existed, err := s.store.SetMailboxGroupGrant(ctx, m.ID, group.ID, r, config.MaxGrants)
+	if err != nil {
+		return Mailbox{}, storeError(err)
+	}
+	action := "mail.mailbox.grant"
+	if existed {
+		action = "mail.mailbox.grant-change"
+	}
+	s.record(ctx, a, action, m.LocalPart+"@"+m.Domain, group.LocalPart+"@"+group.Domain+": "+strings.Join(r, ", "))
+	v, err := s.mailboxWithSharing(ctx, m, nil)
+	if err != nil {
+		return Mailbox{}, err
+	}
+	return v, s.mailChanged(ctx, m.Domain)
+}
+
 // RemoveMailboxGrant takes the access of mailbox granteeID to mailbox id
 // away (a shared mailbox, or a personal one its owner shared).
 func (s *Service) RemoveMailboxGrant(ctx context.Context, a Actor, id, granteeID string) (view Mailbox, _ error) {
@@ -371,7 +449,7 @@ func (s *Service) RemoveMailboxGrant(ctx context.Context, a Actor, id, granteeID
 		}
 	}
 	if found == nil {
-		return Mailbox{}, coded(NotFound, "access_not_found", "this mailbox has no such access")
+		return s.removeGroupGrant(ctx, a, m, granteeID)
 	}
 	if !store.NoSignInKind(m.Kind) {
 		// Recorded first, so a change the person made meanwhile is not
@@ -387,6 +465,37 @@ func (s *Service) RemoveMailboxGrant(ctx context.Context, a Actor, id, granteeID
 		return Mailbox{}, err
 	}
 	return v, s.mailChanged(ctx, m.Domain)
+}
+
+// removeGroupGrant takes the access of the group aliasID to m away.
+func (s *Service) removeGroupGrant(ctx context.Context, a Actor, m store.Mailbox, aliasID string) (Mailbox, error) {
+	grants, err := s.store.MailboxGroupGrants(ctx, m.ID)
+	if err != nil {
+		return Mailbox{}, storeError(err)
+	}
+	i := slices.IndexFunc(grants, func(g store.MailboxGroupGrant) bool { return g.AliasID == aliasID })
+	if i < 0 {
+		return Mailbox{}, coded(NotFound, "access_not_found", "this mailbox has no such access")
+	}
+	if err := s.store.DeleteMailboxGroupGrant(ctx, m.ID, aliasID); err != nil {
+		return Mailbox{}, storeError(err)
+	}
+	s.record(ctx, a, "mail.mailbox.grant-remove", m.LocalPart+"@"+m.Domain, grants[i].Group)
+	v, err := s.mailboxWithSharing(ctx, m, nil)
+	if err != nil {
+		return Mailbox{}, err
+	}
+	return v, s.mailChanged(ctx, m.Domain)
+}
+
+// configGroupGrants are the group grants of the configuration, by mailbox
+// id.
+func configGroupGrants(grants []store.MailboxGroupGrant) map[string][]config.GroupGrant {
+	out := map[string][]config.GroupGrant{}
+	for _, g := range grants {
+		out[g.MailboxID] = append(out[g.MailboxID], config.GroupGrant{Group: g.Group, Rights: g.Rights})
+	}
+	return out
 }
 
 // configGrants are the grants of the configuration, by mailbox id.

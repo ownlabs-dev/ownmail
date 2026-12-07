@@ -118,6 +118,8 @@ export type Mailbox = {
   keep_sent_copy: boolean
   // Mailboxes that have access to this one.
   shared_with: MailboxAccessor[]
+  // Older servers don't send it.
+  shared_with_groups?: MailboxGroupAccessor[]
   // Mailboxes this one has access to.
   access_to: MailboxAccess[]
   // The mailbox may be used from AI programs (only while its domain allows it too). Older servers
@@ -162,6 +164,14 @@ export type MailboxAccessor = {
   mailbox_id: string
   address: string
   display_name: string
+  rights: string[]
+  active: boolean
+}
+
+// A distribution group whose members have access to a shared mailbox, also through groups inside it.
+export type MailboxGroupAccessor = {
+  group_id: string
+  address: string
   rights: string[]
   active: boolean
 }

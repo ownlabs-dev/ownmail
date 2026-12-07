@@ -37,9 +37,19 @@ describe('sharing in the panel', () => {
     expect(html).toContain('Read and write')
     expect(html).toContain('Read, Send as')
     expect(html).toContain('Not in effect')
-    expect(html).toContain('Give a person access')
+    expect(html).toContain('Give access')
     expect(html).toContain('Keep a copy of mail sent for this mailbox in its Sent folder')
     expect(html).not.toMatch(/imap|acl|sieve|grant|storage/i)
+  })
+
+  it('lists forwarding addresses whose members have access, before the people', () => {
+    const html = renderToStaticMarkup(
+      withQuery(<SharedAccessPanel mailbox={{ ...base, shared_with_groups: [{ group_id: 'g1', address: 'staff@example.com', rights: ['read'], active: true }] }} />),
+    )
+    expect(html).toContain('staff@example.com')
+    expect(html).toContain('Everyone it delivers to')
+    expect(html.indexOf('staff@example.com')).toBeLessThan(html.indexOf('anna@example.com'))
+    expect(html).not.toMatch(/group_id|alias/i)
   })
 
   it('shows what a personal mailbox may use and who it is shared with, with only a remove action', () => {
@@ -66,7 +76,7 @@ describe('sharing in the panel', () => {
         <GrantForm mailbox={base} existing={null} onSubmit={done} />
       </Dialog>,
     )
-    expect(html).toContain('The person’s mailbox')
+    expect(html).toContain('A person’s mailbox or a forwarding address')
     expect(html).toContain('Send on behalf')
     expect(html).toContain('Give access')
   })

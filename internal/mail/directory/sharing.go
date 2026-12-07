@@ -63,6 +63,11 @@ func (d *Directory) buildGrants() {
 			d.grantees[m.StorageID] = append(d.grantees[m.StorageID], Grantee{Mailbox: grantee, Rights: r})
 		}
 	}
+	for _, m := range d.byStorage {
+		for _, g := range m.GroupGrants {
+			d.addGroupGrant(m, g, orgs)
+		}
+	}
 	for _, l := range d.access {
 		slices.SortFunc(l, func(a, b Access) int { return strings.Compare(a.Mailbox.Address, b.Mailbox.Address) })
 	}
@@ -70,6 +75,97 @@ func (d *Directory) buildGrants() {
 		slices.SortFunc(l, func(a, b Grantee) int { return strings.Compare(a.Mailbox.Address, b.Mailbox.Address) })
 	}
 	slices.Sort(d.ignored)
+}
+
+// addGroupGrant gives every member of g's group rights on m: the personal
+// mailboxes of m's organisation the group delivers to, also through
+// groups inside it. A member that has rights already (its own grant or
+// another group's) gets the wider of both: the rights add up.
+func (d *Directory) addGroupGrant(m *config.Mailbox, g config.GroupGrant, orgs map[string]string) {
+	r, err := config.ParseRights(g.Rights)
+	_, od, _ := config.SplitAddress(m.Address)
+	_, gd, _ := config.SplitAddress(g.Group)
+	problem := ""
+	switch {
+	case err != nil:
+		problem = err.Error()
+	case !m.NoSignIn():
+		problem = "only shared mailboxes and resources give access to groups"
+	case d.aliases[g.Group] == nil:
+		problem = "there is no such group"
+	case orgs[od] == "" || orgs[od] != orgs[gd]:
+		problem = "the group belongs to another organisation"
+	}
+	if problem != "" {
+		d.ignored = append(d.ignored, fmt.Sprintf("mailbox %s: grant to the group %s ignored: %s", m.Address, g.Group, problem))
+		return
+	}
+	for _, member := range d.groupMembers(g.Group) {
+		_, md, _ := config.SplitAddress(member.Address)
+		if member.StorageID == m.StorageID || member.NoSignIn() || orgs[md] != orgs[od] {
+			continue
+		}
+		d.addRights(m, member, r)
+	}
+}
+
+// addRights adds r to what grantee may do with owner.
+func (d *Directory) addRights(owner, grantee *config.Mailbox, r config.Rights) {
+	k := grantKey{owner.StorageID, grantee.StorageID}
+	if have, ok := d.rights[k]; ok {
+		r |= have
+		d.rights[k] = r
+		for i := range d.access[grantee.StorageID] {
+			if a := &d.access[grantee.StorageID][i]; a.Mailbox.StorageID == owner.StorageID {
+				a.Rights = r
+			}
+		}
+		for i := range d.grantees[owner.StorageID] {
+			if a := &d.grantees[owner.StorageID][i]; a.Mailbox.StorageID == grantee.StorageID {
+				a.Rights = r
+			}
+		}
+		return
+	}
+	d.rights[k] = r
+	d.access[grantee.StorageID] = append(d.access[grantee.StorageID], Access{Mailbox: owner, Rights: r})
+	d.grantees[owner.StorageID] = append(d.grantees[owner.StorageID], Grantee{Mailbox: grantee, Rights: r})
+}
+
+// groupMembers returns the mailboxes the group address delivers to,
+// through groups inside it as deep as mail goes (MaxAliasDepth). Unlike
+// delivery, a catch-all never counts: access goes only to the members
+// named.
+func (d *Directory) groupMembers(group string) []*config.Mailbox {
+	var out []*config.Mailbox
+	seen := map[string]bool{}
+	var walk func(addr string, depth int)
+	walk = func(addr string, depth int) {
+		addr = Normalize(addr)
+		if seen[addr] {
+			return
+		}
+		seen[addr] = true
+		if m, ok := d.mailboxes[addr]; ok {
+			out = append(out, m)
+			return
+		}
+		next, ok := d.aliases[addr]
+		if !ok || depth >= MaxAliasDepth {
+			return
+		}
+		for _, t := range next {
+			walk(t, depth+1)
+		}
+	}
+	walk(group, 0)
+	return out
+}
+
+// GroupMembers returns the mailboxes a grant to the group address reaches
+// (see groupMembers), for showing them.
+func (d *Directory) GroupMembers(group string) []*config.Mailbox {
+	return d.groupMembers(Normalize(group))
 }
 
 // Ignored lists the grants of the configuration that do not count, one line

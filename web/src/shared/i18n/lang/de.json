@@ -842,6 +842,9 @@
   "3ykbNN": {
     "defaultMessage": "Domain wartet auf ihre Mail-Einträge"
   },
+  "4+b7gb": {
+    "defaultMessage": "Weiterleitungsadresse"
+  },
   "4+zeip": {
     "defaultMessage": "Einträge werden geprüft…"
   },
@@ -1578,6 +1581,9 @@
   "9QDRR4": {
     "defaultMessage": "Eingehende Mails werden nicht mit Listen bekannter Spam-Absender abgeglichen."
   },
+  "9QJlYM": {
+    "defaultMessage": "Ein persönliches Postfach oder eine Weiterleitungsadresse derselben Organisation. Alle melden sich mit ihrer eigenen Anmeldung an. Bei einer Weiterleitungsadresse bekommen alle Zugriff, an die sie zustellt, auch wer später dazukommt."
+  },
   "9RbIO2": {
     "defaultMessage": "Dort gespeicherte Sicherungen"
   },
@@ -1711,6 +1717,9 @@
   "A37p0v": {
     "defaultMessage": "alle anderen Adressen",
     "description": "Before @domain"
+  },
+  "A4oXX8": {
+    "defaultMessage": "Alle, an die {address} zustellt, können {address2} nicht mehr lesen oder daraus senden, außer sie haben eigenen Zugriff."
   },
   "A4udT7": {
     "defaultMessage": "leer lassen"
@@ -2454,9 +2463,6 @@
   },
   "F0Xzhy": {
     "defaultMessage": "Die Regel „{title}“ wurde gelöscht."
-  },
-  "F1JRT+": {
-    "defaultMessage": "Ein persönliches Postfach derselben Organisation. Die Person verwendet ihre eigene Anmeldung."
   },
   "F3lOni": {
     "defaultMessage": "Dieses Postfach hat so viele verbundene Programme, wie es haben darf. Entferne zuerst eines auf der Seite deines Postfachs."
@@ -4307,9 +4313,6 @@
   "SJahsi": {
     "defaultMessage": "Einträge, die beim DNS-Anbieter von {domain} einzutragen sind."
   },
-  "SJqhJ9": {
-    "defaultMessage": "Einer Person Zugriff geben"
-  },
   "SK2heS": {
     "defaultMessage": "Sicherung vom {when}"
   },
@@ -5862,6 +5865,9 @@
   },
   "d1Bdm6": {
     "defaultMessage": "Der Server passt nicht zu den Zeilen, die ihn ausweisen und die du eingegeben hast. Prüfe sie noch einmal, bevor du weitermachst."
+  },
+  "d1EXhJ": {
+    "defaultMessage": "Postfach einer Person oder Weiterleitungsadresse"
   },
   "d2CYAE": {
     "defaultMessage": "Die Einträge zeigen auf den Namen des Mailservers. Wer den ganzen Server verwaltet, benennt ihn zuerst."
@@ -8472,9 +8478,6 @@
   "uLuFqJ": {
     "defaultMessage": "Der Code ist falsch oder wurde schon benutzt."
   },
-  "uM3FzP": {
-    "defaultMessage": "Das Postfach der Person"
-  },
   "uMD4cT": {
     "defaultMessage": "Nicht prüfbar"
   },
@@ -8600,6 +8603,9 @@
   },
   "vAbBwL": {
     "defaultMessage": "Bekommt Mails zu Problemen"
+  },
+  "vB0EZ+": {
+    "defaultMessage": "Alle, an die sie zustellt"
   },
   "vCBSZA": {
     "defaultMessage": "Mails für diese Domain gehen jetzt an {hosts}. Ersetze diese Einträge bei deinem DNS-Anbieter durch den hier gezeigten Wert, um die Mails der Domain auf diesen Server zu holen."

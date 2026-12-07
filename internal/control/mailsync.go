@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -110,6 +111,13 @@ func (s *Service) buildMailConfig(ctx context.Context) (*config.Config, error) {
 		return nil, err
 	}
 	grantsOf := configGrants(grants)
+	groupGrants, err := s.store.MailboxGroupGrants(ctx, "")
+	if err != nil {
+		return nil, err
+	}
+	// Groups in domains not pushed are left out.
+	groupGrants = slices.DeleteFunc(groupGrants, func(g store.MailboxGroupGrant) bool { return !active[g.GroupDomain] })
+	groupGrantsOf := configGroupGrants(groupGrants)
 	byID := make(map[string]store.Mailbox, len(mailboxes))
 	for _, m := range mailboxes {
 		if active[m.Domain] {
@@ -132,9 +140,11 @@ func (s *Service) buildMailConfig(ctx context.Context) (*config.Config, error) {
 			switch m.Kind {
 			case config.KindShared:
 				cm.Kind, cm.KeepSentCopy = config.KindShared, m.KeepSentCopy
+				cm.GroupGrants = groupGrantsOf[m.ID]
 			case config.KindResource:
 				// Bookers in domains not pushed are left out (policy).
 				cm.Kind, cm.Booking = config.KindResource, parseBooking(m.Booking).policy(byID)
+				cm.GroupGrants = groupGrantsOf[m.ID]
 			}
 			cfg.Mailboxes = append(cfg.Mailboxes, cm)
 		}
