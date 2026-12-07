@@ -75,7 +75,7 @@ the only way the control plane changes it.[^serve-go] [^commit-move]
 
 | Area | Summary |
 |------|---------|
-| Receiving | SMTP 25; SPF/DKIM/DMARC with `Authentication-Results`, DNS blocklists, content score → Junk, dangerous attachments refused (by name and by content: programs, old Office files with macros, zip archives one level deep), optional greylisting |
+| Receiving | SMTP 25; SPF/DKIM/DMARC with `Authentication-Results`, DNS blocklists, content score → Junk, a spam filter that learns from moves into and out of Junk (per mailbox, else the server), dangerous attachments refused (by name and by content: programs, old Office files with macros, zip archives one level deep), optional greylisting |
 | Sending | submission 587/465; sender must be an own address or alias; DKIM; on-disk queue with retries and bounces; per-mailbox limits; IPv4 only unless `-ipv6-outbound`; optionally all mail to other servers through one relay (`config.Relay`, #19: TLS with a checked certificate, port 465 from the start or STARTTLS required, PLAIN sign-in; its failures are temporary) |
 | Reading | IMAP 993 with shared folders at `Shared/<address>` and per-reader read state |
 | Filters | own Sieve interpreter and ManageSieve (4190), out-of-office, forwarding with SRS; see [Own Sieve interpreter](/decisions/own-sieve-interpreter.md) |
@@ -91,6 +91,8 @@ the only way the control plane changes it.[^serve-go] [^commit-move]
 [^docs-arch] [^docs-groupware]
 
 # Patterns worth knowing
+
+* **Learning from Junk** (`internal/mail/bayes`, `storage/learn.go`): `Store.Copy`/`Move` are where every person's move passes (IMAP, JMAP, webmail, MCP), so they write learning jobs in the same transaction; the server works them off like the search index (`LearnPending`, `LearnWake`). Models live in `mail.db` (tables `learn_*`, `learned`), not in a file of their own, so backups copy them consistently; tokens are hashes, never words. Delivery judges each mailbox on its own (`smtpd` `learned`, `deliver.Message.ForMailbox`), and the points scale with the Junk threshold, so certain spam reaches Junk on its own.[^docs-arch]
 
 * Late events: the control plane records when an admin last changed a
   mailbox's password, display name, app-passwords switch or grants (one

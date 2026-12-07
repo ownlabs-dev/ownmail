@@ -103,6 +103,8 @@ type changes struct {
 	// jobs tells that scheduling jobs were added (G5b): the worker is woken
 	// after commit.
 	jobs bool
+	// learn tells that learning jobs were added (learn.go).
+	learn bool
 	// stamps are the messages and folders the write changed, per storage
 	// id, stamped with the mailbox's next ModSeq before commit
 	// (mailstate.go).

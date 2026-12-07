@@ -18,6 +18,7 @@ import (
 	"github.com/emersion/go-smtp"
 
 	"github.com/ownlabs-dev/ownmail/internal/mail/auth"
+	"github.com/ownlabs-dev/ownmail/internal/mail/bayes"
 	"github.com/ownlabs-dev/ownmail/internal/mail/config"
 	"github.com/ownlabs-dev/ownmail/internal/mail/deliver"
 	"github.com/ownlabs-dev/ownmail/internal/mail/directory"
@@ -576,8 +577,14 @@ func (ss *session) data(r io.Reader) error {
 			}
 		}
 	}()
+	var tokens []uint64
+	if len(ss.boxes) > 0 && ss.s.opts.Store != nil {
+		if r, err := message(""); err == nil {
+			tokens = bayes.Tokens(r)
+		}
+	}
 	for _, m := range ss.boxes {
-		p, err := ss.s.opts.Deliver.Store(ctx, dm, deliver.Recipient{Mailbox: m, Rcpt: ss.rcptOf[m.StorageID]})
+		p, err := ss.s.opts.Deliver.Store(ctx, ss.learned(ctx, v, dm, m, tokens), deliver.Recipient{Mailbox: m, Rcpt: ss.rcptOf[m.StorageID]})
 		switch {
 		case err == nil:
 			pending = append(pending, p)
@@ -887,6 +894,37 @@ func (ss *session) deliverMessage(v verdict, size int64, open func() (io.Reader,
 	dm.FromAligned = ss.fromAligned(v)
 	dm.SpamTest, dm.SpamPercent = deliver.SpamValues(v.score.Points, ss.dir.Config().Filter.WithDefaults().JunkScore, v.junk)
 	return dm
+}
+
+// learned is dm as mailbox m gets it once the spam filter that learns
+// judged it with m's model (or the server's): its points join the content
+// score for this mailbox alone, which may send it to Junk or keep it out.
+// A DMARC policy asking for Junk always wins. dm itself when no model has
+// learned enough or the judgement is unsure.
+func (ss *session) learned(ctx context.Context, v verdict, dm *deliver.Message, m *config.Mailbox, tokens []uint64) *deliver.Message {
+	if len(tokens) == 0 {
+		return dm
+	}
+	j, err := ss.s.opts.Store.Judge(ctx, m.StorageID, tokens)
+	if err != nil {
+		ss.s.log.Error("smtp: judge with what was learned", "storage_id", m.StorageID, "err", err)
+		return dm
+	}
+	threshold := ss.dir.Config().Filter.WithDefaults().JunkScore
+	points, reason := bayes.Points(j.Probability, threshold)
+	if j.Model == "" || reason == "" {
+		return dm
+	}
+	total := v.score.Points + points
+	junk := slices.Contains(v.score.Reasons, "dmarc-quarantine") || total >= threshold
+	model := "mailbox"
+	if j.Model == storage.ServerModel {
+		model = "server"
+	}
+	header := fmt.Sprintf("%s: %.2f %+g (%s, %s)\r\n", filter.LearnedHeaderName, j.Probability, points, reason, model)
+	test, percent := deliver.SpamValues(total, threshold, junk)
+	ss.s.log.Info("smtp: judged with what was learned", "storage_id", m.StorageID, "probability", j.Probability, "points", points, "model", model, "junk", junk)
+	return dm.ForMailbox(junk, test, percent, []byte(header))
 }
 
 // reserveForward counts one forwarded message against the alias domain's

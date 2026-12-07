@@ -465,6 +465,9 @@ resolver interface, replaced in tests).
 - Content score: missing `Message-ID`/`Date`, malformed headers, no PTR,
   display-name spoofing of the recipient's own domain.
 - Dangerous attachments (executables, scripts, Office macros) are refused.
+- Learning (`internal/mail/bayes`, `storage/learn.go`): moving or copying
+  messages into Junk teaches spam, out of Junk (not into Trash) ham; the
+  judgement adds points per mailbox (below).
 - Score at or above the Junk threshold: delivered to `Junk`.
 - Virus scanning: not built; it would need a scanner product this design
   avoids.
@@ -489,11 +492,32 @@ Details:
   SBL/CSS/XBL/DROP listings `554 5.7.1` for every recipient; dangerous
   attachment `554 5.7.1`; greylisted `451 4.7.1`; header over 1 MB
   `552 5.3.4`.
+- **Learning.** `storage.Store.Copy`/`Move` (IMAP, JMAP and the webmail,
+  the MCP tools) write a job per message (at most 500 per move) in the
+  same transaction; the server works them off in the background, reading
+  each message once: the words of the subject and addresses (`h:`), the
+  addresses' domains (`d:`), the domains of links (`u:`) and the words of
+  the text, 3 to 24 letters, without long numbers, at most 1500, stored as
+  64-bit FNV hashes. Each message counts once per model (by its file; a
+  move the other way takes the lesson back) in the mailbox's model and in
+  the server's (`*`), in `mail.db` (`learn_tokens`, `learn_models`,
+  `learned`, `learn_jobs`; so backups keep them). A model keeps 150 000
+  tokens (the server's 500 000), forgetting those learned longest ago.
+  At delivery every local mailbox is judged on its own: with its model
+  once it learned 30 spam and 30 ham, else the server's, else not at all.
+  The judgement is SpamBayes': Robinson's token probabilities (strength
+  0.45), the 150 strongest beyond 0.4–0.6, Fisher's chi-square
+  combination. At 0.99 and above it adds the Junk threshold, at 0.9
+  half of it; at 0.1 and below it takes 30 % of it off, at 0.01 60 %. A
+  DMARC `quarantine` still always means Junk; forwarding to outside
+  addresses follows the score without learning.
 - **Headers on delivery** (prepended in this order): `Return-Path` (local
   copies only), `Received`, one `Authentication-Results: <mail_host>; spf=…;
-  dkim=…; dmarc=…`, and `X-Ownmail-Score: 3.5 (no-ptr spf-softfail)`.
+  dkim=…; dmarc=…`, and `X-Ownmail-Score: 3.5 (no-ptr spf-softfail)`;
+  per mailbox, when a model judged, `X-Ownmail-Learned: 0.97 +2.5
+  (learned-likely-spam, mailbox)` above them.
   Incoming `Authentication-Results` naming our host and every incoming
-  score header (also under the name earlier versions used) are removed;
+  score and learned header (also under the name earlier versions used) are removed;
   other servers' results are kept.
 - **Score points** (threshold `mail_junk_score`, default 5): `no-message-id`
   1, `no-date`/`bad-date` 1, `no-from`/`bad-from`/`multiple-from` 2.5 each,

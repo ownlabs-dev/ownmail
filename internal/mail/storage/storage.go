@@ -89,6 +89,10 @@ type Store struct {
 	text     *textIndex
 	textWake chan struct{}
 
+	// learnWake is signalled after a write that added learning jobs
+	// (learn.go).
+	learnWake chan struct{}
+
 	watchMu  sync.Mutex
 	watchers map[string]map[int]func(Change)
 	watchSeq int
@@ -136,7 +140,7 @@ func Open(dir string, opts Options) (*Store, error) {
 	}
 	// One writer connection: writes never wait on each other inside SQLite.
 	wdb.SetMaxOpenConns(1)
-	s := &Store{dir: dir, wdb: wdb, opts: opts, watchers: map[string]map[int]func(Change){}, textWake: make(chan struct{}, 1)}
+	s := &Store{dir: dir, wdb: wdb, opts: opts, watchers: map[string]map[int]func(Change){}, textWake: make(chan struct{}, 1), learnWake: make(chan struct{}, 1)}
 	fail := func(err error) (*Store, error) {
 		s.Close()
 		return nil, err
@@ -231,6 +235,12 @@ func (s *Store) writeLocked(ctx context.Context, fn func(tx *repos, ch *changes)
 	if ch.indexText() {
 		select {
 		case s.textWake <- struct{}{}:
+		default:
+		}
+	}
+	if ch.learn {
+		select {
+		case s.learnWake <- struct{}{}:
 		default:
 		}
 	}

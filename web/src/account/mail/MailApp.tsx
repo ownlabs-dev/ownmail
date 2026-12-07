@@ -25,8 +25,7 @@ import {
   SearchIcon,
   StarIcon,
   TrashIcon,
-  UnreadIcon,
-} from './icons.tsx'
+  UnreadIcon, InboxIcon, JunkIcon } from './icons.tsx'
 import { changeEmails, downloadUrl, hasRemoteImages, viewUrl, type EmailSummary, type Mailbox, type MailSession } from './jmap.ts'
 import { useEmail, useEmails, useMailboxes, useMailPush, useMailSession } from './queries.ts'
 import { addressName, fileSize, listDate, mailboxName, mailboxTree, people, subjectText } from './text.ts'
@@ -317,6 +316,8 @@ function Reader({ accountId, emailId, mailbox, mailboxes, search, readOnly, pers
   const back = mailHref(accountId, mailbox.id, undefined, search)
   const trash = mailboxes.find((m) => m.role === 'trash')
   const archive = mailboxes.find((m) => m.role === 'archive')
+  const junk = mailboxes.find((m) => m.role === 'junk')
+  const inbox = mailboxes.find((m) => m.role === 'inbox')
   const moveTargets = useMemo(() => mailboxTree(mailboxes).filter(({ mailbox: m }) => m.id !== mailbox.id), [mailboxes, mailbox.id])
 
   if (email.isPending) return <LoadingState />
@@ -380,6 +381,17 @@ function Reader({ accountId, emailId, mailbox, mailboxes, search, readOnly, pers
             {archive && archive.id !== mailbox.id ? (
               <IconButton label={t({ defaultMessage: 'Archive', description: 'Button: move a message to the archive' })} onClick={() => void move(archive, t({ defaultMessage: 'Archived.' }))}>
                 <ArchiveIcon />
+              </IconButton>
+            ) : null}
+            {junk && inbox && mailbox.id === junk.id ? (
+              <IconButton label={t({ defaultMessage: 'Not junk', description: 'Button: move a message out of the junk folder' })}
+                onClick={() => void move(inbox, t({ defaultMessage: 'Moved to the inbox. Mail like this is kept out of Junk more and more.' }))}>
+                <InboxIcon />
+              </IconButton>
+            ) : junk && mailbox.role !== 'trash' ? (
+              <IconButton label={t({ defaultMessage: 'Junk', description: 'Button: move a message to the junk folder' })}
+                onClick={() => void move(junk, t({ defaultMessage: 'Moved to Junk. Mail like this goes there more and more on its own.' }))}>
+                <JunkIcon />
               </IconButton>
             ) : null}
             <Menu>

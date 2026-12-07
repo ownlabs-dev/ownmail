@@ -623,6 +623,27 @@ func sanitize(s string) string {
 	return b.String()
 }
 
+// ForMailbox is m as one mailbox gets it after the spam filter that learns
+// judged it for that mailbox: junk or not, its spamtest values, and header
+// lines added at the top. m is left as it is.
+func (m *Message) ForMailbox(junk bool, spamTest, spamPercent string, header []byte) *Message {
+	open := m.Open
+	return &Message{
+		Dir: m.Dir, Size: m.Size + int64(len(header)),
+		Open: func() (io.Reader, error) {
+			r, err := open()
+			if err != nil {
+				return nil, err
+			}
+			return io.MultiReader(bytes.NewReader(header), r), nil
+		},
+		EnvelopeFrom: m.EnvelopeFrom, SenderVerified: m.SenderVerified,
+		Junk: junk, DMARCFail: m.DMARCFail, AuthFail: m.AuthFail, SenderAuthenticated: m.SenderAuthenticated, FromAligned: m.FromAligned,
+		SpamTest: spamTest, SpamPercent: spamPercent,
+		depth: m.depth,
+	}
+}
+
 // withPrefix is m with header lines added at the top (a nested delivery
 // through a redirect to a local address).
 func withPrefix(m *Message, prefix []byte) *Message {

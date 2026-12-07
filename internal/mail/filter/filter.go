@@ -117,8 +117,13 @@ const LegacyScoreHeaderName = "X-Ownpanel-Score"
 // IsScoreHeader tells whether name is a score header field, current or
 // earlier.
 func IsScoreHeader(name string) bool {
-	return strings.EqualFold(name, ScoreHeaderName) || strings.EqualFold(name, LegacyScoreHeaderName)
+	return strings.EqualFold(name, ScoreHeaderName) || strings.EqualFold(name, LegacyScoreHeaderName) || strings.EqualFold(name, LearnedHeaderName)
 }
+
+// LearnedHeaderName is the header field with what the spam filter that
+// learns said for the mailbox ("0.97 +2 (mailbox)"); removed from incoming
+// mail like the score.
+const LearnedHeaderName = "X-Ownmail-Learned"
 
 // Checkable tells whether ip is a public address worth asking blocklists
 // and reverse DNS about (not loopback, private or link-local).

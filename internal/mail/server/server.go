@@ -770,6 +770,8 @@ func (s *Server) Run(ctx context.Context) error {
 	go s.fillHeaders(ctx)
 	// The full-text index follows new mail in the background.
 	go s.indexText(ctx)
+	// The spam filter learns from mail people moved into or out of Junk.
+	go s.learnJunk(ctx)
 	for {
 		select {
 		case <-ctx.Done():
@@ -936,6 +938,33 @@ func (s *Server) fillHeaders(ctx context.Context) {
 
 // indexText keeps the full-text index up to date: a batch at a time, after
 // writes that stored new mail and once a minute.
+// learnJunk works off the learning jobs (storage.LearnPending) whenever a
+// move added some, and once a minute.
+func (s *Server) learnJunk(ctx context.Context) {
+	tick := time.NewTicker(time.Minute)
+	defer tick.Stop()
+	for {
+		for ctx.Err() == nil {
+			n, err := s.store.LearnPending(ctx, 50)
+			if err != nil {
+				if ctx.Err() == nil {
+					s.log.Error("mail: learn from junk", "err", err)
+				}
+				break
+			}
+			if n == 0 {
+				break
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-s.store.LearnWake():
+		case <-tick.C:
+		}
+	}
+}
+
 func (s *Server) indexText(ctx context.Context) {
 	tick := time.NewTicker(time.Minute)
 	defer tick.Stop()
