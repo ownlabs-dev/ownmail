@@ -216,11 +216,109 @@ func (s *Store) MakeMailboxNoSignIn(ctx context.Context, id, kind, booking strin
 
 // MakeMailboxPersonal turns a shared mailbox or resource into a personal
 // one with the password hash; it no longer keeps copies of sent mail or
-// has a booking policy. Its grants stay: the person now shares their own
-// mailbox with them.
+// has a booking policy. Its grants to mailboxes stay: the person now
+// shares their own mailbox with them; those to groups go (people share
+// their own mailbox with people).
 func (s *Store) MakeMailboxPersonal(ctx context.Context, id, hash string) error {
-	return s.updateMailbox(ctx, id, ablage.Row{"kind": "personal", "password_hash": hash, "keep_sent_copy": false, "booking": "",
-		"admin_password_at": s.now()})
+	return s.tx(ctx, func(r repos) error {
+		if _, err := r.groupGrants.DeleteWhere(ctx, ablage.Eq("mailbox_id", id)); err != nil {
+			return err
+		}
+		return patchMailbox(ctx, r, id, ablage.Row{"kind": "personal", "password_hash": hash, "keep_sent_copy": false, "booking": "",
+			"admin_password_at": s.now()})
+	})
+}
+
+// MailboxGroupGrant gives the members of a group rights on a mailbox.
+type MailboxGroupGrant struct {
+	MailboxID string
+	AliasID   string
+	// Group is the alias's address, GroupDomain its domain.
+	Group       string
+	GroupDomain string
+	Rights      []string
+	CreatedAt   time.Time
+}
+
+// MailboxGroupGrants returns the group grants on mailboxID ("": on all
+// mailboxes), ordered by mailbox and group address.
+func (s *Store) MailboxGroupGrants(ctx context.Context, mailboxID string) ([]MailboxGroupGrant, error) {
+	where := ablage.All
+	if mailboxID != "" {
+		where = ablage.Eq("mailbox_id", mailboxID)
+	}
+	rows, err := s.r.groupGrants.Find(ctx, ablage.Query{Where: where})
+	if err != nil || len(rows) == 0 {
+		return nil, err
+	}
+	ids := make([]string, len(rows))
+	for i, g := range rows {
+		ids[i] = g.AliasID
+	}
+	aliases, err := s.r.aliases.GetMany(ctx, unique(ids)...)
+	if err != nil {
+		return nil, err
+	}
+	byID := map[string]mailAliasRow{}
+	for _, a := range aliases {
+		byID[a.ID] = a
+	}
+	out := make([]MailboxGroupGrant, 0, len(rows))
+	for _, g := range rows {
+		a := byID[g.AliasID]
+		out = append(out, MailboxGroupGrant{MailboxID: g.MailboxID, AliasID: g.AliasID, Group: a.LocalPart + "@" + a.Domain,
+			GroupDomain: a.Domain, Rights: strings.Fields(g.Rights), CreatedAt: g.CreatedAt})
+	}
+	slices.SortFunc(out, func(a, b MailboxGroupGrant) int {
+		return cmp.Or(strings.Compare(a.MailboxID, b.MailboxID), strings.Compare(a.Group, b.Group))
+	})
+	return out, nil
+}
+
+// SetMailboxGroupGrant gives the members of the group aliasID rights on a
+// mailbox, or replaces them; it returns whether the grant existed. At most
+// limit group grants per mailbox (<= 0: no limit).
+func (s *Store) SetMailboxGroupGrant(ctx context.Context, mailboxID, aliasID string, rights []string, limit int) (bool, error) {
+	existed := false
+	err := s.tx(ctx, func(r repos) error {
+		where := ablage.And(ablage.Eq("mailbox_id", mailboxID), ablage.Eq("alias_id", aliasID))
+		n, err := r.groupGrants.Count(ctx, where)
+		if err != nil {
+			return err
+		}
+		existed = n > 0
+		if existed {
+			_, err := r.groupGrants.UpdateWhere(ctx, where, ablage.Row{"rights": strings.Join(rights, " ")})
+			return err
+		}
+		if limit > 0 {
+			n, err := r.groupGrants.Count(ctx, ablage.Eq("mailbox_id", mailboxID))
+			if err != nil {
+				return err
+			}
+			if n >= int64(limit) {
+				return conflictf("a mailbox can be shared with at most %d groups", limit)
+			}
+		}
+		err = r.groupGrants.Create(ctx, &groupGrantRow{MailboxID: mailboxID, AliasID: aliasID, Rights: strings.Join(rights, " "), CreatedAt: s.now()})
+		if errors.Is(err, ablage.ErrReference) {
+			return errMailboxNotFound
+		}
+		return err
+	})
+	return existed, err
+}
+
+// DeleteMailboxGroupGrant takes the group's access to a mailbox away.
+func (s *Store) DeleteMailboxGroupGrant(ctx context.Context, mailboxID, aliasID string) error {
+	n, err := s.r.groupGrants.DeleteWhere(ctx, ablage.And(ablage.Eq("mailbox_id", mailboxID), ablage.Eq("alias_id", aliasID)))
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return notFoundf("this mailbox has no access")
+	}
+	return nil
 }
 
 // SetMailboxBooking replaces the booking policy (JSON) of a resource.

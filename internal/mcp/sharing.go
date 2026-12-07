@@ -22,13 +22,13 @@ type setMailboxKindInput struct {
 
 type setMailboxAccessInput struct {
 	ID      string   `json:"id" jsonschema:"id of a shared mailbox from list_mailboxes"`
-	Address string   `json:"address" jsonschema:"address of a personal mailbox of the same organisation that gets access"`
+	Address string   `json:"address" jsonschema:"address of a personal mailbox of the same organisation that gets access, or of a distribution group (alias) of it: then everyone the group delivers to gets access, also through groups inside it, and access follows its members"`
 	Rights  []string `json:"rights" jsonschema:"what it may do: read (folders and messages, with its own read state), write (flags, moving, deleting, folders; includes read), manage (filters and out-of-office of the shared mailbox), send-as (send with the shared address as sender), send-on-behalf (send for the shared address, showing who sent it)"`
 }
 
 type removeMailboxAccessInput struct {
 	ID        string `json:"id" jsonschema:"id of the mailbox from list_mailboxes"`
-	GranteeID string `json:"grantee_id" jsonschema:"mailbox_id of the mailbox losing access, from shared_with"`
+	GranteeID string `json:"grantee_id" jsonschema:"mailbox_id of the mailbox losing access, from shared_with, or group_id of a group, from shared_with_groups"`
 }
 
 type bookingInfo struct {
@@ -98,8 +98,10 @@ func addSharingTools(s *sdk.Server, svc *control.Service) {
 	add(s, &sdk.Tool{
 		Name:  "set_mailbox_access",
 		Title: "Give access to a shared mailbox",
-		Description: "Give a personal mailbox of the same organisation access to a shared mailbox, or change what it may do. " +
-			"Its owner then sees the shared mailbox's folders under Shared/<address> in their mail program and, with send-as " +
+		Description: "Give a personal mailbox or a distribution group of the same organisation access to a shared mailbox, or " +
+			"change what it may do. A group's members get it, also through groups inside it; someone with access of their own " +
+			"too gets the wider rights of both. " +
+			"Each person then sees the shared mailbox's folders under Shared/<address> in their mail program and, with send-as " +
 			"or send-on-behalf, can send for it. Returns the shared mailbox with everyone who has access.",
 		Annotations: annotations("Give access to a shared mailbox", false, false, true),
 	}, func(ctx context.Context, c call, in setMailboxAccessInput) (mailboxOutput, error) {

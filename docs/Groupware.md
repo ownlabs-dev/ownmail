@@ -254,6 +254,14 @@ access to **personal mailboxes of the same organisation**:
 | Send as | From = the shared address (and its forwarding addresses) |
 | Send on behalf | From = shared address, Sender = own address |
 
+Access can also go to a **distribution group** (an alias of the same
+organisation, #155): the mail service works out its members on every
+configuration load (`config.Mailbox.GroupGrants`,
+`directory.addGroupGrant`), through nested groups as deep as mail goes and
+without catch-alls, so access follows the members. Only personal mailboxes
+of the organisation count; rights from a person's own grant and from groups
+add up. Only shared mailboxes and resources have group grants.
+
 A personal mailbox can also **delegate itself** (an assistant reads the
 boss's mail) through the account API (`PUT /account/api/delegations`),
 with the same rights. Administrators see those grants and may remove them,

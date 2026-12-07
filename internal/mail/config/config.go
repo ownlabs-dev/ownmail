@@ -253,6 +253,12 @@ type Mailbox struct {
 	// this mailbox (at most MaxGrants): set by the panel for a shared
 	// mailbox, by the person (self-service) for a personal one.
 	Grants []Grant `json:"grants,omitempty"`
+	// GroupGrants give every personal mailbox a distribution group of the
+	// same organisation delivers to (also through groups inside it) rights
+	// on this mailbox (#155; at most MaxGrants, shared mailboxes and
+	// resources only, set by the panel). Who they reach is worked out on
+	// every load, so they follow the group's members.
+	GroupGrants []GroupGrant `json:"group_grants,omitempty"`
 	// KeepSentCopy (shared mailboxes only): mail sent as or on behalf of
 	// the mailbox is also stored in its Sent folder.
 	KeepSentCopy bool `json:"keep_sent_copy,omitempty"`
@@ -587,6 +593,9 @@ func validateMailbox(m Mailbox) error {
 	if err := CheckGrants(m, m.Grants); err != nil {
 		return fmt.Errorf("mailbox %s: %w", m.Address, err)
 	}
+	if err := CheckGroupGrants(m, m.GroupGrants); err != nil {
+		return fmt.Errorf("mailbox %s: %w", m.Address, err)
+	}
 	if m.Booking != nil {
 		if !m.Resource() {
 			return fmt.Errorf("mailbox %s: only rooms and equipment have a booking policy", m.Address)
@@ -749,6 +758,20 @@ func (c *Config) DropInvalid() []string {
 				}
 			}
 			m.Grants = grants
+		}
+		if len(m.GroupGrants) > 0 {
+			kept := make([]GroupGrant, 0, min(len(m.GroupGrants), MaxGrants))
+			for _, g := range m.GroupGrants {
+				switch {
+				case !m.NoSignIn() || validateGroupGrantForm(g) != nil || slices.ContainsFunc(kept, func(x GroupGrant) bool { return x.Group == g.Group }):
+					note("mailbox %q: grant to the group %q left out: not valid, listed twice, or on a personal mailbox", m.Address, g.Group)
+				case len(kept) == MaxGrants:
+					note("mailbox %q: grant to the group %q left out: more than %d", m.Address, g.Group, MaxGrants)
+				default:
+					kept = append(kept, g)
+				}
+			}
+			m.GroupGrants = kept
 		}
 		_, d, _ := SplitAddress(m.Address)
 		if err := validateMailbox(m); err != nil || !domains[d] || addresses[m.Address] || storage[m.StorageID] {

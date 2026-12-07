@@ -73,6 +73,7 @@ type mailboxInfo struct {
 	KeepSentCopy     bool                `json:"keep_sent_copy" jsonschema:"shared mailboxes: whether mail sent for it is also kept in its Sent folder"`
 	SharedWith       []mailboxAccessInfo `json:"shared_with" jsonschema:"mailboxes that have access to this one and what they may do"`
 	AccessTo         []mailboxAccessInfo `json:"access_to" jsonschema:"mailboxes this one has access to and what it may do there"`
+	SharedWithGroups []groupAccessInfo   `json:"shared_with_groups" jsonschema:"distribution groups whose members have access to this one, also through groups inside them, and what they may do"`
 	MayUseAI         bool                `json:"may_use_ai" jsonschema:"whether the mailbox may be used from AI programs (set_mailbox_ai_access); it also needs may_use_ai of its mail domain"`
 }
 
@@ -83,15 +84,25 @@ type mailboxAccessInfo struct {
 	Active    bool     `json:"active" jsonschema:"false when the access does not count because the two mailboxes are no longer in the same organisation"`
 }
 
+type groupAccessInfo struct {
+	GroupID string   `json:"group_id" jsonschema:"id of the group (an alias)"`
+	Address string   `json:"address" jsonschema:"address of the group"`
+	Rights  []string `json:"rights" jsonschema:"read, write, manage, send-as, send-on-behalf"`
+	Active  bool     `json:"active" jsonschema:"false when the access does not count because the group is no longer in the mailbox's organisation"`
+}
+
 func mailboxInfoOf(m control.Mailbox) mailboxInfo {
 	v := mailboxInfo{
 		ID: m.ID, Address: m.Address, DisplayName: m.DisplayName, AppPasswordsOnly: m.AppPasswordsOnly, QuotaBytes: m.QuotaBytes,
 		SendPerHour: m.SendPerHour, SendPerDay: m.SendPerDay, CreatedAt: stamp(m.CreatedAt),
-		Kind: m.Kind, KeepSentCopy: m.KeepSentCopy, SharedWith: []mailboxAccessInfo{}, AccessTo: []mailboxAccessInfo{},
+		Kind: m.Kind, KeepSentCopy: m.KeepSentCopy, SharedWith: []mailboxAccessInfo{}, AccessTo: []mailboxAccessInfo{}, SharedWithGroups: []groupAccessInfo{},
 		MayUseAI: m.MayUseAI,
 	}
 	for _, g := range m.SharedWith {
 		v.SharedWith = append(v.SharedWith, mailboxAccessInfo{MailboxID: g.MailboxID, Address: g.Address, Rights: g.Rights, Active: g.Active})
+	}
+	for _, g := range m.SharedWithGroups {
+		v.SharedWithGroups = append(v.SharedWithGroups, groupAccessInfo{GroupID: g.GroupID, Address: g.Address, Rights: g.Rights, Active: g.Active})
 	}
 	for _, g := range m.AccessTo {
 		v.AccessTo = append(v.AccessTo, mailboxAccessInfo{MailboxID: g.MailboxID, Address: g.Address, Rights: g.Rights, Active: g.Active})

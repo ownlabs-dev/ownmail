@@ -3,7 +3,7 @@ type: Core Concept
 title: Domains, mailboxes, forwarding addresses and organisations
 description: "The administered state: mail domains with DKIM keys, mailboxes of three kinds, aliases and distribution groups, and organisations as the sharing boundary."
 tags: [mail, domains, mailboxes, organisations]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T18:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T19:00:00Z }
 sources:
   - id: repos-go
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/store/repos.go
@@ -86,7 +86,12 @@ service checks it on every access, not only when a share is made.[^docs-groupwar
 # Grants and app passwords
 
 `mailbox_grants` give one mailbox rights on another (`MailboxID !=
-GranteeID`, checked in Go); `mailbox_app_passwords` keep a MAC, never the
+GranteeID`, checked in Go); `mailbox_group_grants` give the members of an
+alias rights on a shared mailbox or resource (#155), pushed as the alias's
+address in `config.Mailbox.GroupGrants` and expanded by the mail service's
+directory on every load (nested aliases, no catch-all, same organisation,
+personal mailboxes only; rights add up with a person's own grant). Making
+the mailbox personal drops them. `mailbox_app_passwords` keep a MAC, never the
 password. See [Mailbox self-service](/concepts/mailbox-self-service.md).[^repos-go]
 
 [^repos-go]: internal/store/repos.go

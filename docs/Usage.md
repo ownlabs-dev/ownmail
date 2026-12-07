@@ -945,8 +945,8 @@ mailbox list marks it **Shared**.
 
 ### Give people access
 
-Under **People with access** on the shared mailbox, **Give a person
-access** and tick what they may do:
+Under **People with access** on the shared mailbox, **Give access**, enter
+a person's mailbox or a forwarding address, and tick what they may do:
 
 | Right | What the person can do |
 |---|---|
@@ -959,7 +959,17 @@ access** and tick what they may do:
 - Only **personal mailboxes of the same organisation** can get access (see
   [Organisations](#organisations)); a domain that stands alone is its own
   organisation. Administrators cannot cross organisations either.
-- At most 100 mailboxes per shared mailbox.
+- **A forwarding address** (for example `team@example.com` with several
+  people behind it) gives everyone it delivers to the same access, also
+  through forwarding addresses inside it, and follows its members: whoever
+  is added gets access, whoever is removed loses it, without changing the
+  shared mailbox. Shared mailboxes, outside addresses and other
+  organisations behind it get nothing; a catch-all address does not count.
+  Someone with access of their own and through a forwarding address gets
+  the rights of both together. The list shows it marked **Forwarding
+  address**. Making the mailbox personal removes the access of forwarding
+  addresses (people share their own mailbox themselves).
+- At most 100 mailboxes and 100 forwarding addresses per shared mailbox.
 - Changes take effect at once. When access is taken away, a mail program
   that has one of its folders open is disconnected and no longer shows
   them after reconnecting; when Write is taken away, the open folder

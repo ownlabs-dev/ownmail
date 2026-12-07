@@ -12,7 +12,10 @@ package config
 // leaves such grants out, and the mail service checks them again on every
 // load (directory.New), so a grant that no longer fits is ignored.
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 // Mailbox kinds. "" means KindPersonal.
 const (
@@ -111,6 +114,51 @@ func (r Rights) Names() []string {
 type Grant struct {
 	StorageID string   `json:"storage_id"`
 	Rights    []string `json:"rights"`
+}
+
+// GroupGrant gives the personal mailboxes a distribution group (an alias
+// of the same organisation) delivers to rights on a mailbox; its groups
+// count too, as far as mail to them goes (directory.MaxAliasDepth).
+type GroupGrant struct {
+	// Group is the address of the alias.
+	Group  string   `json:"group"`
+	Rights []string `json:"rights"`
+}
+
+func validateGroupGrantForm(g GroupGrant) error {
+	if !ValidAddress(g.Group) || strings.HasPrefix(g.Group, "*@") {
+		return fmt.Errorf("grant to the group %q: not an address", g.Group)
+	}
+	if _, err := ParseRights(g.Rights); err != nil {
+		return fmt.Errorf("grant to the group %s: %v", g.Group, err)
+	}
+	return nil
+}
+
+// CheckGroupGrants checks the group grants of m on their own: only a
+// shared mailbox or resource has them, each group once, at most
+// MaxGrants.
+func CheckGroupGrants(m Mailbox, grants []GroupGrant) error {
+	if len(grants) == 0 {
+		return nil
+	}
+	if !m.NoSignIn() {
+		return fmt.Errorf("only shared mailboxes and resources give access to groups")
+	}
+	if len(grants) > MaxGrants {
+		return fmt.Errorf("more than %d group grants", MaxGrants)
+	}
+	seen := map[string]bool{}
+	for _, g := range grants {
+		if err := validateGroupGrantForm(g); err != nil {
+			return err
+		}
+		if seen[g.Group] {
+			return fmt.Errorf("two grants for the same group")
+		}
+		seen[g.Group] = true
+	}
+	return nil
 }
 
 // MaxGrants bounds the grants of one mailbox.

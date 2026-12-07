@@ -226,6 +226,17 @@ type grantRow struct {
 	CreatedAt time.Time
 }
 
+// groupGrantRow gives the members of a distribution group (an alias)
+// rights on a shared mailbox or resource (#155); the mail service works
+// out the members.
+type groupGrantRow struct {
+	ID        string
+	MailboxID string `db:",ref=mailboxes,cascade"`
+	AliasID   string `db:",ref=mail_aliases,cascade,index"`
+	Rights    string // names separated by spaces
+	CreatedAt time.Time
+}
+
 type noForwardingRow struct {
 	ID        string
 	MailboxID string `db:",unique,ref=mailboxes,cascade"`
@@ -346,6 +357,7 @@ type repos struct {
 	pending      *ablage.Repository[pendingDeleteRow]
 	appPasswords *ablage.Repository[appPasswordRow]
 	grants       *ablage.Repository[grantRow]
+	groupGrants  *ablage.Repository[groupGrantRow]
 	noForwarding *ablage.Repository[noForwardingRow]
 	backupTgts   *ablage.Repository[backupTargetRow]
 	backupRuns   *ablage.Repository[backupRunRow]
@@ -390,6 +402,8 @@ func newRepos(st ablage.Store) (repos, error) {
 	add(err)
 	r.grants, err = ablage.NewRepository[grantRow](st, "mailbox_grants", ablage.WithUniqueIndex("mailbox_id", "grantee_id"))
 	add(err)
+	r.groupGrants, err = ablage.NewRepository[groupGrantRow](st, "mailbox_group_grants", ablage.WithUniqueIndex("mailbox_id", "alias_id"))
+	add(err)
 	r.noForwarding, err = ablage.NewRepository[noForwardingRow](st, "mailbox_no_forwarding")
 	add(err)
 	r.backupTgts, err = ablage.NewRepository[backupTargetRow](st, "backup_targets")
@@ -422,6 +436,7 @@ func (r repos) with(tx ablage.Store) repos {
 		pending:      r.pending.With(tx),
 		appPasswords: r.appPasswords.With(tx),
 		grants:       r.grants.With(tx),
+		groupGrants:  r.groupGrants.With(tx),
 		noForwarding: r.noForwarding.With(tx),
 		backupTgts:   r.backupTgts.With(tx),
 		backupRuns:   r.backupRuns.With(tx),
