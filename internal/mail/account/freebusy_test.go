@@ -2,6 +2,7 @@ package account
 
 import (
 	"context"
+	"strings"
 	"testing"
 )
 
@@ -50,5 +51,21 @@ func TestLanguageSwitch(t *testing.T) {
 	got, err := e.srv.Store().Language(context.Background(), e.mailbox().StorageID)
 	if err != nil || got != "de" {
 		t.Fatalf("language %q %v", got, err)
+	}
+}
+
+// TestSignature: the person's signature is none at first, then the one
+// set in the mailbox area, without trailing blank lines; a long one is
+// refused.
+func TestSignature(t *testing.T) {
+	e := newEnv(t)
+	cookie := e.signIn(address, password)
+	want(t, e.do(req{method: "GET", path: "/account/api/me", cookie: cookie}), 200, `"signature":""`)
+	want(t, e.do(req{method: "PUT", path: "/account/api/signature", cookie: cookie, body: `{}`}), 400, "say_signature")
+	want(t, e.do(req{method: "PUT", path: "/account/api/signature", cookie: cookie, body: `{"signature":"` + strings.Repeat("x", 4001) + `"}`}), 400, "signature_long")
+	want(t, e.do(req{method: "PUT", path: "/account/api/signature", cookie: cookie, body: `{"signature":"Anna Beispiel\r\nBeispiel GmbH\n\n"}`}), 200, `"signature":"Anna Beispiel\nBeispiel GmbH"`)
+	got, err := e.srv.Store().Signature(context.Background(), e.mailbox().StorageID)
+	if err != nil || got != "Anna Beispiel\nBeispiel GmbH" {
+		t.Fatalf("signature %q %v", got, err)
 	}
 }

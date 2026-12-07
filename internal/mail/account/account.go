@@ -203,6 +203,7 @@ func New(opts Options) *Handler {
 	mux.HandleFunc("PUT /account/api/free-busy", h.authed(h.setFreeBusy))
 	mux.HandleFunc("PUT /account/api/invitation-mail", h.authed(h.setInvitationMail))
 	mux.HandleFunc("PUT /account/api/language", h.authed(h.setLanguage))
+	mux.HandleFunc("PUT /account/api/signature", h.authed(h.setSignature))
 	mux.HandleFunc("GET /account/api/collections", h.authed(h.collections))
 	mux.HandleFunc("GET /account/api/collections/{kind}/{name}/export", h.authed(h.exportCollection))
 	mux.HandleFunc("POST /account/api/collections/{kind}/{name}/import", h.authed(h.importCollection))
@@ -628,6 +629,8 @@ type meView struct {
 	// Language is the language of the mails the mail service writes to the
 	// person ("en", "de"), as chosen in the mailbox area; "" before that.
 	Language string `json:"language"`
+	// Signature is the text the person signs their mail with ("" none).
+	Signature string `json:"signature"`
 }
 
 // aiProgramsView: Allowed is false when the domain owner kept the mailbox
@@ -682,6 +685,9 @@ func (h *Handler) view(ctx context.Context, m *config.Mailbox) (meView, error) {
 	v.FreeBusyShown = !hidden
 	if v.NotifyInvitations, err = st.InvitationMail(ctx, m.StorageID); err != nil {
 		return meView{}, err
+	}
+	if v.Signature, err = st.Signature(ctx, m.StorageID); err != nil {
+		return v, err
 	}
 	if v.Language, err = st.Language(ctx, m.StorageID); err != nil {
 		return meView{}, err
@@ -1002,6 +1008,31 @@ func (h *Handler) setLanguage(w http.ResponseWriter, r *http.Request, s *session
 		return
 	}
 	if err := h.opts.Backend.Store().SetLanguage(r.Context(), s.mailbox.StorageID, in.Language); err != nil {
+		h.fail(w, err)
+		return
+	}
+	h.refreshed(w, r, s)
+}
+
+// setSignature sets the text the person signs their mail with: plain
+// text, line ends as they come, at most storage.MaxSignature characters.
+func (h *Handler) setSignature(w http.ResponseWriter, r *http.Request, s *session) {
+	var in struct {
+		Signature *string `json:"signature"`
+	}
+	if !decode(w, r, &in) {
+		return
+	}
+	if in.Signature == nil {
+		writeCoded(w, http.StatusBadRequest, "say_signature", "Give the signature, or an empty one for none.")
+		return
+	}
+	sig := strings.TrimRight(strings.ReplaceAll(*in.Signature, "\r\n", "\n"), " \n\t")
+	if !utf8.ValidString(sig) || utf8.RuneCountInString(sig) > storage.MaxSignature {
+		writeCoded(w, http.StatusBadRequest, "signature_long", "A signature has at most 4000 characters.")
+		return
+	}
+	if err := h.opts.Backend.Store().SetSignature(r.Context(), s.mailbox.StorageID, sig); err != nil {
 		h.fail(w, err)
 		return
 	}

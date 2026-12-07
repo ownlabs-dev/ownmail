@@ -736,6 +736,9 @@
   "3AjdQG": {
     "defaultMessage": "Weglassen"
   },
+  "3ApTDh": {
+    "defaultMessage": "Steht unter jeder Mail, die du hier schreibst: neue Mails, Antworten und Weiterleitungen. Mailprogramme auf Computern und Handys haben ihre eigene Signatur."
+  },
   "3ApaZ0": {
     "defaultMessage": "Nachrichten ändern, verschieben und löschen und Ordner anlegen. Schließt Lesen ein."
   },
@@ -2971,6 +2974,9 @@
   "IPXgMy": {
     "defaultMessage": "Der Sicherungsort wurde nicht gefunden."
   },
+  "IPxx+n": {
+    "defaultMessage": "Deine Signatur ist gespeichert."
+  },
   "IQX0eV": {
     "defaultMessage": "Letzte Sicherungen von {name}"
   },
@@ -3643,6 +3649,9 @@
   "NIynnB": {
     "defaultMessage": "Jetziges Passwort"
   },
+  "NJBCdO": {
+    "defaultMessage": "Eine Signatur hat höchstens 4000 Zeichen."
+  },
   "NJPwn8": {
     "defaultMessage": "Gib deine E-Mail-Adresse ein."
   },
@@ -4228,6 +4237,9 @@
   "RmJEtG": {
     "defaultMessage": "{who} hat eine Organisation umbenannt"
   },
+  "RmSpv5": {
+    "defaultMessage": "Deine Signatur"
+  },
   "RpRV91": {
     "defaultMessage": "Mail-Import nach {target} fehlgeschlagen"
   },
@@ -4379,6 +4391,9 @@
   "SrQ0Eq": {
     "defaultMessage": "Codes werden erstellt …"
   },
+  "SrSIpt": {
+    "defaultMessage": "Zum Beispiel dein Name, deine Firma und Telefonnummer"
+  },
   "SsN344": {
     "defaultMessage": "Kopieren hat nicht geklappt. Markiere den Text und kopiere ihn selbst."
   },
@@ -4438,6 +4453,9 @@
   },
   "T7Ry38": {
     "defaultMessage": "Nachricht"
+  },
+  "T8c41d": {
+    "defaultMessage": "Deine Mails werden jetzt ohne Signatur geschrieben."
   },
   "T9yJwr": {
     "defaultMessage": "Das Update wird gestartet"
@@ -4753,6 +4771,9 @@
   },
   "VH3Xt/": {
     "defaultMessage": "Bucket"
+  },
+  "VJd8Yv": {
+    "defaultMessage": "Gib die Signatur an, oder eine leere für keine."
   },
   "VJrHOG": {
     "defaultMessage": "Andere Server wissen noch nicht, dass dieser Server die Mails der Domain empfängt. Trag diesen Eintrag bei deinem DNS-Anbieter ein."
@@ -5447,6 +5468,9 @@
   },
   "ZxYZzX": {
     "defaultMessage": "Lesen und ändern"
+  },
+  "ZyEpl+": {
+    "defaultMessage": "Leer lassen für keine."
   },
   "ZyYfnW": {
     "defaultMessage": "Mails an {address} gehen jetzt an {targets}."
@@ -7336,6 +7360,9 @@
   "nIYrSz": {
     "defaultMessage": "Deine Filterregeln"
   },
+  "nIpqNY": {
+    "defaultMessage": "Eine Signatur hat höchstens {max} Zeichen."
+  },
   "nJ8bXn": {
     "defaultMessage": "Nicht im Büro"
   },
@@ -7350,6 +7377,9 @@
   },
   "nOFjWm": {
     "defaultMessage": "Verwende höchstens 100 Zeichen."
+  },
+  "nQkv1D": {
+    "defaultMessage": "Signatur"
   },
   "nRS+hV": {
     "defaultMessage": "Mailprogramme und Telefone können sich mit einem Namen dieser Domain verbinden statt mit dem des Mailservers. Die Personen sehen ihre eigene Domain, und die Domain kann später umziehen, ohne dass jedes Gerät neu eingerichtet werden muss."

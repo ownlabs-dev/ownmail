@@ -451,6 +451,12 @@ see [Where things are](#where-things-are)). A mailbox can
 - see how much room its mail takes and the storage limit, with a notice
   once it is nearly full (see [Nearly full mailboxes](#nearly-full-mailboxes));
 - set its **display name** (changed right at the top of the page);
+- set its **signature** (up to 4000 characters): the webmail puts it below
+  every new message, answer and forward, after the usual `-- ` line and
+  above what is quoted, and mail programs that use JMAP get it with the
+  sender's details (`textSignature`, `htmlSignature` of every identity).
+  Mail programs on computers and phones that use IMAP keep a signature of
+  their own;
 - **change its password** (the current one is needed; 10 to 200
   characters), optionally revoking every app password at the same time;
 - **create and revoke app passwords**, see when each was last used in the

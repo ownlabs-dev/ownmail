@@ -51,6 +51,8 @@ export type Me = {
   notify_invitations: boolean
   // The language of the mails the mail service writes to the person ("" before one was saved).
   language?: string
+  // The text the person signs their mail with ("" for none).
+  signature?: string
 }
 
 export type AIPrograms = { allowed: boolean; url: string }
@@ -238,6 +240,8 @@ export const setAppPasswordsOnly = (on: boolean) =>
 export const setFreeBusyShown = (shown: boolean) => account('/free-busy', { method: 'PUT', body: { shown } })
 
 export const setInvitationMail = (on: boolean) => account('/invitation-mail', { method: 'PUT', body: { on } })
+
+export const setSignature = (signature: string) => account('/signature', { method: 'PUT', body: { signature } })
 
 export const setMailLanguage = (language: string) => account('/language', { method: 'PUT', body: { language } })
 

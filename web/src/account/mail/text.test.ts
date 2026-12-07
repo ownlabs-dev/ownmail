@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Email, Mailbox } from './jmap.ts'
-import { answerIdentity, folderTree, forwardSubject, holds, listDate, mailboxTitle, mailboxTree, quoted, replyRecipients, replySubject, unreadBelow, type FolderNode } from './text.ts'
+import { answerIdentity, folderTree, forwardSubject, holds, listDate, mailboxTitle, mailboxTree, quoted, replyRecipients, replySubject, unreadBelow, withSignature, type FolderNode } from './text.ts'
 
 const box = (id: string, name: string, parentId: string | null = null, role: string | null = null, unreadEmails = 0) =>
   ({ id, name, parentId, role, unreadEmails }) as Mailbox
@@ -48,6 +48,13 @@ describe('mail text', () => {
     expect(holds(shared, 'a')).toBe(false)
     expect(mailboxTitle(box('x', 'Shared/hello@example.com/INBOX'))).toBe('INBOX · hello@example.com')
     expect(mailboxTitle(box('y', 'Work'))).toBe('Work')
+  })
+
+  it('puts the signature below the place to write, above what is quoted', () => {
+    expect(withSignature('', 'Anna\nExample Ltd')).toBe('\n\n--\u00a0\nAnna\nExample Ltd')
+    expect(withSignature('\n\nOn Monday, Bob wrote:\n> Hi\n', 'Anna')).toBe('\n\n--\u00a0\nAnna\n\nOn Monday, Bob wrote:\n> Hi\n')
+    expect(withSignature('\n\nOn Monday, Bob wrote:\n', '  ')).toBe('\n\nOn Monday, Bob wrote:\n')
+    expect(withSignature('x', undefined)).toBe('x')
   })
 
   it('answers the right people', () => {
