@@ -3,6 +3,7 @@ package filter
 import (
 	"archive/zip"
 	"bytes"
+	"encoding/binary"
 	"errors"
 	"io"
 	"mime"
@@ -122,7 +123,7 @@ const (
 
 // DangerousAttachment looks through the MIME structure of the message in
 // r and returns the name of the first attachment with a refused extension
-// (also inside .zip attachments, one level deep). parsed is false when the
+// or content (see content; also inside .zip attachments, one level deep). parsed is false when the
 // structure could not be read completely; that alone is no reason to
 // refuse the message.
 func DangerousAttachment(r io.Reader) (name string, parsed bool) {
@@ -186,33 +187,79 @@ func (s *scan) walk(e *message.Entity, depth int) {
 			return
 		}
 		s.walk(inner, depth+1)
-	case isZip(mt, names):
-		if n := zipDangerous(e.Body); n != "" {
+	case strings.HasPrefix(mt, "text/") && len(names) == 0:
+		// The message's own text, not an attachment.
+	default:
+		if n := s.content(e.Body, names); n != "" {
 			s.found = n
 		}
 	}
 }
 
-func isZip(mt string, names []string) bool {
-	if mt == "application/zip" || mt == "application/x-zip-compressed" {
-		return true
-	}
-	for _, n := range names {
-		if strings.HasSuffix(strings.ToLower(strings.TrimSpace(n)), ".zip") {
-			return true
-		}
-	}
-	return false
-}
-
-// zipDangerous returns the first refused file name inside a zip archive
-// (names only; nothing is unpacked). Archives over maxZipBytes or that
-// cannot be read are not looked into.
-func zipDangerous(body io.Reader) string {
+// content looks at what an attachment is, whatever its name says: a
+// program, an old Office file with macros, or a zip archive (also an Office
+// document) holding one of these or a refused name. It returns the name to
+// report: the attachment's own, or the file's inside the archive.
+// Attachments over maxZipBytes are not looked into.
+func (s *scan) content(body io.Reader, names []string) string {
 	b, err := io.ReadAll(io.LimitReader(body, maxZipBytes+1))
 	if err != nil || len(b) > maxZipBytes {
 		return ""
 	}
+	name := "attachment"
+	if len(names) > 0 {
+		name = names[0]
+	}
+	switch {
+	case isProgram(b), hasMacros(b):
+		return name
+	case bytes.HasPrefix(b, []byte("PK\x03\x04")):
+		return zipDangerous(b)
+	}
+	return ""
+}
+
+// isProgram tells whether b starts like a program for Windows, Linux or
+// macOS. A Windows program is only taken as one when its header leads to
+// the "PE" mark, so a text that happens to start with "MZ" is not.
+func isProgram(b []byte) bool {
+	if len(b) >= 0x40 && b[0] == 'M' && b[1] == 'Z' {
+		off := int(binary.LittleEndian.Uint32(b[0x3c:]))
+		return off >= 0x40 && off+4 <= len(b) && string(b[off:off+4]) == "PE\x00\x00"
+	}
+	if len(b) < 4 {
+		return false
+	}
+	switch string(b[:4]) {
+	case "\x7fELF", // Linux
+		"\xfe\xed\xfa\xce", "\xfe\xed\xfa\xcf", "\xce\xfa\xed\xfe", "\xcf\xfa\xed\xfe", // macOS
+		"\xca\xfe\xba\xbe": // macOS, several architectures (also a Java class)
+		return true
+	}
+	return false
+}
+
+// oleMagic starts the files of old Office versions (.doc, .xls, .ppt).
+var oleMagic = []byte("\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1")
+
+// vbaProject is the name of the part that holds macros in such a file, as
+// it is written there (UTF-16).
+var vbaProject = []byte("_\x00V\x00B\x00A\x00_\x00P\x00R\x00O\x00J\x00E\x00C\x00T\x00")
+
+// hasMacros tells whether b is an old Office file with macros.
+func hasMacros(b []byte) bool {
+	return bytes.HasPrefix(b, oleMagic) && bytes.Contains(b, vbaProject)
+}
+
+// Reading the start of a file inside a zip archive: enough for the marks
+// isProgram and hasMacros look for, never the whole file.
+const zipPeekBytes = 4 << 10
+
+// zipDangerous returns the first file inside a zip archive with a refused
+// name, the macros of an Office document (vbaProject.bin) or the start of
+// a program. Only the start of each file is unpacked. Archives that cannot
+// be read are not looked into.
+func zipDangerous(b []byte) string {
 	zr, err := zip.NewReader(bytes.NewReader(b), int64(len(b)))
 	if err != nil {
 		return ""
@@ -221,7 +268,19 @@ func zipDangerous(body io.Reader) string {
 		if i >= maxZipFiles {
 			break
 		}
-		if DangerousName(f.Name) {
+		if DangerousName(f.Name) || strings.EqualFold(path.Base(f.Name), "vbaProject.bin") {
+			return f.Name
+		}
+		if f.FileInfo().IsDir() {
+			continue
+		}
+		rc, err := f.Open()
+		if err != nil {
+			continue
+		}
+		head, _ := io.ReadAll(io.LimitReader(rc, zipPeekBytes))
+		rc.Close()
+		if isProgram(head) {
 			return f.Name
 		}
 	}

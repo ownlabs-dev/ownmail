@@ -275,6 +275,8 @@ func TestDangerousAttachments(t *testing.T) {
 		withAttachment("invoice.exe", "application/octet-stream", "TVo="),
 		withAttachment("report.docm", "application/vnd.ms-word.document.macroEnabled.12", "eA=="),
 		withAttachment("files.zip", "application/zip", zipWith(t, "a/b/run.js")),
+		// A Windows program named as a PDF: "MZ", the offset of the "PE" mark, the mark.
+		withAttachment("invoice.pdf", "application/pdf", base64.StdEncoding.EncodeToString(append(append([]byte("MZ"), append(make([]byte, 0x3a), 0x40, 0, 0, 0)...), "PE\x00\x00"...))),
 	} {
 		err := send(c, "a@sender.test", []string{"alice@example.org"}, m)
 		var se *smtp.SMTPError

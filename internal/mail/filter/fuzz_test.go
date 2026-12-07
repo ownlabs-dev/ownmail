@@ -49,8 +49,8 @@ func FuzzCheckHeader(f *testing.F) {
 }
 
 // FuzzDangerousAttachment walks the MIME structure of messages as anyone
-// on port 25 can send them. A name it reports is one DangerousName
-// refuses.
+// on port 25 can send them, and looks into their attachments and zip
+// archives, without panicking and with the same answer every time.
 func FuzzDangerousAttachment(f *testing.F) {
 	nested := "Content-Type: message/rfc822\r\n\r\n" + strings.ReplaceAll(multipart(attachment("run.ps1", "text/plain", []byte("x"))), "b1", "b2")
 	for _, s := range []string{
@@ -70,10 +70,12 @@ func FuzzDangerousAttachment(f *testing.F) {
 	// does not fail.
 	f.Add([]byte(multipart(attachment("docs.zip", "application/zip", zipOf(nil, "readme.txt", "dir/payload.js")))))
 	f.Add([]byte(multipart(attachment("docs.zip", "application/zip", zipOf(nil, "readme.txt")))))
+	f.Add([]byte(multipart(attachment("invoice.pdf", "application/pdf", windowsProgram()))))
+	f.Add([]byte(multipart(attachment("letter.doc", "application/msword", oleFile(true)))))
 	f.Fuzz(func(t *testing.T, data []byte) {
-		name, _ := DangerousAttachment(bytes.NewReader(data))
-		if name != "" && !DangerousName(name) {
-			t.Fatalf("reported %q, which DangerousName accepts", name)
+		name, parsed := DangerousAttachment(bytes.NewReader(data))
+		if again, p := DangerousAttachment(bytes.NewReader(data)); again != name || p != parsed {
+			t.Fatalf("%q %v, then %q %v", name, parsed, again, p)
 		}
 	})
 }
