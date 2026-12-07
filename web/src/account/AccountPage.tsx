@@ -23,6 +23,7 @@ import {
 import { CalendarsSection } from './CalendarsSection.tsx'
 import { DisplayName } from './DisplayName.tsx'
 import { SignatureSection } from './SignatureSection.tsx'
+import { ModerationSection } from './ModerationSection.tsx'
 import { FilterRulePage } from './FilterRulePage.tsx'
 import { TwoFactorPage, TwoFactorSection } from './TwoFactorPage.tsx'
 import { groupInAddress, revealGroup, useAccountRoute } from './router.ts'
@@ -341,6 +342,7 @@ export function AccountPage({
         </nav>
 
         <Group id="account-mail" title={t({ defaultMessage: 'Mail' })}>
+        {me.moderates && me.moderates.length > 0 ? <ModerationSection groups={me.moderates} /> : null}
         <Section
           title={t({ defaultMessage: 'Settings for mail programs' })}
           description={t({ defaultMessage: 'Enter these in a mail program or on a phone to read and send your mail.' })}

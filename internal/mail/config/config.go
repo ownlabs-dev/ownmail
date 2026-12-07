@@ -296,7 +296,15 @@ type Alias struct {
 	// HideFromDirectory keeps the address out of the organisation's
 	// address book.
 	HideFromDirectory bool `json:"hide_from_directory,omitempty"`
+	// Moderators are mailbox addresses (personal, of the alias's
+	// organisation; at most MaxModerators). With any, mail from a sender
+	// the sender policy refuses waits for one of them to let it through
+	// instead of being refused (#154).
+	Moderators []string `json:"moderators,omitempty"`
 }
+
+// MaxModerators bounds the moderators of one alias.
+const MaxModerators = 20
 
 // Limits of the whole service.
 type Limits struct {
@@ -649,6 +657,17 @@ func validateAlias(a Alias) error {
 			return fmt.Errorf("alias %s: chosen sender %q is neither an address nor a domain", a.Address, s)
 		}
 	}
+	if len(a.Moderators) > MaxModerators {
+		return fmt.Errorf("alias %s: more than %d moderators", a.Address, MaxModerators)
+	}
+	if len(a.Moderators) > 0 && l == "*" {
+		return fmt.Errorf("alias %s: a catch-all has no moderators", a.Address)
+	}
+	for _, m := range a.Moderators {
+		if !ValidAddress(m) {
+			return fmt.Errorf("alias %s: moderator %q is not an address", a.Address, m)
+		}
+	}
 	return nil
 }
 
@@ -861,6 +880,20 @@ func (c *Config) DropInvalid() []string {
 				}
 			}
 			a.Senders = senders
+		}
+		if len(a.Moderators) > 0 {
+			mods := make([]string, 0, min(len(a.Moderators), MaxModerators))
+			for _, m := range a.Moderators {
+				switch {
+				case !ValidAddress(m) || strings.HasPrefix(a.Address, "*@"):
+					note("alias %q: moderator %q left out: not an address, or a catch-all", a.Address, m)
+				case len(mods) == MaxModerators:
+					note("alias %q: moderator %q left out: more than %d", a.Address, m, MaxModerators)
+				default:
+					mods = append(mods, m)
+				}
+			}
+			a.Moderators = mods
 		}
 		targets := make([]string, 0, min(len(a.Targets), MaxTargets))
 		for _, t := range a.Targets {

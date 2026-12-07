@@ -312,6 +312,18 @@ address of it), also outside the organisation. Refusal:
 `550 5.7.1 This address accepts mail only from certain senders`. Only the
 addressed address's policy is checked, not that of groups it expands to.
 **Hide from the address book** leaves it out of the directory.
+**Moderators** (#154; `config.Alias.Moderators`, personal mailboxes of the
+organisation, at most 20): on port 25, a restricted group with moderators
+takes every recipient at RCPT and decides at DATA. A sender it takes, and
+who passes SPF or DKIM for exactly its domain, goes through; anyone else is
+held (`storage.Hold`: `held/` in the mail data and the table `held`) with
+what delivery needs from the checks, unless the message is junk. Nobody
+tells the sender. Moderators get an inbox note at most hourly per group and
+decide at `/account/api/moderation`; letting through takes the message out
+first (so it is delivered once) and delivers it to the group as it is then,
+forwarding outside with the sender rewritten as for any alias. Held mail
+expires after 7 days; 100 per group and 10 per sender at most. Submission
+still refuses senders a group does not take.
 
 The configuration validates everything again: the same organisation only,
 no grant to itself, no grant held by a shared mailbox, no policy on the

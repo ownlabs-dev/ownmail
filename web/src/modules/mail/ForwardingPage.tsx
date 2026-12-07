@@ -13,12 +13,12 @@ import { createAlias, listAliases, updateAlias } from './api.ts'
 import { goBack } from './links.ts'
 import { saved } from './mailboxActions.tsx'
 import { mailKeys } from './queries.ts'
-import { checkSenders, checkTargets, pendingAddress, SENDER_POLICIES, SENDERS_MAX, TARGETS_MAX, validateLocalPart } from './rules.ts'
+import { checkSenders, checkTargets, MODERATORS_MAX, pendingAddress, SENDER_POLICIES, SENDERS_MAX, TARGETS_MAX, validateLocalPart } from './rules.ts'
 import type { AliasOptions, MailAlias, SenderPolicy } from './types.ts'
 import { useAddressSuggestions } from './useAddressSuggestions.ts'
 import { t } from '../../shared/i18n/index.ts'
 
-type Errors = { local?: string; targets?: string; senders?: string; form?: string }
+type Errors = { local?: string; targets?: string; senders?: string; moderators?: string; form?: string }
 type Scope = 'one' | 'all'
 
 export function AliasForm({
@@ -43,6 +43,8 @@ export function AliasForm({
   const [senders, setSenders] = useState<string[]>(existing?.senders ?? [])
   const [pendingSender, setPendingSender] = useState('')
   const [hidden, setHidden] = useState(existing?.hide_from_directory ?? false)
+  const [moderators, setModerators] = useState<string[]>(existing?.moderators ?? [])
+  const [pendingModerator, setPendingModerator] = useState('')
   const [errors, setErrors] = useState<Errors>({})
   const [busy, setBusy] = useState(false)
   const allDisabled = catchAllTaken && !existing?.catch_all
@@ -60,7 +62,8 @@ export function AliasForm({
       const sendersProblem = pendingSender.trim() ? pendingAddress() : checkSenders(senders)
       if (sendersProblem) found.senders = sendersProblem
     }
-    if (found.local || found.targets || found.senders) {
+    if (scope === 'one' && policy !== 'anyone' && pendingModerator.trim()) found.moderators = pendingAddress()
+    if (found.local || found.targets || found.senders || found.moderators) {
       setErrors(found)
       return
     }
@@ -70,8 +73,8 @@ export function AliasForm({
       // Mail to every other address can't be limited to some senders.
       const options: AliasOptions =
         scope === 'all'
-          ? { sender_policy: 'anyone', senders: [], hide_from_directory: false }
-          : { sender_policy: policy, senders: policy === 'chosen' ? senders : [], hide_from_directory: hidden }
+          ? { sender_policy: 'anyone', senders: [], hide_from_directory: false, moderators: [] }
+          : { sender_policy: policy, senders: policy === 'chosen' ? senders : [], hide_from_directory: hidden, moderators: policy === 'anyone' ? [] : moderators }
       await onSubmit(scope === 'all' ? '*' : local.trim().toLowerCase(), targets, options)
     } catch (failure) {
       setErrors({ form: errorMessage(failure) })
@@ -186,6 +189,23 @@ export function AliasForm({
               placeholder={t({ defaultMessage: 'An address, like anna@partner.com, or a domain, like partner.com' })}
               description={t({ defaultMessage: 'A domain lets every address of it write. Mail from outside must prove it comes from there.' })}
               error={errors.senders}
+            />
+          ) : null}
+          {policy !== 'anyone' ? (
+            <AddressPicker
+              label={t({ defaultMessage: 'Moderators' })}
+              name="moderators"
+              value={moderators}
+              onChange={(next) => {
+                setModerators(next)
+                setErrors((current) => ({ ...current, moderators: undefined, form: undefined }))
+              }}
+              onTextChange={setPendingModerator}
+              suggestions={suggestions}
+              max={MODERATORS_MAX}
+              placeholder={t({ defaultMessage: 'Search or type a person’s address, like anna@{domain}' }, { domain })}
+              description={t({ defaultMessage: 'Optional. Mail from anyone else then waits for one of these people to let it through or discard it, instead of being refused. They find it on their account page. The sender is not told. Mail nobody decides on is removed after 7 days.' })}
+              error={errors.moderators}
             />
           ) : null}
           <Field className="mail-choice">

@@ -331,13 +331,18 @@ type aliasBody struct {
 	HideFromDirectory *bool   `json:"hide_from_directory"`
 	// Who may write under the policy "chosen": addresses and domains.
 	Senders *[]string `json:"senders"`
+	// Mailboxes that decide on mail the policy refuses.
+	Moderators *[]string `json:"moderators"`
 }
 
 // group returns the group settings of the body over cur, or nil when the
 // body has none.
 func (b aliasBody) group(cur control.AliasGroup) []control.AliasGroup {
-	if b.SenderPolicy == nil && b.HideFromDirectory == nil && b.Senders == nil {
+	if b.SenderPolicy == nil && b.HideFromDirectory == nil && b.Senders == nil && b.Moderators == nil {
 		return nil
+	}
+	if b.Moderators != nil {
+		cur.Moderators = *b.Moderators
 	}
 	if b.SenderPolicy != nil {
 		cur.SenderPolicy = *b.SenderPolicy
@@ -373,10 +378,11 @@ func (s *Server) updateMailAlias(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var group []control.AliasGroup
-	if body.SenderPolicy == nil || body.HideFromDirectory == nil || body.Senders == nil {
+	if body.SenderPolicy == nil || body.HideFromDirectory == nil || body.Senders == nil || body.Moderators == nil {
 		// Only some of them given: the others stay as they are.
 		if cur, err := s.Control.MailAliasOf(r.Context(), actorOf(r), id); err == nil {
-			group = body.group(control.AliasGroup{SenderPolicy: cur.SenderPolicy, HideFromDirectory: cur.HideFromDirectory, Senders: cur.Senders})
+			group = body.group(control.AliasGroup{SenderPolicy: cur.SenderPolicy, HideFromDirectory: cur.HideFromDirectory, Senders: cur.Senders,
+				Moderators: cur.Moderators})
 		}
 	} else {
 		group = body.group(control.AliasGroup{})

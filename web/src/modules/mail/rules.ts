@@ -485,6 +485,8 @@ export const SENDER_POLICIES = (): { value: SenderPolicy; label: string; hint: s
 ])
 
 export const SENDERS_MAX = 100
+// The most moderators a forwarding address has (config.MaxModerators).
+export const MODERATORS_MAX = 20
 
 // What's wrong with the chosen senders of a forwarding, or null.
 export function checkSenders(senders: readonly string[]): string | null {

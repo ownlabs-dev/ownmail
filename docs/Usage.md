@@ -1282,6 +1282,24 @@ chosen sender's address does not get through. Only the
 address written to is checked, not groups it forwards to. Not available for
 the catch-all.
 
+**Moderators** (optional, for every choice but **Anyone**, at most 20):
+people of the organisation who decide on mail from anyone else instead of
+it being refused.
+
+- Mail from outside that the address would refuse is taken and waits; the
+  sender is not told, neither now nor later. Each moderator gets a short
+  mail ("Mail to … waits for you"), at most once an hour per address.
+- Under **Waiting for you** on their account page, moderators read the
+  text and **Let through** (it goes to everyone the address delivers to
+  then, as if it had just arrived) or **Discard** it. What one moderator
+  decides counts for all.
+- Mail nobody decides on is removed after 7 days. At most 100 messages
+  wait per address, and 10 from one sender; beyond that, more mail is
+  dropped without a word. Mail judged as spam does not wait.
+- Mail from mailboxes of this server that the address does not take is
+  still refused, so the person sees it at once.
+- Waiting mail is kept in the mail data and is part of backups.
+
 **Hide from the address book** keeps the address out of the organisation's
 **Directory** address book.
 

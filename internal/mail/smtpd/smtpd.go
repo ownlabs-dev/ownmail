@@ -98,6 +98,9 @@ type Options struct {
 	// Deliver stores messages in mailboxes and runs their filters; nil
 	// means one with Store, Queue and SRS.
 	Deliver *deliver.Deliverer
+	// Held is called for every message that starts waiting for the
+	// moderators of a group (#154); nil: nobody is told.
+	Held func(storage.Held)
 }
 
 // Server is the port 25 server. It runs go-smtp servers behind its own

@@ -109,6 +109,9 @@ type MailAlias struct {
 	SenderPolicy      string   `json:"sender_policy"`
 	Senders           []string `json:"senders"`
 	HideFromDirectory bool     `json:"hide_from_directory"`
+	// Moderators decide on mail the policy refuses instead of it being
+	// refused; the sender is not told.
+	Moderators []string `json:"moderators"`
 }
 
 func mailboxView(m store.Mailbox, usage map[string]config.MailboxStatus) Mailbox {
@@ -142,6 +145,7 @@ func aliasView(a store.MailAlias) MailAlias {
 		ID: a.ID, Address: a.LocalPart + "@" + a.Domain, Domain: a.Domain, LocalPart: a.LocalPart, CatchAll: a.LocalPart == "*",
 		Targets: slices.Clone(a.Targets), CreatedAt: a.CreatedAt,
 		SenderPolicy: a.SenderPolicy, Senders: append([]string{}, a.Senders...), HideFromDirectory: a.HideFromDirectory,
+		Moderators: append([]string{}, a.Moderators...),
 	}
 }
 
@@ -613,13 +617,16 @@ func (s *Service) CreateMailAlias(ctx context.Context, a Actor, domain, local st
 	if g, err = aliasGroupPolicy(l, g); err != nil {
 		return MailAlias{}, err
 	}
+	if err := s.checkModerators(ctx, a, md.Domain, g.Moderators); err != nil {
+		return MailAlias{}, err
+	}
 	saved, err := s.store.CreateMailAlias(ctx, store.MailAlias{Domain: md.Domain, LocalPart: l, Targets: t,
-		SenderPolicy: g.SenderPolicy, HideFromDirectory: g.HideFromDirectory, Senders: g.Senders})
+		SenderPolicy: g.SenderPolicy, HideFromDirectory: g.HideFromDirectory, Senders: g.Senders, Moderators: g.Moderators})
 	if err != nil {
 		return MailAlias{}, storeError(err)
 	}
 	detail := aliasDetail(t)
-	if gd := groupDetail(g.SenderPolicy, g.Senders, g.HideFromDirectory); gd != "" {
+	if gd := groupDetail(g.SenderPolicy, g.Senders, g.HideFromDirectory, g.Moderators); gd != "" {
 		detail += "; " + gd
 	}
 	s.record(ctx, a, "mail.alias.create", l+"@"+md.Domain, detail)
@@ -647,15 +654,20 @@ func (s *Service) UpdateMailAlias(ctx context.Context, a Actor, id string, local
 	if err := s.needInside(ctx, a, t, cur.Targets); err != nil {
 		return MailAlias{}, err
 	}
-	g := AliasGroup{SenderPolicy: cur.SenderPolicy, HideFromDirectory: cur.HideFromDirectory, Senders: cur.Senders}
+	g := AliasGroup{SenderPolicy: cur.SenderPolicy, HideFromDirectory: cur.HideFromDirectory, Senders: cur.Senders, Moderators: cur.Moderators}
 	if len(group) > 0 {
 		g = group[0]
 	}
 	if g, err = aliasGroupPolicy(l, g); err != nil {
 		return MailAlias{}, err
 	}
+	if !slices.Equal(g.Moderators, cur.Moderators) {
+		if err := s.checkModerators(ctx, a, cur.Domain, g.Moderators); err != nil {
+			return MailAlias{}, err
+		}
+	}
 	saved, err := s.store.UpdateMailAlias(ctx, store.MailAlias{ID: cur.ID, LocalPart: l, Targets: t,
-		SenderPolicy: g.SenderPolicy, HideFromDirectory: g.HideFromDirectory, Senders: g.Senders})
+		SenderPolicy: g.SenderPolicy, HideFromDirectory: g.HideFromDirectory, Senders: g.Senders, Moderators: g.Moderators})
 	if err != nil {
 		return MailAlias{}, storeError(err)
 	}
@@ -663,7 +675,7 @@ func (s *Service) UpdateMailAlias(ctx context.Context, a Actor, id string, local
 	if cur.LocalPart != l {
 		detail = "was " + cur.LocalPart + "@" + cur.Domain + "; " + detail
 	}
-	if gd := groupDetail(g.SenderPolicy, g.Senders, g.HideFromDirectory); gd != "" {
+	if gd := groupDetail(g.SenderPolicy, g.Senders, g.HideFromDirectory, g.Moderators); gd != "" {
 		detail += "; " + gd
 	}
 	s.record(ctx, a, "mail.alias.update", l+"@"+cur.Domain, detail)
@@ -697,6 +709,12 @@ func aliasGroupPolicy(l string, g AliasGroup) (AliasGroup, error) {
 		return g, coded(Invalid, "catch_all_anyone", "the catch-all takes mail from anyone; limit who may write to a named address instead")
 	}
 	g.SenderPolicy = p
+	if p == config.SenderAnyone {
+		g.Moderators = nil
+	}
+	if g.Moderators, err = moderators(g.Moderators); err != nil {
+		return g, err
+	}
 	if p != config.SenderChosen {
 		g.Senders = nil
 		return g, nil
@@ -705,6 +723,54 @@ func aliasGroupPolicy(l string, g AliasGroup) (AliasGroup, error) {
 		return g, err
 	}
 	return g, nil
+}
+
+// moderators normalizes the moderators of a group: addresses, each once,
+// at most config.MaxModerators.
+func moderators(in []string) ([]string, error) {
+	out := []string{}
+	for _, m := range in {
+		m = strings.ToLower(strings.TrimSpace(m))
+		if m == "" || slices.Contains(out, m) {
+			continue
+		}
+		if !config.ValidAddress(m) {
+			return nil, coded(Invalid, "moderator_invalid", `"{address}" is not a valid e-mail address`, "address", m)
+		}
+		out = append(out, m)
+	}
+	if len(out) > config.MaxModerators {
+		return nil, coded(Invalid, "moderators_max", "a group has at most {max} moderators", "max", strconv.Itoa(config.MaxModerators))
+	}
+	return out, nil
+}
+
+// checkModerators makes sure every moderator is a personal mailbox of the
+// organisation of domain, in a domain the actor manages; anything else
+// answers like an address nobody has.
+func (s *Service) checkModerators(ctx context.Context, a Actor, domain string, mods []string) error {
+	if len(mods) == 0 {
+		return nil
+	}
+	orgs, err := s.organisations(ctx)
+	if err != nil {
+		return err
+	}
+	for _, addr := range mods {
+		local, d, _ := config.SplitAddress(addr)
+		notHere := coded(Invalid, "moderator_unknown", "there is no personal mailbox {address} in this organisation", "address", addr)
+		if !a.seesDomain(d) || orgs[d] == "" || orgs[d] != orgs[domain] {
+			return notHere
+		}
+		m, err := s.store.MailboxByAddress(ctx, d, local)
+		if errors.Is(err, store.ErrNotFound) || err == nil && store.NoSignInKind(m.Kind) {
+			return notHere
+		}
+		if err != nil {
+			return storeError(err)
+		}
+	}
+	return nil
 }
 
 // chosenSenders checks and normalizes the chosen senders of a group:

@@ -124,6 +124,9 @@ type MailAlias struct {
 	SenderPolicy      string
 	HideFromDirectory bool
 	Senders           []string
+	// Moderators are mailbox addresses that decide on mail the policy
+	// refuses.
+	Moderators []string
 }
 
 var (
@@ -700,7 +703,7 @@ func aliasesOf(_ context.Context, _ repos, rows []mailAliasRow) ([]MailAlias, er
 	out := make([]MailAlias, len(rows))
 	for i, a := range rows {
 		out[i] = MailAlias{ID: a.ID, Domain: a.Domain, LocalPart: a.LocalPart, Targets: a.Targets, CreatedAt: a.CreatedAt,
-			SenderPolicy: a.SenderPolicy, HideFromDirectory: a.HideFromDirectory, Senders: a.Senders}
+			SenderPolicy: a.SenderPolicy, HideFromDirectory: a.HideFromDirectory, Senders: a.Senders, Moderators: a.Moderators}
 		if out[i].Targets == nil {
 			out[i].Targets = []string{}
 		}
@@ -800,7 +803,7 @@ func (s *Store) CreateMailAlias(ctx context.Context, a MailAlias) (MailAlias, er
 			return err
 		}
 		row := mailAliasRow{Domain: a.Domain, LocalPart: a.LocalPart, Targets: targetsOf(a.Targets), CreatedAt: s.now(),
-			SenderPolicy: policy, HideFromDirectory: a.HideFromDirectory, Senders: targetsOf(a.Senders)}
+			SenderPolicy: policy, HideFromDirectory: a.HideFromDirectory, Senders: targetsOf(a.Senders), Moderators: targetsOf(a.Moderators)}
 		if err := r.aliases.Create(ctx, &row); err != nil {
 			return err
 		}
@@ -840,7 +843,8 @@ func (s *Store) UpdateMailAlias(ctx context.Context, a MailAlias) (MailAlias, er
 			return err
 		}
 		if err := r.aliases.Patch(ctx, a.ID, ablage.Row{"local_part": a.LocalPart, "targets": targetsOf(a.Targets),
-			"sender_policy": policy, "hide_from_directory": a.HideFromDirectory, "senders": targetsOf(a.Senders)}); err != nil {
+			"sender_policy": policy, "hide_from_directory": a.HideFromDirectory, "senders": targetsOf(a.Senders),
+			"moderators": targetsOf(a.Moderators)}); err != nil {
 			return err
 		}
 		out, err = getAlias(ctx, r, a.ID)

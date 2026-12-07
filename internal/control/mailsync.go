@@ -161,6 +161,7 @@ func (s *Service) buildMailConfig(ctx context.Context) (*config.Config, error) {
 			ca := config.Alias{Address: a.LocalPart + "@" + a.Domain, Targets: a.Targets, HideFromDirectory: a.HideFromDirectory}
 			if a.SenderPolicy != config.SenderAnyone {
 				ca.SenderPolicy = a.SenderPolicy
+				ca.Moderators = a.Moderators
 			}
 			if a.SenderPolicy == config.SenderChosen {
 				ca.Senders = a.Senders

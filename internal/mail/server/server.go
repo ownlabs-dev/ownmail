@@ -123,6 +123,11 @@ type Server struct {
 	log   *slog.Logger
 	store *storage.Store
 
+	// toldMu guards told: when a moderator was last told that a group has
+	// mail waiting (moderator storage id + group).
+	toldMu sync.Mutex
+	told   map[string]time.Time
+
 	state atomic.Pointer[runtime]
 	tls   *tls.Config
 
@@ -524,7 +529,11 @@ func (s *Server) syncListener(rt *runtime, st *listenerState) {
 }
 
 func (s *Server) startSMTP() service {
-	return smtpd.New(smtpd.Options{
+	return smtpd.New(s.smtpOptions())
+}
+
+func (s *Server) smtpOptions() smtpd.Options {
+	return smtpd.Options{
 		Store:     s.store,
 		Directory: s.Directory,
 		TLSConfig: s.tls,
@@ -534,7 +543,8 @@ func (s *Server) startSMTP() service {
 		Queue:     s.queue,
 		SRS:       s.srs,
 		Deliver:   s.deliver,
-	})
+		Held:      s.tellModerators,
+	}
 }
 
 func (s *Server) allListeners() []*listenerState {
@@ -774,6 +784,8 @@ func (s *Server) Run(ctx context.Context) error {
 	go s.learnJunk(ctx)
 	// Archived messages past their time go.
 	go s.sweepArchive(ctx)
+	// Messages that waited for moderators too long go.
+	go s.sweepHeld(ctx)
 	for {
 		select {
 		case <-ctx.Done():

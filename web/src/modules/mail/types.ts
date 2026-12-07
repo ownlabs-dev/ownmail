@@ -251,13 +251,16 @@ export type MailAlias = {
   sender_policy: SenderPolicy
   // Under "chosen": the addresses and domains that may write to it.
   senders: string[]
+  // Older servers don't send it.
+  moderators?: string[]
   // Left out of the organisation's address book.
   hide_from_directory: boolean
 }
 
 export type SenderPolicy = 'anyone' | 'organisation' | 'members' | 'chosen'
 
-export type AliasOptions = { sender_policy: SenderPolicy; senders: string[]; hide_from_directory: boolean }
+// moderators: mailboxes that let through, or discard, mail the policy refuses (it waits for them instead).
+export type AliasOptions = { sender_policy: SenderPolicy; senders: string[]; hide_from_directory: boolean; moderators: string[] }
 
 export type MailClientSettings = {
   server: string

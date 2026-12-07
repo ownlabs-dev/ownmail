@@ -199,6 +199,9 @@ type mailAliasRow struct {
 	HideFromDirectory bool
 	// Senders: who may write under the policy "chosen" (addresses, domains).
 	Senders []string
+	// Moderators: mailbox addresses that let through what the policy
+	// refuses (#154); none: refused.
+	Moderators []string
 }
 
 // pendingDeleteRow: the id is the storage id.

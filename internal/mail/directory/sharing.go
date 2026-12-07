@@ -252,6 +252,43 @@ func (d *Directory) Group(addr string) (*config.Alias, bool) {
 	return a, ok
 }
 
+// Moderators returns the moderators of group g that count: personal
+// mailboxes of the group's organisation. None means the group is not
+// moderated: what its sender policy refuses is refused.
+func (d *Directory) Moderators(g *config.Alias) []*config.Mailbox {
+	_, gd, _ := config.SplitAddress(g.Address)
+	org, _ := d.Organisation(gd)
+	var out []*config.Mailbox
+	for _, a := range g.Moderators {
+		m, ok := d.mailboxes[Normalize(a)]
+		if !ok || m.NoSignIn() || slices.Contains(out, m) {
+			continue
+		}
+		_, md, _ := config.SplitAddress(m.Address)
+		if o, _ := d.Organisation(md); o == "" || o != org {
+			continue
+		}
+		out = append(out, m)
+	}
+	return out
+}
+
+// Moderates returns the addresses of the groups mailbox m (a storage id)
+// moderates, sorted.
+func (d *Directory) Moderates(storageID string) []string {
+	var out []string
+	for addr, g := range d.groups {
+		for _, m := range d.Moderators(g) {
+			if m.StorageID == storageID {
+				out = append(out, addr)
+				break
+			}
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
 // GroupAllows tells whether sender (a normalized address, "" for the null
 // sender) may write to the alias g under its sender policy. boxes are the
 // mailboxes the sender is known to act as (the signed-in mailbox and the one

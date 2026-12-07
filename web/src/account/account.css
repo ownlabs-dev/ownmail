@@ -930,3 +930,47 @@
   display: grid;
   gap: 0.75rem;
 }
+
+/* Mail waiting for a moderator. */
+.account-held {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.account-held-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--ui-border);
+}
+.account-held-item:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.account-held-main {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+.account-held-main h3 {
+  margin: 0;
+  font-size: inherit;
+  overflow-wrap: anywhere;
+}
+.account-held-main p {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+.account-held-text {
+  margin: 0.5rem 0 0;
+  max-height: 20rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: 0.875rem;
+}
