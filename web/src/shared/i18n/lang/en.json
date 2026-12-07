@@ -334,6 +334,9 @@
   "0QRllH": {
     "defaultMessage": "Keep copies for"
   },
+  "0WPL3u": {
+    "defaultMessage": "{who} changed whether signatures are added to a domain's mail"
+  },
   "0Y3pZj": {
     "defaultMessage": "An AI assistant can search and read your mail, and that of mailboxes you have access to. What else it may do, you decide when you connect it."
   },
@@ -1335,6 +1338,9 @@
   "7ZEg9Y": {
     "defaultMessage": "{count, number} messages an hour"
   },
+  "7ZfuPb": {
+    "defaultMessage": "Add the signature to mail to outside addresses"
+  },
   "7Zxifu": {
     "defaultMessage": "Sent from a server the domain allows"
   },
@@ -2040,6 +2046,9 @@
   },
   "CIQlCL": {
     "defaultMessage": "The server's address is listed: {listings}. Mail to other servers goes through the relay, so receivers do not see this address."
+  },
+  "CJ6zu2": {
+    "defaultMessage": "Mail now leaves as the mail program wrote it."
   },
   "CLPZEn": {
     "defaultMessage": "Never expires"
@@ -3246,6 +3255,9 @@
   },
   "KDfjmp": {
     "defaultMessage": "From {start}"
+  },
+  "KF/0Iw": {
+    "defaultMessage": "Signatures are now added to mail to outside addresses."
   },
   "KGzfLt": {
     "defaultMessage": "Removed"
@@ -4894,6 +4906,9 @@
   "W27mR9": {
     "defaultMessage": "Receivers can tell that mail from {domain} is genuine."
   },
+  "W2TuKk": {
+    "defaultMessage": "{who} changed whether signatures are added to mail from {target}"
+  },
   "W2YVAb": {
     "defaultMessage": "{who} made new backup codes for two-factor sign-in"
   },
@@ -5992,6 +6007,9 @@
   "di0p+c": {
     "defaultMessage": "\"{address}\" is not a valid e-mail address."
   },
+  "dks/SQ": {
+    "defaultMessage": "Signatures"
+  },
   "dlDiO7": {
     "defaultMessage": "Use a name of its own, like mail.example.com, that points to this server."
   },
@@ -6950,6 +6968,9 @@
   },
   "k53bb3": {
     "defaultMessage": "Deliver to"
+  },
+  "k5EWSk": {
+    "defaultMessage": "Each person sets their signature in their own account settings. It is added at the end of every message they send to someone outside your domains, also from Outlook, Apple Mail or a phone. Messages that already contain it, and signed or encrypted messages, stay as they are."
   },
   "k6imcy": {
     "defaultMessage": "Anna Example"

@@ -329,6 +329,15 @@ func (tx *transaction) data(ctx context.Context, f *os.File, via Via) error {
 		}
 	}
 
+	from := tx.me
+	if fromOwner != nil {
+		from = fromOwner
+	}
+	if err := tx.addSignature(ctx, f, fromDomain, from); err != nil {
+		p.log.Error("submission: add signature", "err", err)
+		return errLocal
+	}
+
 	prefix := tx.addedHeaders(hdr, via)
 	body := func() (io.Reader, error) {
 		if _, err := f.Seek(0, io.SeekStart); err != nil {
@@ -408,15 +417,42 @@ func (tx *transaction) data(ctx context.Context, f *os.File, via Via) error {
 		tx.keepSentCopy(ctx, fromOwner, message)
 	}
 	accepted = true
-	sender := tx.me
-	if fromOwner != nil {
-		sender = fromOwner
-	}
-	tx.archive(ctx, sender, message)
+	tx.archive(ctx, from, message)
 	p.o.Store.CountTraffic(storage.TrafficSubmitted, 1)
 	p.log.Info("submission: message accepted", "storage_id", tx.me.StorageID,
 		"local", len(tx.local)-len(full), "external", len(tx.external), "signed", sig != "")
 	return nil
+}
+
+// addSignature adds the signature of the mailbox the message is from to
+// its text (#163), when the From domain asks for it and the message goes
+// to outside addresses; see addSignature in signature.go. f is the spooled
+// message and is rewritten in place.
+func (tx *transaction) addSignature(ctx context.Context, f *os.File, domain string, from *config.Mailbox) error {
+	d, ok := tx.dir.Domain(domain)
+	if !ok || !d.AddSignature || len(tx.external) == 0 {
+		return nil
+	}
+	sig, err := tx.p.o.Store.Signature(ctx, from.StorageID)
+	if err != nil || strings.TrimSpace(sig) == "" {
+		return err
+	}
+	if _, err := f.Seek(0, io.SeekStart); err != nil {
+		return err
+	}
+	msg, err := io.ReadAll(f)
+	if err != nil {
+		return err
+	}
+	out, changed := addSignature(msg, sig)
+	if !changed {
+		return nil
+	}
+	if err := f.Truncate(0); err != nil {
+		return err
+	}
+	_, err = f.WriteAt(out, 0)
+	return err
 }
 
 // archive keeps a copy of a message sent from box, as it left (signed),

@@ -62,6 +62,20 @@ time its years ran out when it was made, so turning archiving off or
 deleting the domain leaves no copy forever. Looking into it needs a
 password session and every look is recorded in the activity log.[^docs-usage]
 
+# Signatures added by the server
+
+`AddSignature` on a domain (store `add_signature`) has the submission
+pipeline add the mailbox's own signature (`account_prefs.signature`) at the
+end of mail sent from the domain to outside addresses (#163), so mail
+programs that only speak SMTP get it too. The From mailbox's signature is
+used; the message is changed before DKIM signs it, and only the text parts
+(every part of a `multipart/alternative`, the first of any other
+multipart), byte for byte leaving the rest. It goes at the very end, also
+below quoted text, because the quote's boundary is not recognisable across
+programs; signed or encrypted messages, other charsets and messages that
+already hold the signature (white space collapsed) are left alone
+(`internal/mail/submission/signature.go`).[^docs-usage]
+
 # Organisations
 
 Every domain stands alone by default; admins group domains into an

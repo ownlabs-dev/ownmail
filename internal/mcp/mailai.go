@@ -17,6 +17,11 @@ type mailDomainAIAccessInput struct {
 	Allowed bool   `json:"allowed" jsonschema:"true lets the domain's mailboxes be used from AI programs (the default); false turns it off for every mailbox of the domain"`
 }
 
+type mailDomainSignatureInput struct {
+	Domain string `json:"domain" jsonschema:"the mail domain, e.g. example.com"`
+	Add    bool   `json:"add" jsonschema:"true adds each mailbox's own signature to mail sent to outside addresses, also from mail programs; false leaves mail as the program sent it (the default)"`
+}
+
 type mailboxAIAccessInput struct {
 	ID      string `json:"id" jsonschema:"mailbox id from list_mailboxes"`
 	Allowed bool   `json:"allowed" jsonschema:"true lets the mailbox be used from AI programs (the default); false turns it off"`
@@ -32,6 +37,19 @@ func addMailAIAccessTools(s *sdk.Server, svc *control.Service) {
 		Annotations: annotations("Allow AI programs for a mail domain", false, false, true),
 	}, func(ctx context.Context, c call, in mailDomainAIAccessInput) (mailDomainOutput, error) {
 		d, err := svc.SetMailDomainMayUseAI(ctx, c.actor, in.Domain, in.Allowed)
+		return mailDomainOutput{mailDomainInfoOf(d)}, err
+	})
+
+	add(s, &sdk.Tool{
+		Name:  "set_mail_domain_signature",
+		Title: "Add signatures to a mail domain's mail",
+		Description: "Turn on or off that the server adds each mailbox's own signature (set by its person in their own area) at the " +
+			"end of mail sent from the domain to outside addresses, also from mail programs such as Outlook or phones. A message " +
+			"that holds the signature already, and signed or encrypted mail, is left as it is. Off by default. Safe to repeat. " +
+			"Returns the mail domain.",
+		Annotations: annotations("Add signatures to a mail domain's mail", false, false, true),
+	}, func(ctx context.Context, c call, in mailDomainSignatureInput) (mailDomainOutput, error) {
+		d, err := svc.SetMailDomainAddSignature(ctx, c.actor, in.Domain, in.Add)
 		return mailDomainOutput{mailDomainInfoOf(d)}, err
 	})
 

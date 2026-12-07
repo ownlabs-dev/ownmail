@@ -244,6 +244,7 @@ if the person wrote their filters in a mail program, the call fails until
 | Tool | What |
 |------|------|
 | `set_mail_domain_ai_access`, `set_mailbox_ai_access` | whether mailboxes may be used from AI programs at `/mcp` |
+| `set_mail_domain_signature` | whether each mailbox's signature is added to mail to outside addresses, also from mail programs, see [Usage.md](Usage.md#signatures-from-every-mail-program) |
 | `set_mail_domain_client_host` | a mail domain's own name for mail programs (e.g. `mail.example.com`), see [Usage.md](Usage.md#own-name-for-mail-programs) |
 | `list_mailbox_app_passwords`, `revoke_mailbox_app_password` | app passwords of a mailbox (made in the web interface) |
 

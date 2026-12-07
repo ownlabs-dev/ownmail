@@ -15,6 +15,7 @@ func (s *Server) mailRulesRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/mail/mailboxes/{id}/may-forward", s.setMailboxMayForward)
 	mux.HandleFunc("PUT /api/mail/mailboxes/{id}/may-use-ai", s.setMailboxMayUseAI)
 	mux.HandleFunc("PUT /api/mail/domains/{domain}/may-use-ai", s.setMailDomainMayUseAI)
+	mux.HandleFunc("PUT /api/mail/domains/{domain}/signature", s.setMailDomainSignature)
 }
 
 func (s *Server) getMailboxRules(w http.ResponseWriter, r *http.Request) {
@@ -111,5 +112,22 @@ func (s *Server) setMailDomainMayUseAI(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	v, err := s.Control.SetMailDomainMayUseAI(r.Context(), actorOf(r), r.PathValue("domain"), allowed)
+	answer(w, http.StatusOK, v, err)
+}
+
+// setMailDomainSignature sets whether the mailbox's signature is added to
+// mail sent from the domain to outside addresses.
+func (s *Server) setMailDomainSignature(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Add *bool `json:"add"`
+	}
+	if !decodeJSON(w, r, &body, `{"add": true}`) {
+		return
+	}
+	if body.Add == nil {
+		writeError(w, http.StatusBadRequest, `say whether the signature is added: {"add": true}`)
+		return
+	}
+	v, err := s.Control.SetMailDomainAddSignature(r.Context(), actorOf(r), r.PathValue("domain"), *body.Add)
 	answer(w, http.StatusOK, v, err)
 }

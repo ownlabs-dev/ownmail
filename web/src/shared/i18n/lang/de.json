@@ -334,6 +334,9 @@
   "0QRllH": {
     "defaultMessage": "Kopien aufbewahren für"
   },
+  "0WPL3u": {
+    "defaultMessage": "{who} hat geändert, ob Signaturen an die Mail einer Domain angefügt werden"
+  },
   "0Y3pZj": {
     "defaultMessage": "Ein KI-Assistent kann deine Mails durchsuchen und lesen, auch die der Postfächer, auf die du Zugriff hast. Was er sonst noch darf, entscheidest du, wenn du ihn verbindest."
   },
@@ -1334,6 +1337,9 @@
   "7ZEg9Y": {
     "defaultMessage": "{count, number} Nachrichten pro Stunde"
   },
+  "7ZfuPb": {
+    "defaultMessage": "Signatur an Mail an externe Adressen anfügen"
+  },
   "7Zxifu": {
     "defaultMessage": "Von einem Server gesendet, den die Domain erlaubt"
   },
@@ -2036,6 +2042,9 @@
   },
   "CIQlCL": {
     "defaultMessage": "Die Adresse des Servers steht auf einer Liste: {listings}. Mails an andere Server gehen über das Relay, daher sehen Empfänger diese Adresse nicht."
+  },
+  "CJ6zu2": {
+    "defaultMessage": "Mail geht jetzt so hinaus, wie das Mailprogramm sie geschrieben hat."
   },
   "CLPZEn": {
     "defaultMessage": "Läuft nie ab"
@@ -3239,6 +3248,9 @@
   },
   "KDfjmp": {
     "defaultMessage": "Ab {start}"
+  },
+  "KF/0Iw": {
+    "defaultMessage": "Signaturen werden jetzt an Mail an externe Adressen angefügt."
   },
   "KGzfLt": {
     "defaultMessage": "Entfernt"
@@ -4884,6 +4896,9 @@
   "W27mR9": {
     "defaultMessage": "Empfänger können erkennen, dass Mails von {domain} echt sind."
   },
+  "W2TuKk": {
+    "defaultMessage": "{who} hat geändert, ob Signaturen an die Mail von {target} angefügt werden"
+  },
   "W2YVAb": {
     "defaultMessage": "{who} hat neue Backup-Codes für die Zwei-Faktor-Anmeldung erstellt"
   },
@@ -5981,6 +5996,9 @@
   "di0p+c": {
     "defaultMessage": "„{address}“ ist keine gültige E-Mail-Adresse."
   },
+  "dks/SQ": {
+    "defaultMessage": "Signaturen"
+  },
   "dlDiO7": {
     "defaultMessage": "Nutze einen eigenen Namen wie mail.example.com, der auf diesen Server zeigt."
   },
@@ -6934,6 +6952,9 @@
   },
   "k53bb3": {
     "defaultMessage": "Zustellen an"
+  },
+  "k5EWSk": {
+    "defaultMessage": "Jede Person legt ihre Signatur in ihren eigenen Kontoeinstellungen fest. Sie wird an das Ende jeder Nachricht angefügt, die sie an jemanden außerhalb deiner Domains schickt, auch aus Outlook, Apple Mail oder vom Handy. Nachrichten, die sie schon enthalten, und signierte oder verschlüsselte Nachrichten bleiben, wie sie sind."
   },
   "k6imcy": {
     "defaultMessage": "Anna Beispiel"
