@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-08
+* **Update**: filtered mail for administrators (#157) — smtpd notes refused mail (at DATA, and the first recipient of a listed client at RCPT) and mail stored in Junk in the table `filtered` (sender, subject, why; no content; 30 days); admin socket `/filtered`, `/filtered/move` (Junk → inbox by Message-ID, which teaches the filter) and `/learned`; the control plane needs a password session and records every look and move; mailbox pages show and reset what the filter learned — [Mail service](/subsystems/mail-service.md).
+
 ## 2026-12-07
 * **Update**: moderated distribution groups (#154) — `config.Alias.Moderators`; smtpd holds mail a restricted, moderated group refuses (`storage.Hold`, `held/` + table `held`, 7 days, per-group and per-sender limits, junk never held, sender never told), moderators get an hourly-at-most inbox note and decide on the account page (`/account/api/moderation`, `smtpd.ReleaseHeld`) — [Domains, mailboxes, forwarding addresses](/concepts/domains-and-mailboxes.md).
 * **Update**: distribution groups can be given access to shared mailboxes and resources (#155) — store `mailbox_group_grants`, `config.Mailbox.GroupGrants` with the alias's address; the mail service's directory expands the members on every load (nested, no catch-all, same organisation, personal only) and adds their rights to their own grants; the admin API and MCP take a group's address where a person's goes — [Domains, mailboxes, forwarding addresses](/concepts/domains-and-mailboxes.md).

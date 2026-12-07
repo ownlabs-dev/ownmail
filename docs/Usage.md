@@ -1583,7 +1583,22 @@ uses what all mailboxes of the server taught together, once that is 30 of
 each. Only the person's own moves count, not filters. What is learned is
 kept as counts of scrambled words, never the words themselves; deleting a
 mailbox deletes what it learned. Each message shows what was learned in
-the header field `X-Ownmail-Learned`.
+the header field `X-Ownmail-Learned`. On a mailbox's page, **Spam filter**
+shows how many spam and wanted messages it learned from, and **Start over**
+makes it forget them (recorded in the activity log).
+
+**Filtered mail.** When someone says a message never arrived, the domain's
+**Filtered mail** page (in the sidebar) lists the mail to the domain that
+was refused (listed sender servers, dangerous attachments, DMARC, forged
+own addresses, …) or went to a mailbox's Junk in the last 30 days: when,
+from whom, to whom, the subject and why. Never the content: refused mail
+is not kept. Search by sender, recipient or subject. **Move to inbox**
+moves a message out of the mailbox's Junk, which also teaches its filter
+that such mail is wanted. Since it shows other people's subjects, it needs
+a password sign-in (no access token), domain administrators see only
+their domains, and every look and every move is recorded in the activity
+log. API: `GET /api/mail/domains/{domain}/filtered?q=&cursor=`,
+`POST …/filtered/{id}/to-inbox`, `GET`/`DELETE /api/mail/mailboxes/{id}/learned`.
 - **Hold back first mail from unknown servers** (off by default): the first
   message from a server that cannot show it may send for its domain is
   accepted only when it tries again. Real mail servers do, so such mail

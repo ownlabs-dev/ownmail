@@ -11,12 +11,15 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"mime"
 	"net/netip"
+	"net/textproto"
 	"os"
 	"slices"
 	"strings"
 	"time"
 
+	"github.com/emersion/go-message/charset"
 	"github.com/emersion/go-smtp"
 
 	"github.com/ownlabs-dev/ownmail/internal/mail/auth"
@@ -119,6 +122,11 @@ type session struct {
 	// the message goes to them or waits for a moderator is decided at DATA,
 	// once the sender's authentication is known.
 	moderated []string
+	// hdr is the message's header once DATA read it, for the record of
+	// filtered mail (#157); listedNoted: a refusal for a listed client was
+	// recorded in this transaction.
+	hdr         textproto.MIMEHeader
+	listedNoted bool
 }
 
 func (s *Server) newSession(c *smtp.Conn) (smtp.Session, error) {
@@ -153,6 +161,8 @@ func (ss *session) Reset() {
 	ss.notes = nil
 	ss.toGroup = false
 	ss.moderated = nil
+	ss.hdr = nil
+	ss.listedNoted = false
 }
 
 func (ss *session) Logout() error { return nil }
@@ -222,7 +232,59 @@ func (ss *session) ours(d string) bool {
 func (ss *session) Rcpt(to string, _ *smtp.RcptOptions) error {
 	err := ss.rcpt(to)
 	ss.countRefusal(err)
+	if err != nil && ss.dir != nil && ss.bl.Refuse != "" && !ss.listedNoted {
+		// A listed client: noted once per message, for the first recipient
+		// of ours.
+		addr := directory.Normalize(to)
+		if _, dom, ok := config.SplitAddress(addr); ok {
+			if _, mine := ss.dir.Domain(dom); mine {
+				ss.listedNoted = true
+				ss.noteFiltered(dom, "", addr, storage.FilteredRefused, errText(err))
+			}
+		}
+	}
 	return err
+}
+
+// errText is the sentence of an SMTP error.
+func errText(err error) string {
+	var se *smtp.SMTPError
+	if errors.As(err, &se) {
+		return se.Message
+	}
+	return err.Error()
+}
+
+// noteFiltered adds an entry to the record of filtered mail (#157).
+func (ss *session) noteFiltered(domain, storageID, rcpt, outcome, reasons string) {
+	f := storage.Filtered{Domain: domain, StorageID: storageID, Recipient: rcpt, Sender: ss.from, Outcome: outcome, Reasons: reasons}
+	if ss.hdr != nil {
+		f.From, f.Subject, f.MsgID = decodeWords(ss.hdr.Get("From")), decodeWords(ss.hdr.Get("Subject")), ss.hdr.Get("Message-Id")
+	}
+	if err := ss.s.opts.Store.RecordFiltered(context.Background(), f); err != nil {
+		ss.s.log.Error("smtp: record filtered mail", "err", err)
+	}
+}
+
+// noteRefused records a message refused at DATA for every recipient of
+// ours it was for.
+func (ss *session) noteRefused(err error) {
+	var se *smtp.SMTPError
+	if ss.dir == nil || ss.hdr == nil || !errors.As(err, &se) || se.Code < 500 {
+		return
+	}
+	for _, m := range ss.boxes {
+		rcpt := ss.rcptOf[m.StorageID]
+		_, dom, _ := config.SplitAddress(rcpt)
+		ss.noteFiltered(dom, m.StorageID, rcpt, storage.FilteredRefused, se.Message)
+	}
+	for _, fw := range ss.forwards {
+		ss.noteFiltered(fw.domain, "", fw.alias, storage.FilteredRefused, se.Message)
+	}
+	for _, g := range ss.moderated {
+		_, dom, _ := config.SplitAddress(g)
+		ss.noteFiltered(dom, "", g, storage.FilteredRefused, se.Message)
+	}
 }
 
 // countRefusal counts a recipient or message refused for good, and a
@@ -466,6 +528,7 @@ type verdict struct {
 func (ss *session) Data(r io.Reader) error {
 	err := ss.data(r)
 	ss.countRefusal(err)
+	ss.noteRefused(err)
 	return err
 }
 
@@ -522,6 +585,7 @@ func (ss *session) data(r io.Reader) error {
 	if err != nil {
 		return errLocal
 	}
+	ss.hdr = mimeHeader(fields)
 	v, err := ss.check(ctx, f, fields)
 	if err != nil {
 		return err
@@ -638,12 +702,22 @@ func (ss *session) data(r io.Reader) error {
 			tokens = bayes.Tokens(r)
 		}
 	}
+	var junkTo []*config.Mailbox
+	var junkWhy []string
 	for _, m := range ss.boxes {
-		p, err := ss.s.opts.Deliver.Store(ctx, ss.learned(ctx, v, dm, m, tokens), deliver.Recipient{Mailbox: m, Rcpt: ss.rcptOf[m.StorageID]})
+		mdm := ss.learned(ctx, v, dm, m, tokens)
+		p, err := ss.s.opts.Deliver.Store(ctx, mdm, deliver.Recipient{Mailbox: m, Rcpt: ss.rcptOf[m.StorageID]})
 		switch {
 		case err == nil:
 			pending = append(pending, p)
 			delivered++
+			if mdm.Junk {
+				why := v.why
+				if mdm != dm {
+					why = "judged as junk with what this mailbox's filter learned (score " + v.score.String() + ")"
+				}
+				junkTo, junkWhy = append(junkTo, m), append(junkWhy, why)
+			}
 		case errors.Is(err, storage.ErrOverQuota):
 			full++
 			ss.notes = append(ss.notes, config.Event{Kind: config.EventBounced, StorageID: m.StorageID, Address: m.Address,
@@ -702,6 +776,11 @@ func (ss *session) data(r io.Reader) error {
 		return errMailboxFull
 	}
 	accepted = true
+	for i, m := range junkTo {
+		rcpt := ss.rcptOf[m.StorageID]
+		_, dom, _ := config.SplitAddress(rcpt)
+		ss.noteFiltered(dom, m.StorageID, rcpt, storage.FilteredJunk, junkWhy[i])
+	}
 	store.CountTraffic(storage.TrafficReceived, 1)
 	if v.junk {
 		store.CountTraffic(storage.TrafficJunk, 1)
@@ -1249,4 +1328,15 @@ func ReleaseHeld(ctx context.Context, o Options, id string) error {
 	}
 	s.log.Info("smtp: held message let through", "group", h.Group, "mailboxes", len(pending), "external", len(route.External))
 	return errors.Join(errs...)
+}
+
+// decodeWords decodes encoded words of a header value; the raw value when
+// it cannot.
+func decodeWords(v string) string {
+	d := mime.WordDecoder{CharsetReader: charset.Reader}
+	s, err := d.DecodeHeader(strings.TrimSpace(v))
+	if err != nil {
+		return strings.TrimSpace(v)
+	}
+	return s
 }

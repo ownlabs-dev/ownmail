@@ -42,6 +42,7 @@ describe('the rows of a domain', () => {
     expect(rows.map((row) => [row.section ?? '', row.label, row.href])).toEqual([
       ['', 'Addresses', '#/domains/example.com'],
       ['', 'DNS records', '#/domains/example.com/dns'],
+      ['', 'Filtered mail', '#/domains/example.com/filtered'],
       ['', 'Settings', '#/domains/example.com/settings'],
       ['Mailboxes', 'anna@', '#/domains/example.com/mailboxes/anna'],
       ['Mailboxes', 'sales@', '#/domains/example.com/mailboxes/sales'],
@@ -60,7 +61,7 @@ describe('the rows of a domain', () => {
     expect(byKey['mailbox:m2'].hint).toBe('Shared')
     expect(byKey['mailbox:m2'].status).toBeUndefined()
     expect(byKey['forwarding:a1'].hint).toBe('To anna@example.com, x@other.org')
-    expect(familyRows(family, null, null).map((row) => row.key)).toEqual(['addresses', 'dns', 'settings'])
+    expect(familyRows(family, null, null).map((row) => row.key)).toEqual(['addresses', 'dns', 'filtered', 'settings'])
   })
 
   it('marks mailboxes that are full or nearly full', () => {

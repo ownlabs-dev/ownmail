@@ -94,6 +94,7 @@ var routeGroups = []func(*Server, *http.ServeMux){
 	(*Server).mailRoutes,
 	(*Server).mailTransferRoutes,
 	(*Server).archiveRoutes,
+	(*Server).filteredRoutes,
 	(*Server).mailAccountRoutes,
 	(*Server).mailRulesRoutes,
 	(*Server).tokenRoutes,

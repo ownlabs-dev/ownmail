@@ -22,6 +22,7 @@ import { mayUseAI } from './aiAccess.ts'
 import { appleProfileHref, getMailDomain, listMailboxes, updateMailbox } from './api.ts'
 import { BookingSection } from './BookingSection.tsx'
 import { InlineText } from './InlineText.tsx'
+import { LearnedSection } from './LearnedSection.tsx'
 import { connectHref, importHref } from './links.ts'
 import { MailboxAISwitch } from './MailboxAISwitch.tsx'
 import { MailboxAppPasswords } from './MailboxAppPasswords.tsx'
@@ -268,6 +269,7 @@ function MailboxContent({ mail, mailbox, onSettled }: { mail: MailDomain; mailbo
       <Section title={t({ defaultMessage: 'Connected programs' })} description={t({ defaultMessage: 'Programs with AI that read and write mail for the person.' })}>
         <MailboxAISwitch mailbox={mailbox} domainAllowed={mayUseAI(mail)} />
       </Section>
+      {personal ? <LearnedSection mailbox={mailbox} /> : null}
       <MovingSection mailbox={mailbox} actions={actions} onSettled={onSettled} />
       {actions.wholeServer ? (
         <BackupsSection

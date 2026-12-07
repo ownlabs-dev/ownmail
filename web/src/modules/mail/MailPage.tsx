@@ -4,6 +4,7 @@ import { ArchivePage } from './ArchivePage.tsx'
 import { ConnectPage } from './ConnectPage.tsx'
 import { ForwardingPage } from './ForwardingPage.tsx'
 import { ImportPage } from './ImportPage.tsx'
+import { FilteredPage } from './FilteredPage.tsx'
 import { MailboxPage } from './MailboxPage.tsx'
 import { MailDomainPage, type DomainTab } from './MailDomainPage.tsx'
 import { MailDomainsList } from './MailDomainsList.tsx'
@@ -14,7 +15,7 @@ const TABS: DomainTab[] = ['dns', 'settings']
 // #/domains/<domain>[/dns|/settings]
 // #/domains/<domain>/mailboxes/<local part>[/import[?upload=<id>]|/connect[?created=1]]
 // #/domains/<domain>/forwarding/new, #/domains/<domain>/forwarding/<address>
-// #/domains/<domain>/archive
+// #/domains/<domain>/archive, #/domains/<domain>/filtered
 export function MailPage({ segments }: ModuleProps) {
   const query = useSearchParams()
   const [raw, sub, name, page] = segments
@@ -28,6 +29,7 @@ export function MailPage({ segments }: ModuleProps) {
     return <MailboxPage key={key} domain={domain} localPart={localPart} />
   }
   if (sub === 'archive') return <ArchivePage key={`${domain}/archive`} domain={domain} />
+  if (sub === 'filtered') return <FilteredPage key={`${domain}/filtered`} domain={domain} />
   if (sub === 'forwarding' && name) {
     const address = name === 'new' ? null : name.toLowerCase()
     return <ForwardingPage key={`${domain}/forwarding/${address ?? 'new'}`} domain={domain} address={address} />

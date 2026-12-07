@@ -74,6 +74,9 @@
   "+cSR33": {
     "defaultMessage": "The address of the mail server could not be looked up; try again in a moment."
   },
+  "+eIU0x": {
+    "defaultMessage": "Sender, recipient or subject"
+  },
   "+eW40k": {
     "defaultMessage": "Loading organisations…"
   },
@@ -273,6 +276,9 @@
   "02JTlN": {
     "defaultMessage": "Mail programs of {domain} will use {name} once it points here."
   },
+  "02fiGD": {
+    "defaultMessage": "Moved to the inbox"
+  },
   "03VbNO": {
     "defaultMessage": "At least {PASSWORD_MIN} characters. Share it with them; they can change it after signing in."
   },
@@ -293,6 +299,9 @@
   },
   "07zi+C": {
     "defaultMessage": "under a second"
+  },
+  "08R5YS": {
+    "defaultMessage": "The message is now in the inbox of {address}."
   },
   "08yg8x": {
     "defaultMessage": "Choose English (en) or German (de)."
@@ -607,6 +616,9 @@
   },
   "2CvWNh": {
     "defaultMessage": "Not yet. The records are checked again every few minutes."
+  },
+  "2D3WPm": {
+    "defaultMessage": "{who} let the spam filter of {target} start over"
   },
   "2GOzVX": {
     "defaultMessage": "Add a TXT record for {name} with the value {value}."
@@ -1005,6 +1017,9 @@
   "4pHyZe": {
     "defaultMessage": "address for programs"
   },
+  "4prk89": {
+    "defaultMessage": "Start over"
+  },
   "4rUBLH": {
     "defaultMessage": "Mail programs connect to this name, and the mail records of your domains point to it."
   },
@@ -1031,6 +1046,9 @@
   },
   "51jO/Y": {
     "defaultMessage": "Enter at least one address or domain that may write to the address."
+  },
+  "552adR": {
+    "defaultMessage": "{who} looked at the filtered mail of {target}"
   },
   "55STWq": {
     "defaultMessage": "Started by hand"
@@ -1539,6 +1557,9 @@
   "9+VZZz": {
     "defaultMessage": "The server’s addresses"
   },
+  "9/ii7q": {
+    "defaultMessage": "Move to inbox"
+  },
   "90JNPg": {
     "defaultMessage": "The connection to the target broke off; try again later."
   },
@@ -2025,6 +2046,9 @@
   "C2pkAf": {
     "defaultMessage": "what {address} may do"
   },
+  "C5mmZl": {
+    "defaultMessage": "This mail server keeps no record of filtered mail."
+  },
   "C6sI8b": {
     "defaultMessage": "Only admins can raise the messages per hour (now {count})."
   },
@@ -2356,6 +2380,9 @@
   },
   "E5L3Qu": {
     "defaultMessage": "Backups of another server hold the mail of its mailbox with the same address, {address}."
+  },
+  "E6GVCl": {
+    "defaultMessage": "Learns from mail the person moves into and out of Junk."
   },
   "E6ps3k": {
     "defaultMessage": "Its calendar then answers invitations from the organisation by itself. The people with access keep it; those with write access look after the bookings."
@@ -2857,6 +2884,9 @@
   "HM/yNW": {
     "defaultMessage": "\"{name}\" is not a valid name; enter one like mail.{domain}."
   },
+  "HM9sn4": {
+    "defaultMessage": "Nothing learned yet."
+  },
   "HOEVcx": {
     "defaultMessage": "A mailbox stores the mail for one address on {domain} and can send from it."
   },
@@ -2932,6 +2962,10 @@
     "defaultMessage": "Someone",
     "description": "Who did something, when unknown"
   },
+  "HwkrX+": {
+    "defaultMessage": "the message {subject}",
+    "description": "Hidden words after a button label, for screen readers"
+  },
   "HxE8XG": {
     "defaultMessage": "{count, plural, one {# suggestion} other {# suggestions}}"
   },
@@ -2946,6 +2980,9 @@
   },
   "I1Jyzt": {
     "defaultMessage": "Initial password"
+  },
+  "I1v9YL": {
+    "defaultMessage": "No mail to this domain was refused or put in Junk in the last 30 days."
   },
   "I2JfB8": {
     "defaultMessage": "Forgot your password? Someone with access to the server can set a new one with <code>ownmail admin reset-password</code>."
@@ -3721,6 +3758,9 @@
   "NS9DH+": {
     "defaultMessage": "Stop restoring"
   },
+  "NT+3fY": {
+    "defaultMessage": "Refused"
+  },
   "NTKFoB": {
     "defaultMessage": "Couldn't load the out-of-office reply and forwarding"
   },
@@ -3889,6 +3929,9 @@
   },
   "OmE2Mj": {
     "defaultMessage": "This is not a valid recovery key (check for typos)."
+  },
+  "OnPp8J": {
+    "defaultMessage": "{who} let a mailbox's spam filter start over"
   },
   "OokXh5": {
     "defaultMessage": "Send on behalf",
@@ -4386,6 +4429,9 @@
   "SRSM+n": {
     "defaultMessage": "{target} created an app password"
   },
+  "SRoAM4": {
+    "defaultMessage": "In Junk"
+  },
   "SUohIl": {
     "defaultMessage": "Sign in with a key"
   },
@@ -4803,6 +4849,9 @@
   "UzdJYM": {
     "defaultMessage": "Hold back first mail from unknown servers"
   },
+  "V+s0RT": {
+    "defaultMessage": "Loading filtered mail…"
+  },
   "V09911": {
     "defaultMessage": "The mail server stopped this mailbox from sending."
   },
@@ -4945,6 +4994,9 @@
   "W1h6QI": {
     "defaultMessage": "Mail sent for {address} is no longer kept in its Sent folder."
   },
+  "W26FLu": {
+    "defaultMessage": "The spam filter of {address} starts over."
+  },
   "W27mR9": {
     "defaultMessage": "Receivers can tell that mail from {domain} is genuine."
   },
@@ -4959,6 +5011,9 @@
   },
   "W5ad27": {
     "defaultMessage": "\"{name}\" is not a valid blocklist name; enter one like zen.spamhaus.org."
+  },
+  "W6cOWA": {
+    "defaultMessage": "{who} looked at a domain's filtered mail"
   },
   "W6kBcz": {
     "defaultMessage": "Code to scan with your authenticator app"
@@ -5385,6 +5440,9 @@
   },
   "YurAhB": {
     "defaultMessage": "No recovery key to show."
+  },
+  "Yut4mT": {
+    "defaultMessage": "{who} moved a message out of Junk"
   },
   "YyfMbQ": {
     "defaultMessage": "The reports could not be loaded"
@@ -6254,6 +6312,9 @@
   "fXNISp": {
     "defaultMessage": "What almost every provider offers."
   },
+  "fXgmPP": {
+    "defaultMessage": "Filtered mail"
+  },
   "fYu45o": {
     "defaultMessage": "Your organisation"
   },
@@ -6772,6 +6833,9 @@
   "iND8AG": {
     "defaultMessage": "The mail server needs a name like mail.example.com, not an IP address."
   },
+  "iOPS80": {
+    "defaultMessage": "{who} moved a message for {target} out of Junk"
+  },
   "iPAdhJ": {
     "defaultMessage": "Connections to port 25 of other mail servers do not get through, so mail cannot be delivered. Many hosting providers block the port for new accounts; ask yours to unblock it."
   },
@@ -7016,6 +7080,9 @@
   },
   "k53bb3": {
     "defaultMessage": "Deliver to"
+  },
+  "k58ZkD": {
+    "defaultMessage": "{sender} to {recipient}"
   },
   "k5EWSk": {
     "defaultMessage": "Each person sets their signature in their own account settings. It is added at the end of every message they send to someone outside your domains, also from Outlook, Apple Mail or a phone. Messages that already contain it, and signed or encrypted messages, stay as they are."
@@ -7568,6 +7635,9 @@
   "o01ANC": {
     "defaultMessage": "This is a development build. It changes with every new build and is not offered updates; switch to a release to get them."
   },
+  "o0XXAu": {
+    "defaultMessage": "an unknown sender"
+  },
   "o0auwn": {
     "defaultMessage": "Enter the address only, like https://fsn1.your-objectstorage.com."
   },
@@ -7646,6 +7716,9 @@
   },
   "oRqGNr": {
     "defaultMessage": "Importing mail finished"
+  },
+  "oShnKn": {
+    "defaultMessage": "Couldn't load the filtered mail"
   },
   "oTIOOX": {
     "defaultMessage": "The mail service runs, but not with the current settings yet; they are sent again shortly."
@@ -7973,6 +8046,9 @@
   },
   "q7HE8r": {
     "defaultMessage": "No message open"
+  },
+  "qAF8sn": {
+    "defaultMessage": "Let the spam filter of {address} start over?"
   },
   "qDMFbz": {
     "defaultMessage": "Your password was changed. Sign in with the new one."
@@ -8642,6 +8718,9 @@
   "ujaB7H": {
     "defaultMessage": "Where"
   },
+  "ukE0ZR": {
+    "defaultMessage": "Mail to {domain} that was refused or went to Junk in the last 30 days, without its content. Every look is recorded in the activity log."
+  },
   "ukKYm4": {
     "defaultMessage": "A mailbox cannot be given access to itself."
   },
@@ -8691,6 +8770,9 @@
   },
   "v6HCc8": {
     "defaultMessage": "{address} can no longer use {address2}. The person who uses {address2} can share it again in their own account settings."
+  },
+  "v6NS//": {
+    "defaultMessage": "Learned from {spam, plural, one {# spam message} other {# spam messages}} and {ham, plural, one {# wanted message} other {# wanted messages}}."
   },
   "v6a4WR": {
     "defaultMessage": "Was {address}"
@@ -8981,6 +9063,9 @@
   "xLadkW": {
     "defaultMessage": "The entry that lists who may send for this name forbids the mail server itself ({part}). At your DNS provider, remove that part and use the value shown here."
   },
+  "xMCEap": {
+    "defaultMessage": "It forgets what it learned from mail moved into and out of Junk. Until it has learned again, the filter of the whole server judges the mail."
+  },
   "xMRoVj": {
     "defaultMessage": "A forwarding address has at most {max} moderators."
   },
@@ -9250,6 +9335,9 @@
   },
   "z1EBTl": {
     "defaultMessage": "Add backups from another server"
+  },
+  "z1KTed": {
+    "defaultMessage": "This message is no longer in Junk: someone moved or deleted it."
   },
   "z1Spxt": {
     "defaultMessage": "Only a token with write access can be allowed to forward mail to outside addresses."

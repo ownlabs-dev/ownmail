@@ -504,3 +504,23 @@ export type MailTLSReports = {
   failures: MailTLSFailure[]
   last?: string
 }
+
+// Mail the server refused or put in Junk (never its content). movable: in Junk and can be moved to the inbox.
+export type FilteredEntry = {
+  id: string
+  at: string
+  domain: string
+  recipient: string
+  sender: string
+  from: string
+  subject: string
+  outcome: 'refused' | 'junk'
+  reasons: string
+  moved?: string
+  movable: boolean
+}
+
+export type FilteredResult = { entries: FilteredEntry[] | null; next?: string }
+
+// How many spam and wanted messages a mailbox's filter learned from.
+export type LearnedCounts = { spam: number; ham: number }

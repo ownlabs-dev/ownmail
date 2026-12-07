@@ -74,6 +74,9 @@
   "+cSR33": {
     "defaultMessage": "Die Adresse des Mailservers konnte nicht nachgeschlagen werden; versuch es gleich noch einmal."
   },
+  "+eIU0x": {
+    "defaultMessage": "Absender, Empfänger oder Betreff"
+  },
   "+eW40k": {
     "defaultMessage": "Organisationen werden geladen…"
   },
@@ -273,6 +276,9 @@
   "02JTlN": {
     "defaultMessage": "Mailprogramme von {domain} verwenden {name}, sobald der Name hierher zeigt."
   },
+  "02fiGD": {
+    "defaultMessage": "In den Posteingang verschoben"
+  },
   "03VbNO": {
     "defaultMessage": "Mindestens {PASSWORD_MIN} Zeichen. Gib es der Person weiter; sie kann es nach der Anmeldung ändern."
   },
@@ -293,6 +299,9 @@
   },
   "07zi+C": {
     "defaultMessage": "unter einer Sekunde"
+  },
+  "08R5YS": {
+    "defaultMessage": "Die Nachricht liegt jetzt im Posteingang von {address}."
   },
   "08yg8x": {
     "defaultMessage": "Wähle Englisch (en) oder Deutsch (de)."
@@ -607,6 +616,9 @@
   },
   "2CvWNh": {
     "defaultMessage": "Noch nicht. Die Einträge werden alle paar Minuten erneut geprüft."
+  },
+  "2D3WPm": {
+    "defaultMessage": "{who} hat den Spamfilter von {target} neu anfangen lassen"
   },
   "2GOzVX": {
     "defaultMessage": "Lege einen TXT-Eintrag für {name} mit dem Wert {value} an."
@@ -1004,6 +1016,9 @@
   "4pHyZe": {
     "defaultMessage": "Adresse für Programme"
   },
+  "4prk89": {
+    "defaultMessage": "Neu anfangen"
+  },
   "4rUBLH": {
     "defaultMessage": "Mailprogramme verbinden sich mit diesem Namen, und die Mail-Einträge deiner Domains zeigen darauf."
   },
@@ -1030,6 +1045,9 @@
   },
   "51jO/Y": {
     "defaultMessage": "Gib mindestens eine Adresse oder Domain an, die an die Adresse schreiben darf."
+  },
+  "552adR": {
+    "defaultMessage": "{who} hat sich die gefilterten Mails von {target} angesehen"
   },
   "55STWq": {
     "defaultMessage": "Von Hand gestartet"
@@ -1538,6 +1556,9 @@
   "9+VZZz": {
     "defaultMessage": "Die Adressen des Servers"
   },
+  "9/ii7q": {
+    "defaultMessage": "In den Posteingang"
+  },
   "90JNPg": {
     "defaultMessage": "Die Verbindung zum Sicherungsort ist abgebrochen; versuch es später noch einmal."
   },
@@ -2022,6 +2043,9 @@
   "C2pkAf": {
     "defaultMessage": "was {address} darf"
   },
+  "C5mmZl": {
+    "defaultMessage": "Dieser Mailserver führt keine Liste gefilterter Mails."
+  },
   "C6sI8b": {
     "defaultMessage": "Nur Administratoren können die Nachrichten pro Stunde erhöhen (jetzt {count})."
   },
@@ -2351,6 +2375,9 @@
   },
   "E5L3Qu": {
     "defaultMessage": "Sicherungen eines anderen Servers enthalten die Mails seines Postfachs mit derselben Adresse, {address}."
+  },
+  "E6GVCl": {
+    "defaultMessage": "Lernt aus Mails, die die Person in den Spam-Ordner und wieder heraus verschiebt."
   },
   "E6ps3k": {
     "defaultMessage": "Sein Kalender beantwortet dann Einladungen aus der Organisation selbst. Die Personen mit Zugriff behalten ihn; wer Schreibzugriff hat, kümmert sich um die Buchungen."
@@ -2851,6 +2878,9 @@
   "HM/yNW": {
     "defaultMessage": "„{name}“ ist kein gültiger Name; gib einen wie mail.{domain} ein."
   },
+  "HM9sn4": {
+    "defaultMessage": "Noch nichts gelernt."
+  },
   "HOEVcx": {
     "defaultMessage": "Ein Postfach speichert die Mails für eine Adresse auf {domain} und kann von ihr senden."
   },
@@ -2925,6 +2955,9 @@
     "defaultMessage": "Jemand",
     "description": "Who did something, when unknown"
   },
+  "HwkrX+": {
+    "defaultMessage": "die Nachricht {subject}"
+  },
   "HxE8XG": {
     "defaultMessage": "{count, plural, one {# Vorschlag} other {# Vorschläge}}"
   },
@@ -2939,6 +2972,9 @@
   },
   "I1Jyzt": {
     "defaultMessage": "Erstes Passwort"
+  },
+  "I1v9YL": {
+    "defaultMessage": "In den letzten 30 Tagen wurde keine Mail an diese Domain abgewiesen oder in den Spam-Ordner gelegt."
   },
   "I2JfB8": {
     "defaultMessage": "Passwort vergessen? Jemand mit Zugang zum Server kann mit <code>ownmail admin reset-password</code> ein neues setzen."
@@ -3712,6 +3748,9 @@
   "NS9DH+": {
     "defaultMessage": "Wiederherstellung anhalten"
   },
+  "NT+3fY": {
+    "defaultMessage": "Abgewiesen"
+  },
   "NTKFoB": {
     "defaultMessage": "Abwesenheitsnotiz und Weiterleitung konnten nicht geladen werden"
   },
@@ -3879,6 +3918,9 @@
   },
   "OmE2Mj": {
     "defaultMessage": "Das ist kein gültiger Wiederherstellungsschlüssel (prüfe ihn auf Tippfehler)."
+  },
+  "OnPp8J": {
+    "defaultMessage": "{who} hat den Spamfilter eines Postfachs neu anfangen lassen"
   },
   "OokXh5": {
     "defaultMessage": "Senden im Auftrag",
@@ -4376,6 +4418,9 @@
   "SRSM+n": {
     "defaultMessage": "{target} hat ein App-Passwort angelegt"
   },
+  "SRoAM4": {
+    "defaultMessage": "Im Spam-Ordner"
+  },
   "SUohIl": {
     "defaultMessage": "Mit Schlüssel anmelden"
   },
@@ -4793,6 +4838,9 @@
   "UzdJYM": {
     "defaultMessage": "Erste Mails von unbekannten Servern zurückhalten"
   },
+  "V+s0RT": {
+    "defaultMessage": "Gefilterte Mails werden geladen …"
+  },
   "V09911": {
     "defaultMessage": "Der Mailserver hat dieses Postfach am Senden gehindert."
   },
@@ -4935,6 +4983,9 @@
   "W1h6QI": {
     "defaultMessage": "Mails, die für {address} gesendet werden, werden nicht mehr in seinem Gesendet-Ordner aufbewahrt."
   },
+  "W26FLu": {
+    "defaultMessage": "Der Spamfilter von {address} fängt neu an."
+  },
   "W27mR9": {
     "defaultMessage": "Empfänger können erkennen, dass Mails von {domain} echt sind."
   },
@@ -4949,6 +5000,9 @@
   },
   "W5ad27": {
     "defaultMessage": "„{name}“ ist kein gültiger Name für eine Liste von Spam-Absendern; gib einen wie zen.spamhaus.org ein."
+  },
+  "W6cOWA": {
+    "defaultMessage": "{who} hat sich die gefilterten Mails einer Domain angesehen"
   },
   "W6kBcz": {
     "defaultMessage": "Code zum Scannen mit deiner Authenticator-App"
@@ -5374,6 +5428,9 @@
   },
   "YurAhB": {
     "defaultMessage": "Es gibt keinen Wiederherstellungsschlüssel zum Anzeigen."
+  },
+  "Yut4mT": {
+    "defaultMessage": "{who} hat eine Nachricht aus dem Spam-Ordner geholt"
   },
   "YyfMbQ": {
     "defaultMessage": "Die Berichte konnten nicht geladen werden"
@@ -6243,6 +6300,9 @@
   "fXNISp": {
     "defaultMessage": "Was fast jeder Anbieter bietet."
   },
+  "fXgmPP": {
+    "defaultMessage": "Gefilterte Mails"
+  },
   "fYu45o": {
     "defaultMessage": "Deine Organisation"
   },
@@ -6757,6 +6817,9 @@
   "iND8AG": {
     "defaultMessage": "Der Mailserver braucht einen Namen wie mail.example.com, keine IP-Adresse."
   },
+  "iOPS80": {
+    "defaultMessage": "{who} hat eine Nachricht für {target} aus dem Spam-Ordner geholt"
+  },
   "iPAdhJ": {
     "defaultMessage": "Verbindungen zu Port 25 anderer Mailserver kommen nicht durch, daher können keine Mails zugestellt werden. Viele Hosting-Anbieter sperren den Port für neue Konten; bitte deinen, ihn freizugeben."
   },
@@ -7000,6 +7063,9 @@
   },
   "k53bb3": {
     "defaultMessage": "Zustellen an"
+  },
+  "k58ZkD": {
+    "defaultMessage": "{sender} an {recipient}"
   },
   "k5EWSk": {
     "defaultMessage": "Jede Person legt ihre Signatur in ihren eigenen Kontoeinstellungen fest. Sie wird an das Ende jeder Nachricht angefügt, die sie an jemanden außerhalb deiner Domains schickt, auch aus Outlook, Apple Mail oder vom Handy. Nachrichten, die sie schon enthalten, und signierte oder verschlüsselte Nachrichten bleiben, wie sie sind."
@@ -7551,6 +7617,9 @@
   "o01ANC": {
     "defaultMessage": "Das ist eine Entwicklungsversion. Sie ändert sich mit jedem neuen Build und bekommt keine Updates angeboten; wechsle zu einer veröffentlichten Version, um sie zu bekommen."
   },
+  "o0XXAu": {
+    "defaultMessage": "ein unbekannter Absender"
+  },
   "o0auwn": {
     "defaultMessage": "Gib nur die Adresse ein, etwa https://fsn1.your-objectstorage.com."
   },
@@ -7629,6 +7698,9 @@
   },
   "oRqGNr": {
     "defaultMessage": "Mail-Import fertig"
+  },
+  "oShnKn": {
+    "defaultMessage": "Die gefilterten Mails konnten nicht geladen werden"
   },
   "oTIOOX": {
     "defaultMessage": "Der Maildienst läuft, aber noch nicht mit den aktuellen Einstellungen; sie werden gleich noch einmal gesendet."
@@ -7956,6 +8028,9 @@
   },
   "q7HE8r": {
     "defaultMessage": "Keine Nachricht geöffnet"
+  },
+  "qAF8sn": {
+    "defaultMessage": "Den Spamfilter von {address} neu anfangen lassen?"
   },
   "qDMFbz": {
     "defaultMessage": "Dein Passwort wurde geändert. Melde dich mit dem neuen an."
@@ -8623,6 +8698,9 @@
   "ujaB7H": {
     "defaultMessage": "Wo"
   },
+  "ukE0ZR": {
+    "defaultMessage": "Mails an {domain}, die in den letzten 30 Tagen abgewiesen wurden oder im Spam-Ordner gelandet sind, ohne ihren Inhalt. Jeder Blick hierher wird im Aktivitätsprotokoll festgehalten."
+  },
   "ukKYm4": {
     "defaultMessage": "Ein Postfach kann keinen Zugriff auf sich selbst bekommen."
   },
@@ -8672,6 +8750,9 @@
   },
   "v6HCc8": {
     "defaultMessage": "{address} kann {address2} nicht mehr verwenden. Die Person, die {address2} nutzt, kann es in ihren eigenen Kontoeinstellungen wieder teilen."
+  },
+  "v6NS//": {
+    "defaultMessage": "Gelernt aus {spam, plural, one {# Spam-Nachricht} other {# Spam-Nachrichten}} und {ham, plural, one {# erwünschten Nachricht} other {# erwünschten Nachrichten}}."
   },
   "v6a4WR": {
     "defaultMessage": "Vorher {address}"
@@ -8960,6 +9041,9 @@
   "xLadkW": {
     "defaultMessage": "Der Eintrag, der festlegt, wer für diesen Namen senden darf, verbietet den Mailserver selbst ({part}). Entferne diesen Teil bei deinem DNS-Anbieter und nutze den hier gezeigten Wert."
   },
+  "xMCEap": {
+    "defaultMessage": "Er vergisst, was er aus verschobenen Mails gelernt hat. Bis er wieder genug gelernt hat, beurteilt der Filter des ganzen Servers die Mails."
+  },
   "xMRoVj": {
     "defaultMessage": "Eine Weiterleitungsadresse hat höchstens {max} Moderatoren."
   },
@@ -9229,6 +9313,9 @@
   },
   "z1EBTl": {
     "defaultMessage": "Sicherungen eines anderen Servers hinzufügen"
+  },
+  "z1KTed": {
+    "defaultMessage": "Diese Nachricht liegt nicht mehr im Spam-Ordner: Jemand hat sie verschoben oder gelöscht."
   },
   "z1Spxt": {
     "defaultMessage": "Nur einem Token mit Schreibzugriff kann erlaubt werden, Mails an Adressen außerhalb weiterzuleiten."
