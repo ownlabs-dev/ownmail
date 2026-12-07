@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
+import { checkSenders,
   accessFacts,
   clientHostSentence,
   suggestedClientHost,
@@ -310,7 +310,14 @@ describe('shared mailboxes', () => {
     expect(senderPolicyText('anyone')).toBe('')
     expect(senderPolicyText('organisation')).toBe('Only the organisation may write to it')
     expect(senderPolicyText('members')).toBe('Only its members may write to it')
-    expect(SENDER_POLICIES().map((policy) => policy.value)).toEqual(['anyone', 'organisation', 'members'])
+    expect(senderPolicyText('chosen')).toBe('Only chosen senders may write to it')
+    expect(SENDER_POLICIES().map((policy) => policy.value)).toEqual(['anyone', 'organisation', 'members', 'chosen'])
+  })
+
+  it('checks the chosen senders', () => {
+    expect(checkSenders([])).toBe('Add at least one address or domain that may write.')
+    expect(checkSenders(['partner.com'])).toBeNull()
+    expect(checkSenders(Array.from({ length: 101 }, (_, i) => `a${i}@x.com`))).toBe('Add at most 100 addresses and domains.')
   })
 })
 

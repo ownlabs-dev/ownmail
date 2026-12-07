@@ -151,6 +151,9 @@ func (s *Service) buildMailConfig(ctx context.Context) (*config.Config, error) {
 			if a.SenderPolicy != config.SenderAnyone {
 				ca.SenderPolicy = a.SenderPolicy
 			}
+			if a.SenderPolicy == config.SenderChosen {
+				ca.Senders = a.Senders
+			}
 			cfg.Aliases = append(cfg.Aliases, ca)
 		}
 	}

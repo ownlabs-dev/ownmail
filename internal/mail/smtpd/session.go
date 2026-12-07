@@ -273,15 +273,15 @@ func (ss *session) rcpt(to string) error {
 			return errForwardOnly
 		}
 	}
-	// A distribution group restricted to its organisation or members (G3):
-	// the envelope sender must be one of them. It is one of our addresses
-	// then, so the message is only accepted with an SPF or DKIM pass
-	// aligned with it (unauthenticatedOwn at DATA).
+	// A distribution group restricted to its organisation, its members or
+	// chosen senders (G3): the envelope sender must be one of them, and the
+	// message is only accepted with an SPF or DKIM pass for exactly its
+	// domain (exactSender at DATA), whether it is one of ours or not.
 	if g, ok := ss.dir.Group(addr); ok {
 		if !ss.dir.GroupAllows(g, directory.Normalize(ss.from)) {
 			return errGroupDenied
 		}
-		ss.toGroup = ss.toGroup || g.SenderPolicy == config.SenderOrganisation || g.SenderPolicy == config.SenderMembers
+		ss.toGroup = ss.toGroup || g.SenderPolicy == config.SenderOrganisation || g.SenderPolicy == config.SenderMembers || g.SenderPolicy == config.SenderChosen
 	}
 	if err := ss.greylist(addr); err != nil {
 		return err

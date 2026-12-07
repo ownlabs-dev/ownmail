@@ -364,7 +364,7 @@ duplicates.
   the queue with the rest of the message; the sender is the signed-in
   mailbox, so there is no SRS.
 - **Distribution groups:** a forwarding address may accept mail only from
-  its members or its organisation; see [Groupware.md](Groupware.md#shared-mailboxes-delegation-distribution-groups).
+  its members, its organisation or chosen senders; see [Groupware.md](Groupware.md#shared-mailboxes-delegation-distribution-groups).
 
 ## Sending
 

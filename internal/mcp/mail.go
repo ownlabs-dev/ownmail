@@ -116,13 +116,14 @@ type mailAliasInfo struct {
 	CatchAll          bool     `json:"catch_all" jsonschema:"whether this is the domain's catch-all"`
 	Targets           []string `json:"targets" jsonschema:"addresses mail is delivered to"`
 	CreatedAt         string   `json:"created_at" jsonschema:"when the alias was created, RFC 3339 (UTC)"`
-	SenderPolicy      string   `json:"sender_policy" jsonschema:"who may write to the address: anyone, organisation (addresses of the domain's organisation) or members (the addresses it delivers to)"`
+	SenderPolicy      string   `json:"sender_policy" jsonschema:"who may write to the address: anyone, organisation (addresses of the domain's organisation), members (the addresses it delivers to) or chosen (the addresses and domains in senders)"`
+	Senders           []string `json:"senders" jsonschema:"under the policy chosen: the addresses and domains that may write to the address"`
 	HideFromDirectory bool     `json:"hide_from_directory" jsonschema:"whether it is left out of the organisation's address book"`
 }
 
 func mailAliasInfoOf(a control.MailAlias) mailAliasInfo {
 	return mailAliasInfo{ID: a.ID, Address: a.Address, CatchAll: a.CatchAll, Targets: a.Targets,
-		CreatedAt: stamp(a.CreatedAt), SenderPolicy: a.SenderPolicy, HideFromDirectory: a.HideFromDirectory}
+		CreatedAt: stamp(a.CreatedAt), SenderPolicy: a.SenderPolicy, Senders: a.Senders, HideFromDirectory: a.HideFromDirectory}
 }
 
 type mailDomainInput struct {
@@ -197,12 +198,13 @@ type aliasOutput struct {
 }
 
 type setAliasInput struct {
-	ID                string   `json:"id,omitempty" jsonschema:"id of an existing alias to replace; leave empty to create a new alias"`
-	Domain            string   `json:"domain,omitempty" jsonschema:"mail domain of a new alias; ignored when id is given (an alias stays in its domain)"`
-	LocalPart         string   `json:"local_part" jsonschema:"the part before the @, e.g. sales; * makes the catch-all for every address of the domain without a mailbox or alias"`
-	Targets           []string `json:"targets" jsonschema:"addresses to deliver to: mailboxes here or outside addresses, at most 50"`
-	SenderPolicy      *string  `json:"sender_policy,omitempty" jsonschema:"who may write to the address (a distribution group): anyone, organisation or members; leave out to keep it (anyone for a new alias). Not for the catch-all"`
-	HideFromDirectory *bool    `json:"hide_from_directory,omitempty" jsonschema:"true leaves the address out of the organisation's address book; leave out to keep it"`
+	ID                string    `json:"id,omitempty" jsonschema:"id of an existing alias to replace; leave empty to create a new alias"`
+	Domain            string    `json:"domain,omitempty" jsonschema:"mail domain of a new alias; ignored when id is given (an alias stays in its domain)"`
+	LocalPart         string    `json:"local_part" jsonschema:"the part before the @, e.g. sales; * makes the catch-all for every address of the domain without a mailbox or alias"`
+	Targets           []string  `json:"targets" jsonschema:"addresses to deliver to: mailboxes here or outside addresses, at most 50"`
+	SenderPolicy      *string   `json:"sender_policy,omitempty" jsonschema:"who may write to the address (a distribution group): anyone, organisation, members or chosen (with senders); leave out to keep it (anyone for a new alias). Not for the catch-all"`
+	Senders           *[]string `json:"senders,omitempty" jsonschema:"with sender_policy chosen: the addresses (bob@example.org) and domains (example.org, every address of it) that may write to the address, also outside ones, at most 100; leave out to keep them"`
+	HideFromDirectory *bool     `json:"hide_from_directory,omitempty" jsonschema:"true leaves the address out of the organisation's address book; leave out to keep it"`
 }
 
 type deleteAliasInput struct {
@@ -531,10 +533,13 @@ func addMailTools(s *sdk.Server, svc *control.Service) {
 			if err != nil {
 				return aliasOutput{}, err
 			}
-			g = control.AliasGroup{SenderPolicy: cur.SenderPolicy, HideFromDirectory: cur.HideFromDirectory}
+			g = control.AliasGroup{SenderPolicy: cur.SenderPolicy, HideFromDirectory: cur.HideFromDirectory, Senders: cur.Senders}
 		}
 		if in.SenderPolicy != nil {
 			g.SenderPolicy = *in.SenderPolicy
+		}
+		if in.Senders != nil {
+			g.Senders = *in.Senders
 		}
 		if in.HideFromDirectory != nil {
 			g.HideFromDirectory = *in.HideFromDirectory

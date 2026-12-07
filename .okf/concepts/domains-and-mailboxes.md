@@ -3,7 +3,7 @@ type: Core Concept
 title: Domains, mailboxes, forwarding addresses and organisations
 description: "The administered state: mail domains with DKIM keys, mailboxes of three kinds, aliases and distribution groups, and organisations as the sharing boundary."
 tags: [mail, domains, mailboxes, organisations]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T12:00:00Z }
 sources:
   - id: repos-go
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/store/repos.go
@@ -45,8 +45,10 @@ service has removed its data.[^repos-go]
 
 `mail_aliases` (unique per domain and local part) forward to one or more
 targets; one with several mailbox targets is a distribution group, and its
-`SenderPolicy` limits who may write to it (anyone, the organisation, or its
-members). `HideFromDirectory` keeps it out of the organisation's directory.
+`SenderPolicy` limits who may write to it (anyone, the organisation, its
+members including outside targets, or `chosen`: the addresses and domains
+in `Senders`, at most 100, also outside the organisation). Outside senders
+need SPF or DKIM to pass for exactly their domain. `HideFromDirectory` keeps it out of the organisation's directory.
 `mailbox_no_forwarding` lists mailboxes whose own filters may not forward
 mail.[^repos-go] [^docs-usage]
 

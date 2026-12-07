@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addAddresses, isAddress, limitMessage, matchSuggestions, splitAddresses, uniqueSuggestions } from './addressPicker.ts'
+import { addAddresses, asDomain, isAddress, limitMessage, matchSuggestions, splitAddresses, uniqueSuggestions } from './addressPicker.ts'
 
 describe('address picker', () => {
   it('splits typed or pasted text into addresses', () => {
@@ -75,5 +75,14 @@ describe('address picker', () => {
       { address: 'a@example.com', hint: 'Forwarding' },
       { address: 'b@example.com', hint: 'Mailbox' },
     ])
+  })
+
+  it('takes domains where they are allowed', () => {
+    expect(asDomain('@Partner.COM')).toBe('partner.com')
+    expect(asDomain('partner')).toBeNull()
+    expect(asDomain('-bad.com')).toBeNull()
+    expect(addAddresses([], 'ceo@partner.com @Supplier.de', 5, true)).toEqual({ value: ['ceo@partner.com', 'supplier.de'], rest: '', error: null })
+    expect(addAddresses([], 'supplier.de', 5).error).toContain('is not a complete e-mail address')
+    expect(addAddresses([], 'nonsense', 5, true).error).toContain('neither an e-mail address nor a domain')
   })
 })

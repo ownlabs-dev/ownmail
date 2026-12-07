@@ -267,9 +267,12 @@ type Alias struct {
 	// Targets are addresses: mailboxes of this service or external ones.
 	Targets []string `json:"targets"`
 	// SenderPolicy says who may write to the address when it is used as a
-	// distribution group: SenderAnyone ("" too), SenderOrganisation or
-	// SenderMembers. Not for the catch-all.
+	// distribution group: SenderAnyone ("" too), SenderOrganisation,
+	// SenderMembers or SenderChosen. Not for the catch-all.
 	SenderPolicy string `json:"sender_policy,omitempty"`
+	// Senders are the addresses and domains that may write to the address
+	// under SenderChosen (at most MaxSenders).
+	Senders []string `json:"senders,omitempty"`
 	// HideFromDirectory keeps the address out of the organisation's
 	// address book.
 	HideFromDirectory bool `json:"hide_from_directory,omitempty"`
@@ -612,6 +615,14 @@ func validateAlias(a Alias) error {
 	if !ValidSenderPolicy(a.SenderPolicy) || l == "*" && a.SenderPolicy != "" && a.SenderPolicy != SenderAnyone {
 		return fmt.Errorf("alias %s: sender policy %q is not valid", a.Address, a.SenderPolicy)
 	}
+	if len(a.Senders) > MaxSenders {
+		return fmt.Errorf("alias %s: more than %d chosen senders", a.Address, MaxSenders)
+	}
+	for _, s := range a.Senders {
+		if !ValidSender(s) {
+			return fmt.Errorf("alias %s: chosen sender %q is neither an address nor a domain", a.Address, s)
+		}
+	}
 	return nil
 }
 
@@ -791,6 +802,20 @@ func (c *Config) DropInvalid() []string {
 			if l == "*" {
 				a.SenderPolicy = ""
 			}
+		}
+		if len(a.Senders) > 0 {
+			senders := make([]string, 0, min(len(a.Senders), MaxSenders))
+			for _, s := range a.Senders {
+				switch {
+				case !ValidSender(s):
+					note("alias %q: chosen sender %q left out: neither an address nor a domain", a.Address, s)
+				case len(senders) == MaxSenders:
+					note("alias %q: chosen sender %q left out: more than %d", a.Address, s, MaxSenders)
+				default:
+					senders = append(senders, s)
+				}
+			}
+			a.Senders = senders
 		}
 		targets := make([]string, 0, min(len(a.Targets), MaxTargets))
 		for _, t := range a.Targets {

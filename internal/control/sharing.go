@@ -50,10 +50,13 @@ type MailboxAccess struct {
 
 // AliasGroup are the distribution group settings of an alias.
 type AliasGroup struct {
-	// SenderPolicy is config.SenderAnyone ("" too), SenderOrganisation or
-	// SenderMembers.
+	// SenderPolicy is config.SenderAnyone ("" too), SenderOrganisation,
+	// SenderMembers or SenderChosen.
 	SenderPolicy      string
 	HideFromDirectory bool
+	// Senders are the addresses and domains that may write under
+	// SenderChosen; kept only with that policy.
+	Senders []string
 }
 
 // mailboxKind normalizes a kind; "" is personal.
@@ -72,10 +75,10 @@ func senderPolicy(p string) (string, error) {
 	switch v := strings.ToLower(strings.TrimSpace(p)); v {
 	case "", config.SenderAnyone:
 		return config.SenderAnyone, nil
-	case config.SenderOrganisation, config.SenderMembers:
+	case config.SenderOrganisation, config.SenderMembers, config.SenderChosen:
 		return v, nil
 	}
-	return "", coded(Invalid, "who_may_write", "who may write to the address is anyone, the organisation or the members")
+	return "", coded(Invalid, "who_may_write", "who may write to the address is anyone, the organisation, the members or chosen senders")
 }
 
 // grantRights checks and normalizes the rights of a grant.
@@ -396,13 +399,18 @@ func configGrants(grants []store.MailboxGrant) map[string][]config.Grant {
 }
 
 // groupDetail describes the group settings of an alias for the activity log.
-func groupDetail(policy string, hide bool) string {
+func groupDetail(policy string, senders []string, hide bool) string {
 	d := ""
 	switch policy {
 	case config.SenderOrganisation:
 		d = "only the organisation may write to it"
 	case config.SenderMembers:
 		d = "only its members may write to it"
+	case config.SenderChosen:
+		d = "only " + strings.Join(senders, ", ") + " may write to it"
+		if len(d) > 300 {
+			d = d[:297] + "…"
+		}
 	}
 	if hide {
 		if d != "" {

@@ -175,3 +175,24 @@ func TestHashUnchangedWithoutSharing(t *testing.T) {
 		}
 	}
 }
+
+// Chosen senders that are neither an address nor a domain are refused by
+// Validate and left out by DropInvalid, keeping the others.
+func TestChosenSenders(t *testing.T) {
+	c := &Config{Hostname: "mail.example.com", Domains: []Domain{{Name: "example.com"}},
+		Aliases: []Alias{{Address: "board@example.com", Targets: []string{"x@outside.example"}, SenderPolicy: SenderChosen,
+			Senders: []string{"ceo@partner.example", "supplier.example", "not valid"}}}}
+	if err := c.Validate(); err == nil || !strings.Contains(err.Error(), "neither an address nor a domain") {
+		t.Fatalf("validate: %v", err)
+	}
+	notes := c.DropInvalid()
+	if got := strings.Join(c.Aliases[0].Senders, ","); got != "ceo@partner.example,supplier.example" || len(notes) != 1 {
+		t.Fatalf("senders %q, notes %v", got, notes)
+	}
+	if err := c.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	if !SenderListed(c.Aliases[0].Senders, "any@supplier.example") || SenderListed(c.Aliases[0].Senders, "any@partner.example") {
+		t.Fatal("listed")
+	}
+}

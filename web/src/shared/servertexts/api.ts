@@ -175,6 +175,9 @@ export const API_ERRORS = defineMessages({
   send_per_day_range: { defaultMessage: 'The messages per day must be between 1 and {max}.' },
   send_per_hour_raise: { defaultMessage: 'Only admins can raise the messages per hour (now {count}).' },
   send_per_hour_range: { defaultMessage: 'The messages per hour must be between 1 and {max}.' },
+  sender_invalid: { defaultMessage: '"{sender}" is neither an e-mail address nor a domain.' },
+  senders_max: { defaultMessage: 'At most {max} addresses and domains may be chosen.' },
+  senders_needed: { defaultMessage: 'Enter at least one address or domain that may write to the address.' },
   sent_copy_shared_only: { defaultMessage: 'Only shared mailboxes keep copies of the mail sent for them.' },
   server_name_invalid: { defaultMessage: '"{name}" is not a valid name; enter one like mail.example.com.' },
   server_name_ip: { defaultMessage: 'The mail server needs a name like mail.example.com, not an IP address.' },
@@ -234,7 +237,7 @@ export const API_ERRORS = defineMessages({
   version_invalid: { defaultMessage: '"{version}" is not a version like 1.2.3.' },
   version_not_newer: { defaultMessage: 'Version {version} is not newer than the running {running}.' },
   version_not_released: { defaultMessage: 'Version {version} is not a published release of OwnMail.' },
-  who_may_write: { defaultMessage: 'Who may write to the address is anyone, the organisation or the members.' },
+  who_may_write: { defaultMessage: 'Who may write to the address is anyone, the organisation, the members or chosen senders.' },
   whole_server_only: { defaultMessage: 'Only administrators who manage the whole server can do this.' },
   wrong_credentials: { defaultMessage: 'The e-mail address or the password is wrong.' },
 })

@@ -819,9 +819,6 @@
   "3wsVWF": {
     "defaultMessage": "Cancelled"
   },
-  "3yEBs1": {
-    "defaultMessage": "Who may write to the address is anyone, the organisation or the members."
-  },
   "3ykbNN": {
     "defaultMessage": "Domain waits for its mail records"
   },
@@ -1001,6 +998,9 @@
   },
   "51Bpga": {
     "defaultMessage": "The name that the address {addresses} answers with is not {host}; many receivers refuse mail from such an address. Ask your hosting provider to set it (reverse DNS)."
+  },
+  "51jO/Y": {
+    "defaultMessage": "Enter at least one address or domain that may write to the address."
   },
   "55STWq": {
     "defaultMessage": "Started by hand"
@@ -1573,6 +1573,9 @@
   "9X5cYI": {
     "defaultMessage": "{count, plural, one {One check} other {# checks}} did not pass: receivers may put mail from {domain} in spam or refuse it."
   },
+  "9X9zwX": {
+    "defaultMessage": "An address, like anna@partner.com, or a domain, like partner.com"
+  },
   "9YazHG": {
     "defaultMessage": "Company"
   },
@@ -1736,6 +1739,9 @@
   },
   "AS+Qpu": {
     "defaultMessage": "\"{version}\" is not a version like 1.2.3."
+  },
+  "ASHGFk": {
+    "defaultMessage": "Who may write to the address is anyone, the organisation, the members or chosen senders."
   },
   "AVv0Me": {
     "defaultMessage": "Addresses without a mailbox that pass mail on to other addresses."
@@ -2106,6 +2112,9 @@
   },
   "D5PW6Y": {
     "defaultMessage": "For a team, like info@ or support@. Several people of the organisation read it and send from it with their own sign-in; nobody signs in to it directly."
+  },
+  "D8NbxV": {
+    "defaultMessage": "\"{sender}\" is neither an e-mail address nor a domain."
   },
   "D9800D": {
     "defaultMessage": "Mail to all other addresses on {domain} now goes to {targets}."
@@ -3875,6 +3884,9 @@
   "PSxosD": {
     "defaultMessage": "{who} changed the forwarding of a mailbox"
   },
+  "PTJPi1": {
+    "defaultMessage": "Only chosen senders may write to it"
+  },
   "PU0+HW": {
     "defaultMessage": "{count, plural, one {# file} other {# files}} so far in this backup, {size} of it new"
   },
@@ -4417,6 +4429,9 @@
   },
   "TFJD82": {
     "defaultMessage": "Anyone"
+  },
+  "TFd3u/": {
+    "defaultMessage": "Add at most {SENDERS_MAX} addresses and domains."
   },
   "THiIYg": {
     "defaultMessage": "Remove the saved token"
@@ -5695,6 +5710,9 @@
   "cYcfV3": {
     "defaultMessage": "The program’s request is not valid."
   },
+  "cYf2OZ": {
+    "defaultMessage": "At most {max} addresses and domains may be chosen."
+  },
   "cb+QWn": {
     "defaultMessage": "Enter the user name of the other mail account."
   },
@@ -6136,6 +6154,9 @@
   "g2JKEB": {
     "defaultMessage": "Everyone of the organisation"
   },
+  "g2UdIv": {
+    "defaultMessage": "“{text}” is neither an e-mail address nor a domain. Write it like anna@example.com or example.com."
+  },
   "g2V+es": {
     "defaultMessage": "Italic"
   },
@@ -6486,6 +6507,9 @@
   "hlOXB/": {
     "defaultMessage": "Enter the device or program, for example \"Phone\"."
   },
+  "hn5H0L": {
+    "defaultMessage": "Add at least one address or domain that may write."
+  },
   "hovqb9": {
     "defaultMessage": "This is a development build; new versions are not looked for."
   },
@@ -6575,6 +6599,9 @@
   },
   "iPAdhJ": {
     "defaultMessage": "Connections to port 25 of other mail servers do not get through, so mail cannot be delivered. Many hosting providers block the port for new accounts; ask yours to unblock it."
+  },
+  "iRnJbd": {
+    "defaultMessage": "Only the addresses it delivers to, here or outside. Mail from anyone else is turned away."
   },
   "iWZOLP": {
     "defaultMessage": "{who} added forwarding for {target}"
@@ -8212,6 +8239,9 @@
   "tc3tTp": {
     "defaultMessage": "{who} changed a backup schedule"
   },
+  "tcAwqu": {
+    "defaultMessage": "Only chosen senders"
+  },
   "tgOnt+": {
     "defaultMessage": "it was changed here at the same time"
   },
@@ -8266,9 +8296,6 @@
   },
   "u1/2xM": {
     "defaultMessage": "Signature of sent mail"
-  },
-  "u14DJn": {
-    "defaultMessage": "Only the addresses it delivers to. Mail from anyone else is turned away."
   },
   "u3OTzi": {
     "defaultMessage": "Allowing"
@@ -8332,6 +8359,9 @@
   },
   "uKgBhJ": {
     "defaultMessage": "Open backups"
+  },
+  "uKovf4": {
+    "defaultMessage": "Who may write"
   },
   "uKsWNT": {
     "defaultMessage": "{address} was deleted."
@@ -8535,6 +8565,9 @@
   },
   "vhJtZt": {
     "defaultMessage": "Address books"
+  },
+  "viPJDx": {
+    "defaultMessage": "Addresses or whole domains you list, also outside the organisation, for example a partner company."
   },
   "vix1Ej": {
     "defaultMessage": "OwnMail asks your hosting platform to install the new version. Mail programs reconnect by themselves, and mail that arrives meanwhile is delivered once the server is back."
@@ -8987,6 +9020,9 @@
   },
   "z1Spxt": {
     "defaultMessage": "Only a token with write access can be allowed to forward mail to outside addresses."
+  },
+  "z1oggF": {
+    "defaultMessage": "A domain lets every address of it write. Mail from outside must prove it comes from there."
   },
   "z2Qd/Z": {
     "defaultMessage": "None yet. In the program, add <code>{address}</code> as a connector; it sends you here to sign in and agree."

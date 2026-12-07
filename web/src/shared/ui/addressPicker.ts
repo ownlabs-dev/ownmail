@@ -17,6 +17,14 @@ export function isAddress(value: string): boolean {
   return ADDRESS.test(value.trim())
 }
 
+const DOMAIN = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/
+
+// A domain standing for every address of it: "example.com" (a leading "@" is dropped).
+export function asDomain(value: string): string | null {
+  const domain = value.trim().toLowerCase().replace(/^@/, '')
+  return DOMAIN.test(domain) ? domain : null
+}
+
 export function splitAddresses(text: string): string[] {
   return text
     .split(/[\s,;]+/)
@@ -30,8 +38,10 @@ export function limitMessage(max: number): string {
     : t({ defaultMessage: 'Add at most {max} addresses.' }, { max })
 }
 
-export function notAnAddressMessage(text: string): string {
-  return t({ defaultMessage: '“{text}” is not a complete e-mail address. Write it like anna@example.com.' }, { text })
+export function notAnAddressMessage(text: string, domains = false): string {
+  return domains
+    ? t({ defaultMessage: '“{text}” is neither an e-mail address nor a domain. Write it like anna@example.com or example.com.' }, { text })
+    : t({ defaultMessage: '“{text}” is not a complete e-mail address. Write it like anna@example.com.' }, { text })
 }
 
 export type AddResult = {
@@ -42,15 +52,15 @@ export type AddResult = {
 }
 
 // Adds every address in the text (separated by spaces, commas or semicolons) in order, lowercased and
-// without duplicates. Stops at the first part that isn't an address or doesn't fit, and leaves it and what
-// follows in the field.
-export function addAddresses(current: string[], text: string, max: number): AddResult {
+// without duplicates. With domains, a domain (every address of it) counts too. Stops at the first part that
+// isn't one or doesn't fit, and leaves it and what follows in the field.
+export function addAddresses(current: string[], text: string, max: number, domains = false): AddResult {
   const value = [...current]
   const parts = splitAddresses(text)
   for (let index = 0; index < parts.length; index++) {
     const part = parts[index]
-    const address = part.toLowerCase()
-    if (!isAddress(address)) return { value, rest: parts.slice(index).join(' '), error: notAnAddressMessage(part) }
+    const address = isAddress(part) ? part.toLowerCase() : domains ? asDomain(part) : null
+    if (!address) return { value, rest: parts.slice(index).join(' '), error: notAnAddressMessage(part, domains) }
     if (value.includes(address)) continue
     if (value.length >= max) return { value, rest: parts.slice(index).join(' '), error: limitMessage(max) }
     value.push(address)

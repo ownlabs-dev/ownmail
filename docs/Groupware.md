@@ -295,9 +295,12 @@ Sent folder, marked read for the sender, and skips a later copy with the
 same Message-ID.
 
 **Distribution groups:** forwarding addresses with a sender policy
-(anyone, the organisation, or members), checked at submission against the
-signed-in mailbox and on port 25 against the envelope sender, which then
-needs SPF or DKIM to pass for exactly its domain. Refusal:
+(anyone, the organisation, members, or chosen senders), checked at
+submission against the signed-in mailbox and on port 25 against the
+envelope sender, which then needs SPF or DKIM to pass for exactly its
+domain. Members include outside addresses the group delivers to; chosen
+senders are up to 100 addresses or domains (a domain stands for every
+address of it), also outside the organisation. Refusal:
 `550 5.7.1 This address accepts mail only from certain senders`. Only the
 addressed address's policy is checked, not that of groups it expands to.
 **Hide from the address book** leaves it out of the directory.
