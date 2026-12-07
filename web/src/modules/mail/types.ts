@@ -26,6 +26,8 @@ export type MailDomain = {
   client_host?: MailDomainClientHost | null
   // How the domain keeps a copy of all its mail; years 0: it keeps none.
   archive?: MailDomainArchive
+  // The server adds each mailbox's signature to mail to outside addresses. Older servers don't send it (off).
+  add_signature?: boolean
 }
 
 export type MailDomainArchive = { years: number; hold: boolean }

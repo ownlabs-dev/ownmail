@@ -71,6 +71,9 @@ export const setMailDomainClientHost = async (domain: string, name: string, reco
 export const setMailDomainMayUseAI = async (domain: string, allowed: boolean) =>
   withDomainLists(await request<MailDomain>(`${domainPath(domain)}/may-use-ai`, { method: 'PUT', body: { allowed } }))
 
+export const setMailDomainSignature = async (domain: string, add: boolean) =>
+  withDomainLists(await request<MailDomain>(`${domainPath(domain)}/signature`, { method: 'PUT', body: { add } }))
+
 export const setMailDomainArchive = async (domain: string, archive: MailDomainArchive) =>
   withDomainLists(await request<MailDomain>(`${domainPath(domain)}/archive`, { method: 'PUT', body: archive }))
 

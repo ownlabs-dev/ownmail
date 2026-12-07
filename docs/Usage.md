@@ -456,7 +456,8 @@ see [Where things are](#where-things-are)). A mailbox can
   above what is quoted, and mail programs that use JMAP get it with the
   sender's details (`textSignature`, `htmlSignature` of every identity).
   Mail programs on computers and phones that use IMAP keep a signature of
-  their own;
+  their own, unless the domain has the server add it (see
+  [Signatures from every mail program](#signatures-from-every-mail-program));
 - **change its password** (the current one is needed; 10 to 200
   characters), optionally revoking every app password at the same time;
 - **create and revoke app passwords**, see when each was last used in the
@@ -564,6 +565,31 @@ Changes made there show up in the web interface and the activity log with
 the mailbox as the one who made them (never with a password). There is no
 "forgot password" by e-mail: an administrator can set a new password at any
 time, which ends the person's sessions.
+
+### Signatures from every mail program
+
+Outlook, Apple Mail, Thunderbird and phones keep their own signature, which
+each person would have to set up on every device. Instead, a domain can have
+the server add the signature each person keeps in their own account: turn on
+**Add the signature to mail to outside addresses** under **Signatures** in
+the domain's **Settings** (off by default).
+
+- It goes at the very end of every message sent to someone outside your
+  domains, after a `-- ` line, in the text and, for formatted messages, in
+  the formatted part too. In an answer it ends up below the quoted text,
+  as mail programs mark the quote in different ways.
+- Mail between your own mailboxes stays as it was written; when a message
+  goes to outside and inside addresses at once, everyone gets the same
+  message, with the signature.
+- A message that already holds the signature (as written by the webmail and
+  by programs that use JMAP) is not signed twice; signed or encrypted
+  messages (S/MIME, PGP), and text in other character sets than UTF-8 or
+  US-ASCII, are left as they are.
+- The signature is that of the mailbox the message is from: sending for a
+  shared mailbox adds the shared mailbox's.
+- Changes are recorded in the activity log (`mail.domain.signature`). API:
+  `PUT /api/mail/domains/{domain}/signature` with `{"add": true}`; MCP:
+  `set_mail_domain_signature`.
 
 ### AI programs
 
@@ -1758,7 +1784,7 @@ with its `params`, read one after the other.
 | Settings | `GET`/`PUT /api/settings` (`mail_host`, `postmaster_address`, `server_ips`, `acme_email`, `mail_blocklists`, `mail_blocklists_default`, `mail_junk_score`, `mail_greylisting`, `mail_check_service` (`""` for the default); values set by flag are locked) |
 | Status | `GET /api/mail/status`, `GET /api/mail/traffic?range=24h\|7d` (hourly counts: `totals` and `series`), `GET /api/mail/health`, `GET /api/mail/readiness?host=`, `POST /api/mail/checks/outbound`, `GET /api/activity` |
 | Reverse proxy | `GET /api/mail/proxy-certificate?domain=<name>` (no sign-in): 200 when `<name>` is `autoconfig.` or `autodiscover.` of an active domain, else 404; Caddy's `on_demand_tls ask` (see [Docker.md](Docker.md#settings-for-mail-programs)) |
-| Domains | `GET`/`POST /api/mail/domains`, `GET`/`DELETE /api/mail/domains/{domain}` (delete with `{"confirm": "<domain>"}`), `POST …/check`, `POST …/activate`, `GET …/records`, `PUT …/mta-sts` (`{"mode": "enforce"}`), `GET …/tls-reports`, `GET`/`POST …/deliverability`, `PUT …/organisation`, `PUT …/may-use-ai`, `PUT …/archive` (`{"years": 10, "hold": false}`), `GET …/archive?q=&after=&before=&cursor=`, `GET …/archive/messages/{id}`, `GET …/archive/export?q=&after=&before=`, `PUT …/client-host` (`{"name": "mail.example.com", "record": "cname"}` or `"address"`; `{"name": ""}` removes it) |
+| Domains | `GET`/`POST /api/mail/domains`, `GET`/`DELETE /api/mail/domains/{domain}` (delete with `{"confirm": "<domain>"}`), `POST …/check`, `POST …/activate`, `GET …/records`, `PUT …/mta-sts` (`{"mode": "enforce"}`), `GET …/tls-reports`, `GET`/`POST …/deliverability`, `PUT …/organisation`, `PUT …/may-use-ai`, `PUT …/signature` (`{"add": true}`), `PUT …/archive` (`{"years": 10, "hold": false}`), `GET …/archive?q=&after=&before=&cursor=`, `GET …/archive/messages/{id}`, `GET …/archive/export?q=&after=&before=`, `PUT …/client-host` (`{"name": "mail.example.com", "record": "cname"}` or `"address"`; `{"name": ""}` removes it) |
 | Mailboxes | `GET`/`POST /api/mail/domains/{domain}/mailboxes`, `GET /api/mail/mailboxes`, `GET`/`PATCH`/`DELETE /api/mail/mailboxes/{id}`, `POST …/password`, `PUT …/kind`, `PUT …/keep-sent-copy`, `PUT …/booking`, `PUT …/grants`, `DELETE …/grants/{grantee}`, `GET`/`POST …/app-passwords`, `DELETE …/app-passwords/{app}`, `POST …/unblock`, `POST …/two-factor/off`, `GET …/rules`, `PUT …/out-of-office`, `PUT …/forwarding`, `PUT …/may-forward`, `PUT …/may-use-ai`, `GET …/apple-profile`, `GET /api/mail/mailbox-kinds` |
 | Forwarding | `GET`/`POST /api/mail/domains/{domain}/aliases`, `GET /api/mail/aliases`, `GET`/`PUT`/`DELETE /api/mail/aliases/{id}` |
 | Organisations | `GET`/`POST /api/mail/organisations`, `PATCH`/`DELETE /api/mail/organisations/{id}` |
