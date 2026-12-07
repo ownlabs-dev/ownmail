@@ -275,16 +275,17 @@ type fakeIMAP struct {
 	roots *x509.CertPool
 	addr  string // what imap.test resolves to
 
-	mu          sync.Mutex
-	caps        imap.CapSet
-	folders     []*fakeFolder
-	writeSelect int // SELECT (not EXAMINE) commands
-	bodyFetches int
-	alertAfter  int // answer NO [ALERT] after this many body fetches (0: never)
-	fetchDelay  time.Duration
-	loginText   string // a failed sign-in answers this text
-	logins      int
-	nsPrefix    string
+	mu           sync.Mutex
+	caps         imap.CapSet
+	folders      []*fakeFolder
+	writeSelect  int // SELECT (not EXAMINE) commands
+	bodyFetches  int
+	alertAfter   int // answer NO [ALERT] after this many body fetches (0: never)
+	fetchDelay   time.Duration
+	loginText    string // a failed sign-in answers this text
+	logins       int
+	nsPrefix     string
+	sharedPrefix string // a namespace of shared mailboxes ("" for none)
 }
 
 var (
@@ -477,7 +478,11 @@ func (s *fakeSession) Store(*imapserver.FetchWriter, imap.NumSet, *imap.StoreFla
 func (s *fakeSession) Copy(imap.NumSet, string) (*imap.CopyData, error) { return nil, errNotSupported }
 
 func (s *fakeSession) Namespace() (*imap.NamespaceData, error) {
-	return &imap.NamespaceData{Personal: []imap.NamespaceDescriptor{{Prefix: s.f.nsPrefix, Delim: '/'}}}, nil
+	ns := &imap.NamespaceData{Personal: []imap.NamespaceDescriptor{{Prefix: s.f.nsPrefix, Delim: '/'}}}
+	if s.f.sharedPrefix != "" {
+		ns.Shared = []imap.NamespaceDescriptor{{Prefix: s.f.sharedPrefix, Delim: '/'}}
+	}
+	return ns, nil
 }
 
 func (s *fakeSession) List(w *imapserver.ListWriter, _ string, patterns []string, _ *imap.ListOptions) error {

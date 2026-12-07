@@ -169,6 +169,40 @@ func TestIMAPChoicesAndNamespace(t *testing.T) {
 	}
 }
 
+// Folders of shared mailboxes the account may see at the source
+// ("Shared/<address>/…") are not its mail: they are left out, not copied
+// into the mailbox as folders of its own.
+func TestIMAPLeavesOutSharedMailboxes(t *testing.T) {
+	e := newEnv(t)
+	e.imap.sharedPrefix = "Shared/"
+	e.imap.folder("Shared")
+	e.imap.folder("Shared/team@example.org")
+	e.imap.folder("Shared/team@example.org/INBOX")
+	e.imap.add("Shared/team@example.org/INBOX", msg("t1"))
+	e.imap.folder("Sharedwork")
+	e.imap.add("Sharedwork", msg("w1"))
+	e.imap.add("INBOX", msg("i1"))
+	ctx := context.Background()
+	check, err := e.m.Check(ctx, idAlice, e.src())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range check.Folders {
+		if strings.HasPrefix(f.Remote, "Shared/") || f.Remote == "Shared" {
+			t.Fatalf("offered %q", f.Remote)
+		}
+	}
+	j, err := e.m.StartIMAP(ctx, idAlice, config.ImportStart{Source: e.src()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.wait(idAlice, j.ID, config.ImportDone)
+	got := e.messages(idAlice)
+	if len(got) != 2 || !slices.Equal(subjects(got["INBOX"]), []string{"i1"}) || !slices.Equal(subjects(got["Sharedwork"]), []string{"w1"}) {
+		t.Fatalf("got %v", got)
+	}
+}
+
 func TestIMAPSignInFailure(t *testing.T) {
 	e := newEnv(t)
 	// A server that repeats what it was sent must not get it into errors.

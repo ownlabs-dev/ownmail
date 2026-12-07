@@ -64,20 +64,45 @@ func (s *session) logout() {
 	s.close()
 }
 
+// inNamespace tells whether a folder name lies in one of the namespaces
+// (its prefix, or the prefix's own root folder such as "Shared").
+func inNamespace(name string, namespaces []imap.NamespaceDescriptor) bool {
+	for _, n := range namespaces {
+		if n.Prefix == "" {
+			continue
+		}
+		root := n.Prefix
+		if n.Delim != 0 {
+			root = strings.TrimSuffix(root, string(n.Delim))
+		}
+		if strings.HasPrefix(strings.ToLower(name), strings.ToLower(n.Prefix)) || strings.EqualFold(name, root) {
+			return true
+		}
+	}
+	return false
+}
+
 // folders lists the folders of the account, with message counts and
 // sizes when counts is set.
 func (s *session) folders(counts bool) ([]sourceFolder, error) {
 	s.lc.allow(controlBytes)
 	caps := s.c.Caps()
 	prefix := ""
+	// others are the prefixes of other people's and shared mailboxes: the
+	// account may see them, but they are not its mail (a shared mailbox
+	// has its own account here), so they are not listed or moved.
+	var others []imap.NamespaceDescriptor
 	if caps.Has(imap.CapNamespace) || caps.Has(imap.CapIMAP4rev2) {
 		ns, err := s.c.Namespace().Wait()
 		if err != nil {
 			if connectionLost(err) {
 				return nil, err
 			}
-		} else if len(ns.Personal) > 0 {
-			prefix = ns.Personal[0].Prefix
+		} else {
+			if len(ns.Personal) > 0 {
+				prefix = ns.Personal[0].Prefix
+			}
+			others = append(append(others, ns.Other...), ns.Shared...)
 		}
 	}
 	s.lc.allow(controlBytes)
@@ -96,6 +121,9 @@ func (s *session) folders(counts bool) ([]sourceFolder, error) {
 	}
 	var out []sourceFolder
 	for _, l := range list {
+		if inNamespace(l.Mailbox, others) {
+			continue
+		}
 		f := sourceFolder{remote: l.Mailbox, levels: remoteLevels(l.Mailbox, l.Delim, prefix)}
 		for _, a := range l.Attrs {
 			f.attrs = append(f.attrs, string(a))
