@@ -866,6 +866,12 @@
   flex: 1 1 18rem;
 }
 
+.mail-archive-main > .mail-filtered-why {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 0.8125rem;
+}
+
 .mail-archive-main > * {
   overflow: hidden;
   text-overflow: ellipsis;

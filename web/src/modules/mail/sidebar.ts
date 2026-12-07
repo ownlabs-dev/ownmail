@@ -1,6 +1,6 @@
 import { useQuery } from '../../shared/query/index.ts'
 import { hrefFor, type Route } from '../../shared/routing/index.ts'
-import { MailIcon, RecordsIcon, RedirectIcon, ListIcon, SettingsIcon } from '../../shared/ui/index.ts'
+import { MailIcon, RecordsIcon, RedirectIcon, ListIcon, SettingsIcon, ShieldIcon } from '../../shared/ui/index.ts'
 import type { NavRow } from '../types.ts'
 import { listAliases, listMailboxes, listMailDomains, listOrganisations } from './api.ts'
 import { forwardingHref, mailboxHref } from './links.ts'
@@ -83,6 +83,13 @@ export function familyRows(
       icon: RecordsIcon,
       ...records,
       isCurrent: (route) => on(route, 'domains', domain, 'dns'),
+    },
+    {
+      key: 'filtered',
+      label: t({ defaultMessage: 'Filtered mail' }),
+      href: hrefFor('domains', domain, 'filtered'),
+      icon: ShieldIcon,
+      isCurrent: (route) => on(route, 'domains', domain, 'filtered'),
     },
     {
       key: 'settings',

@@ -524,6 +524,12 @@ export function describeActivity({ actor, action, target }: Entry): string {
       return about(target, (x) => t({ defaultMessage: 'Bringing back mail of {target} from a backup failed' }, { target: x }), t({ defaultMessage: 'Bringing back mail from a backup failed' }))
     case 'mail.mailbox.restore-cancelled':
       return about(target, (x) => t({ defaultMessage: 'Bringing back mail of {target} from a backup was stopped' }, { target: x }), t({ defaultMessage: 'Bringing back mail from a backup was stopped' }))
+    case 'mail.filtered.viewed':
+      return about(target, (x) => t({ defaultMessage: '{who} looked at the filtered mail of {target}' }, { who, target: x }), t({ defaultMessage: "{who} looked at a domain's filtered mail" }, { who }))
+    case 'mail.filtered.moved':
+      return about(target, (x) => t({ defaultMessage: '{who} moved a message for {target} out of Junk' }, { who, target: x }), t({ defaultMessage: '{who} moved a message out of Junk' }, { who }))
+    case 'mail.mailbox.forget-learned':
+      return about(target, (x) => t({ defaultMessage: '{who} let the spam filter of {target} start over' }, { who, target: x }), t({ defaultMessage: "{who} let a mailbox's spam filter start over" }, { who }))
     default:
       return about(target, (x) => t({ defaultMessage: '{who} made a change to {target}' }, { who, target: x }), t({ defaultMessage: '{who} made a change' }, { who }))
   }

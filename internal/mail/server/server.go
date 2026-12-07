@@ -786,6 +786,8 @@ func (s *Server) Run(ctx context.Context) error {
 	go s.sweepArchive(ctx)
 	// Messages that waited for moderators too long go.
 	go s.sweepHeld(ctx)
+	// The record of filtered mail keeps 30 days.
+	go s.sweepFiltered(ctx)
 	for {
 		select {
 		case <-ctx.Done():

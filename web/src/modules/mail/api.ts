@@ -1,5 +1,6 @@
 import { ApiError, encodeSegment, fallbackMessage, isNotFound, request } from '../../shared/api/index.ts'
 import { t } from '../../shared/i18n/index.ts'
+import type { FilteredEntry, FilteredResult, LearnedCounts } from './types.ts'
 import type { AliasOptions, AppPassword, ArchiveQuery, ArchiveResult, BookingChange, ClientHostRecord, ImportCheck, ImportChoices, ImportSource, LimitsChange, MailAlias, MailDeliverability, MailDomain, MailDomainArchive, MailImport, MailOrganisation, MailRecords, MailRestore, MailStatus, MailTLSReports, Mailbox, MailboxBackups, MailboxChange, MailboxKind, MailboxRules, NewAppPassword, NewMailbox } from './types.ts'
 
 const domainPath = (domain: string) => `/mail/domains/${encodeSegment(domain)}`
@@ -338,3 +339,15 @@ export async function getRestore(domain: string, localPart: string): Promise<Mai
 }
 export const cancelRestore = (domain: string, localPart: string) =>
   request<void>(`${mailboxPath(domain, localPart)}/restore`, { method: 'DELETE' })
+
+export const searchFiltered = async (domain: string, text: string, cursor?: string) => {
+  const q = new URLSearchParams()
+  if (text) q.set('q', text)
+  if (cursor) q.set('cursor', cursor)
+  const r = await request<FilteredResult>(`${domainPath(domain)}/filtered${q.size ? `?${q}` : ''}`)
+  return { entries: r.entries ?? [], next: r.next }
+}
+export const moveFilteredToInbox = (domain: string, id: string) =>
+  request<FilteredEntry>(`${domainPath(domain)}/filtered/${encodeSegment(id)}/to-inbox`, { method: 'POST' })
+export const mailboxLearned = (id: string) => request<LearnedCounts>(`/mail/mailboxes/${encodeSegment(id)}/learned`)
+export const forgetMailboxLearned = (id: string) => request<void>(`/mail/mailboxes/${encodeSegment(id)}/learned`, { method: 'DELETE' })
