@@ -135,7 +135,7 @@ func newMailEnvWith(t *testing.T, mail control.MailService) *env {
 }
 
 var (
-	mailDomainKeys = []string{"domain", "active", "activated_at", "checked_at", "problem", "mailboxes", "aliases", "dkim_selector", "dkim_record", "mta_sts", "dkim_change", "created_at", "organisation", "may_use_ai", "client_host", "archive"}
+	mailDomainKeys = []string{"domain", "active", "activated_at", "checked_at", "problem", "mailboxes", "aliases", "dkim_selector", "dkim_record", "mta_sts", "dkim_change", "created_at", "organisation", "may_use_ai", "client_host", "archive", "add_signature"}
 	mailboxKeys    = []string{"id", "address", "domain", "local_part", "quota_bytes", "send_per_hour", "send_per_day", "created_at", "usage", "display_name", "app_passwords_only", "kind", "keep_sent_copy", "booking", "shared_with", "access_to", "backup_excluded", "backup_exclusion_offered", "may_use_ai"}
 	aliasKeys      = []string{"id", "address", "domain", "local_part", "catch_all", "targets", "created_at", "sender_policy", "senders", "hide_from_directory"}
 )

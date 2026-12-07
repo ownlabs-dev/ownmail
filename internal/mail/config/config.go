@@ -187,6 +187,10 @@ type Domain struct {
 	// ArchiveHold: nothing is removed from the domain's archive, also past
 	// its years.
 	ArchiveHold bool `json:"archive_hold,omitempty"`
+	// AddSignature: the mailbox's signature is added to the text of mail
+	// sent from the domain to outside addresses, unless it holds it
+	// already (#163).
+	AddSignature bool `json:"add_signature,omitempty"`
 }
 
 // MaxArchiveYears is the longest a domain keeps its archive.

@@ -32,6 +32,8 @@ type MailDomain struct {
 	// ArchiveYears and ArchiveHold: see mailDomainRow.
 	ArchiveYears int
 	ArchiveHold  bool
+	// AddSignature: see mailDomainRow.
+	AddSignature bool
 }
 
 // MTA-STS modes of a domain ("" is MTASTSTesting).
@@ -189,7 +191,7 @@ func mailDomainsOf(ctx context.Context, r repos, rows []mailDomainRow) ([]MailDo
 		m := MailDomain{Domain: d.ID, Active: d.Active, ActivatedAt: d.ActivatedAt,
 			CheckedAt: d.CheckedAt, CheckError: d.CheckError, CreatedAt: d.CreatedAt, Mailboxes: mailboxes[d.ID], Aliases: aliases[d.ID], NoMCP: d.NoMCP,
 			ClientHost: d.ClientHost, ClientHostRecord: d.ClientHostRecord, MTASTSMode: d.MTASTSMode,
-			ArchiveYears: d.ArchiveYears, ArchiveHold: d.ArchiveHold}
+			ArchiveYears: d.ArchiveYears, ArchiveHold: d.ArchiveHold, AddSignature: d.AddSignature}
 		if o, ok := orgs[deref(d.OrganisationID)]; ok {
 			m.OrganisationID, m.OrganisationName = o.ID, o.Name
 		}
@@ -588,6 +590,15 @@ func (s *Store) SetMailDomainNoMCP(ctx context.Context, domain string, off bool)
 		return errMailDomainNotFound
 	}
 	return missing(s.r.mailDomains.Patch(ctx, domain, ablage.Row{"no_mcp": off}), errMailDomainNotFound)
+}
+
+// SetMailDomainAddSignature sets whether the mail service adds the
+// mailbox's signature to mail sent from the domain to outside addresses.
+func (s *Store) SetMailDomainAddSignature(ctx context.Context, domain string, on bool) error {
+	if domain == "" {
+		return errMailDomainNotFound
+	}
+	return missing(s.r.mailDomains.Patch(ctx, domain, ablage.Row{"add_signature": on}), errMailDomainNotFound)
 }
 
 // SetMailDomainArchive sets how long the domain keeps its archive (0:

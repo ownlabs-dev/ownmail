@@ -135,6 +135,9 @@ type mailDomainRow struct {
 	// ArchiveHold: nothing is removed from the archive.
 	ArchiveYears int  `db:"archive_years"`
 	ArchiveHold  bool `db:"archive_hold"`
+	// AddSignature: the mail service adds the mailbox's signature to mail
+	// sent from the domain to outside addresses.
+	AddSignature bool `db:"add_signature"`
 }
 
 // dkimKeyRow: ActiveDomain holds the domain while the key is active and is

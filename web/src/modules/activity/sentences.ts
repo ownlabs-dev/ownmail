@@ -271,6 +271,7 @@ export function describeDetail({ action, detail }: Pick<Activity, 'action' | 'de
     case 'mail.mailbox.may-forward':
     case 'mail.mailbox.may-use-ai':
     case 'mail.domain.may-use-ai':
+    case 'mail.domain.signature':
     case 'mail.mailbox.keep-sent-copy':
     case 'admin.notices':
       return detail === 'allowed' || detail === 'on' ? on() : detail === 'turned off' || detail === 'off' ? off() : capitalize(detail)
@@ -369,6 +370,8 @@ export function describeActivity({ actor, action, target }: Entry): string {
       return about(target, (x) => t({ defaultMessage: '{who} let {target} receive mail here without waiting for its records' }, { who, target: x }), t({ defaultMessage: '{who} let a domain receive mail here without waiting for its records' }, { who }))
     case 'mail.domain.may-use-ai':
       return about(target, (x) => t({ defaultMessage: '{who} changed whether connected programs may use the mailboxes of {target}' }, { who, target: x }), t({ defaultMessage: '{who} changed whether connected programs may use the mailboxes of a domain' }, { who }))
+    case 'mail.domain.signature':
+      return about(target, (x) => t({ defaultMessage: '{who} changed whether signatures are added to mail from {target}' }, { who, target: x }), t({ defaultMessage: "{who} changed whether signatures are added to a domain's mail" }, { who }))
     case 'mail.mailbox.kind':
       return about(target, (x) => t({ defaultMessage: '{who} changed what kind of mailbox {target} is' }, { who, target: x }), t({ defaultMessage: '{who} changed what kind of mailbox a mailbox is' }, { who }))
     case 'mail.mailbox.booking':

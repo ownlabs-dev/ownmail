@@ -144,6 +144,9 @@ type MailDomain struct {
 	ClientHost *MailDomainClientHost `json:"client_host"`
 	// Archive is how the domain keeps a copy of all its mail.
 	Archive MailDomainArchive `json:"archive"`
+	// AddSignature: the mailbox's signature is added to mail sent from
+	// the domain's mailboxes to outside addresses, also from mail programs.
+	AddSignature bool `json:"add_signature"`
 }
 
 func (s *Service) mailDomainView(ctx context.Context, d store.MailDomain) (MailDomain, error) {
@@ -151,7 +154,8 @@ func (s *Service) mailDomainView(ctx context.Context, d store.MailDomain) (MailD
 		Domain: d.Domain, Active: d.Active, ActivatedAt: d.ActivatedAt, CheckedAt: d.CheckedAt,
 		Problem: d.CheckError, Mailboxes: d.Mailboxes, Aliases: d.Aliases, CreatedAt: d.CreatedAt,
 		MayUseAI: !d.NoMCP, ClientHost: s.clientHostView(d), MTASTS: mtaSTSMode(d),
-		Archive: MailDomainArchive{Years: d.ArchiveYears, Hold: d.ArchiveHold},
+		Archive:      MailDomainArchive{Years: d.ArchiveYears, Hold: d.ArchiveHold},
+		AddSignature: d.AddSignature,
 	}
 	if d.Active {
 		v.Problem = ""
