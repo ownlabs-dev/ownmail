@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-07
+* **Update**: a signature per mailbox (`account_prefs.signature`, `PUT /account/api/signature`), put in by the webmail after `-- ` above quoted text and served as the JMAP identities' `textSignature`/`htmlSignature` (the signed-in person's, for every identity) — [Mailbox self-service](/concepts/mailbox-self-service.md).
 * **Update**: the webmail shows folders as a foldable tree; folders named in levels whose parents are no folders (`A/B/C`, e.g. copies of other mailboxes' folders from an import) get groups for the missing levels (`folderTree` in `web/src/account/mail/text.ts`) — [Web UI](/subsystems/web-ui.md).
 * **Update**: an import from another server leaves out the folders of its other-users and shared namespaces (IMAP `NAMESPACE`); before, they were copied as folders of the mailbox ("Shared/<address>/…") — [Mail service](/subsystems/mail-service.md).
 * **Update**: archive per domain (#41) — `config.Domain.ArchiveYears`/`ArchiveHold` (store `archive_years`, `archive_hold`); copies of received mail when delivery is final and of sent mail when the pipeline accepted it, in `<data>/mail/archive/<domain>/` with the table `archive` (`until` per copy); removal once an hour; search, one message and a zip export on the admin socket, allowed by the control plane only with a password session and recorded in the activity log — [Domains, mailboxes, forwarding addresses](/concepts/domains-and-mailboxes.md).

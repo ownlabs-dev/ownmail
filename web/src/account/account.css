@@ -925,3 +925,8 @@
   white-space: normal;
   text-align: center;
 }
+
+.account-signature {
+  display: grid;
+  gap: 0.75rem;
+}

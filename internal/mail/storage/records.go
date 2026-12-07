@@ -358,6 +358,9 @@ type accountPrefRec struct {
 	// "de"), for the mails the mail service writes to them; "" before they
 	// chose one (English).
 	Language string `db:"language"`
+	// Signature is the text the person signs their mail with (plain text,
+	// "" for none): put in by the webmail and given to JMAP programs.
+	Signature string `db:"signature"`
 }
 
 // schedJobRec is a scheduling job between mailboxes (G5b): written in the

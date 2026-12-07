@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"html"
 	"io"
 	"maps"
 	netmail "net/mail"
@@ -65,8 +66,9 @@ func (c *call) identities(a account) []identity {
 	return out
 }
 
-func identityState(list []identity) string {
+func identityState(list []identity, signature string) string {
 	var b strings.Builder
+	b.WriteString(signature + "\x00")
 	for _, i := range list {
 		b.WriteString(i.email + "\x00" + i.name + "\x00")
 	}
@@ -83,10 +85,13 @@ func identityGet(c *call, raw json.RawMessage) (any, error) {
 		return nil, err
 	}
 	ids := c.identities(a)
+	// The signature is the signed-in person's: they write, whichever
+	// address they send as.
+	sig := c.signature()
 	list, notFound := []any{}, []string{}
 	obj := func(i identity) map[string]any {
 		return props(map[string]any{"id": identityID(i.email), "name": i.name, "email": i.email, "replyTo": nil,
-			"bcc": nil, "textSignature": "", "htmlSignature": "", "mayDelete": false}, args.Properties)
+			"bcc": nil, "textSignature": sig, "htmlSignature": signatureHTML(sig), "mayDelete": false}, args.Properties)
 	}
 	if args.IDs == nil {
 		for _, i := range ids {
@@ -106,7 +111,27 @@ func identityGet(c *call, raw json.RawMessage) (any, error) {
 			}
 		}
 	}
-	return map[string]any{"accountId": a.id(), "state": identityState(ids), "list": list, "notFound": notFound}, nil
+	return map[string]any{"accountId": a.id(), "state": identityState(ids, sig), "list": list, "notFound": notFound}, nil
+}
+
+// signature is the signed-in person's signature ("" when it cannot be
+// read: identities stay usable without it).
+func (c *call) signature() string {
+	sig, err := c.h.o.Backend.Store().Signature(c.ctx, c.s.me.StorageID)
+	if err != nil {
+		c.h.log.Error("jmap: read signature", "err", err)
+		return ""
+	}
+	return sig
+}
+
+// signatureHTML is a plain-text signature as HTML: escaped, line ends as
+// <br>.
+func signatureHTML(sig string) string {
+	if sig == "" {
+		return ""
+	}
+	return strings.ReplaceAll(html.EscapeString(sig), "\n", "<br>")
 }
 
 func identityChanges(c *call, raw json.RawMessage) (any, error) {
@@ -118,7 +143,7 @@ func identityChanges(c *call, raw json.RawMessage) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	st := identityState(c.identities(a))
+	st := identityState(c.identities(a), c.signature())
 	if args.SinceState != st {
 		return nil, errCannotCalc
 	}
@@ -134,7 +159,7 @@ func identitySet(c *call, raw json.RawMessage) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	st := identityState(c.identities(a))
+	st := identityState(c.identities(a), c.signature())
 	res := newSetResponse(a.id(), st)
 	res.NewState = st
 	why := forbidden("the addresses you may send from are set by the administration")

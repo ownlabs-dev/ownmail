@@ -22,6 +22,7 @@ import {
 } from './AccountDialogs.tsx'
 import { CalendarsSection } from './CalendarsSection.tsx'
 import { DisplayName } from './DisplayName.tsx'
+import { SignatureSection } from './SignatureSection.tsx'
 import { FilterRulePage } from './FilterRulePage.tsx'
 import { TwoFactorPage, TwoFactorSection } from './TwoFactorPage.tsx'
 import { groupInAddress, revealGroup, useAccountRoute } from './router.ts'
@@ -369,6 +370,8 @@ export function AccountPage({
             </Button>
           </div>
         </Section>
+
+        <SignatureSection me={me} onChange={onChange} />
 
         <CalendarsSection
           client={me.client}

@@ -16,7 +16,7 @@ import { CloseIcon, PaperclipIcon, SentIcon } from './icons.tsx'
 import { useIdentities, useMailboxes } from './queries.ts'
 import { RichEditor } from './RichEditor.tsx'
 import { blocksToText, htmlToBlocks, isFormatted, messageHTML, textToBlocks, type Block } from './richtext.ts'
-import { answerIdentity, bodyText, fileSize, forwarded, forwardSubject, quoted, replyRecipients, replySubject } from './text.ts'
+import { answerIdentity, bodyText, fileSize, forwarded, forwardSubject, quoted, replyRecipients, replySubject, withSignature } from './text.ts'
 
 const MAX_RECIPIENTS = 100
 
@@ -106,7 +106,8 @@ export function ComposePage({ route, session, me, folder }: {
     let live = true
     const ownAddresses = [me.address, ...(identities.data ?? []).map((i) => i.email)]
     startOf(accountId, route, ownAddresses).then(
-      (s) => live && setStart(s),
+      // A draft has its signature already.
+      (s) => live && setStart(route.draft ? s : { ...s, text: withSignature(s.text, me.signature) }),
       (error: unknown) => live && setStartError(accountErrorMessage(error)),
     )
     return () => {

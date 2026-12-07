@@ -321,6 +321,18 @@ func TestWriteAndSend(t *testing.T) {
 		t.Fatalf("identities %v", idents)
 	}
 	identity := idents[0].(map[string]any)["id"].(string)
+	if idents[0].(map[string]any)["textSignature"] != "" {
+		t.Fatalf("signature before one was set: %v", idents[0])
+	}
+	// The person's signature, as text and as HTML; the state changes with it.
+	identState := want(t, r[1], "Identity/get")["state"]
+	if err := e.srv.Store().SetSignature(t.Context(), idAlice, "Alice <A>\nExample"); err != nil {
+		t.Fatal(err)
+	}
+	g := want(t, e.alice([]any{"Identity/get", map[string]any{"accountId": idAlice}, "0"})[0], "Identity/get")
+	if id0 := g["list"].([]any)[0].(map[string]any); id0["textSignature"] != "Alice <A>\nExample" || id0["htmlSignature"] != "Alice &lt;A&gt;<br>Example" || g["state"] == identState {
+		t.Fatalf("signature %v", g)
+	}
 
 	// An upload to attach.
 	resp := e.do("alice@example.org", "alice-pw", "POST", "/jmap/upload/"+idAlice+"/", "text/csv", strings.NewReader("a,b\n1,2\n"))

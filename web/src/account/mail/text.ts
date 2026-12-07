@@ -188,6 +188,17 @@ export function quoted(e: Email, options?: DateFormatOptions): string {
   return `\n\n${intro}\n${lines.join('\n')}\n`
 }
 
+// The text a new message, answer or forward starts with, with the person's signature: below the place to write,
+// above what is quoted or forwarded, after the usual "-- " line that mail programs recognise.
+export function withSignature(text: string, signature: string | undefined): string {
+  const sig = signature?.trim()
+  if (!sig) return text
+  // A non-breaking space keeps the editor from dropping it; the sent text has a plain one (blocksToText).
+  const block = `\n\n--\u00a0\n${sig}`
+  const rest = text.replace(/^\n+/, '')
+  return rest ? `${block}\n\n${rest}` : block
+}
+
 // The forwarded original below the new text.
 export function forwarded(e: Email, options?: DateFormatOptions): string {
   const list = (l: Address[] | null) => (l ?? []).map((a) => (a.name ? `${a.name} <${a.email}>` : a.email)).join(', ')

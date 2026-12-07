@@ -76,6 +76,21 @@ func (s *Store) SetLanguage(ctx context.Context, id, language string) error {
 	return s.setPrefs(ctx, id, func(r *accountPrefRec) { r.Language = language })
 }
 
+// MaxSignature bounds a signature (characters).
+const MaxSignature = 4000
+
+// Signature is the text the mailbox's person signs their mail with ("" for
+// none).
+func (s *Store) Signature(ctx context.Context, id string) (string, error) {
+	r, err := s.prefs(ctx, id)
+	return r.Signature, err
+}
+
+// SetSignature sets the text the mailbox's person signs their mail with.
+func (s *Store) SetSignature(ctx context.Context, id, signature string) error {
+	return s.setPrefs(ctx, id, func(r *accountPrefRec) { r.Signature = signature })
+}
+
 // ScheduleDefault is the id of the calendar the mailbox chose for new
 // invitations ("" for none chosen). The calendar may be gone since.
 func (s *Store) ScheduleDefault(ctx context.Context, id string) (string, error) {

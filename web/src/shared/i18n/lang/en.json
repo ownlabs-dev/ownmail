@@ -736,6 +736,9 @@
   "3AjdQG": {
     "defaultMessage": "Leave out"
   },
+  "3ApTDh": {
+    "defaultMessage": "Put below every message you write here, new ones, answers and forwards. Mail programs on computers and phones keep their own signature."
+  },
   "3ApaZ0": {
     "defaultMessage": "Change, move and delete messages, and create folders. Includes Read."
   },
@@ -2978,6 +2981,9 @@
   "IPXgMy": {
     "defaultMessage": "Backup target not found."
   },
+  "IPxx+n": {
+    "defaultMessage": "Your signature is saved."
+  },
   "IQX0eV": {
     "defaultMessage": "Recent backups of {name}"
   },
@@ -3652,6 +3658,9 @@
   "NIynnB": {
     "defaultMessage": "Current password"
   },
+  "NJBCdO": {
+    "defaultMessage": "A signature has at most 4000 characters."
+  },
   "NJPwn8": {
     "defaultMessage": "Enter your e-mail address."
   },
@@ -4238,6 +4247,9 @@
   "RmJEtG": {
     "defaultMessage": "{who} renamed an organisation"
   },
+  "RmSpv5": {
+    "defaultMessage": "Your signature"
+  },
   "RpRV91": {
     "defaultMessage": "Importing mail into {target} failed"
   },
@@ -4389,6 +4401,9 @@
   "SrQ0Eq": {
     "defaultMessage": "Making codes…"
   },
+  "SrSIpt": {
+    "defaultMessage": "For example your name, company and phone number"
+  },
   "SsN344": {
     "defaultMessage": "Couldn't copy. Select the text and copy it yourself."
   },
@@ -4448,6 +4463,9 @@
   },
   "T7Ry38": {
     "defaultMessage": "Message"
+  },
+  "T8c41d": {
+    "defaultMessage": "Your mail is now written without a signature."
   },
   "T9yJwr": {
     "defaultMessage": "Starting the update"
@@ -4763,6 +4781,9 @@
   },
   "VH3Xt/": {
     "defaultMessage": "Bucket"
+  },
+  "VJd8Yv": {
+    "defaultMessage": "Give the signature, or an empty one for none."
   },
   "VJrHOG": {
     "defaultMessage": "Other servers do not know yet that this server receives the domain's mail. Add this record at your DNS provider."
@@ -5458,6 +5479,9 @@
   },
   "ZxYZzX": {
     "defaultMessage": "Read and change"
+  },
+  "ZyEpl+": {
+    "defaultMessage": "Leave it empty for none."
   },
   "ZyYfnW": {
     "defaultMessage": "Mail to {address} now goes to {targets}."
@@ -7353,6 +7377,9 @@
   "nIYrSz": {
     "defaultMessage": "Your filter rules"
   },
+  "nIpqNY": {
+    "defaultMessage": "A signature has at most {max} characters."
+  },
   "nJ8bXn": {
     "defaultMessage": "Out of office"
   },
@@ -7367,6 +7394,9 @@
   },
   "nOFjWm": {
     "defaultMessage": "Use at most 100 characters."
+  },
+  "nQkv1D": {
+    "defaultMessage": "Signature"
   },
   "nRS+hV": {
     "defaultMessage": "Mail programs and phones can connect to a name of this domain instead of the mail server’s. People see their own domain, and the domain can later move without setting up every device again."
