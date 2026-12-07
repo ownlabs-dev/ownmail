@@ -113,10 +113,12 @@ type MailAlias struct {
 	LocalPart string
 	Targets   []string
 	CreatedAt time.Time
-	// SenderPolicy is "anyone", "organisation" or "members";
-	// HideFromDirectory leaves it out of the address book.
+	// SenderPolicy is "anyone", "organisation", "members" or "chosen";
+	// HideFromDirectory leaves it out of the address book. Senders are the
+	// addresses and domains that may write to it under "chosen".
 	SenderPolicy      string
 	HideFromDirectory bool
+	Senders           []string
 }
 
 var (
@@ -674,7 +676,7 @@ func aliasesOf(_ context.Context, _ repos, rows []mailAliasRow) ([]MailAlias, er
 	out := make([]MailAlias, len(rows))
 	for i, a := range rows {
 		out[i] = MailAlias{ID: a.ID, Domain: a.Domain, LocalPart: a.LocalPart, Targets: a.Targets, CreatedAt: a.CreatedAt,
-			SenderPolicy: a.SenderPolicy, HideFromDirectory: a.HideFromDirectory}
+			SenderPolicy: a.SenderPolicy, HideFromDirectory: a.HideFromDirectory, Senders: a.Senders}
 		if out[i].Targets == nil {
 			out[i].Targets = []string{}
 		}
@@ -745,7 +747,7 @@ func senderPolicy(p string) (string, error) {
 	switch p {
 	case "":
 		return "anyone", nil
-	case "anyone", "organisation", "members":
+	case "anyone", "organisation", "members", "chosen":
 		return p, nil
 	}
 	return "", invalidf("unknown sender policy %q", p)
@@ -774,7 +776,7 @@ func (s *Store) CreateMailAlias(ctx context.Context, a MailAlias) (MailAlias, er
 			return err
 		}
 		row := mailAliasRow{Domain: a.Domain, LocalPart: a.LocalPart, Targets: targetsOf(a.Targets), CreatedAt: s.now(),
-			SenderPolicy: policy, HideFromDirectory: a.HideFromDirectory}
+			SenderPolicy: policy, HideFromDirectory: a.HideFromDirectory, Senders: targetsOf(a.Senders)}
 		if err := r.aliases.Create(ctx, &row); err != nil {
 			return err
 		}
@@ -793,8 +795,8 @@ func targetsOf(t []string) []string {
 	return t
 }
 
-// UpdateMailAlias replaces the local part, targets, sender policy and
-// directory switch of an alias (its domain stays), with the checks of
+// UpdateMailAlias replaces the local part, targets, sender policy, chosen
+// senders and directory switch of an alias (its domain stays), with the checks of
 // CreateMailAlias.
 func (s *Store) UpdateMailAlias(ctx context.Context, a MailAlias) (MailAlias, error) {
 	policy, err := senderPolicy(a.SenderPolicy)
@@ -814,7 +816,7 @@ func (s *Store) UpdateMailAlias(ctx context.Context, a MailAlias) (MailAlias, er
 			return err
 		}
 		if err := r.aliases.Patch(ctx, a.ID, ablage.Row{"local_part": a.LocalPart, "targets": targetsOf(a.Targets),
-			"sender_policy": policy, "hide_from_directory": a.HideFromDirectory}); err != nil {
+			"sender_policy": policy, "hide_from_directory": a.HideFromDirectory, "senders": targetsOf(a.Senders)}); err != nil {
 			return err
 		}
 		out, err = getAlias(ctx, r, a.ID)

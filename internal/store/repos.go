@@ -189,6 +189,8 @@ type mailAliasRow struct {
 	CreatedAt         time.Time
 	SenderPolicy      string
 	HideFromDirectory bool
+	// Senders: who may write under the policy "chosen" (addresses, domains).
+	Senders []string
 }
 
 // pendingDeleteRow: the id is the storage id.

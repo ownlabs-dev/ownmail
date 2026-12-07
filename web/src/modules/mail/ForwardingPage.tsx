@@ -13,12 +13,12 @@ import { createAlias, listAliases, updateAlias } from './api.ts'
 import { goBack } from './links.ts'
 import { saved } from './mailboxActions.tsx'
 import { mailKeys } from './queries.ts'
-import { checkTargets, pendingAddress, SENDER_POLICIES, TARGETS_MAX, validateLocalPart } from './rules.ts'
+import { checkSenders, checkTargets, pendingAddress, SENDER_POLICIES, SENDERS_MAX, TARGETS_MAX, validateLocalPart } from './rules.ts'
 import type { AliasOptions, MailAlias, SenderPolicy } from './types.ts'
 import { useAddressSuggestions } from './useAddressSuggestions.ts'
 import { t } from '../../shared/i18n/index.ts'
 
-type Errors = { local?: string; targets?: string; form?: string }
+type Errors = { local?: string; targets?: string; senders?: string; form?: string }
 type Scope = 'one' | 'all'
 
 export function AliasForm({
@@ -40,6 +40,8 @@ export function AliasForm({
   const [pendingText, setPendingText] = useState('')
   const suggestions = useAddressSuggestions()
   const [policy, setPolicy] = useState<SenderPolicy>(existing?.sender_policy ?? 'anyone')
+  const [senders, setSenders] = useState<string[]>(existing?.senders ?? [])
+  const [pendingSender, setPendingSender] = useState('')
   const [hidden, setHidden] = useState(existing?.hide_from_directory ?? false)
   const [errors, setErrors] = useState<Errors>({})
   const [busy, setBusy] = useState(false)
@@ -54,7 +56,11 @@ export function AliasForm({
     }
     const problem = pendingText.trim() ? pendingAddress() : checkTargets(targets)
     if (problem) found.targets = problem
-    if (found.local || found.targets) {
+    if (scope === 'one' && policy === 'chosen') {
+      const sendersProblem = pendingSender.trim() ? pendingAddress() : checkSenders(senders)
+      if (sendersProblem) found.senders = sendersProblem
+    }
+    if (found.local || found.targets || found.senders) {
       setErrors(found)
       return
     }
@@ -63,7 +69,9 @@ export function AliasForm({
     try {
       // Mail to every other address can't be limited to some senders.
       const options: AliasOptions =
-        scope === 'all' ? { sender_policy: 'anyone', hide_from_directory: false } : { sender_policy: policy, hide_from_directory: hidden }
+        scope === 'all'
+          ? { sender_policy: 'anyone', senders: [], hide_from_directory: false }
+          : { sender_policy: policy, senders: policy === 'chosen' ? senders : [], hide_from_directory: hidden }
       await onSubmit(scope === 'all' ? '*' : local.trim().toLowerCase(), targets, options)
     } catch (failure) {
       setErrors({ form: errorMessage(failure) })
@@ -162,6 +170,24 @@ export function AliasForm({
               ))}
             </RadioGroup>
           </Field>
+          {policy === 'chosen' ? (
+            <AddressPicker
+              label={t({ defaultMessage: 'Who may write' })}
+              name="senders"
+              value={senders}
+              onChange={(next) => {
+                setSenders(next)
+                setErrors((current) => ({ ...current, senders: undefined, form: undefined }))
+              }}
+              onTextChange={setPendingSender}
+              suggestions={suggestions}
+              max={SENDERS_MAX}
+              domains
+              placeholder={t({ defaultMessage: 'An address, like anna@partner.com, or a domain, like partner.com' })}
+              description={t({ defaultMessage: 'A domain lets every address of it write. Mail from outside must prove it comes from there.' })}
+              error={errors.senders}
+            />
+          ) : null}
           <Field className="mail-choice">
             <Checkbox checked={hidden} onCheckedChange={(next) => setHidden(next === true)}>
               <CheckboxIndicator />

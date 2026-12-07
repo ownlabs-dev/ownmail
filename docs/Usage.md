@@ -1225,12 +1225,15 @@ group. **Who may write to this address** limits who can send to it:
   customers.
 - **Only addresses of this organisation.**
 - **Only its members:** the addresses it delivers to (and their forwarding
-  addresses, or a member sending as a shared mailbox).
+  addresses, or a member sending as a shared mailbox), also outside ones.
+- **Only chosen senders:** the addresses and whole domains listed under
+  **Who may write** (at most 100), also outside the organisation, for
+  example a partner company. A domain lets every address of it write.
 
 Mail from anyone else is refused with "This address accepts mail only from
-certain senders". Mail arriving from outside under one of your own
-addresses must pass that domain's sender checks (SPF or signature), as all
-such mail does, so faking a member's address does not get through. Only the
+certain senders". Mail arriving from outside must pass the sender checks of
+exactly the sender's domain (SPF or signature), so faking a member's or a
+chosen sender's address does not get through. Only the
 address written to is checked, not groups it forwards to. Not available for
 the catch-all.
 

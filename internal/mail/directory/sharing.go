@@ -167,6 +167,23 @@ func (d *Directory) GroupAllows(g *config.Alias, sender string, boxes ...*config
 	switch g.SenderPolicy {
 	case "", config.SenderAnyone:
 		return true
+	case config.SenderChosen:
+		// Chosen senders, also outside the organisation: the address, its
+		// domain, or a mailbox the sender acts as.
+		if config.SenderListed(g.Senders, sender) {
+			return true
+		}
+		for _, b := range boxes {
+			if b != nil && config.SenderListed(g.Senders, b.Address) {
+				return true
+			}
+		}
+		return false
+	case config.SenderMembers:
+		// An outside address the group delivers to is a member too.
+		if slices.Contains(g.Targets, sender) {
+			return true
+		}
 	}
 	_, gd, _ := config.SplitAddress(g.Address)
 	groupOrg, ok := d.Organisation(gd)

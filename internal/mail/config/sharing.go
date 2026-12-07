@@ -124,11 +124,35 @@ const (
 	SenderOrganisation = "organisation"
 	// SenderMembers: only the group's members.
 	SenderMembers = "members"
+	// SenderChosen: only the addresses and domains in the alias's Senders.
+	SenderChosen = "chosen"
 )
+
+// MaxSenders bounds the chosen senders of one alias.
+const MaxSenders = 100
 
 // ValidSenderPolicy tells whether p is a sender policy ("" included).
 func ValidSenderPolicy(p string) bool {
-	return p == "" || p == SenderAnyone || p == SenderOrganisation || p == SenderMembers
+	return p == "" || p == SenderAnyone || p == SenderOrganisation || p == SenderMembers || p == SenderChosen
+}
+
+// ValidSender tells whether s may stand in an alias's Senders: an address
+// or a domain (every address of it), normalized.
+func ValidSender(s string) bool { return ValidAddress(s) || ValidDomain(s) }
+
+// SenderListed tells whether sender (a normalized address) is one of the
+// chosen senders: the address itself or its domain.
+func SenderListed(senders []string, sender string) bool {
+	_, d, ok := SplitAddress(sender)
+	if !ok {
+		return false
+	}
+	for _, s := range senders {
+		if s == sender || s == d {
+			return true
+		}
+	}
+	return false
 }
 
 // Shared tells whether the mailbox is of kind shared. Ask NoSignIn for

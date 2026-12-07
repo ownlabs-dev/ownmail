@@ -215,13 +215,15 @@ export type MailAlias = {
   created_at: string
   // Who may send mail to the address; the catch-all only allows "anyone".
   sender_policy: SenderPolicy
+  // Under "chosen": the addresses and domains that may write to it.
+  senders: string[]
   // Left out of the organisation's address book.
   hide_from_directory: boolean
 }
 
-export type SenderPolicy = 'anyone' | 'organisation' | 'members'
+export type SenderPolicy = 'anyone' | 'organisation' | 'members' | 'chosen'
 
-export type AliasOptions = { sender_policy: SenderPolicy; hide_from_directory: boolean }
+export type AliasOptions = { sender_policy: SenderPolicy; senders: string[]; hide_from_directory: boolean }
 
 export type MailClientSettings = {
   server: string

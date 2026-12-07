@@ -217,6 +217,7 @@ const withAliasDefaults = (alias: MailAlias): MailAlias => ({
   ...alias,
   targets: alias.targets ?? [],
   sender_policy: alias.sender_policy || 'anyone',
+  senders: alias.senders ?? [],
   hide_from_directory: alias.hide_from_directory ?? false,
 })
 

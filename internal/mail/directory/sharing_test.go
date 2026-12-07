@@ -103,6 +103,8 @@ func TestGroupAllows(t *testing.T) {
 	hello, _ := d.Group("hello@example.com")
 	team, _ := d.Mailbox("team@example.com")
 	anna, _ := d.Mailbox("anna@example.com")
+	chosen := &config.Alias{Address: "board@example.com", Targets: []string{"anna@example.com"}, SenderPolicy: config.SenderChosen,
+		Senders: []string{"ceo@partner.example", "supplier.example", "team@example.com"}}
 	for _, tc := range []struct {
 		g      *config.Alias
 		sender string
@@ -121,6 +123,17 @@ func TestGroupAllows(t *testing.T) {
 		{news, "ben@example.de", nil, true}, // same organisation, other domain
 		{news, "carl@other.example", nil, false},
 		{news, "someone@outside.example", nil, false},
+		// An outside member writes to its group; news delivers to x@outside.example.
+		{&config.Alias{Address: "news@example.com", Targets: []string{"x@outside.example"}, SenderPolicy: config.SenderMembers}, "x@outside.example", nil, true},
+		{&config.Alias{Address: "news@example.com", Targets: []string{"x@outside.example"}, SenderPolicy: config.SenderMembers}, "y@outside.example", nil, false},
+		// Chosen senders: an address, or every address of a domain, also outside.
+		{chosen, "ceo@partner.example", nil, true},
+		{chosen, "CEO@partner.example", nil, false}, // callers normalize
+		{chosen, "anyone@supplier.example", nil, true},
+		{chosen, "anyone@sub.supplier.example", nil, false},
+		{chosen, "anna@example.com", nil, false},                          // the organisation alone is not enough
+		{chosen, "team@example.com", []*config.Mailbox{team, anna}, true}, // the team is chosen, anna sends as it
+		{chosen, "", nil, false},
 	} {
 		if got := d.GroupAllows(tc.g, tc.sender, tc.boxes...); got != tc.want {
 			t.Errorf("%s from %q: %v, want %v", tc.g.Address, tc.sender, got, tc.want)

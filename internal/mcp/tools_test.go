@@ -68,6 +68,25 @@ func TestMailTools(t *testing.T) {
 	if len(a.Alias.Targets) != 2 || a.Alias.SenderPolicy != "organisation" {
 		t.Fatalf("alias changed: %+v", a)
 	}
+	// Chosen senders: addresses and domains, normalized; another policy drops them.
+	a = run[aliasOutput](t, cs, "set_mail_alias", map[string]any{"id": a.Alias.ID, "local_part": "sales", "targets": []string{"anna@example.com"},
+		"sender_policy": "chosen", "senders": []string{" CEO@Partner.test ", "@supplier.test", "supplier.test"}})
+	if a.Alias.SenderPolicy != "chosen" || strings.Join(a.Alias.Senders, ",") != "ceo@partner.test,supplier.test" {
+		t.Fatalf("chosen: %+v", a.Alias)
+	}
+	if msg := failing(t, cs, "set_mail_alias", map[string]any{"id": a.Alias.ID, "local_part": "sales", "targets": []string{"anna@example.com"},
+		"sender_policy": "chosen", "senders": []string{"not an address"}}); !strings.Contains(msg, "neither an e-mail address nor a domain") {
+		t.Fatalf("bad sender: %s", msg)
+	}
+	if msg := failing(t, cs, "set_mail_alias", map[string]any{"id": a.Alias.ID, "local_part": "sales", "targets": []string{"anna@example.com"},
+		"sender_policy": "chosen", "senders": []string{}}); !strings.Contains(msg, "at least one address or domain") {
+		t.Fatalf("no senders: %s", msg)
+	}
+	a = run[aliasOutput](t, cs, "set_mail_alias", map[string]any{"id": a.Alias.ID, "local_part": "sales", "targets": []string{"anna@example.com", "info@example.com"},
+		"sender_policy": "organisation"})
+	if a.Alias.SenderPolicy != "organisation" || len(a.Alias.Senders) != 0 {
+		t.Fatalf("back to the organisation: %+v", a.Alias)
+	}
 	if out := run[aliasesOutput](t, cs, "list_mail_aliases", nil); len(out.Aliases) != 1 {
 		t.Fatalf("aliases: %+v", out)
 	}

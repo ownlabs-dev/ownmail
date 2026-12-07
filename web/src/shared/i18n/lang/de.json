@@ -818,9 +818,6 @@
   "3wsVWF": {
     "defaultMessage": "Abgebrochen"
   },
-  "3yEBs1": {
-    "defaultMessage": "An die Adresse schreiben dürfen alle, die Organisation oder die Mitglieder."
-  },
   "3ykbNN": {
     "defaultMessage": "Domain wartet auf ihre Mail-Einträge"
   },
@@ -1000,6 +997,9 @@
   },
   "51Bpga": {
     "defaultMessage": "Der Name, mit dem die Adresse {addresses} antwortet, ist nicht {host}; viele Empfänger lehnen Mails von solchen Adressen ab. Bitte deinen Hosting-Anbieter, ihn festzulegen (Reverse DNS)."
+  },
+  "51jO/Y": {
+    "defaultMessage": "Gib mindestens eine Adresse oder Domain an, die an die Adresse schreiben darf."
   },
   "55STWq": {
     "defaultMessage": "Von Hand gestartet"
@@ -1572,6 +1572,9 @@
   "9X5cYI": {
     "defaultMessage": "{count, plural, one {Eine Prüfung ist} other {# Prüfungen sind}} nicht bestanden: Empfänger legen Mails von {domain} womöglich in den Spam oder weisen sie ab."
   },
+  "9X9zwX": {
+    "defaultMessage": "Eine Adresse wie anna@partner.de oder eine Domain wie partner.de"
+  },
   "9YazHG": {
     "defaultMessage": "Firma"
   },
@@ -1734,6 +1737,9 @@
   },
   "AS+Qpu": {
     "defaultMessage": "„{version}“ ist keine Version wie 1.2.3."
+  },
+  "ASHGFk": {
+    "defaultMessage": "An die Adresse schreiben dürfen alle, die Organisation, die Mitglieder oder ausgewählte Absender."
   },
   "AVv0Me": {
     "defaultMessage": "Adressen ohne Postfach, die Mails an andere Adressen weitergeben."
@@ -2101,6 +2107,9 @@
   },
   "D5PW6Y": {
     "defaultMessage": "Für ein Team, etwa info@ oder support@. Mehrere Personen der Organisation lesen es und senden davon mit ihrer eigenen Anmeldung; niemand meldet sich direkt an."
+  },
+  "D8NbxV": {
+    "defaultMessage": "„{sender}“ ist weder eine E-Mail-Adresse noch eine Domain."
   },
   "D9800D": {
     "defaultMessage": "Mails an alle anderen Adressen auf {domain} gehen jetzt an {targets}."
@@ -3865,6 +3874,9 @@
   "PSxosD": {
     "defaultMessage": "{who} hat die Weiterleitung eines Postfachs geändert"
   },
+  "PTJPi1": {
+    "defaultMessage": "Nur ausgewählte Absender dürfen schreiben"
+  },
   "PU0+HW": {
     "defaultMessage": "{count, plural, one {# Datei} other {# Dateien}} bisher in dieser Sicherung, davon {size} neu"
   },
@@ -4407,6 +4419,9 @@
   },
   "TFJD82": {
     "defaultMessage": "Alle"
+  },
+  "TFd3u/": {
+    "defaultMessage": "Füge höchstens {SENDERS_MAX} Adressen und Domains hinzu."
   },
   "THiIYg": {
     "defaultMessage": "Das gespeicherte Token entfernen"
@@ -5684,6 +5699,9 @@
   "cYcfV3": {
     "defaultMessage": "Die Anfrage des Programms ist ungültig."
   },
+  "cYf2OZ": {
+    "defaultMessage": "Höchstens {max} Adressen und Domains können ausgewählt werden."
+  },
   "cb+QWn": {
     "defaultMessage": "Gib den Benutzernamen des anderen Mailkontos ein."
   },
@@ -6125,6 +6143,9 @@
   "g2JKEB": {
     "defaultMessage": "Alle in der Organisation"
   },
+  "g2UdIv": {
+    "defaultMessage": "„{text}“ ist weder eine E-Mail-Adresse noch eine Domain. Schreib sie wie anna@example.com oder example.com."
+  },
   "g2V+es": {
     "defaultMessage": "Kursiv"
   },
@@ -6471,6 +6492,9 @@
   "hlOXB/": {
     "defaultMessage": "Gib das Gerät oder Programm ein, zum Beispiel „Handy“."
   },
+  "hn5H0L": {
+    "defaultMessage": "Füge mindestens eine Adresse oder Domain hinzu, die schreiben darf."
+  },
   "hovqb9": {
     "defaultMessage": "Das ist eine Entwicklungsversion; nach neuen Versionen wird nicht gesucht."
   },
@@ -6560,6 +6584,9 @@
   },
   "iPAdhJ": {
     "defaultMessage": "Verbindungen zu Port 25 anderer Mailserver kommen nicht durch, daher können keine Mails zugestellt werden. Viele Hosting-Anbieter sperren den Port für neue Konten; bitte deinen, ihn freizugeben."
+  },
+  "iRnJbd": {
+    "defaultMessage": "Nur die Adressen, an die sie zustellt, hier oder außerhalb. Mails von allen anderen werden abgewiesen."
   },
   "iWZOLP": {
     "defaultMessage": "{who} hat eine Weiterleitung für {target} hinzugefügt"
@@ -8194,6 +8221,9 @@
   "tc3tTp": {
     "defaultMessage": "{who} hat einen Sicherungsplan geändert"
   },
+  "tcAwqu": {
+    "defaultMessage": "Nur ausgewählte Absender"
+  },
   "tgOnt+": {
     "defaultMessage": "es wurde hier gleichzeitig geändert"
   },
@@ -8247,9 +8277,6 @@
   },
   "u1/2xM": {
     "defaultMessage": "Signatur gesendeter Mails"
-  },
-  "u14DJn": {
-    "defaultMessage": "Nur die Adressen, an die sie zustellt. Mails von allen anderen werden abgewiesen."
   },
   "u3OTzi": {
     "defaultMessage": "Wird erlaubt"
@@ -8313,6 +8340,9 @@
   },
   "uKgBhJ": {
     "defaultMessage": "Sicherungen öffnen"
+  },
+  "uKovf4": {
+    "defaultMessage": "Wer schreiben darf"
   },
   "uKsWNT": {
     "defaultMessage": "{address} wurde gelöscht."
@@ -8516,6 +8546,9 @@
   },
   "vhJtZt": {
     "defaultMessage": "Adressbücher"
+  },
+  "viPJDx": {
+    "defaultMessage": "Adressen oder ganze Domains, die du angibst, auch außerhalb der Organisation, zum Beispiel eine Partnerfirma."
   },
   "vix1Ej": {
     "defaultMessage": "OwnMail bittet deine Hosting-Plattform, die neue Version zu installieren. Mailprogramme verbinden sich von selbst wieder, und Mails, die in der Zwischenzeit ankommen, werden zugestellt, sobald der Server wieder da ist."
@@ -8966,6 +8999,9 @@
   },
   "z1Spxt": {
     "defaultMessage": "Nur einem Token mit Schreibzugriff kann erlaubt werden, Mails an Adressen außerhalb weiterzuleiten."
+  },
+  "z1oggF": {
+    "defaultMessage": "Eine Domain erlaubt jeder ihrer Adressen zu schreiben. Mails von außerhalb müssen belegen, dass sie von dort kommen."
   },
   "z2Qd/Z": {
     "defaultMessage": "Noch keine. Füge im Programm <code>{address}</code> als Connector hinzu; es schickt dich hierher, um dich anzumelden und zuzustimmen."

@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-07
+* **Update**: distribution groups can be limited to chosen senders (#36) — sender policy `chosen` with `Senders` (addresses and domains, at most 100, also outside the organisation) on the alias row and in the pushed configuration; `members` now also lets outside targets write; outside senders of restricted groups need SPF or DKIM for exactly their domain — [Domains, mailboxes, forwarding addresses](/concepts/domains-and-mailboxes.md).
 * **Update**: attachments are refused by what they are, not only by name (#40) — programs for Windows, Linux and macOS, old Office files with macros, and zip archives found by content (also Office documents) with a refused name, macros or a program inside — [Mail service](/subsystems/mail-service.md).
 * **Update**: the webmail is no longer listed as planned (built in v1.2.0) — [Standalone](/decisions/standalone.md).
 

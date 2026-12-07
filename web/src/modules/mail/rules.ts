@@ -475,14 +475,29 @@ export const SENDER_POLICIES = (): { value: SenderPolicy; label: string; hint: s
   {
     value: 'members',
     label: t({ defaultMessage: 'Only its members' }),
-    hint: t({ defaultMessage: 'Only the addresses it delivers to. Mail from anyone else is turned away.' }),
+    hint: t({ defaultMessage: 'Only the addresses it delivers to, here or outside. Mail from anyone else is turned away.' }),
+  },
+  {
+    value: 'chosen',
+    label: t({ defaultMessage: 'Only chosen senders' }),
+    hint: t({ defaultMessage: 'Addresses or whole domains you list, also outside the organisation, for example a partner company.' }),
   },
 ])
+
+export const SENDERS_MAX = 100
+
+// What's wrong with the chosen senders of a forwarding, or null.
+export function checkSenders(senders: readonly string[]): string | null {
+  if (senders.length === 0) return t({ defaultMessage: 'Add at least one address or domain that may write.' })
+  if (senders.length > SENDERS_MAX) return t({ defaultMessage: 'Add at most {SENDERS_MAX} addresses and domains.' }, { SENDERS_MAX })
+  return null
+}
 
 // The fact in the list of forwarding; empty for "anyone".
 export function senderPolicyText(policy: string): string {
   if (policy === 'organisation') return t({ defaultMessage: 'Only the organisation may write to it' })
   if (policy === 'members') return t({ defaultMessage: 'Only its members may write to it' })
+  if (policy === 'chosen') return t({ defaultMessage: 'Only chosen senders may write to it' })
   return ''
 }
 

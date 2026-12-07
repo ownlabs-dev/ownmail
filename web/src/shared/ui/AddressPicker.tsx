@@ -33,9 +33,11 @@ type Props = {
   // An error from the form, shown when the field has none of its own.
   error?: string | null
   disabled?: boolean
+  // Also takes domains, each standing for every address of it.
+  domains?: boolean
 }
 
-// A field for e-mail addresses: pick one of the suggestions while typing, or type any address and add it with
+// A field for e-mail addresses (and, with domains, whole domains): pick one of the suggestions while typing, or type any address and add it with
 // Enter, a comma or by leaving the field. Each address shows as a chip; Backspace in the empty field removes
 // the last one. With max 1, a new address replaces the current one.
 export function AddressPicker({
@@ -51,6 +53,7 @@ export function AddressPicker({
   description,
   error,
   disabled,
+  domains = false,
 }: Props) {
   const [controller] = useState(() => createComboboxController<string, true>())
   const [query, setQuery] = useState('')
@@ -66,7 +69,7 @@ export function AddressPicker({
   // Turns the typed text into addresses; what can't be added stays in the field with a message.
   function commit(): boolean {
     if (!query.trim()) return false
-    const result = addAddresses(max === 1 ? [] : value, query, max)
+    const result = addAddresses(max === 1 ? [] : value, query, max, domains)
     if (result.value.join() !== value.join()) onChange(result.value)
     setOwnError(result.error)
     changeQuery(result.rest)

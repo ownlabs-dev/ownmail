@@ -100,10 +100,12 @@ type MailAlias struct {
 	Targets   []string  `json:"targets"`
 	CreatedAt time.Time `json:"created_at"`
 	// SenderPolicy says who may write to the address: "anyone",
-	// "organisation" or "members". HideFromDirectory leaves it out of the
-	// organisation's address book.
-	SenderPolicy      string `json:"sender_policy"`
-	HideFromDirectory bool   `json:"hide_from_directory"`
+	// "organisation", "members" or "chosen" (Senders, addresses and
+	// domains). HideFromDirectory leaves it out of the organisation's
+	// address book.
+	SenderPolicy      string   `json:"sender_policy"`
+	Senders           []string `json:"senders"`
+	HideFromDirectory bool     `json:"hide_from_directory"`
 }
 
 func mailboxView(m store.Mailbox, usage map[string]config.MailboxStatus) Mailbox {
@@ -136,7 +138,7 @@ func aliasView(a store.MailAlias) MailAlias {
 	return MailAlias{
 		ID: a.ID, Address: a.LocalPart + "@" + a.Domain, Domain: a.Domain, LocalPart: a.LocalPart, CatchAll: a.LocalPart == "*",
 		Targets: slices.Clone(a.Targets), CreatedAt: a.CreatedAt,
-		SenderPolicy: a.SenderPolicy, HideFromDirectory: a.HideFromDirectory,
+		SenderPolicy: a.SenderPolicy, Senders: append([]string{}, a.Senders...), HideFromDirectory: a.HideFromDirectory,
 	}
 }
 
@@ -605,16 +607,16 @@ func (s *Service) CreateMailAlias(ctx context.Context, a Actor, domain, local st
 	if len(group) > 0 {
 		g = group[0]
 	}
-	if g.SenderPolicy, err = aliasGroupPolicy(l, g.SenderPolicy); err != nil {
+	if g, err = aliasGroupPolicy(l, g); err != nil {
 		return MailAlias{}, err
 	}
 	saved, err := s.store.CreateMailAlias(ctx, store.MailAlias{Domain: md.Domain, LocalPart: l, Targets: t,
-		SenderPolicy: g.SenderPolicy, HideFromDirectory: g.HideFromDirectory})
+		SenderPolicy: g.SenderPolicy, HideFromDirectory: g.HideFromDirectory, Senders: g.Senders})
 	if err != nil {
 		return MailAlias{}, storeError(err)
 	}
 	detail := aliasDetail(t)
-	if gd := groupDetail(g.SenderPolicy, g.HideFromDirectory); gd != "" {
+	if gd := groupDetail(g.SenderPolicy, g.Senders, g.HideFromDirectory); gd != "" {
 		detail += "; " + gd
 	}
 	s.record(ctx, a, "mail.alias.create", l+"@"+md.Domain, detail)
@@ -642,15 +644,15 @@ func (s *Service) UpdateMailAlias(ctx context.Context, a Actor, id string, local
 	if err := s.needInside(ctx, a, t, cur.Targets); err != nil {
 		return MailAlias{}, err
 	}
-	g := AliasGroup{SenderPolicy: cur.SenderPolicy, HideFromDirectory: cur.HideFromDirectory}
+	g := AliasGroup{SenderPolicy: cur.SenderPolicy, HideFromDirectory: cur.HideFromDirectory, Senders: cur.Senders}
 	if len(group) > 0 {
 		g = group[0]
 	}
-	if g.SenderPolicy, err = aliasGroupPolicy(l, g.SenderPolicy); err != nil {
+	if g, err = aliasGroupPolicy(l, g); err != nil {
 		return MailAlias{}, err
 	}
 	saved, err := s.store.UpdateMailAlias(ctx, store.MailAlias{ID: cur.ID, LocalPart: l, Targets: t,
-		SenderPolicy: g.SenderPolicy, HideFromDirectory: g.HideFromDirectory})
+		SenderPolicy: g.SenderPolicy, HideFromDirectory: g.HideFromDirectory, Senders: g.Senders})
 	if err != nil {
 		return MailAlias{}, storeError(err)
 	}
@@ -658,7 +660,7 @@ func (s *Service) UpdateMailAlias(ctx context.Context, a Actor, id string, local
 	if cur.LocalPart != l {
 		detail = "was " + cur.LocalPart + "@" + cur.Domain + "; " + detail
 	}
-	if gd := groupDetail(g.SenderPolicy, g.HideFromDirectory); gd != "" {
+	if gd := groupDetail(g.SenderPolicy, g.Senders, g.HideFromDirectory); gd != "" {
 		detail += "; " + gd
 	}
 	s.record(ctx, a, "mail.alias.update", l+"@"+cur.Domain, detail)
@@ -683,15 +685,49 @@ func (s *Service) DeleteMailAlias(ctx context.Context, a Actor, id string) error
 
 // aliasGroupPolicy checks the sender policy of an alias with local part l:
 // the catch-all takes everyone's mail.
-func aliasGroupPolicy(l, policy string) (string, error) {
-	p, err := senderPolicy(policy)
+func aliasGroupPolicy(l string, g AliasGroup) (AliasGroup, error) {
+	p, err := senderPolicy(g.SenderPolicy)
 	if err != nil {
-		return "", err
+		return g, err
 	}
 	if l == "*" && p != config.SenderAnyone {
-		return "", coded(Invalid, "catch_all_anyone", "the catch-all takes mail from anyone; limit who may write to a named address instead")
+		return g, coded(Invalid, "catch_all_anyone", "the catch-all takes mail from anyone; limit who may write to a named address instead")
 	}
-	return p, nil
+	g.SenderPolicy = p
+	if p != config.SenderChosen {
+		g.Senders = nil
+		return g, nil
+	}
+	if g.Senders, err = chosenSenders(g.Senders); err != nil {
+		return g, err
+	}
+	return g, nil
+}
+
+// chosenSenders checks and normalizes the chosen senders of a group:
+// addresses or domains, at least one, at most config.MaxSenders. A leading
+// "@" ("@example.com") means the domain.
+func chosenSenders(in []string) ([]string, error) {
+	out := []string{}
+	for _, s := range in {
+		v := strings.TrimPrefix(strings.ToLower(strings.TrimSpace(s)), "@")
+		if v == "" {
+			continue
+		}
+		if !config.ValidSender(v) {
+			return nil, coded(Invalid, "sender_invalid", `"{sender}" is neither an e-mail address nor a domain`, "sender", strings.TrimSpace(s))
+		}
+		if !slices.Contains(out, v) {
+			out = append(out, v)
+		}
+	}
+	if len(out) == 0 {
+		return nil, coded(Invalid, "senders_needed", "enter at least one address or domain that may write to the address")
+	}
+	if len(out) > config.MaxSenders {
+		return nil, coded(Invalid, "senders_max", "at most {max} addresses and domains may be chosen", "max", strconv.Itoa(config.MaxSenders))
+	}
+	return out, nil
 }
 
 func aliasDetail(targets []string) string {
