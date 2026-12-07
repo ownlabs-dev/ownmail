@@ -303,7 +303,7 @@ export const loadCollections = async (): Promise<Collections> => {
   const data = await request<Collections>('/collections')
   return {
     ...data,
-    collections: (data.collections ?? []).map((c) => ({ ...c, shares: c.shares ?? [] })),
+    collections: (data.collections ?? []).map((c) => ({ ...c, shares: withGroups(c.shares, (c as { groups?: GroupShare[] | null }).groups) })),
   }
 }
 
@@ -322,7 +322,17 @@ export type CollectionShare = {
   access: ShareAccess
   // false: kept, but not in effect (the mailbox is no longer in the organisation, or no longer a person's).
   active: boolean
+  // A forwarding address: everyone it delivers to has the share.
+  group?: boolean
 }
+
+type GroupShare = { address: string; access: ShareAccess; active: boolean }
+
+// The people and the forwarding addresses a collection is shared with, as one list.
+const withGroups = (shares: CollectionShare[] | null | undefined, groups: GroupShare[] | null | undefined): CollectionShare[] => [
+  ...(groups ?? []).map((g) => ({ address: g.address, display_name: '', access: g.access, active: g.active, group: true })),
+  ...(shares ?? []),
+]
 
 export type ReceivedCollection = {
   id: string
@@ -334,6 +344,8 @@ export type ReceivedCollection = {
   owner_address: string
   owner_display_name: string
   access: ShareAccess
+  // Shared with a forwarding address the person is in: it stays while they are.
+  from_group?: boolean
 }
 
 export type Person = { address: string; display_name: string }
@@ -343,10 +355,10 @@ export const setCollectionShares = (
   collection: Pick<Collection, 'kind' | 'name'>,
   shares: { address: string; access: ShareAccess }[],
 ) =>
-  request<{ shares: CollectionShare[] | null }>(collectionPath(collection) + '/shares', {
+  request<{ shares: CollectionShare[] | null; groups?: GroupShare[] | null }>(collectionPath(collection) + '/shares', {
     method: 'PUT',
     body: { shares },
-  }).then((data) => data.shares ?? [])
+  }).then((data) => withGroups(data.shares, data.groups))
 
 export const loadReceivedCollections = () =>
   request<{ received: ReceivedCollection[] | null }>('/collections/received').then((data) => data.received ?? [])

@@ -27,7 +27,7 @@ func TestCollectionShares(t *testing.T) {
 	const path = "/account/api/collections/calendar/calendar/shares"
 	// The default calendar is made by the listing.
 	want(t, e.do(req{method: "GET", path: "/account/api/collections", cookie: cookie}), 200, `"shares":[]`)
-	want(t, e.do(req{method: "GET", path: path, cookie: cookie}), 200, `{"shares":[]}`)
+	want(t, e.do(req{method: "GET", path: path, cookie: cookie}), 200, `{"shares":[],"groups":[]}`)
 	// Suggestions: the personal mailboxes of the organisation but one's own.
 	want(t, e.do(req{method: "GET", path: "/account/api/collections/people", cookie: cookie}), 200, `{"people":[{"address":"bob@example.org","display_name":""}]}`)
 
@@ -54,7 +54,7 @@ func TestCollectionShares(t *testing.T) {
 	want(t, e.do(req{method: "PUT", path: path, body: `{"shares":[]}`}), 401, "")
 
 	want(t, e.do(req{method: "PUT", path: path, cookie: cookie, body: `{"shares":[{"address":"Bob@example.org","access":"read-write"}]}`}),
-		200, `{"shares":[{"address":"bob@example.org","display_name":"","access":"read-write","active":true}]}`)
+		200, `{"shares":[{"address":"bob@example.org","display_name":"","access":"read-write","active":true}],"groups":[]}`)
 	want(t, e.do(req{method: "GET", path: "/account/api/collections", cookie: cookie}), 200, `"shares":[{"address":"bob@example.org"`)
 
 	// Bob sees it and may remove it from his list.
@@ -74,7 +74,7 @@ func TestCollectionShares(t *testing.T) {
 	// Alice cannot remove it as if she were the receiver.
 	want(t, e.do(req{method: "DELETE", path: "/account/api/collections/received/" + r.ID, cookie: cookie}), 404, "")
 	want(t, e.do(req{method: "DELETE", path: "/account/api/collections/received/" + r.ID, cookie: bobCookie}), 204, "")
-	want(t, e.do(req{method: "GET", path: path, cookie: cookie}), 200, `{"shares":[]}`)
+	want(t, e.do(req{method: "GET", path: path, cookie: cookie}), 200, `{"shares":[],"groups":[]}`)
 
 	// A share whose receiver left the organisation is kept and shown as
 	// not in effect; it can stay in the list, but not be made anew.

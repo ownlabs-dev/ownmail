@@ -361,6 +361,11 @@ func (h *Handler) delete(w http.ResponseWriter, r *http.Request, rq *request, re
 			http.NotFound(w, r)
 			return
 		}
+		if errors.Is(err, storage.ErrShareFromGroup) {
+			// It comes with a group the person is in.
+			http.Error(w, "shared with a group you are in", http.StatusForbidden)
+			return
+		}
 		if err != nil {
 			h.fail(w, err)
 			return

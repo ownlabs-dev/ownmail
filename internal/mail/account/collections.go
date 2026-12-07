@@ -24,6 +24,8 @@ type collectionView struct {
 	Bytes       int64  `json:"bytes"`
 	// Shares are the mailboxes it is shared with.
 	Shares []shareView `json:"shares"`
+	// Groups are the forwarding addresses it is shared with.
+	Groups []groupShareView `json:"groups"`
 }
 
 func (h *Handler) collections(w http.ResponseWriter, r *http.Request, s *session) {
@@ -54,8 +56,17 @@ func (h *Handler) collections(w http.ResponseWriter, r *http.Request, s *session
 		if name == "" {
 			name = c.Name
 		}
+		groups, err := st.DAVGroupShares(r.Context(), s.mailbox.StorageID, c.ID)
+		if err != nil {
+			h.fail(w, err)
+			return
+		}
+		gv := []groupShareView{}
+		for _, g := range groups {
+			gv = append(gv, groupShareView{Address: g.Group, Access: g.Access, Active: h.groupOfOrganisation(dir, s, g.Group)})
+		}
 		out.Collections = append(out.Collections, collectionView{Kind: c.Kind, Name: c.Name, DisplayName: name, Color: c.Color, Objects: c.Objects, Bytes: c.Bytes,
-			Shares: h.shareViews(dir, s.mailbox.StorageID, byColl[c.ID])})
+			Shares: h.shareViews(dir, s.mailbox.StorageID, byColl[c.ID]), Groups: gv})
 	}
 	writeJSON(w, http.StatusOK, out)
 }

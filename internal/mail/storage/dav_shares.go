@@ -39,6 +39,9 @@ var (
 	ErrTooManyShares  = errors.New("too many shares of the collection")
 	ErrInvalidShare   = errors.New("invalid share")
 	errShareCollision = errors.New("collection shared twice with one mailbox")
+	// ErrShareFromGroup: the receiver has the share through a group it is
+	// in; it cannot remove it.
+	ErrShareFromGroup = errors.New("the share comes with a group")
 )
 
 // TooManyReceivedError: the receiver has as many shares as it may have.
@@ -70,6 +73,9 @@ type DAVShare struct {
 	DisplayName  string // the receiver's name for it, "" for the default
 	Color        string // the receiver's colour for it, "" for the collection's
 	Created      time.Time
+	// FromGroup: (also) shared with a group the receiver is in; it cannot
+	// remove it.
+	FromGroup bool
 }
 
 // ReadWrite tells whether the receiver may change the collection's content.
@@ -89,7 +95,38 @@ type ReceivedDAVShare struct {
 
 func (r davShareRec) share() DAVShare {
 	return DAVShare{ID: r.ID, CollectionID: r.CollectionID, Owner: r.Owner, Receiver: r.Receiver, Access: r.Access,
-		DisplayName: r.DisplayName, Color: r.Color, Created: local(r.Created)}
+		DisplayName: r.DisplayName, Color: r.Color, Created: local(r.Created), FromGroup: r.GroupAccess != ""}
+}
+
+// own is what the owner gave the receiver directly ("" when the row is
+// there only through a group).
+func (r davShareRec) own() string {
+	if r.GroupAccess == "" {
+		return r.Access
+	}
+	return r.OwnAccess
+}
+
+// direct is the row as the owner's direct share, if it is one.
+func (r davShareRec) direct() (DAVShare, bool) {
+	o := r.own()
+	if o == "" {
+		return DAVShare{}, false
+	}
+	sh := r.share()
+	sh.Access = o
+	return sh, true
+}
+
+// wider is the wider of two access levels ("" none).
+func wider(a, b string) string {
+	if a == ShareReadWrite || b == ShareReadWrite {
+		return ShareReadWrite
+	}
+	if a == ShareRead || b == ShareRead {
+		return ShareRead
+	}
+	return ""
 }
 
 // ValidShareAccess tells whether a is an access level of shares.
@@ -108,7 +145,9 @@ func (s *Store) DAVSharesOf(ctx context.Context, owner string) ([]DAVShare, erro
 	}
 	out := make([]DAVShare, 0, len(list))
 	for _, r := range list {
-		out = append(out, r.share())
+		if sh, ok := r.direct(); ok {
+			out = append(out, sh)
+		}
 	}
 	return out, nil
 }
@@ -126,7 +165,9 @@ func (s *Store) DAVShares(ctx context.Context, owner, coll string) ([]DAVShare, 
 	}
 	out := make([]DAVShare, 0, len(list))
 	for _, r := range list {
-		out = append(out, r.share())
+		if sh, ok := r.direct(); ok {
+			out = append(out, sh)
+		}
 	}
 	return out, nil
 }
@@ -176,8 +217,17 @@ func (s *Store) SetDAVShares(ctx context.Context, owner, coll string, specs []DA
 		for _, r := range have {
 			access, keep := want[r.Receiver]
 			switch {
-			case !keep:
+			case !keep && r.GroupAccess == "":
 				if err := tx.davShares.Delete(ctx, r.ID); err != nil {
+					return err
+				}
+			case !keep:
+				// A group still gives it.
+				if err := tx.davShares.Patch(ctx, r.ID, ablage.Row{"own_access": "", "access": r.GroupAccess}); err != nil {
+					return err
+				}
+			case r.GroupAccess != "":
+				if err := tx.davShares.Patch(ctx, r.ID, ablage.Row{"own_access": access, "access": wider(access, r.GroupAccess)}); err != nil {
 					return err
 				}
 			case access != r.Access:
@@ -305,6 +355,11 @@ func (s *Store) DeleteReceivedDAVShare(ctx context.Context, receiver, id string)
 		return ErrNoShare
 	}
 	return s.write(ctx, func(tx *repos, _ *changes) error {
+		if g, err := tx.davShares.Count(ctx, ablage.And(ablage.Eq("id", id), ablage.Eq("receiver", receiver), ablage.Ne("group_access", ""))); err != nil {
+			return err
+		} else if g > 0 {
+			return ErrShareFromGroup
+		}
 		n, err := tx.davShares.DeleteWhere(ctx, ablage.And(ablage.Eq("id", id), ablage.Eq("receiver", receiver)))
 		if err != nil {
 			return err
@@ -357,4 +412,178 @@ func deleteDAVShares(ctx context.Context, tx *repos, id string) error {
 	}
 	_, err := tx.davShares.DeleteWhere(ctx, ablage.Eq("receiver", id))
 	return err
+}
+
+// Shares with distribution groups (#155). The owner shares a collection
+// with a group's address; every personal mailbox of the organisation the
+// group delivers to (also through groups in it) gets a row in dav_shares
+// with GroupAccess, kept in step with the group by SyncGroupShares, so
+// everything that reads shares works unchanged. A person's direct share
+// and the group's add up (the wider counts); receivers cannot remove what
+// a group gives them.
+
+// MaxDAVGroupShares is the most groups one collection may be shared with.
+const MaxDAVGroupShares = 20
+
+// DAVGroupShare is a collection shared with a group.
+type DAVGroupShare struct {
+	Group  string
+	Access string
+}
+
+// DAVGroupShares lists the groups a collection of owner is shared with,
+// by address.
+func (s *Store) DAVGroupShares(ctx context.Context, owner, coll string) ([]DAVGroupShare, error) {
+	if err := checkID(owner); err != nil {
+		return nil, err
+	}
+	list, err := s.r.davGroupShares.Find(ctx, ablage.Query{Where: ablage.And(ablage.Eq("owner", owner), ablage.Eq("collection_id", coll)),
+		OrderBy: []ablage.Order{ablage.Asc("grp")}})
+	if err != nil {
+		return nil, err
+	}
+	out := make([]DAVGroupShare, 0, len(list))
+	for _, r := range list {
+		out = append(out, DAVGroupShare{Group: r.Group, Access: r.Access})
+	}
+	return out, nil
+}
+
+// SetDAVGroupShares makes specs the groups owner's collection coll is
+// shared with. SyncGroupShares gives the members their rows.
+func (s *Store) SetDAVGroupShares(ctx context.Context, owner, coll string, specs []DAVGroupShare) error {
+	if err := checkID(owner); err != nil {
+		return err
+	}
+	if !validCollID(coll) {
+		return ErrNoCollection
+	}
+	if len(specs) > MaxDAVGroupShares {
+		return ErrTooManyShares
+	}
+	want := map[string]string{}
+	for _, sp := range specs {
+		if sp.Group == "" || !ValidShareAccess(sp.Access) {
+			return ErrInvalidShare
+		}
+		if _, dup := want[sp.Group]; dup {
+			return errShareCollision
+		}
+		want[sp.Group] = sp.Access
+	}
+	return s.write(ctx, func(tx *repos, _ *changes) error {
+		n, err := tx.davCollections.Count(ctx, ablage.And(ablage.Eq("id", coll), ablage.Eq("storage_id", owner), ablage.Ne("kind", KindScheduleInbox)))
+		if err != nil {
+			return err
+		}
+		if n == 0 {
+			return ErrNoCollection
+		}
+		have, err := tx.davGroupShares.Find(ctx, ablage.Query{Where: ablage.Eq("collection_id", coll)})
+		if err != nil {
+			return err
+		}
+		had := map[string]bool{}
+		for _, r := range have {
+			access, keep := want[r.Group]
+			switch {
+			case !keep:
+				err = tx.davGroupShares.Delete(ctx, r.ID)
+			case access != r.Access:
+				err = tx.davGroupShares.Patch(ctx, r.ID, ablage.Row{"access": access})
+			}
+			if err != nil {
+				return err
+			}
+			had[r.Group] = true
+		}
+		now := sec(s.now())
+		for g, access := range want {
+			if had[g] {
+				continue
+			}
+			if err := tx.davGroupShares.Create(ctx, &davGroupShareRec{CollectionID: coll, Owner: owner, Group: g, Access: access, Created: now}); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+// GroupMembers says which mailboxes (storage ids) a share of owner's with
+// group reaches now: the group's members the share may go to.
+type GroupMembers func(owner, group string) []string
+
+// SyncGroupShares brings the rows group shares give in line with the
+// groups' members now: members get a row (or a wider one), former members
+// lose what only the group gave them. Receivers at MaxDAVSharesReceived
+// get no new row. It returns how many rows changed.
+func (s *Store) SyncGroupShares(ctx context.Context, members GroupMembers) (int, error) {
+	changed := 0
+	err := s.write(ctx, func(tx *repos, _ *changes) error {
+		groups, err := tx.davGroupShares.Find(ctx, ablage.Query{})
+		if err != nil {
+			return err
+		}
+		// What groups give now, by collection and receiver.
+		type key struct{ coll, rcv string }
+		want := map[key]string{}
+		owners := map[string]string{}
+		for _, g := range groups {
+			owners[g.CollectionID] = g.Owner
+			for _, m := range members(g.Owner, g.Group) {
+				if m == g.Owner {
+					continue
+				}
+				k := key{g.CollectionID, m}
+				want[k] = wider(want[k], g.Access)
+			}
+		}
+		rows, err := tx.davShares.Find(ctx, ablage.Query{})
+		if err != nil {
+			return err
+		}
+		seen := map[key]bool{}
+		for _, r := range rows {
+			k := key{r.CollectionID, r.Receiver}
+			seen[k] = true
+			g := want[k]
+			if g == r.GroupAccess {
+				continue
+			}
+			own := r.own()
+			switch {
+			case g == "" && own == "":
+				err = tx.davShares.Delete(ctx, r.ID)
+			case g == "":
+				err = tx.davShares.Patch(ctx, r.ID, ablage.Row{"group_access": "", "own_access": "", "access": own})
+			default:
+				err = tx.davShares.Patch(ctx, r.ID, ablage.Row{"group_access": g, "own_access": own, "access": wider(own, g)})
+			}
+			if err != nil {
+				return err
+			}
+			changed++
+		}
+		now := sec(s.now())
+		for k, g := range want {
+			if seen[k] {
+				continue
+			}
+			n, err := tx.davShares.Count(ctx, ablage.Eq("receiver", k.rcv))
+			if err != nil {
+				return err
+			}
+			if n >= int64(maxDAVSharesReceived) {
+				continue
+			}
+			if err := tx.davShares.Create(ctx, &davShareRec{CollectionID: k.coll, Owner: owners[k.coll], Receiver: k.rcv, Access: g,
+				GroupAccess: g, Created: now}); err != nil {
+				return err
+			}
+			changed++
+		}
+		return nil
+	})
+	return changed, err
 }

@@ -2400,6 +2400,9 @@
   "EBdwI0": {
     "defaultMessage": "When they invite you, their calendar program shows the times you’re busy, never what you’re doing. Turn it off to keep even the times to yourself."
   },
+  "EBpipg": {
+    "defaultMessage": "{address} (everyone it delivers to)"
+  },
   "EDgQN5": {
     "defaultMessage": "Enter a domain."
   },
@@ -2532,6 +2535,9 @@
   },
   "F3lOni": {
     "defaultMessage": "This mailbox has as many connected programs as it may have. Remove one on your mailbox's page first."
+  },
+  "F4MGLw": {
+    "defaultMessage": "A calendar or address book can be shared with at most {max} forwarding addresses."
   },
   "F4PgAk": {
     "defaultMessage": "{who} changed whether connected programs may use a mailbox"
@@ -2733,9 +2739,6 @@
   },
   "GQyJXX": {
     "defaultMessage": "Enter a number from 1 to 65535."
-  },
-  "GRIXXv": {
-    "defaultMessage": "Someone with a mailbox in your organisation."
   },
   "GSdmeQ": {
     "defaultMessage": "OwnMail couldn't be reached, so it doesn't know yet that you saved the key. Check your connection and choose Done again."
@@ -4731,6 +4734,9 @@
   "U5vKbh": {
     "defaultMessage": "Show names"
   },
+  "U8ZEoK": {
+    "defaultMessage": "Someone with a mailbox in your organisation, or a forwarding address of it: then everyone it delivers to."
+  },
   "U9ajNU": {
     "defaultMessage": "Use an own name"
   },
@@ -4969,6 +4975,9 @@
   },
   "VsQ+St": {
     "defaultMessage": "Couldn't check which name the server's addresses carry."
+  },
+  "Vuqgov": {
+    "defaultMessage": "It is shared with a forwarding address you are in, so it stays while you are in it."
   },
   "Vxq9fm": {
     "defaultMessage": "Signature of the message"
@@ -7368,6 +7377,9 @@
   },
   "lvAGIK": {
     "defaultMessage": "Cancelled."
+  },
+  "m/isVg": {
+    "defaultMessage": "Shared with a forwarding address you are in"
   },
   "m0Wr9/": {
     "defaultMessage": "the server name",
