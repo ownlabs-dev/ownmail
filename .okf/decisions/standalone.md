@@ -3,7 +3,7 @@ type: Decision
 title: A standalone mail server
 description: The mail service left the panel it was built in to run on its own (container, Coolify, systemd) with its own state, sign-in and web interface, and without writing DNS.
 tags: [decision, history]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T12:00:00Z }
 sources:
   - id: issue-1
     resource: https://github.com/ownlabs-dev/ownmail/issues/1
@@ -53,7 +53,7 @@ without the panel needs.[^issue-1]
 # Later
 
 Importing an existing mail installation of the panel (rows and mail data)
-and webmail are planned, not built.[^issue-1] [^pr-2] Backups are built, in
+is planned, not built; the webmail was built in OwnMail (v1.2.0).[^issue-1] [^pr-2] Backups are built, in
 the same format, so mail comes over mailbox by mailbox from the panel's
 backups ([Backups keep their format](/decisions/backup-format-kept.md)).
 That import is why purpose strings and stored-format names must not change.
