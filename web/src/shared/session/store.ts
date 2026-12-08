@@ -5,7 +5,7 @@ import { t } from '../i18n/index.ts'
 export type SessionState =
   | { status: 'loading' }
   | { status: 'unreachable'; message: string }
-  | { status: 'setup' }
+  | { status: 'setup'; errorReportsOffered: boolean }
   | { status: 'signedOut'; notice: string | null }
   | { status: 'signedIn'; admin: Admin }
 
@@ -33,7 +33,7 @@ export function subscribeSession(listener: () => void) {
 
 export function toSessionState(info: SessionInfo, notice: string | null = null): SessionState {
   if (info.admin) return { status: 'signedIn', admin: info.admin }
-  if (info.setup_required) return { status: 'setup' }
+  if (info.setup_required) return { status: 'setup', errorReportsOffered: info.error_reports_offered === true }
   return { status: 'signedOut', notice }
 }
 
@@ -80,11 +80,12 @@ export async function saveLanguage(language: string): Promise<void> {
   updateOwnAdmin({ language: admin.language })
 }
 
-// Creates the first admin with the one-time code from the server's log and signs them in.
-export async function completeSetup(code: string, email: string, password: string): Promise<void> {
+// Creates the first admin with the one-time code from the server's log and signs them in. errorReports is the
+// choice about anonymous error reports, left out where the server doesn't ask.
+export async function completeSetup(code: string, email: string, password: string, errorReports?: boolean): Promise<void> {
   const admin = await request<Admin>('/setup', {
     method: 'POST',
-    body: { code, email, password },
+    body: errorReports === undefined ? { code, email, password } : { code, email, password, error_reports: errorReports },
     silentUnauthorized: true,
   })
   update({ status: 'signedIn', admin })

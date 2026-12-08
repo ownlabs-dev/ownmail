@@ -17,6 +17,8 @@ requirements and a quick start.
   admin password.
 - [Updates.md](Updates.md): the notice about new versions and updating
   from the administration (update container, deploy hook, by hand).
+- [ErrorReports.md](ErrorReports.md): anonymous error reports, what
+  they hold and how to turn them off.
 - [Releases.md](Releases.md): versions, image tags, which version runs,
   and how releases are made.
 - [Backups.md](Backups.md): backups to a Storage Box, SFTP, S3-compatible

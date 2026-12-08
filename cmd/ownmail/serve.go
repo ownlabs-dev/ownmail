@@ -19,6 +19,7 @@ import (
 
 	"github.com/ownlabs-dev/ownmail/internal/api"
 	"github.com/ownlabs-dev/ownmail/internal/control"
+	"github.com/ownlabs-dev/ownmail/internal/errorreports"
 	"github.com/ownlabs-dev/ownmail/internal/mail/account"
 	"github.com/ownlabs-dev/ownmail/internal/mail/config"
 	"github.com/ownlabs-dev/ownmail/internal/mail/dav"
@@ -40,7 +41,8 @@ const (
 	mailDir    = "mail" // the mail service's data: index and messages
 	runDir     = "run"  // the admin socket (0700)
 	adminSock  = "admin.sock"
-	tlsDir     = "tls" // the mail host's certificates and the ACME account
+	crashFile  = "crash.txt" // in runDir: the output of the last crash, for an error report
+	tlsDir     = "tls"       // the mail host's certificates and the ACME account
 	syncPeriod = 30 * time.Second
 	// adminWait bounds waiting for the mail service's admin socket at start.
 	adminWait = 15 * time.Second
@@ -53,7 +55,7 @@ type serveFlags struct {
 	smtp, submission, submissions, imaps, managesieve string
 	updatesDir                                        string
 	ipv6Outbound, allowPrivateMX, insecureHTTP        bool
-	updateCheck                                       bool
+	updateCheck, errorReports                         bool
 	syncEvery                                         time.Duration
 }
 
@@ -79,6 +81,7 @@ func serveFlagSet(f *serveFlags) *flag.FlagSet {
 	fs.BoolVar(&f.allowPrivateMX, "allow-private-mx", false, "for test setups only: deliver outgoing mail to mail servers with loopback or private network addresses")
 	fs.StringVar(&f.updatesDir, "updates-dir", "", "volume shared with the update container (ownmail updater), which then updates OwnMail when an admin asks; \"\" for none")
 	fs.BoolVar(&f.updateCheck, "update-check", true, "look for new versions every 6 hours (asks the release list; nothing about this server is sent); false turns it off for good")
+	fs.BoolVar(&f.errorReports, "error-reports", true, "offer to send anonymous error reports (only when chosen in the setup or the settings); false turns them off for good")
 	fs.DurationVar(&f.syncEvery, "sync-every", syncPeriod, "how often the mail service is checked against the stored state")
 	return fs
 }
@@ -136,6 +139,18 @@ func runServe(args []string) error {
 		return fmt.Errorf("secret key: %w", err)
 	}
 
+	// Error reports stay off until the stored choice is known
+	// (control.New). A crash of the last run is kept until then.
+	reporter, err := errorreports.New(version)
+	if err != nil {
+		return err
+	}
+	if err := errorreports.CrashFile(reporter, filepath.Join(data, runDir, crashFile)); err != nil {
+		slog.Warn("crashes are not kept for error reports", "err", err)
+	}
+	errorreports.Use(reporter)
+	defer reporter.Flush(5 * time.Second)
+
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -158,12 +173,12 @@ func runServe(args []string) error {
 		ManageSieveAddr: f.managesieve,
 		IPv6Outbound:    f.ipv6Outbound,
 		AllowPrivateMX:  f.allowPrivateMX,
-		AccountHandler:  http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { acct.ServeHTTP(w, r) }),
-		DAVHandler:      http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { davH.ServeHTTP(w, r) }),
-		MCPHandler:      http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { mcpH.ServeHTTP(w, r) }),
-		OAuthHandler:    http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { oa.ServeHTTP(w, r) }),
-		JMAPHandler:     http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { jmapH.ServeHTTP(w, r) }),
-		SendHandler:     http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { sendH.ServeHTTP(w, r) }),
+		AccountHandler:  errorreports.Recover(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { acct.ServeHTTP(w, r) })),
+		DAVHandler:      errorreports.Recover(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { davH.ServeHTTP(w, r) })),
+		MCPHandler:      errorreports.Recover(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { mcpH.ServeHTTP(w, r) })),
+		OAuthHandler:    errorreports.Recover(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { oa.ServeHTTP(w, r) })),
+		JMAPHandler:     errorreports.Recover(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { jmapH.ServeHTTP(w, r) })),
+		SendHandler:     errorreports.Recover(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { sendH.ServeHTTP(w, r) })),
 		Logger:          slog.Default(),
 	})
 	if err != nil {
@@ -196,22 +211,24 @@ func runServe(args []string) error {
 	}
 
 	svc, err := control.New(ctx, control.Config{
-		Store:          st,
-		Secrets:        box,
-		Mail:           client,
-		MailHost:       f.hostname,
-		TLSMode:        f.tls,
-		TLSDir:         filepath.Join(data, tlsDir),
-		TLSCertFile:    f.tlsCert,
-		TLSKeyFile:     f.tlsKey,
-		ACMEEmail:      f.acmeEmail,
-		ACMEDirectory:  f.acmeDirectory,
-		ServerIPs:      serverIPs,
-		DataDir:        data,
-		Version:        version,
-		Releases:       updates.NewClient(),
-		UpdatesDir:     f.updatesDir,
-		UpdateCheckOff: !f.updateCheck,
+		Store:           st,
+		Secrets:         box,
+		Mail:            client,
+		MailHost:        f.hostname,
+		TLSMode:         f.tls,
+		TLSDir:          filepath.Join(data, tlsDir),
+		TLSCertFile:     f.tlsCert,
+		TLSKeyFile:      f.tlsKey,
+		ACMEEmail:       f.acmeEmail,
+		ACMEDirectory:   f.acmeDirectory,
+		ServerIPs:       serverIPs,
+		DataDir:         data,
+		Version:         version,
+		Releases:        updates.NewClient(),
+		UpdatesDir:      f.updatesDir,
+		UpdateCheckOff:  !f.updateCheck,
+		ErrorReports:    reporter,
+		ErrorReportsOff: !f.errorReports,
 	})
 	if err != nil {
 		stop()
@@ -245,7 +262,7 @@ func runServe(args []string) error {
 
 	apiSrv := &api.Server{Control: svc, Build: webui.Build(webui.FS()), TrustedProxies: trusted, InsecureHTTP: f.insecureHTTP}
 	h := handler(apiSrv, svc, web.Handler(web.Options{Account: acct, DAV: davH, MCP: mcpH, OAuth: oa, JMAP: jmapH, Send: sendH}), webui.Handler(webui.FS()))
-	httpSrv := timeouts.Server(f.listen, h)
+	httpSrv := timeouts.Server(f.listen, errorreports.Recover(h))
 	ln, err := net.Listen("tcp", f.listen)
 	if err != nil {
 		stop()

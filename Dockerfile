@@ -44,6 +44,9 @@ ARG VERSION=dev
 # check and the updater use a fake release list and registry); releases
 # are built without.
 ARG GO_TAGS=
+# Where anonymous error reports go (internal/errorreports), set for releases
+# only; empty builds never offer them.
+ARG ERROR_REPORTS_DSN=
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
@@ -54,7 +57,7 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
     if [ -f internal/webui/dist/index.html ]; then tags="${tags:+$tags,}webui"; fi; \
     echo "building ownmail ${VERSION} for ${TARGETOS}/${TARGETARCH} (tags: ${tags:-none})"; \
     CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
-        go build -trimpath -tags "$tags" -ldflags "-s -w -X main.version=${VERSION}" \
+        go build -trimpath -tags "$tags" -ldflags "-s -w -X main.version=${VERSION} -X github.com/ownlabs-dev/ownmail/internal/errorreports.DSN=${ERROR_REPORTS_DSN}" \
         -o /out/ownmail ./cmd/ownmail
 
 # --- runtime --------------------------------------------------------------------

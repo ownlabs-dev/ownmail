@@ -140,7 +140,9 @@ the rest) are listed in the [Reference.md](Reference.md#flags-of-ownmail-serve).
    one-time **setup code** to its log. Open the administration
    (`https://<mail server name>/admin/`), enter the code, your e-mail address and a password (10 to 200 characters). The
    address is only what you sign in with; it can be at another provider.
-   Without the code nobody can take over a fresh server.
+   Without the code nobody can take over a fresh server. A published
+   version also asks whether to send anonymous error reports, with nothing
+   chosen for you ([ErrorReports.md](ErrorReports.md)).
 2. **Name the mail server.** Either with `-hostname` when OwnMail starts
    (then it is fixed and shown as set when the server starts), or under
    **Settings → Name of the mail server**. Until it has a name, no domain

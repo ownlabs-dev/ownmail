@@ -86,6 +86,7 @@ export const API_ERRORS = defineMessages({
   domain_is_server_name: { defaultMessage: '{domain} is the name of the mail server itself and cannot be a mail domain.' },
   domain_not_active: { defaultMessage: '{domain} does not receive mail here yet; activate it first.' },
   domain_not_enabled: { defaultMessage: 'E-mail is not enabled for "{domain}".' },
+  error_reports_unavailable: { defaultMessage: 'This version of OwnMail can’t send error reports.' },
   filtered_search_long: { defaultMessage: 'Search for at most 200 characters.' },
   folder_name_inbox: { defaultMessage: 'Choose another name than INBOX for the new folder.' },
   folder_name_invalid: { defaultMessage: 'The folder name is not valid.' },

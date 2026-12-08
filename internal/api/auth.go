@@ -38,7 +38,7 @@ func (s *Server) credentials(r *http.Request, email, password string) control.Cr
 // setupState tells whether the first-run setup is needed.
 func (s *Server) setupState(w http.ResponseWriter, r *http.Request) {
 	needed, err := s.Control.SetupRequired(r.Context())
-	answer(w, http.StatusOK, map[string]bool{"setup_required": needed}, err)
+	answer(w, http.StatusOK, map[string]bool{"setup_required": needed, "error_reports_offered": needed && s.Control.ErrorReportsOffered()}, err)
 }
 
 // setup creates the first admin with the setup code from the log and
@@ -48,11 +48,15 @@ func (s *Server) setup(w http.ResponseWriter, r *http.Request) {
 		Code     string `json:"code"`
 		Email    string `json:"email"`
 		Password string `json:"password"`
+		// error_reports: send anonymous error reports (true) or not
+		// (false); missing leaves the choice for the settings.
+		ErrorReports *bool `json:"error_reports"`
 	}
-	if !decodeJSON(w, r, &body, `{"code": "…", "email": "…", "password": "…"}`) {
+	if !decodeJSON(w, r, &body, `{"code": "…", "email": "…", "password": "…", "error_reports": false}`) {
 		return
 	}
-	a, secret, err := s.Control.Setup(r.Context(), body.Code, s.credentials(r, body.Email, body.Password))
+	a, secret, err := s.Control.SetupWith(r.Context(), body.Code, s.credentials(r, body.Email, body.Password),
+		control.SetupChoices{ErrorReports: body.ErrorReports})
 	if err != nil {
 		writeFailure(w, err)
 		return
@@ -70,9 +74,11 @@ func (s *Server) session(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	body := struct {
-		SetupRequired bool           `json:"setup_required"`
-		Admin         *control.Admin `json:"admin"`
-	}{SetupRequired: needed}
+		SetupRequired bool `json:"setup_required"`
+		// ErrorReportsOffered: the setup screen asks about error reports.
+		ErrorReportsOffered bool           `json:"error_reports_offered"`
+		Admin               *control.Admin `json:"admin"`
+	}{SetupRequired: needed, ErrorReportsOffered: needed && s.Control.ErrorReportsOffered()}
 	if a := actorOf(r); a.Via != "" {
 		me, err := s.Control.Me(r.Context(), a)
 		if err != nil {

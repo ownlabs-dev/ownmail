@@ -20,6 +20,9 @@
   "+Cegy+": {
     "defaultMessage": "Verschlüsselt"
   },
+  "+CwN9C": {
+    "defaultMessage": "System"
+  },
   "+D3UpI": {
     "defaultMessage": "An diesem Ort liegen Sicherungen eines anderen Servers; OwnMail stellt nur daraus wieder her."
   },
@@ -992,6 +995,9 @@
   "4dgvDv": {
     "defaultMessage": "Deine Zwei-Faktor-Anmeldung konnte nicht geladen werden"
   },
+  "4fFrph": {
+    "defaultMessage": "Wird beim Einschalten erzeugt"
+  },
   "4fNKY7": {
     "defaultMessage": "{who} hat das Postfach {target} angelegt"
   },
@@ -1223,6 +1229,9 @@
   "6KU49K": {
     "defaultMessage": "Sicherungen eines anderen Servers"
   },
+  "6L7cjs": {
+    "defaultMessage": "Noch nicht entschieden, daher wird nichts gesendet."
+  },
   "6LmACw": {
     "defaultMessage": "Mailprogramme, die mit {name} eingerichtet sind, funktionieren nur so lange weiter, wie der Name auf diesen Server zeigt. Neue Einrichtungen verwenden {host}."
   },
@@ -1406,6 +1415,10 @@
   "7mmB5/": {
     "defaultMessage": "der Maildienst"
   },
+  "7oIwUt": {
+    "defaultMessage": "OwnMail wurde unerwartet beendet",
+    "description": "Kind of an error report"
+  },
   "7oxQta": {
     "defaultMessage": "Gib einen Ordnernamen ohne Leerzeichen ein, etwa ownmail."
   },
@@ -1486,6 +1499,10 @@
   },
   "8MsSER": {
     "defaultMessage": "Enthält {parts}"
+  },
+  "8N23YR": {
+    "defaultMessage": "Ein Fehler wurde ins Protokoll geschrieben",
+    "description": "Kind of an error report"
   },
   "8P8OoQ": {
     "defaultMessage": "iPhone, iPad oder Mac"
@@ -1922,6 +1939,9 @@
   "B6QDKO": {
     "defaultMessage": "Postfächer werden geladen…"
   },
+  "B7ocip": {
+    "defaultMessage": "Diese Version von OwnMail kann keine Fehlerberichte senden. Das können nur veröffentlichte Versionen."
+  },
   "B93wq2": {
     "defaultMessage": "Postfach anzeigen"
   },
@@ -2018,6 +2038,9 @@
   },
   "BlSeOP": {
     "defaultMessage": "Allen antworten"
+  },
+  "BnX7ba": {
+    "defaultMessage": "Was ein Bericht enthält"
   },
   "BrgZpE": {
     "defaultMessage": "{folder} zuklappen"
@@ -2198,6 +2221,9 @@
   },
   "CtOPxP": {
     "defaultMessage": "Verbinde als Nächstes ein Telefon oder Mailprogramm, um seine Mails zu lesen und zu senden."
+  },
+  "CvcBMM": {
+    "defaultMessage": "Wenn in OwnMail etwas schiefgeht, kann es seinen Entwicklern mitteilen, an welcher Stelle im Programm das passiert ist. Nichts über deine Mails, deine Domains oder die Leute, die diesen Server nutzen, wird gesendet. Du kannst das später in den Einstellungen ändern."
   },
   "CyycAl": {
     "defaultMessage": "Wer den ganzen Server verwaltet, wählt die Domains aus, die du verwaltest. Bitte darum, dass dir eine zugewiesen wird."
@@ -2615,6 +2641,9 @@
   "FV5ExA": {
     "defaultMessage": "Gib einen Port zwischen 1 und 65535 ein, meist 465 oder 587."
   },
+  "FWtDki": {
+    "defaultMessage": "Was gesendet wird"
+  },
   "FX0tSA": {
     "defaultMessage": "Prüfungen"
   },
@@ -2656,6 +2685,9 @@
   },
   "FkzJtI": {
     "defaultMessage": "Domain kopieren"
+  },
+  "FpCOJk": {
+    "defaultMessage": "Zufällige Kennung dieses Servers"
   },
   "FpaPpV": {
     "defaultMessage": "Diesen Ort entfernen"
@@ -3191,6 +3223,9 @@
   "JDS42K": {
     "defaultMessage": "Gib den Zugangsschlüssel ein."
   },
+  "JDm/nF": {
+    "defaultMessage": "Fehlerberichte · {settings}"
+  },
   "JFZYLh": {
     "defaultMessage": "Zusätzlich aufbewahrte neueste Sicherungen"
   },
@@ -3217,6 +3252,9 @@
   },
   "JKTCT7": {
     "defaultMessage": "Kein Kontakt geöffnet"
+  },
+  "JKx9C7": {
+    "defaultMessage": "Mehr über Fehlerberichte"
   },
   "JMVvS6": {
     "defaultMessage": "Die Adresse von {host} konnte nicht nachgeschlagen werden; versuch es gleich noch einmal."
@@ -3742,6 +3780,9 @@
   "N5WWYu": {
     "defaultMessage": "Von:"
   },
+  "N6DzqE": {
+    "defaultMessage": "Du kannst das jederzeit ändern. Schaltest du es wieder ein, bekommt dieser Server eine neue zufällige Kennung."
+  },
   "N6XGhD": {
     "defaultMessage": "Einrichtung herunterladen"
   },
@@ -4016,6 +4057,9 @@
   "PCaoj8": {
     "defaultMessage": "Der Name darf höchstens {max} Zeichen haben, ohne Zeilenumbrüche und ohne < > oder \"."
   },
+  "PFun0h": {
+    "defaultMessage": "Diese Version von OwnMail kann keine Fehlerberichte senden."
+  },
   "PIQpog": {
     "defaultMessage": "Aus dem Kalender entfernen"
   },
@@ -4207,6 +4251,9 @@
     "defaultMessage": "{first} sowie {second}",
     "description": "Two parts of a backup; the first one already has an “and” in it"
   },
+  "Qg/BcK": {
+    "defaultMessage": "Stelle im Programm"
+  },
   "QhaGS5": {
     "defaultMessage": "Nur App-Passwörter erlauben"
   },
@@ -4224,6 +4271,9 @@
   },
   "Qpt3QR": {
     "defaultMessage": "{active} empfangen Mails, {waiting} warten"
+  },
+  "QqBgC8": {
+    "defaultMessage": "Ob OwnMail seinen Entwicklern mitteilt, wenn etwas schiefgeht."
   },
   "QtGX6t": {
     "defaultMessage": "Noch nicht genutzt"
@@ -4465,6 +4515,9 @@
   },
   "SUvI11": {
     "defaultMessage": "Bis {end}"
+  },
+  "SV0ILB": {
+    "defaultMessage": "Anonyme Fehlerberichte senden"
   },
   "SVIzwt": {
     "defaultMessage": "{address} wird ab jetzt nicht mehr gesichert."
@@ -4786,6 +4839,10 @@
   "UGkJi3": {
     "defaultMessage": "{count, number} kopiert"
   },
+  "UL/+b2": {
+    "defaultMessage": "Eine Anfrage ist unerwartet fehlgeschlagen",
+    "description": "Kind of an error report"
+  },
   "UMJnCt": {
     "defaultMessage": "Fortgesetzt"
   },
@@ -4945,6 +5002,9 @@
   },
   "VP/v5I": {
     "defaultMessage": "Keine aufbewahrte Mail passt. Mails werden erst aufbewahrt, seit das Archiv eingeschaltet ist."
+  },
+  "VQfSsz": {
+    "defaultMessage": "Nie gesendet: was der Fehler gesagt hat, Adressen, Namen von Domains oder dieses Servers, Inhalte von Mails, Kalendern oder Kontakten und nichts aus den Anfragen an diesen Server. Die Art des Fehlers nennt nur einen Typ aus dem Programm, dazu die eigenen Worte des Systems bei Fehlern wie einer vollen Festplatte."
   },
   "VSBpaJ": {
     "defaultMessage": "Adressen des Servers"
@@ -5315,6 +5375,9 @@
   "Xunxgk": {
     "defaultMessage": "Gib eine Anzahl GB ein, zum Beispiel 2 oder 0,5."
   },
+  "Xup5P8": {
+    "defaultMessage": "Was passiert ist"
+  },
   "XvkB+X": {
     "defaultMessage": "Aktionen für diese Nachricht"
   },
@@ -5591,6 +5654,9 @@
   },
   "ZVqFLI": {
     "defaultMessage": "Was du seit dem letzten Speichern geschrieben hast, geht verloren."
+  },
+  "ZY2cWj": {
+    "defaultMessage": "Keine Fehlerberichte senden"
   },
   "ZaLSOv": {
     "defaultMessage": "Ein zweiter Container auf diesem Server ersetzt OwnMail durch die neue Version, behält alle Einstellungen und Mails und kehrt zur alten Version zurück, wenn die neue nicht richtig startet."
@@ -6048,6 +6114,9 @@
   },
   "d3mu2q": {
     "defaultMessage": "Muss behoben werden"
+  },
+  "d5IqDH": {
+    "defaultMessage": "Wähle, ob Fehlerberichte gesendet werden sollen."
   },
   "d64hhE": {
     "defaultMessage": "Ein Code aus einer App auf deinem Handy nach deinem Passwort, um dich hier anzumelden. {unaffected}"
@@ -6834,6 +6903,9 @@
   },
   "hziisK": {
     "defaultMessage": "Neues Passwort wiederholen"
+  },
+  "i+3eUQ": {
+    "defaultMessage": "Wenn in OwnMail etwas schiefgeht, kann es seinen Entwicklern mitteilen, an welcher Stelle im Programm das passiert ist, damit es behoben wird. Nichts über deine Mails, deine Domains oder die Leute, die diesen Server nutzen, wird gesendet."
   },
   "i/fr7J": {
     "defaultMessage": "Wohin die Sicherungen gehen"
@@ -7774,6 +7846,9 @@
   "oNahqM": {
     "defaultMessage": "<b>{name}</b> möchte dein Postfach nutzen."
   },
+  "oO8yfU": {
+    "defaultMessage": "Fehlerberichte werden geladen…"
+  },
   "oPsdmS": {
     "defaultMessage": "Nur Adressen dieser Organisation"
   },
@@ -7815,6 +7890,9 @@
   },
   "obt2mq": {
     "defaultMessage": "Die Suche nach neuen Versionen ist abgeschaltet."
+  },
+  "ocAkck": {
+    "defaultMessage": "Die Fehlerberichte konnten nicht geladen werden"
   },
   "odTkf5": {
     "defaultMessage": "Zurück zur Anmeldung"
@@ -8565,6 +8643,9 @@
   "tJco5i": {
     "defaultMessage": "Größte Postfächer"
   },
+  "tK+QUm": {
+    "defaultMessage": "Art des Fehlers"
+  },
   "tOYAY6": {
     "defaultMessage": "{count, number} konnten nicht wiederhergestellt werden"
   },
@@ -8954,6 +9035,9 @@
   "vxy2cc": {
     "defaultMessage": "Funktioniert, bis du es löschst. Ein Token, das abläuft, begrenzt den Schaden, falls es bekannt wird."
   },
+  "vycXsf": {
+    "defaultMessage": "Fehlerberichte"
+  },
   "w/Fm5f": {
     "defaultMessage": "Lass KI-Assistenten und deine eigenen Skripte diesen Mailserver für dich verwalten, ohne dein Passwort."
   },
@@ -8971,6 +9055,9 @@
   },
   "w9pX3z": {
     "defaultMessage": "{who} hat einen Mail-Import nach {target} gestartet"
+  },
+  "wD9Wpg": {
+    "defaultMessage": "Ein Beispiel von diesem Server. Ein Bericht enthält diese Teile und sonst nichts."
   },
   "wDDEUV": {
     "defaultMessage": "Speichern und einladen"

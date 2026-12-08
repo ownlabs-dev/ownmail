@@ -1,6 +1,7 @@
 import { Button } from '@ui-sdk/react/button'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@ui-sdk/react/field'
 import { Input } from '@ui-sdk/react/input'
+import { Radio, RadioGroup, RadioIndicator } from '@ui-sdk/react/radio'
 import { useState, type FormEvent } from 'react'
 import { ApiError, errorMessage } from '../shared/api/index.ts'
 import { usePageTitle } from '../shared/hooks/index.ts'
@@ -12,22 +13,26 @@ import {
   validateEmail,
   validatePasswordPair,
 } from '../shared/session/index.ts'
+import { guideHref } from '../shared/routing/index.ts'
 import { PasswordField } from '../shared/ui/index.ts'
 import { Brand } from './Brand.tsx'
 import { FormattedMessage, LanguageSwitch, t } from '../shared/i18n/index.ts'
 
-type Errors = { code?: string; email?: string; password?: string; repeat?: string; form?: string }
+type Errors = { code?: string; email?: string; password?: string; repeat?: string; reports?: string; form?: string }
 
-export function SetupScreen() {
+// errorReportsOffered: this server can send anonymous error reports, so the person setting it up chooses; nothing
+// is chosen for them.
+export function SetupScreen({ errorReportsOffered = false }: { errorReportsOffered?: boolean }) {
   const [code, setCode] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [repeat, setRepeat] = useState('')
+  const [reports, setReports] = useState<'on' | 'off' | ''>('')
   const [errors, setErrors] = useState<Errors>({})
   const [busy, setBusy] = useState(false)
   const createAdmin = useMutation({
-    mutationFn: (input: { code: string; email: string; password: string }) =>
-      completeSetup(input.code, input.email, input.password),
+    mutationFn: (input: { code: string; email: string; password: string; reports?: boolean }) =>
+      completeSetup(input.code, input.email, input.password, input.reports),
   })
   usePageTitle(t({ defaultMessage: 'Set up' }))
 
@@ -42,14 +47,20 @@ export function SetupScreen() {
     const emailError = validateEmail(email)
     if (emailError) next.email = emailError
     Object.assign(next, validatePasswordPair(password, repeat))
-    if (next.code || next.email || next.password || next.repeat) {
+    if (errorReportsOffered && !reports) next.reports = t({ defaultMessage: 'Choose whether to send error reports.' })
+    if (next.code || next.email || next.password || next.repeat || next.reports) {
       setErrors(next)
       return
     }
     setErrors({})
     setBusy(true)
     try {
-      await createAdmin.mutateAsync({ code: code.trim(), email: email.trim(), password })
+      await createAdmin.mutateAsync({
+        code: code.trim(),
+        email: email.trim(),
+        password,
+        reports: errorReportsOffered ? reports === 'on' : undefined,
+      })
     } catch (caught) {
       if (caught instanceof ApiError && caught.status === 409) {
         await loadSession(t({ defaultMessage: 'This mail server is already set up. Sign in to continue.' }))
@@ -128,6 +139,45 @@ export function SetupScreen() {
               clear('repeat')
             }}
           />
+          {errorReportsOffered ? (
+            <Field name="error-reports" invalid={errors.reports ? true : undefined}>
+              <FieldLabel>{t({ defaultMessage: 'Error reports' })}</FieldLabel>
+              <FieldDescription>
+                {t({
+                  defaultMessage:
+                    'When something goes wrong inside OwnMail, it can tell its developers where in the program it happened. Nothing about your mail, your domains or the people using this server is sent. You can change this later in the settings.',
+                })}{' '}
+                <a href={guideHref('ErrorReports')} target="_blank" rel="noreferrer">
+                  {t({ defaultMessage: 'What is sent' })}
+                </a>
+              </FieldDescription>
+              <RadioGroup
+                value={reports || null}
+                onValueChange={(value) => {
+                  setReports(value === 'on' || value === 'off' ? value : '')
+                  clear('reports')
+                }}
+              >
+                <Field>
+                  <Radio value="on">
+                    <RadioIndicator />
+                  </Radio>
+                  <div className="choice-text">
+                    <FieldLabel>{t({ defaultMessage: 'Send anonymous error reports' })}</FieldLabel>
+                  </div>
+                </Field>
+                <Field>
+                  <Radio value="off">
+                    <RadioIndicator />
+                  </Radio>
+                  <div className="choice-text">
+                    <FieldLabel>{t({ defaultMessage: 'Don’t send error reports' })}</FieldLabel>
+                  </div>
+                </Field>
+              </RadioGroup>
+              {errors.reports ? <FieldError match>{errors.reports}</FieldError> : null}
+            </Field>
+          ) : null}
           {errors.form ? (
             <p className="form-error" role="alert">
               {errors.form}

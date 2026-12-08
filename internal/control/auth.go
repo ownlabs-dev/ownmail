@@ -265,9 +265,22 @@ func validAdminEmail(v string) (string, error) {
 	return e, nil
 }
 
+// SetupChoices are what the person setting up the server decides along
+// with the first admin.
+type SetupChoices struct {
+	// ErrorReports turns anonymous error reports on or off; nil leaves the
+	// choice for later (errorreports.go).
+	ErrorReports *bool
+}
+
 // Setup creates the first admin with the one-time setup code and signs
 // them in. Once an admin exists it always answers Conflict.
 func (s *Service) Setup(ctx context.Context, code string, c Credentials) (Admin, string, error) {
+	return s.SetupWith(ctx, code, c, SetupChoices{})
+}
+
+// SetupWith is Setup with the choices made on the setup screen.
+func (s *Service) SetupWith(ctx context.Context, code string, c Credentials, choices SetupChoices) (Admin, string, error) {
 	alreadySetUp := coded(Conflict, "already_set_up", "the server is set up already; sign in instead")
 	if needed, err := s.SetupRequired(ctx); err != nil {
 		return Admin{}, "", err
@@ -321,6 +334,16 @@ func (s *Service) Setup(ctx context.Context, code string, c Credentials) (Admin,
 		return Admin{}, "", authError(err)
 	}
 	s.record(ctx, Actor{Name: a.Email}, "setup", a.Email, "first admin created")
+	// Where this build cannot send reports the setup screen does not ask;
+	// a choice sent anyway is left out rather than failing the setup.
+	if on := choices.ErrorReports; on != nil && (!*on || s.errorReportsAvailable() && !s.opts.ErrorReportsOff) {
+		s.settingsWrite.Lock()
+		_, err := s.saveErrorReports(ctx, Actor{Name: a.Email}, *on)
+		s.settingsWrite.Unlock()
+		if err != nil {
+			slog.Error("could not save the choice of error reports", "err", err)
+		}
+	}
 	return adminView(a), secret, nil
 }
 

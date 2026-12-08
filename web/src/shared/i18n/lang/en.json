@@ -20,6 +20,9 @@
   "+Cegy+": {
     "defaultMessage": "Encrypted"
   },
+  "+CwN9C": {
+    "defaultMessage": "System"
+  },
   "+D3UpI": {
     "defaultMessage": "This target holds backups of another server; OwnMail only restores from it."
   },
@@ -993,6 +996,9 @@
   "4dgvDv": {
     "defaultMessage": "Couldn't load your two-factor sign-in"
   },
+  "4fFrph": {
+    "defaultMessage": "Made when reports are turned on"
+  },
   "4fNKY7": {
     "defaultMessage": "{who} created the mailbox {target}"
   },
@@ -1224,6 +1230,9 @@
   "6KU49K": {
     "defaultMessage": "Backups from another server"
   },
+  "6L7cjs": {
+    "defaultMessage": "Not chosen yet, so nothing is sent."
+  },
   "6LmACw": {
     "defaultMessage": "Mail programs set up with {name} keep working only as long as it points to this server. New setups use {host}."
   },
@@ -1407,6 +1416,10 @@
   "7mmB5/": {
     "defaultMessage": "the mail service"
   },
+  "7oIwUt": {
+    "defaultMessage": "OwnMail stopped unexpectedly",
+    "description": "Kind of an error report"
+  },
   "7oxQta": {
     "defaultMessage": "Enter a folder name without spaces, like ownmail."
   },
@@ -1487,6 +1500,10 @@
   },
   "8MsSER": {
     "defaultMessage": "Holds {parts}"
+  },
+  "8N23YR": {
+    "defaultMessage": "An error was written to the log",
+    "description": "Kind of an error report"
   },
   "8P8OoQ": {
     "defaultMessage": "iPhone, iPad or Mac"
@@ -1924,6 +1941,9 @@
   "B6QDKO": {
     "defaultMessage": "Loading mailboxes…"
   },
+  "B7ocip": {
+    "defaultMessage": "This version of OwnMail can’t send error reports. Only published versions can."
+  },
   "B93wq2": {
     "defaultMessage": "Show mailbox"
   },
@@ -2021,6 +2041,9 @@
   },
   "BlSeOP": {
     "defaultMessage": "Reply all"
+  },
+  "BnX7ba": {
+    "defaultMessage": "What a report holds"
   },
   "BrgZpE": {
     "defaultMessage": "Fold {folder}"
@@ -2202,6 +2225,9 @@
   },
   "CtOPxP": {
     "defaultMessage": "Next, connect a phone or mail program to read and send its mail."
+  },
+  "CvcBMM": {
+    "defaultMessage": "When something goes wrong inside OwnMail, it can tell its developers where in the program it happened. Nothing about your mail, your domains or the people using this server is sent. You can change this later in the settings."
   },
   "CyycAl": {
     "defaultMessage": "An administrator of the whole server chooses the domains you manage. Ask them to give you one."
@@ -2621,6 +2647,9 @@
   "FV5ExA": {
     "defaultMessage": "Enter a port between 1 and 65535, usually 465 or 587."
   },
+  "FWtDki": {
+    "defaultMessage": "What is sent"
+  },
   "FX0tSA": {
     "defaultMessage": "Checks"
   },
@@ -2662,6 +2691,9 @@
   },
   "FkzJtI": {
     "defaultMessage": "Copy domain"
+  },
+  "FpCOJk": {
+    "defaultMessage": "Random id of this server"
   },
   "FpaPpV": {
     "defaultMessage": "Remove this place"
@@ -3199,6 +3231,9 @@
   "JDS42K": {
     "defaultMessage": "Enter the access key."
   },
+  "JDm/nF": {
+    "defaultMessage": "Error reports · {settings}"
+  },
   "JFZYLh": {
     "defaultMessage": "Newest backups to keep as well"
   },
@@ -3225,6 +3260,9 @@
   },
   "JKTCT7": {
     "defaultMessage": "No contact open"
+  },
+  "JKx9C7": {
+    "defaultMessage": "More about error reports"
   },
   "JMVvS6": {
     "defaultMessage": "The address of {host} could not be looked up; try again in a moment."
@@ -3751,6 +3789,9 @@
     "defaultMessage": "From:",
     "description": "Header of a forwarded message"
   },
+  "N6DzqE": {
+    "defaultMessage": "You can change this at any time. Turning it on again gives this server a new random id."
+  },
   "N6XGhD": {
     "defaultMessage": "Download setup"
   },
@@ -4027,6 +4068,9 @@
   "PCaoj8": {
     "defaultMessage": "The name can have at most {max} characters, without line breaks and without < > or \"."
   },
+  "PFun0h": {
+    "defaultMessage": "This version of OwnMail can’t send error reports."
+  },
   "PIQpog": {
     "defaultMessage": "Remove from calendar"
   },
@@ -4218,6 +4262,9 @@
     "defaultMessage": "{first}, and {second}",
     "description": "Two parts of a backup; the first one already has an “and” in it"
   },
+  "Qg/BcK": {
+    "defaultMessage": "Where in the program"
+  },
   "QhaGS5": {
     "defaultMessage": "Allow only app passwords"
   },
@@ -4235,6 +4282,9 @@
   },
   "Qpt3QR": {
     "defaultMessage": "{active} receive mail, {waiting} waiting"
+  },
+  "QqBgC8": {
+    "defaultMessage": "Whether OwnMail tells its developers when something goes wrong."
   },
   "QtGX6t": {
     "defaultMessage": "Not used yet"
@@ -4476,6 +4526,9 @@
   },
   "SUvI11": {
     "defaultMessage": "Until {end}"
+  },
+  "SV0ILB": {
+    "defaultMessage": "Send anonymous error reports"
   },
   "SVIzwt": {
     "defaultMessage": "{address} is left out of backups from now on."
@@ -4797,6 +4850,10 @@
   "UGkJi3": {
     "defaultMessage": "{count, number} copied"
   },
+  "UL/+b2": {
+    "defaultMessage": "A request failed unexpectedly",
+    "description": "Kind of an error report"
+  },
   "UMJnCt": {
     "defaultMessage": "Continued"
   },
@@ -4956,6 +5013,9 @@
   },
   "VP/v5I": {
     "defaultMessage": "No kept message matches. Mail is only kept from the moment the archive was turned on."
+  },
+  "VQfSsz": {
+    "defaultMessage": "Never sent: what the error said, addresses, names of domains or of this server, contents of mail, calendars or contacts, and anything from the requests to this server. The kind of error only names a type from the program, plus the system’s own words for errors such as a full disk."
   },
   "VSBpaJ": {
     "defaultMessage": "Addresses of the server"
@@ -5326,6 +5386,9 @@
   "Xunxgk": {
     "defaultMessage": "Enter a number of GB, for example 2 or 0.5."
   },
+  "Xup5P8": {
+    "defaultMessage": "What happened"
+  },
   "XvkB+X": {
     "defaultMessage": "Actions for this message"
   },
@@ -5603,6 +5666,9 @@
   },
   "ZVqFLI": {
     "defaultMessage": "What you wrote since it was last saved is lost."
+  },
+  "ZY2cWj": {
+    "defaultMessage": "Don’t send error reports"
   },
   "ZaLSOv": {
     "defaultMessage": "A second container on this server replaces OwnMail with the new version, keeps all settings and mail, and goes back to the old version if the new one doesn’t start properly."
@@ -6060,6 +6126,9 @@
   },
   "d3mu2q": {
     "defaultMessage": "Needs fixing"
+  },
+  "d5IqDH": {
+    "defaultMessage": "Choose whether to send error reports."
   },
   "d64hhE": {
     "defaultMessage": "A code from an app on your phone after your password, to sign in here. {unaffected}"
@@ -6850,6 +6919,9 @@
   },
   "hziisK": {
     "defaultMessage": "Repeat new password"
+  },
+  "i+3eUQ": {
+    "defaultMessage": "When something goes wrong inside OwnMail, it can tell its developers where in the program it happened, so it gets fixed. Nothing about your mail, your domains or the people using this server is sent."
   },
   "i/fr7J": {
     "defaultMessage": "Where the backups go"
@@ -7792,6 +7864,9 @@
   "oNahqM": {
     "defaultMessage": "<b>{name}</b> wants to use your mailbox."
   },
+  "oO8yfU": {
+    "defaultMessage": "Loading error reports…"
+  },
   "oPsdmS": {
     "defaultMessage": "Only addresses of this organisation"
   },
@@ -7833,6 +7908,9 @@
   },
   "obt2mq": {
     "defaultMessage": "Looking for new versions is turned off."
+  },
+  "ocAkck": {
+    "defaultMessage": "Couldn't load the error reports"
   },
   "odTkf5": {
     "defaultMessage": "Back to sign in"
@@ -8584,6 +8662,9 @@
   "tJco5i": {
     "defaultMessage": "Largest mailboxes"
   },
+  "tK+QUm": {
+    "defaultMessage": "Kind of error"
+  },
   "tOYAY6": {
     "defaultMessage": "{count, number} could not be restored"
   },
@@ -8974,6 +9055,9 @@
   "vxy2cc": {
     "defaultMessage": "Works until you delete it. A token that expires limits the damage if it leaks."
   },
+  "vycXsf": {
+    "defaultMessage": "Error reports"
+  },
   "w/Fm5f": {
     "defaultMessage": "Let AI assistants and your own scripts manage this mail server for you, without your password."
   },
@@ -8992,6 +9076,9 @@
   },
   "w9pX3z": {
     "defaultMessage": "{who} started importing mail into {target}"
+  },
+  "wD9Wpg": {
+    "defaultMessage": "An example from this server. A report holds these parts and nothing else."
   },
   "wDDEUV": {
     "defaultMessage": "Save and invite"

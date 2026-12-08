@@ -41,6 +41,7 @@ internal/webui/       serves the embedded web interface (build tag webui; dist/ 
 web/                  the web interface: React + Vite (see web/AGENTS.md)
 internal/updates/     releases from GitHub, versions, the files shared with the update container
 internal/updater/     `ownmail updater`: the update container (Docker Engine API over the socket)
+internal/errorreports/ anonymous error reports (Sentry), only when chosen; an allowlist of fields (.okf decisions/error-reports)
 internal/timeouts/    time limits of the HTTP server
 internal/mail/        the mail service (server/ is the process, config/ the pushed configuration)
 internal/mailsetup/   how mail programs connect, Apple setup profile
@@ -122,6 +123,10 @@ CONTRIBUTING.md       building, testing, running it locally; SECURITY.md: report
   appear in logs, events, API responses after creation or error messages.
   The one exception is the one-time setup code, printed to the log on
   purpose (it is useless once the first admin exists).
+- **Error reports** are built from an allowlist (`errorreports.Report`);
+  never add a message text, an address, a host name or request data to
+  them. A log record at level Error becomes a report when they are on, so
+  keep Error for failures inside OwnMail, not for bad input from outside.
 - **New dependencies** need a good reason; prefer the standard library. Pin
   GitHub Actions to commit SHAs with a version comment.
 - **UI text** describes the effect for the person, never the technology.

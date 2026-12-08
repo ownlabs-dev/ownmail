@@ -16,6 +16,8 @@ import (
 	"io"
 	"log/slog"
 	"os"
+
+	"github.com/ownlabs-dev/ownmail/internal/errorreports"
 )
 
 // version is set at build time (-ldflags "-X main.version=...").
@@ -44,7 +46,9 @@ OWNMAIL_BACKUP_RECOVERY_KEY.
 `
 
 func main() {
-	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stderr, nil)))
+	// Errors in the log also become error reports, once turned on
+	// (errorreports.Use, in serve).
+	slog.SetDefault(slog.New(errorreports.LogHandler(slog.NewTextHandler(os.Stderr, nil))))
 	if err := run(os.Args[1:], os.Stdout, os.Stderr); err != nil {
 		fmt.Fprintln(os.Stderr, "ownmail:", err)
 		os.Exit(1)

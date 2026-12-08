@@ -215,7 +215,7 @@ func TestSetupAndSession(t *testing.T) {
 	}
 	rec = e.do(req{method: "GET", path: "/api/session"})
 	wantStatus(t, rec, 200, "")
-	wantKeys(t, rec.Body.Bytes(), "setup_required", "admin")
+	wantKeys(t, rec.Body.Bytes(), "setup_required", "error_reports_offered", "admin")
 	if !strings.Contains(rec.Body.String(), `"admin":null`) {
 		t.Fatalf("session %s", rec.Body)
 	}
