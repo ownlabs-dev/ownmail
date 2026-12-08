@@ -77,6 +77,8 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 		MailBlocklistsDefault *bool            `json:"mail_blocklists_default"`
 		MailJunkScore         *float64         `json:"mail_junk_score"`
 		MailGreylisting       *bool            `json:"mail_greylisting"`
+		// mail_malware_lists: "cymru", "spamhaus"; [] turns them off.
+		MailMalwareLists *[]string `json:"mail_malware_lists"`
 		// mail_relay: missing or null unchanged; {"host": ""} removes it;
 		// a password left out keeps the saved one for the same relay and user.
 		MailRelay *control.RelayInput `json:"mail_relay"`
@@ -89,7 +91,7 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	u := control.SettingsUpdate{MailHost: body.MailHost, PostmasterAddress: body.PostmasterAddress, ACMEEmail: body.ACMEEmail,
 		MailBlocklistsDefault: body.MailBlocklistsDefault, MailJunkScore: body.MailJunkScore, MailGreylisting: body.MailGreylisting,
-		MailRelay: body.MailRelay, MailCheckService: body.MailCheckService}
+		MailRelay: body.MailRelay, MailCheckService: body.MailCheckService, MailMalwareLists: body.MailMalwareLists}
 	var ok bool
 	if u.MailBlocklists, ok = stringList(body.MailBlocklists); !ok {
 		writeError(w, http.StatusBadRequest, `the blocklists must be a list of names like ["zen.spamhaus.org"]`)

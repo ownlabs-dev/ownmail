@@ -8,7 +8,12 @@ export type SpamDraft = {
   lists: string
   junkScore: number | null
   greylisting: boolean
+  malwareLists: MalwareList[]
 }
+
+// The lists of known malware the server can look attachments up in.
+export type MalwareList = 'cymru' | 'spamhaus'
+export const MALWARE_LISTS: readonly MalwareList[] = ['cymru', 'spamhaus']
 
 export type SpamErrors = { lists?: string; junkScore?: string }
 
@@ -30,7 +35,15 @@ export function spamDraft(settings: ServerSettings): SpamDraft {
     lists: settings.mail_blocklists.join('\n'),
     junkScore: settings.mail_junk_score,
     greylisting: settings.mail_greylisting,
+    malwareLists: MALWARE_LISTS.filter((list) => settings.mail_malware_lists.includes(list)),
   }
+}
+
+// Spamhaus' list of malware needs the Spamhaus key that the spam lists hold: saved already, or entered now.
+// A hidden key ("••••.zen.dq.spamhaus.net") is one the server holds.
+export function hasSpamhausKey(draft: SpamDraft): boolean {
+  if (draft.mode !== 'own') return false
+  return parseLists(draft.lists).some((name) => name.endsWith('.dq.spamhaus.net') && name.split('.').length > 4)
 }
 
 export function parseLists(text: string): string[] {
@@ -78,5 +91,6 @@ export function spamChange(draft: SpamDraft, settings: ServerSettings): Settings
   }
   if (draft.junkScore !== null && draft.junkScore !== settings.mail_junk_score) change.mail_junk_score = draft.junkScore
   if (draft.greylisting !== settings.mail_greylisting) change.mail_greylisting = draft.greylisting
+  if (draft.malwareLists.join(',') !== saved.malwareLists.join(',')) change.mail_malware_lists = [...draft.malwareLists]
   return change
 }

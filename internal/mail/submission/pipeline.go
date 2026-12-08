@@ -23,6 +23,7 @@ import (
 	"github.com/ownlabs-dev/ownmail/internal/mail/config"
 	"github.com/ownlabs-dev/ownmail/internal/mail/deliver"
 	"github.com/ownlabs-dev/ownmail/internal/mail/directory"
+	"github.com/ownlabs-dev/ownmail/internal/mail/filter"
 	"github.com/ownlabs-dev/ownmail/internal/mail/queue"
 	"github.com/ownlabs-dev/ownmail/internal/mail/smtpd"
 	"github.com/ownlabs-dev/ownmail/internal/mail/storage"
@@ -49,6 +50,10 @@ type PipelineOptions struct {
 	// Deliver stores mail for mailboxes of this server and runs their
 	// filters; nil means one with Store, Queue and Signer.
 	Deliver *deliver.Deliverer
+	// Filter looks attachments up in the lists of known malware the
+	// configuration names; nil looks up none (the attachment rules still
+	// apply).
+	Filter *filter.Filter
 	// FreeBytes reports free disk space; nil means Store.FreeBytes.
 	FreeBytes    func() (int64, error)
 	MinFreeBytes int64
@@ -305,6 +310,9 @@ func (tx *transaction) data(ctx context.Context, f *os.File, via Via) error {
 	if err != nil {
 		return err
 	}
+	if err := tx.checkAttachments(ctx, f); err != nil {
+		return err
+	}
 	// The limits of the signed-in mailbox count, and those of every mailbox
 	// it sends for (envelope, any From address, a Sender held through
 	// send-as); none of those may be blocked.
@@ -422,6 +430,54 @@ func (tx *transaction) data(ctx context.Context, f *os.File, via Via) error {
 	p.log.Info("submission: message accepted", "storage_id", tx.me.StorageID,
 		"local", len(tx.local)-len(full), "external", len(tx.external), "signed", sig != "")
 	return nil
+}
+
+// checkAttachments applies the attachment rules of mail from outside to
+// mail our mailboxes send (#40), so a mailbox whose password got stolen
+// cannot spread malware under the server's name. Only refusals count:
+// points mean nothing for sent mail.
+func (tx *transaction) checkAttachments(ctx context.Context, f *os.File) error {
+	if _, err := f.Seek(0, io.SeekStart); err != nil {
+		return errLocal
+	}
+	att := filter.ScanAttachments(f)
+	if att.Refused != "" {
+		tx.p.log.Info("submission: refused attachment", "storage_id", tx.me.StorageID)
+		return errAttachment(att.Refused)
+	}
+	if tx.p.o.Filter == nil {
+		return nil
+	}
+	mw := tx.p.o.Filter.KnownMalware(ctx, att.Files, tx.dir.Config().Filter.MalwareLists)
+	if mw.Refused != "" {
+		tx.p.log.Warn("submission: refused known malware", "storage_id", tx.me.StorageID, "list", mw.Zone)
+		return errMalware(mw.Refused)
+	}
+	return nil
+}
+
+// errAttachment and errMalware refuse a message our mailbox sends with an
+// attachment the rules refuse, or one a list of known malware names.
+func errAttachment(name string) error {
+	return &smtp.SMTPError{Code: 554, EnhancedCode: smtp.EnhancedCode{5, 7, 1},
+		Message: "Attachments of this type cannot be sent (" + replyText(name, 80) + ")"}
+}
+
+func errMalware(name string) error {
+	return &smtp.SMTPError{Code: 554, EnhancedCode: smtp.EnhancedCode{5, 7, 1},
+		Message: "The attachment " + replyText(name, 80) + " is known malware and cannot be sent"}
+}
+
+// replyText is s as it may stand in an SMTP reply: printable ASCII, at
+// most n bytes.
+func replyText(s string, n int) string {
+	var b strings.Builder
+	for i := 0; i < len(s) && b.Len() < n; i++ {
+		if c := s[i]; c >= 0x20 && c < 0x7f {
+			b.WriteByte(c)
+		}
+	}
+	return b.String()
 }
 
 // addSignature adds the signature of the mailbox the message is from to

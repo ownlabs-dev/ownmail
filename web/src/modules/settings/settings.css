@@ -298,3 +298,34 @@
     margin-top: 0.5rem;
   }
 }
+
+.malware-lists {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.malware-lists > legend {
+  padding: 0;
+  margin-bottom: 0.25rem;
+  font-weight: 500;
+}
+
+.malware-lists-note {
+  margin: 0;
+  color: var(--ui-muted-foreground);
+  font-size: 0.875rem;
+}
+
+.setting-switch > [data-slot='checkbox'] {
+  flex: none;
+  margin-top: 0.125rem;
+}
+
+.malware-lists-warning {
+  color: var(--ui-destructive);
+}

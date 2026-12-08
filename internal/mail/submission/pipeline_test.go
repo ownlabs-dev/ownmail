@@ -2,6 +2,7 @@ package submission
 
 import (
 	"context"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"io"
@@ -11,6 +12,7 @@ import (
 	"time"
 
 	"github.com/emersion/go-msgauth/dkim"
+	"github.com/emersion/go-smtp"
 
 	"github.com/ownlabs-dev/ownmail/internal/mail/auth"
 	"github.com/ownlabs-dev/ownmail/internal/mail/config"
@@ -168,5 +170,60 @@ func TestPipelineSharedMailbox(t *testing.T) {
 	// A group taking mail from its members only refuses others.
 	if err := viaPipe(alice, []string{"staff@example.org"}, message(alice, "staff@example.org", "x")); !errors.Is(err, errGroupDenied) {
 		t.Fatalf("group: %v", err)
+	}
+}
+
+// Mail our mailboxes send gets the attachment rules and the lists of known
+// malware of mail from outside (#40).
+func TestPipelineAttachments(t *testing.T) {
+	e := start(t)
+	cfg := testConfig(t)
+	cfg.Filter.MalwareLists = []string{config.CymruMalwareZone}
+	e.dir.Store(directory.New(cfg))
+	p := NewPipeline(PipelineOptions{
+		Store: e.store, Directory: e.dir.Load, Queue: e.q, Signer: auth.NewSigner(), Filter: e.filter,
+		FreeBytes: func() (int64, error) { return 10 << 30, nil }, Now: e.clock.Now,
+		Logger: slog.New(slog.NewTextHandler(io.Discard, nil)),
+	})
+	withFile := func(name string, b []byte) string {
+		return "From: alice@example.org\r\nTo: friend@remote.test\r\nSubject: x\r\nMIME-Version: 1.0\r\n" +
+			"Content-Type: multipart/mixed; boundary=\"b\"\r\n\r\n--b\r\nContent-Type: text/plain\r\n\r\nHi.\r\n--b\r\n" +
+			"Content-Type: application/octet-stream\r\nContent-Disposition: attachment; filename=\"" + name + "\"\r\n" +
+			"Content-Transfer-Encoding: base64\r\n\r\n" + base64.StdEncoding.EncodeToString(b) + "\r\n--b--\r\n"
+	}
+	ctx := context.Background()
+	viaPipe := func(name string, b []byte, to string) error {
+		return p.Send(ctx, e.mailbox(idAlice), Envelope{From: alice, To: []string{to}}, strings.NewReader(withFile(name, b)), viaTest)
+	}
+	c := e.client(alice)
+	viaSMTP := func(name string, b []byte, to string) error {
+		err := send(c, alice, []string{to}, withFile(name, b))
+		c.Reset()
+		return err
+	}
+	for way, sendFile := range map[string]func(string, []byte, string) error{"pipeline": viaPipe, "smtp": viaSMTP} {
+		var se *smtp.SMTPError
+		if err := sendFile("tool.exe", []byte("x"), "friend@remote.test"); !errors.As(err, &se) || se.Code != 554 ||
+			se.Message != "Attachments of this type cannot be sent (tool.exe)" {
+			t.Fatalf("%s, program: %v", way, err)
+		}
+		// Between mailboxes of this server too.
+		if err := sendFile("tool.exe", []byte("x"), bob); !errors.As(err, &se) || se.Code != 554 {
+			t.Fatalf("%s, program to a local mailbox: %v", way, err)
+		}
+		if err := sendFile("Rechnung.pdf", knownMalware, "friend@remote.test"); !errors.As(err, &se) ||
+			se.Message != "The attachment Rechnung.pdf is known malware and cannot be sent" {
+			t.Fatalf("%s, known malware: %v", way, err)
+		}
+		if err := sendFile("Rechnung.pdf", []byte("%PDF-1.7 fine"), "friend@remote.test"); err != nil {
+			t.Fatalf("%s, clean: %v", way, err)
+		}
+	}
+	e.q.Flush()
+	if got := e.sink.Messages(); len(got) != 2 {
+		t.Fatalf("sent %d messages, want the two clean ones", len(got))
+	}
+	if n := len(e.inbox(idBob)); n != 0 {
+		t.Fatalf("refused message delivered locally: %d", n)
 	}
 }

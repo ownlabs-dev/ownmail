@@ -131,6 +131,8 @@ export const API_ERRORS = defineMessages({
   mail_service_problem: { defaultMessage: 'The mail server could not be reached or reported a problem; try again later.' },
   mail_service_unreachable: { defaultMessage: 'The mail service could not be reached.' },
   mail_setup_none: { defaultMessage: 'No settings for mail programs here.' },
+  malware_list_unknown: { defaultMessage: '"{name}" is not a list of known malware OwnMail can use; choose Team Cymru or Spamhaus.' },
+  malware_spamhaus_key: { defaultMessage: "Spamhaus' list of known malware needs your Spamhaus key: first add your list like {example} to your own lists of spam senders." },
   mailbox_kind: { defaultMessage: 'A mailbox is personal, shared or a room or equipment.' },
   mailbox_not_found: { defaultMessage: 'Mailbox not found.' },
   mailbox_not_synced: { defaultMessage: 'The mail server does not know this mailbox yet.' },

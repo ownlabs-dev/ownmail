@@ -270,7 +270,7 @@ func New(opts Options) (*Server, error) {
 	s.deliver = maildeliver.New(maildeliver.Options{Store: store, Queue: s.queue, Signer: s.signer, SRS: s.srs, Event: s.event, Logger: s.log})
 	s.pipe = submission.NewPipeline(submission.PipelineOptions{
 		Store: store, Directory: s.Directory, Limits: s.limits, Queue: s.queue, Signer: s.signer, Deliver: s.deliver,
-		FreeBytes: opts.FreeBytes, Logger: s.log,
+		Filter: s.filter, FreeBytes: opts.FreeBytes, Logger: s.log,
 	})
 	imp := transfer.Options{
 		Store:        store,
@@ -572,6 +572,7 @@ func (s *Server) startSubmission(implicitTLS bool) service {
 		Logger:      s.log,
 		FreeBytes:   s.opts.FreeBytes,
 		Deliver:     s.deliver,
+		Filter:      s.filter,
 	})
 }
 

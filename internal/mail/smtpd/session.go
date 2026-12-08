@@ -68,6 +68,13 @@ func errAttachment(name string) error {
 		Message: "Attachments of this type are not accepted (" + printable(name, 80) + ")"}
 }
 
+// errMalware refuses a message with an attachment that a list of known
+// malware names.
+func errMalware(name string) error {
+	return &smtp.SMTPError{Code: 554, EnhancedCode: smtp.EnhancedCode{5, 7, 1},
+		Message: "The attachment " + printable(name, 80) + " is known malware"}
+}
+
 // forward is mail for external targets reached through the aliases of one
 // of our domains.
 type forward struct {
@@ -854,14 +861,21 @@ func (ss *session) check(ctx context.Context, f *os.File, fields []field) (verdi
 	if _, err := f.Seek(0, io.SeekStart); err != nil {
 		return v, errLocal
 	}
-	name, parsed := filter.DangerousAttachment(f)
-	if name != "" {
+	att := filter.ScanAttachments(f)
+	if att.Refused != "" {
 		ss.s.log.Info("smtp: refused attachment", "remote", ss.remote)
-		return v, errAttachment(name)
+		return v, errAttachment(att.Refused)
 	}
-	if !parsed {
+	if !att.Parsed {
 		v.score.Add(filter.PointsBrokenMIME, "mime-broken")
 	}
+	v.score.Merge(att.Score)
+	mw := ss.s.opts.Filter.KnownMalware(ctx, att.Files, cfg.MalwareLists)
+	if mw.Refused != "" {
+		ss.s.log.Info("smtp: refused known malware", "remote", ss.remote, "list", mw.Zone)
+		return v, errMalware(mw.Refused)
+	}
+	v.score.Merge(mw.Score)
 	if has, known := ss.ptr(); known && !has {
 		v.score.Add(filter.PointsNoPTR, "no-ptr")
 	}

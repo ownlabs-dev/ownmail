@@ -64,7 +64,8 @@ with a mailbox.
 - **No Exchange/ActiveSync**, currently not planned because of Microsoft's
   patents on it ([why](docs/Groupware.md#not-doing),
   [#34](https://github.com/ownlabs-dev/ownmail/issues/34)).
-- No virus scanning, no reports from receivers about your mail, no
+- No virus scanner of its own (attachment rules and optional lists of
+  known malware instead), no reports from receivers about your mail, no
   MTA-STS or DANE for outgoing mail ([docs/Usage.md](docs/Usage.md#what-you-get)).
 
 ## Quick start

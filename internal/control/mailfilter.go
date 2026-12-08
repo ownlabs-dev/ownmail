@@ -242,7 +242,8 @@ func (s *Service) mailFilter() (config.Filter, error) {
 	if err != nil {
 		return config.Filter{}, err
 	}
-	return config.Filter{Blocklists: zones, JunkScore: st.junkScore, Greylisting: st.greylisting}, nil
+	return config.Filter{Blocklists: zones, JunkScore: st.junkScore, Greylisting: st.greylisting,
+		MalwareLists: malwareZones(st.malwareLists, zones)}, nil
 }
 
 // loadFilterSettings fills the spam check part of st from the stored values.
@@ -261,6 +262,7 @@ func loadFilterSettings(st *settingsState, m map[string]string) {
 		}
 	}
 	st.greylisting = m[keyMailGreylisting] == "true"
+	st.malwareLists = parseMalwareLists(m[keyMailMalwareLists])
 }
 
 func validJunkScore(f float64) bool {
@@ -384,7 +386,10 @@ func (s *Service) healthBlocklists(m map[string]string, mErr error) MailHealthCh
 	c.Expected = zones
 	now := s.now()
 	refused := blocklistRefusals(m)
-	for _, z := range zones {
+	// The lists of known malware are asked the same way and refuse the
+	// same way (Spamhaus' also for a key without a subscription to it).
+	asked := append(slices.Clone(zones), askedMalwareZones(s.state())...)
+	for _, z := range asked {
 		if t, ok := refused[z]; ok && now.Sub(t) <= blocklistRefusedFor {
 			c.Found = append(c.Found, z)
 		}

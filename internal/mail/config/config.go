@@ -108,7 +108,20 @@ type Filter struct {
 	// recipient) from servers without reverse DNS or without an SPF pass.
 	// Off by default.
 	Greylisting bool `json:"greylisting"`
+	// MalwareLists are the DNS zones the checksums of attachments are
+	// looked up in (#40): CymruMalwareZone, or a Spamhaus zone ending in
+	// SpamhausMalwareSuffix ("<key>.hbl.dq.spamhaus.net"). Empty: none.
+	// Mail from outside and mail our mailboxes send are both checked.
+	MalwareLists []string `json:"malware_lists,omitempty"`
 }
+
+// The lists of known malware OwnMail knows (filter/malware.go).
+const (
+	CymruMalwareZone      = "malware.hash.cymru.com"
+	SpamhausMalwareSuffix = ".hbl.dq.spamhaus.net"
+	// MaxMalwareLists bounds Filter.MalwareLists.
+	MaxMalwareLists = 2
+)
 
 // Defaults for a zero Filter.
 const (
@@ -509,6 +522,14 @@ func (c *Config) Validate() error {
 	for _, z := range c.Filter.Blocklists {
 		if !ValidDomain(z) {
 			return fmt.Errorf("blocklist %q is not a valid zone", MaskZone(z))
+		}
+	}
+	if len(c.Filter.MalwareLists) > MaxMalwareLists {
+		return fmt.Errorf("at most %d malware lists", MaxMalwareLists)
+	}
+	for _, z := range c.Filter.MalwareLists {
+		if !ValidDomain(z) || (z != CymruMalwareZone && !(strings.HasSuffix(z, SpamhausMalwareSuffix) && SecretZone(z))) {
+			return fmt.Errorf("malware list %q is not one OwnMail knows", MaskZone(z))
 		}
 	}
 	if c.Filter.JunkScore < 0 || c.Filter.JunkScore > 1000 {

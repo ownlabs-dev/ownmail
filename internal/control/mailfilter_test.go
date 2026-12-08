@@ -231,3 +231,58 @@ func TestMaskSecretZones(t *testing.T) {
 		t.Fatal("maskZone")
 	}
 }
+
+func TestMalwareListSettings(t *testing.T) {
+	w := newMailWorld(t)
+	svc := w.svc
+	ctx := context.Background()
+	if f := w.mail.last().Filter; f.MalwareLists != nil {
+		t.Fatalf("default %+v", f)
+	}
+	// Spamhaus' list needs the Spamhaus key in the blocklists.
+	if _, err := svc.UpdateSettings(ctx, admin, SettingsUpdate{MailMalwareLists: zonesp("spamhaus")}); KindOf(err) != Invalid {
+		t.Fatalf("spamhaus without a key: %v", err)
+	}
+	if _, err := svc.UpdateSettings(ctx, admin, SettingsUpdate{MailMalwareLists: zonesp("virustotal")}); KindOf(err) != Invalid {
+		t.Fatalf("unknown list: %v", err)
+	}
+	v, err := svc.UpdateSettings(ctx, admin, SettingsUpdate{MailMalwareLists: zonesp("Cymru ")})
+	if err != nil || !slices.Equal(v.MailMalwareLists, []string{"cymru"}) || v.MailMalwareSpamhausKey {
+		t.Fatalf("cymru %+v %v", v, err)
+	}
+	if f := w.mail.last().Filter; !slices.Equal(f.MalwareLists, []string{config.CymruMalwareZone}) {
+		t.Fatalf("cymru pushed %+v", f)
+	}
+	// The key and the list in one change; the key reaches only the mail service.
+	v, err = svc.UpdateSettings(ctx, admin, SettingsUpdate{MailBlocklists: zonesp(dqsZone), MailMalwareLists: zonesp("cymru", "spamhaus")})
+	if err != nil || !slices.Equal(v.MailMalwareLists, []string{"cymru", "spamhaus"}) || !v.MailMalwareSpamhausKey {
+		t.Fatalf("both %+v %v", v, err)
+	}
+	if f := w.mail.last().Filter; !slices.Equal(f.MalwareLists, []string{config.CymruMalwareZone, "abcdef0123456789abcdef0123.hbl.dq.spamhaus.net"}) {
+		t.Fatalf("both pushed %+v", f)
+	}
+	acts, _ := svc.store.Activities(ctx, 1)
+	if strings.Contains(acts[0].Detail, "abcdef") || !strings.Contains(acts[0].Detail, "lists of known malware: Team Cymru, Spamhaus") {
+		t.Fatalf("activity %+v", acts[0])
+	}
+	// It is read again after a restart.
+	if err := svc.loadSettings(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if f, _ := svc.mailFilter(); len(f.MalwareLists) != 2 {
+		t.Fatalf("after reload %+v", f)
+	}
+	// Without the key, Spamhaus' list stays chosen but is not asked.
+	if _, err := svc.UpdateSettings(ctx, admin, SettingsUpdate{MailBlocklistsDefault: boolp(true)}); err != nil {
+		t.Fatal(err)
+	}
+	if f := w.mail.last().Filter; !slices.Equal(f.MalwareLists, []string{config.CymruMalwareZone}) {
+		t.Fatalf("without the key %+v", f)
+	}
+	if v, err := svc.UpdateSettings(ctx, admin, SettingsUpdate{MailMalwareLists: zonesp()}); err != nil || len(v.MailMalwareLists) != 0 {
+		t.Fatalf("off %+v %v", v, err)
+	}
+	if f := w.mail.last().Filter; len(f.MalwareLists) != 0 {
+		t.Fatalf("off pushed %+v", f)
+	}
+}

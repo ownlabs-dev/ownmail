@@ -41,6 +41,9 @@ type settingsState struct {
 	blocklists  []blocklistEntry
 	junkScore   float64
 	greylisting bool
+	// malwareLists (malwarelists.go) are the chosen lists of known
+	// malware, by name.
+	malwareLists []string
 	// relay (relay.go): nil sends mail directly.
 	relay *relaySettings
 	// checkService (deliverability.go) answers test messages; "" means
@@ -160,6 +163,11 @@ type Settings struct {
 	MailBlocklistsDefault bool     `json:"mail_blocklists_default"`
 	MailJunkScore         float64  `json:"mail_junk_score"`
 	MailGreylisting       bool     `json:"mail_greylisting"`
+	// MailMalwareLists are the chosen lists of known malware ("cymru",
+	// "spamhaus"); MailMalwareSpamhausKey tells whether the blocklists hold
+	// the Spamhaus access key the "spamhaus" list needs.
+	MailMalwareLists       []string `json:"mail_malware_lists"`
+	MailMalwareSpamhausKey bool     `json:"mail_malware_spamhaus_key"`
 	// MailRelay is the relay all mail to other servers goes through; null
 	// sends it directly.
 	MailRelay *MailRelay `json:"mail_relay"`
@@ -183,6 +191,8 @@ type SettingsUpdate struct {
 	MailBlocklists        *[]string
 	MailJunkScore         *float64
 	MailGreylisting       *bool
+	// MailMalwareLists sets the lists of known malware ([] turns them off).
+	MailMalwareLists *[]string
 	// MailRelay sets the relay (Host "" removes it).
 	MailRelay *RelayInput
 	// MailCheckService sets the checking service ("" returns to the default).
@@ -297,6 +307,8 @@ func (s *Service) settingsView() Settings {
 		TLSMode:                 s.opts.TLSMode,
 		MailJunkScore:           effectiveJunkScore(st.junkScore),
 		MailGreylisting:         st.greylisting,
+		MailMalwareLists:        append([]string{}, st.malwareLists...),
+		MailMalwareSpamhausKey:  hasSpamhausKey(st.blocklists),
 		MailRelay:               relayView(st.relay),
 		MailCheckService:        checkService(st),
 		MailCheckServiceDefault: st.checkService == "",
@@ -425,6 +437,9 @@ func (s *Service) UpdateSettings(ctx context.Context, a Actor, u SettingsUpdate)
 		}
 	}
 	if err := s.updateFilterSettings(u, cur, &next, values, &changed); err != nil {
+		return Settings{}, err
+	}
+	if err := updateMalwareLists(u, cur, &next, values, &changed); err != nil {
 		return Settings{}, err
 	}
 	if err := s.updateRelaySettings(a, u, cur, &next, values, &changed); err != nil {

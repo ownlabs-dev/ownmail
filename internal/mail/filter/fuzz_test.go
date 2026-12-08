@@ -49,7 +49,7 @@ func FuzzCheckHeader(f *testing.F) {
 }
 
 // FuzzDangerousAttachment walks the MIME structure of messages as anyone
-// on port 25 can send them, and looks into their attachments and zip
+// on port 25 can send them, and looks into their attachments and
 // archives, without panicking and with the same answer every time.
 func FuzzDangerousAttachment(f *testing.F) {
 	nested := "Content-Type: message/rfc822\r\n\r\n" + strings.ReplaceAll(multipart(attachment("run.ps1", "text/plain", []byte("x"))), "b1", "b2")
@@ -72,10 +72,22 @@ func FuzzDangerousAttachment(f *testing.F) {
 	f.Add([]byte(multipart(attachment("docs.zip", "application/zip", zipOf(nil, "readme.txt")))))
 	f.Add([]byte(multipart(attachment("invoice.pdf", "application/pdf", windowsProgram()))))
 	f.Add([]byte(multipart(attachment("letter.doc", "application/msword", oleFile(true)))))
+	f.Add([]byte(multipart(attachment("a.zip", "application/zip", zipWith(nil, [2]string{"b.zip", string(zipOf(nil, "run.js"))})))))
+	f.Add([]byte(multipart(attachment("a.zip", "application/zip", encryptedZip(nil, "invoice.7z", "a.pdf")))))
+	f.Add([]byte(multipart(attachment("r.gz", "application/gzip", gzipOf("r.pdf", windowsProgram())))))
+	f.Add([]byte(multipart(attachment("t.tar", "application/x-tar", tarOf(nil, [2]string{"a.txt", "x"}, [2]string{"b", string(windowsProgram())})))))
+	f.Add([]byte(multipart(attachment("p.pdf", "application/pdf", []byte("%PDF-1.7 /L#61unch /JS (x)")))))
+	f.Add([]byte(multipart(attachment("p.html", "text/html", []byte(`<script>atob("x");a.download=1</script><input type=password>`)))))
+	f.Add([]byte(multipart(attachment("p.svg", "image/svg+xml", []byte(`<svg onload="x"></svg>`)))))
+	f.Add([]byte(multipart(attachment("cv.docx", docxType, zipWith(nil, [2]string{"word/_rels/settings.xml.rels", rels("https://x.example/t", "External")})))))
 	f.Fuzz(func(t *testing.T, data []byte) {
-		name, parsed := DangerousAttachment(bytes.NewReader(data))
-		if again, p := DangerousAttachment(bytes.NewReader(data)); again != name || p != parsed {
-			t.Fatalf("%q %v, then %q %v", name, parsed, again, p)
+		a := ScanAttachments(bytes.NewReader(data))
+		b := ScanAttachments(bytes.NewReader(data))
+		if a.Refused != b.Refused || a.Parsed != b.Parsed || a.Score.String() != b.Score.String() || len(a.Files) != len(b.Files) {
+			t.Fatalf("%+v, then %+v", a, b)
+		}
+		if len(a.Files) > maxFiles {
+			t.Fatalf("%d files", len(a.Files))
 		}
 	})
 }

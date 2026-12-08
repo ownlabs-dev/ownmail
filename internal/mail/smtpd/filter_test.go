@@ -4,7 +4,9 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"crypto/sha1"
 	"encoding/base64"
+	"encoding/hex"
 	"net"
 	"os"
 	"path/filepath"
@@ -690,5 +692,28 @@ func TestUnreadableFromRefused(t *testing.T) {
 	c = dial(t, e.addr, false)
 	if err := send(c, "a@sender.test", []string{"bob@example.org"}, with("alice@example.org <alice@example.org>")); err != nil {
 		t.Fatalf("loopback: %v", err)
+	}
+}
+
+func TestKnownMalware(t *testing.T) {
+	t.Parallel()
+	cfg := bigConfig(t)
+	cfg.Filter.MalwareLists = []string{config.CymruMalwareZone}
+	e := start(t, cfg)
+	payload := []byte("%PDF-1.7 a document every virus scanner knows")
+	sum := sha1.Sum(payload)
+	e.res.TXT[hex.EncodeToString(sum[:])+"."+config.CymruMalwareZone] = []string{"1796586280 97"}
+	c := dial(t, e.addr, false)
+	err := send(c, "a@sender.test", []string{"alice@example.org"}, withAttachment("Rechnung.pdf", "application/pdf", base64.StdEncoding.EncodeToString(payload)))
+	var se *smtp.SMTPError
+	if !asSMTP(err, &se) || se.Code != 554 || se.Message != "The attachment Rechnung.pdf is known malware" {
+		t.Fatalf("not refused: %v", err)
+	}
+	c.Reset()
+	if err := send(c, "a@sender.test", []string{"alice@example.org"}, withAttachment("Rechnung.pdf", "application/pdf", base64.StdEncoding.EncodeToString([]byte("%PDF-1.7 another")))); err != nil {
+		t.Fatal(err)
+	}
+	if len(inbox(t, e, idAlice)) != 1 {
+		t.Fatal("unknown attachment not delivered")
 	}
 }
