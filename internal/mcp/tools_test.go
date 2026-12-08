@@ -174,7 +174,7 @@ func TestAccountTools(t *testing.T) {
 	}
 
 	// App passwords: made in the web interface, listed and revoked here.
-	ap, err := e.svc.CreateAppPassword(context.Background(), e.admin, anna.ID, "phone")
+	ap, err := e.svc.CreateAppPassword(context.Background(), e.admin, anna.ID, "phone", false)
 	if err != nil {
 		t.Fatal(err)
 	}

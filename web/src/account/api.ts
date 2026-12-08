@@ -12,6 +12,8 @@ export type AppPassword = {
   created_at: string
   last_used_at: string | null
   last_used_network: string
+  // A sending key: it only sends, from your own program, and never reads mail.
+  send_only: boolean
 }
 
 export type ClientSettings = {
@@ -269,8 +271,8 @@ export const setSignature = (signature: string) => account('/signature', { metho
 
 export const setMailLanguage = (language: string) => account('/language', { method: 'PUT', body: { language } })
 
-export const createAppPassword = (name: string) =>
-  request<NewAppPassword>('/app-passwords', { method: 'POST', body: { name } })
+export const createAppPassword = ({ name, sendOnly }: { name: string; sendOnly: boolean }) =>
+  request<NewAppPassword>('/app-passwords', { method: 'POST', body: { name, send_only: sendOnly } })
 
 export const revokeAppPassword = (id: string) =>
   request<void>(`/app-passwords/${encodeURIComponent(id)}`, { method: 'DELETE' })

@@ -75,12 +75,13 @@ func (s *Server) listAppPasswords(w http.ResponseWriter, r *http.Request) {
 func (s *Server) createAppPassword(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	var body struct {
-		Name string `json:"name"`
+		Name     string `json:"name"`
+		SendOnly bool   `json:"send_only"`
 	}
-	if !decodeJSON(w, r, &body, `{"name": "Phone"}`) {
+	if !decodeJSON(w, r, &body, `{"name": "Phone", "send_only": false}`) {
 		return
 	}
-	v, err := s.Control.CreateAppPassword(r.Context(), actorOf(r), id, body.Name)
+	v, err := s.Control.CreateAppPassword(r.Context(), actorOf(r), id, body.Name, body.SendOnly)
 	if err != nil && control.KindOf(err) == control.NotSynced {
 		// Saved: the token must reach the person even though the mail
 		// server is not updated yet (it is retried).

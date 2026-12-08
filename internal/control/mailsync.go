@@ -104,7 +104,7 @@ func (s *Service) buildMailConfig(ctx context.Context) (*config.Config, error) {
 	}
 	byMailbox := map[string][]config.AppPassword{}
 	for _, ap := range appPasswords {
-		byMailbox[ap.MailboxID] = append(byMailbox[ap.MailboxID], config.AppPassword{ID: ap.ID, Name: ap.Name, MAC: ap.MAC, Created: ap.CreatedAt})
+		byMailbox[ap.MailboxID] = append(byMailbox[ap.MailboxID], config.AppPassword{ID: ap.ID, Name: ap.Name, MAC: ap.MAC, Created: ap.CreatedAt, SendOnly: ap.SendOnly})
 	}
 	grants, err := s.store.MailboxGrants(ctx, "", "")
 	if err != nil {

@@ -307,6 +307,7 @@ export function describeDetail({ action, detail }: Pick<Activity, 'action' | 'de
       return describeMailboxReport(detail, describeAppPasswordsOnly)
     case 'mail.mailbox.password-changed':
     case 'mail.mailbox.app-password-created':
+    case 'mail.mailbox.sending-key-created':
     case 'mail.mailbox.app-password-revoked':
       return describeMailboxReport(detail, (main) => main)
     case 'mail.mailbox.mcp-granted':
@@ -464,6 +465,8 @@ export function describeActivity({ actor, action, target }: Entry): string {
       return about(target, (x) => t({ defaultMessage: '{who} created an app password for {target}' }, { who, target: x }), t({ defaultMessage: '{who} created an app password' }, { who }))
     case 'mail.mailbox.app-password-revoke':
       return about(target, (x) => t({ defaultMessage: '{who} deleted an app password of {target}' }, { who, target: x }), t({ defaultMessage: '{who} deleted an app password' }, { who }))
+    case 'mail.mailbox.sending-key-create':
+      return about(target, (x) => t({ defaultMessage: '{who} created a sending key for {target}' }, { who, target: x }), t({ defaultMessage: '{who} created a sending key' }, { who }))
     case 'mail.mailbox.app-passwords-only':
       if (bySelf(actor, target)) return t({ defaultMessage: '{target} changed how mail programs sign in to it' }, { target })
       return about(
@@ -491,6 +494,9 @@ export function describeActivity({ actor, action, target }: Entry): string {
     case 'mail.mailbox.app-password-created':
       if (bySelf(actor, target)) return t({ defaultMessage: '{target} created an app password' }, { target })
       return about(target, (x) => t({ defaultMessage: 'An app password was created for {target}' }, { target: x }), t({ defaultMessage: 'An app password was created' }))
+    case 'mail.mailbox.sending-key-created':
+      if (bySelf(actor, target)) return t({ defaultMessage: '{target} created a sending key' }, { target })
+      return about(target, (x) => t({ defaultMessage: 'A sending key was created for {target}' }, { target: x }), t({ defaultMessage: 'A sending key was created' }))
     case 'mail.mailbox.app-password-revoked':
       if (bySelf(actor, target)) return t({ defaultMessage: '{target} deleted an app password' }, { target })
       return about(target, (x) => t({ defaultMessage: 'An app password of {target} was deleted' }, { target: x }), t({ defaultMessage: 'An app password was deleted' }))

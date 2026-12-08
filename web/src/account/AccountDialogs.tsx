@@ -6,7 +6,7 @@ import { Input } from '@ui-sdk/react/input'
 import { useState, type FormEvent } from 'react'
 import { PASSWORD_MIN } from '../shared/session/validation.ts'
 import { normaliseRights, RightsChoice, validatePersonAddress, validateRights } from '../shared/sharing/index.ts'
-import { copyText, FormDialog, PasswordField } from '../shared/ui/index.ts'
+import { AppPasswordKind, copyText, FormDialog, PasswordField, SendingKeyUse } from '../shared/ui/index.ts'
 import { accountErrorMessage, isSessionEnded } from './api.ts'
 import { NAME_MAX, passwordErrors, validateAppPasswordName, type PasswordErrors } from './rules.ts'
 import { t } from '../shared/i18n/index.ts'
@@ -157,8 +157,9 @@ export function ChangePasswordDialog({
 
 // ---- app passwords ----
 
-function AppPasswordForm({ onSubmit }: { onSubmit: (name: string) => Promise<void> }) {
+function AppPasswordForm({ onSubmit }: { onSubmit: (name: string, sendOnly: boolean) => Promise<void> }) {
   const [name, setName] = useState('')
+  const [sendOnly, setSendOnly] = useState(false)
   const [errors, setErrors] = useState<{ name?: string; form?: string }>({})
   const [busy, setBusy] = useState(false)
 
@@ -172,7 +173,7 @@ function AppPasswordForm({ onSubmit }: { onSubmit: (name: string) => Promise<voi
     setErrors({})
     setBusy(true)
     await attempt(
-      () => onSubmit(name.trim()),
+      () => onSubmit(name.trim(), sendOnly),
       (form) => {
         setErrors({ form })
         setBusy(false)
@@ -198,11 +199,12 @@ function AppPasswordForm({ onSubmit }: { onSubmit: (name: string) => Promise<voi
         <FieldDescription>{t({ defaultMessage: 'Where you will use it, so you can tell your app passwords apart later.' })}</FieldDescription>
         {errors.name ? <FieldError match>{errors.name}</FieldError> : null}
       </Field>
+      <AppPasswordKind sendOnly={sendOnly} disabled={busy} onChange={setSendOnly} />
       <FormError message={errors.form} />
       <div className="form-actions">
         <DialogClose disabled={busy}>{t({ defaultMessage: 'Cancel' })}</DialogClose>
         <Button type="submit" data-variant="solid" disabled={busy}>
-          {busy ? t({ defaultMessage: 'Adding…' }) : t({ defaultMessage: 'Add app password' })}
+          {busy ? t({ defaultMessage: 'Adding…' }) : sendOnly ? t({ defaultMessage: 'Add sending key' }) : t({ defaultMessage: 'Add app password' })}
         </Button>
       </div>
     </form>
@@ -216,7 +218,7 @@ export function CreateAppPasswordDialog({
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onSubmit: (name: string) => Promise<void>
+  onSubmit: (name: string, sendOnly: boolean) => Promise<void>
 }) {
   return (
     <FormDialog
@@ -230,10 +232,11 @@ export function CreateAppPasswordDialog({
   )
 }
 
-export type CreatedAppPassword = { address: string; name: string; password: string }
+export type CreatedAppPassword = { address: string; name: string; password: string; sendOnly: boolean }
 
 // Shows a new app password once. It lives only in the caller's state, which drops it when the dialog closes.
 export function NewAppPasswordDialog({ created, onClose }: { created: CreatedAppPassword | null; onClose: () => void }) {
+  const key = created?.sendOnly === true
   return (
     <Dialog
       open={created !== null}
@@ -249,20 +252,25 @@ export function NewAppPasswordDialog({ created, onClose }: { created: CreatedApp
       <DialogBackdrop />
       <DialogContent>
         <div className="dialog-head">
-          <DialogTitle>{t({ defaultMessage: 'Your new app password' })}</DialogTitle>
+          <DialogTitle>{key ? t({ defaultMessage: 'Your new sending key' }) : t({ defaultMessage: 'Your new app password' })}</DialogTitle>
           <DialogDescription>
-            {t(
-              {
-                defaultMessage:
-                  "Enter it in “{name}” as the password for {address}. Copy it now: it won't be shown again. If you lose it, delete it and add a new one.",
-              },
-              { name: created?.name, address: created?.address },
-            )}
+            {key
+              ? t(
+                  { defaultMessage: "Enter it in “{name}” as the key for sending. Copy it now: it won't be shown again. If you lose it, delete it and add a new one." },
+                  { name: created?.name },
+                )
+              : t(
+                  {
+                    defaultMessage:
+                      "Enter it in “{name}” as the password for {address}. Copy it now: it won't be shown again. If you lose it, delete it and add a new one.",
+                  },
+                  { name: created?.name, address: created?.address },
+                )}
           </DialogDescription>
         </div>
         <div className="form">
           <Field name="app_password">
-            <FieldLabel>{t({ defaultMessage: 'App password' })}</FieldLabel>
+            <FieldLabel>{key ? t({ defaultMessage: 'Sending key' }) : t({ defaultMessage: 'App password' })}</FieldLabel>
             <Input
               readOnly
               value={created?.password ?? ''}
@@ -272,8 +280,18 @@ export function NewAppPasswordDialog({ created, onClose }: { created: CreatedApp
               onFocus={(event) => event.currentTarget.select()}
             />
           </Field>
+          {key && created ? (
+            <>
+              <div className="form-actions">
+                <Button onClick={() => copyText(created.password)}>{t({ defaultMessage: 'Copy key' })}</Button>
+              </div>
+              <SendingKeyUse address={created.address} />
+            </>
+          ) : null}
           <div className="form-actions">
-            <Button onClick={() => (created ? copyText(created.password) : undefined)}>{t({ defaultMessage: 'Copy password' })}</Button>
+            {key ? null : (
+              <Button onClick={() => (created ? copyText(created.password) : undefined)}>{t({ defaultMessage: 'Copy password' })}</Button>
+            )}
             <DialogClose data-variant="solid">{t({ defaultMessage: 'I’ve entered it' })}</DialogClose>
           </div>
         </div>

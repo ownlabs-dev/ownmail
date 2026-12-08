@@ -14,6 +14,9 @@
   "+9JS15": {
     "defaultMessage": "(no subject)"
   },
+  "+AnPVf": {
+    "defaultMessage": "Address to send to"
+  },
   "+Cegy+": {
     "defaultMessage": "Encrypted"
   },
@@ -109,6 +112,9 @@
   },
   "+nWPK0": {
     "defaultMessage": "{who} created the organisation {target}"
+  },
+  "+p0FQc": {
+    "defaultMessage": "Delete sending key"
   },
   "+p3OfG": {
     "defaultMessage": "Couldn't check whether the server's addresses are on lists of spam senders."
@@ -851,6 +857,9 @@
   "3tTjgw": {
     "defaultMessage": "An alias can deliver to at most {max} addresses."
   },
+  "3v58zE": {
+    "defaultMessage": "If it sends too much, writes to old or bought lists, or people mark its mail as spam, mail providers may refuse all mail from this server or file it as spam. Repairing that takes weeks."
+  },
   "3vcLDd": {
     "defaultMessage": "{count, plural, one {# hour} other {# hours}}"
   },
@@ -1554,6 +1563,9 @@
   "8yhUl7": {
     "defaultMessage": "The booking rules of {address} were saved."
   },
+  "9+AvR2": {
+    "defaultMessage": "A mail program or device"
+  },
   "9+VZZz": {
     "defaultMessage": "The server’s addresses"
   },
@@ -2024,6 +2036,9 @@
   },
   "BvcmNb": {
     "defaultMessage": "The name of the mail server is not set yet; set it in the settings."
+  },
+  "Bz63Vi": {
+    "defaultMessage": "Your program sends each message there with this key. The key also works as the password for sending from a mail program as {address}."
   },
   "BzKBrQ": {
     "defaultMessage": "Optional. A folder that already exists, relative to where you land after signing in. Empty: right there."
@@ -2761,6 +2776,9 @@
   "GXCuGE": {
     "defaultMessage": "{pct}% of received"
   },
+  "Gad0VK": {
+    "defaultMessage": "The sending key “{name}” was deleted."
+  },
   "GbP6Ut": {
     "defaultMessage": "Last checked {when}."
   },
@@ -3093,6 +3111,9 @@
   "Ifr58Y": {
     "defaultMessage": "{address} was created. Choose who may use it on its page."
   },
+  "IgewFE": {
+    "defaultMessage": "Programs using it can't send as {address} with it anymore."
+  },
   "IguXe+": {
     "defaultMessage": "Not set yet. No domain receives mail until it is."
   },
@@ -3286,6 +3307,9 @@
   "Jox7K/": {
     "defaultMessage": "Mail programs of this domain connect to {name}."
   },
+  "JrVgsW": {
+    "defaultMessage": "Copy address"
+  },
   "JsAXd0": {
     "defaultMessage": "Couldn't check whether other servers trust bounces and forwarded mail from here."
   },
@@ -3341,6 +3365,9 @@
   "KLnXJG": {
     "defaultMessage": "{lists} did not answer this server's queries."
   },
+  "KLnua+": {
+    "defaultMessage": "A sending key was created"
+  },
   "KLtrTn": {
     "defaultMessage": "Mailing list"
   },
@@ -3364,6 +3391,9 @@
   },
   "KVASDE": {
     "defaultMessage": "the backups"
+  },
+  "KXw1Cz": {
+    "defaultMessage": "Enter it in “{name}” as the key for sending. Copy it now: it won't be shown again. If you lose it, delete it and add a new one."
   },
   "KZ812j": {
     "defaultMessage": "calls <code>{site}</code> without a token"
@@ -3457,6 +3487,9 @@
   },
   "LLtKhp": {
     "defaultMessage": "Subject"
+  },
+  "LMRY+U": {
+    "defaultMessage": "Add sending key"
   },
   "LMdl+/": {
     "defaultMessage": "Loading app passwords…"
@@ -4381,6 +4414,9 @@
   "SANEek": {
     "defaultMessage": "Stop sharing with {address}?"
   },
+  "SBEpa5": {
+    "defaultMessage": "How programs send with it"
+  },
   "SDKHto": {
     "defaultMessage": "Not in effect: this mailbox is no longer one of your organisation’s people. It works again if that changes."
   },
@@ -4827,6 +4863,9 @@
   },
   "UkZZSm": {
     "defaultMessage": "The server's addresses are not public ones, so blocklists have nothing to say about them."
+  },
+  "UkpkG8": {
+    "defaultMessage": "A sending key was created for {target}"
   },
   "UlE0Jc": {
     "defaultMessage": "Out-of-office and forwarding"
@@ -5402,6 +5441,9 @@
   "YaEHga": {
     "defaultMessage": "Every month"
   },
+  "YaJbQH": {
+    "defaultMessage": "For a web shop, a contact form or a script that sends mail. It can’t read any mail."
+  },
   "Yd5bM3": {
     "defaultMessage": "Other programs"
   },
@@ -5798,6 +5840,9 @@
   "bXsKZ1": {
     "defaultMessage": "Check now"
   },
+  "bbWrIY": {
+    "defaultMessage": "{target} created a sending key"
+  },
   "bcUuID": {
     "defaultMessage": "Your calendar"
   },
@@ -5998,6 +6043,9 @@
   "cyR7Kh": {
     "defaultMessage": "Back"
   },
+  "d+H1x7": {
+    "defaultMessage": "Your new sending key"
+  },
   "d+enI+": {
     "defaultMessage": "This server can't reach other mail servers."
   },
@@ -6075,6 +6123,9 @@
   },
   "dOQCL8": {
     "defaultMessage": "Display name"
+  },
+  "dOjJCO": {
+    "defaultMessage": "Used for"
   },
   "dOoBUz": {
     "defaultMessage": "Group the domains of one company, so their mailboxes can share mail, calendars and contacts."
@@ -6689,6 +6740,9 @@
   "hNf4qA": {
     "defaultMessage": "Enter your whole e-mail address, like anna@example.com."
   },
+  "hO1FJQ": {
+    "defaultMessage": "Enter it in “{name}” as the key for sending. Copy it now: it will not be shown again. If you lose it, delete it and add a new one."
+  },
   "hPKkkB": {
     "defaultMessage": "No mail was found to copy."
   },
@@ -7029,6 +7083,9 @@
   },
   "jrVJZE": {
     "defaultMessage": "Use at most 64 characters."
+  },
+  "jrbbLn": {
+    "defaultMessage": "Only sends"
   },
   "jtg5Hs": {
     "defaultMessage": "People it is shared with"
@@ -7475,11 +7532,17 @@
   "mm+cLT": {
     "defaultMessage": "Points for Junk"
   },
+  "mobQtf": {
+    "defaultMessage": "{who} created a sending key for {target}"
+  },
   "mpT/vT": {
     "defaultMessage": "Every day at {times}"
   },
   "mskFbC": {
     "defaultMessage": "OwnMail asks the list of its published versions. Nothing about this server is sent."
+  },
+  "mtweRC": {
+    "defaultMessage": "Your program’s mail leaves from the same server as everyone else’s mail here."
   },
   "mu6JQA": {
     "defaultMessage": "Moved to the inbox. Mail like this is kept out of Junk more and more."
@@ -7489,6 +7552,9 @@
   },
   "muh87+": {
     "defaultMessage": "Restored"
+  },
+  "mwi+B5": {
+    "defaultMessage": "Use the key for mail people expect, like confirmations, new passwords and invoices. For newsletters and advertising, use a service made for them."
   },
   "mxNiBm": {
     "defaultMessage": "Save addresses"
@@ -7554,6 +7620,9 @@
   },
   "nLvZRT": {
     "defaultMessage": "A clean-up removed data while the backup ran; nothing was saved, the next backup tries again."
+  },
+  "nMneNo": {
+    "defaultMessage": "Sending key"
   },
   "nOFjWm": {
     "defaultMessage": "Use at most 100 characters."
@@ -8244,6 +8313,9 @@
   "recCg9": {
     "defaultMessage": "Updates"
   },
+  "relLLY": {
+    "defaultMessage": "Reads and sends mail, like the mailbox password."
+  },
   "rj8A19": {
     "defaultMessage": "Mail is being copied."
   },
@@ -8273,6 +8345,9 @@
   },
   "rsSUP3": {
     "defaultMessage": "Port"
+  },
+  "rvWgfc": {
+    "defaultMessage": "Delete the sending key “{name}”?"
   },
   "rvX0G4": {
     "defaultMessage": "The server's own certificate. Mail programs warn about it until a trusted one is used."
@@ -9015,6 +9090,9 @@
   "wxrG1f": {
     "defaultMessage": "Backups of this server are already there. New backups will be added to them."
   },
+  "wylCzK": {
+    "defaultMessage": "Only sending, from your own program"
+  },
   "wzFtF/": {
     "defaultMessage": "Show or hide names in the sidebar"
   },
@@ -9191,6 +9269,9 @@
   },
   "y1Z3or": {
     "defaultMessage": "Language"
+  },
+  "y1otnN": {
+    "defaultMessage": "{who} created a sending key"
   },
   "y33IU6": {
     "defaultMessage": "Your mailbox is full. New mail to you is refused and goes back to the sender until you make room: delete mail you no longer need and empty the trash."

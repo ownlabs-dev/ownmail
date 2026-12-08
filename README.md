@@ -50,7 +50,8 @@ with a mailbox.
   from the address, Apple devices get a setup file, and each domain can
   have its own server name for mail programs (`mail.your-domain.com`).
   Programs that speak JMAP get the mail, sending and push over HTTPS
-  (`/.well-known/jmap`).
+  (`/.well-known/jmap`). A web shop or script sends with a key that only
+  sends (`/send/emails`, shaped like Resend's API).
 - **You see what happens.** The start page shows what stands between
   your server and good delivery and how much mail came in, went out and
   was turned away. Administrators get a mail when the certificate is about

@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-08
+* **Update**: sending keys and the sending endpoint (#170) — app passwords with `SendOnly` (store `send_only`) send only: SMTP submission (`signin.CheckSend`) and `POST /send/emails` (`internal/mail/sendapi`, Resend-shaped, `signin.CheckSendingKey`) take them, everything that reads mail refuses them; their MAC has the frozen label `"ownmail sending key\x00"` so a lost flag fails closed; no Sent copy (`client.SendRequest.NoSentCopy`); the forms warn that bulk mail hurts the shared address — [Mailbox self-service](/concepts/mailbox-self-service.md).
 * **Update**: calendars and address books can be shared with distribution groups (#155) — `dav_group_shares`; members get `dav_shares` rows with `group_access` (`own_access` keeps a direct share; the wider counts), synced on every configuration load and after the owner's change (`storage.SyncGroupShares`); receivers cannot remove group shares — [Mailbox self-service](/concepts/mailbox-self-service.md).
 * **Update**: filtered mail for administrators (#157) — smtpd notes refused mail (at DATA, and the first recipient of a listed client at RCPT) and mail stored in Junk in the table `filtered` (sender, subject, why; no content; 30 days); admin socket `/filtered`, `/filtered/move` (Junk → inbox by Message-ID, which teaches the filter) and `/learned`; the control plane needs a password session and records every look and move; mailbox pages show and reset what the filter learned — [Mail service](/subsystems/mail-service.md).
 

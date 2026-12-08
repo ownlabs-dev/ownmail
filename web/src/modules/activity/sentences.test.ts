@@ -168,6 +168,7 @@ describe('organisations, display names and app passwords', () => {
     ['mail.mailbox.app-passwords-only', 'info@example.com', 'anna changed how mail programs sign in to info@example.com'],
     ['mail.mailbox.app-password-create', 'info@example.com', 'anna created an app password for info@example.com'],
     ['mail.mailbox.app-password-revoke', 'info@example.com', 'anna deleted an app password of info@example.com'],
+    ['mail.mailbox.sending-key-create', 'info@example.com', 'anna created a sending key for info@example.com'],
   ])('describes %s', (action, target, sentence) => {
     expect(describeActivity(entry(action, target))).toBe(sentence)
   })
@@ -179,6 +180,7 @@ describe('organisations, display names and app passwords', () => {
     expect(self('mail.mailbox.display-name-changed')).toBe('info@example.com changed its display name')
     expect(self('mail.mailbox.app-passwords-only')).toBe('info@example.com changed how mail programs sign in to it')
     expect(self('mail.mailbox.app-password-created')).toBe('info@example.com created an app password')
+    expect(self('mail.mailbox.sending-key-created')).toBe('info@example.com created a sending key')
     expect(describeActivity({ actor: 'mail', action: 'mail.mailbox.mcp-granted', target: 'info@example.com' })).toBe(
       'A program was connected to info@example.com',
     )
@@ -235,6 +237,8 @@ describe('organisations, display names and app passwords', () => {
     ['mail.mailbox.app-password-create', 'Phone', 'Phone'],
     ['mail.mailbox.app-password-revoke', 'Laptop', 'Laptop'],
     ['mail.mailbox.app-password-created', 'Phone', 'Phone'],
+    ['mail.mailbox.sending-key-create', 'Shop', 'Shop'],
+    ['mail.mailbox.sending-key-created', 'Shop', 'Shop'],
     [
       'mail.mailbox.mcp-granted',
       '"Claude" (name given by the program) from claude.ai may now read mail',

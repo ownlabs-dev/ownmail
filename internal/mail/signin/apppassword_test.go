@@ -3,6 +3,7 @@ package signin
 import (
 	"errors"
 	"net/netip"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -33,7 +34,7 @@ func newAppWorld(t *testing.T) *appWorld {
 		AppPasswordKey: w.key,
 		Domains:        []config.Domain{{Name: "example.org"}},
 		Mailboxes: []config.Mailbox{{StorageID: mailtest.ID('a'), Address: "alice@example.org", PasswordHash: h,
-			AppPasswords: []config.AppPassword{{ID: id, Name: "Phone", MAC: config.AppPasswordMAC(w.key, mailtest.ID('a'), id, secret)}}}},
+			AppPasswords: []config.AppPassword{{ID: id, Name: "Phone", MAC: config.AppPasswordMAC(w.key, mailtest.ID('a'), id, secret, false)}}}},
 	}
 	return w
 }
@@ -217,5 +218,59 @@ func TestCheckMain(t *testing.T) {
 	clk.add(Window)
 	if _, err := c.CheckMain(only, v6, "alice@example.org", "pw"); err != nil {
 		t.Fatalf("after the window: %v", err)
+	}
+}
+
+// A sending key only sends: submission (CheckSend) and the sending
+// endpoint (CheckSendingKey) take it; the protocols that read mail (Check,
+// CheckToken) fail it like a wrong password. The sending endpoint takes
+// nothing else, neither an app password nor the main password.
+func TestSendingKey(t *testing.T) {
+	t.Parallel()
+	w := newAppWorld(t)
+	sid, ssecret, stoken := config.NewAppPassword()
+	dir := w.dir(func(m *config.Mailbox) {
+		m.AppPasswords = append(m.AppPasswords, config.AppPassword{ID: sid, Name: "Shop", SendOnly: true,
+			MAC: config.AppPasswordMAC(w.key, mailtest.ID('a'), sid, ssecret, true)})
+	})
+	c := New(Options{Slots: slots})
+	addr := "alice@example.org"
+	n := 0
+	next := func() netip.Addr { n++; return ip("192.0.2." + strconv.Itoa(n)) }
+
+	if g, err := c.CheckSend(dir, next(), addr, stoken); err != nil || g.AppPassword != sid {
+		t.Fatalf("submission: %+v %v", g, err)
+	}
+	if g, err := c.CheckSendingKey(dir, next(), stoken); err != nil || g.AppPassword != sid || g.Address != addr {
+		t.Fatalf("sending endpoint: %+v %v", g, err)
+	}
+	if _, err := c.Check(dir, next(), addr, stoken); !errors.Is(err, ErrFailed) {
+		t.Fatalf("mail programs took a sending key: %v", err)
+	}
+	if _, err := c.CheckToken(dir, next(), stoken); !errors.Is(err, ErrFailed) {
+		t.Fatalf("MCP took a sending key: %v", err)
+	}
+
+	// The other way round: an app password and the main password send
+	// over SMTP but never through the sending endpoint.
+	if _, err := c.CheckSend(dir, next(), addr, w.token); err != nil {
+		t.Fatalf("submission with an app password: %v", err)
+	}
+	if _, err := c.CheckSend(dir, next(), addr, "pw"); err != nil {
+		t.Fatalf("submission with the main password: %v", err)
+	}
+	for _, tok := range []string{w.token, "pw"} {
+		if _, err := c.CheckSendingKey(dir, next(), tok); !errors.Is(err, ErrFailed) {
+			t.Fatalf("sending endpoint took %q: %v", tok, err)
+		}
+	}
+
+	// A sending key that lost its flag on the way works for nothing.
+	lost := w.dir(func(m *config.Mailbox) {
+		m.AppPasswords = append(m.AppPasswords, config.AppPassword{ID: sid, Name: "Shop",
+			MAC: config.AppPasswordMAC(w.key, mailtest.ID('a'), sid, ssecret, true)})
+	})
+	if _, err := c.Check(lost, next(), addr, stoken); !errors.Is(err, ErrFailed) {
+		t.Fatalf("flag lost: %v", err)
 	}
 }

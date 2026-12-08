@@ -1,6 +1,9 @@
 package config
 
 import (
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"net/netip"
 	"strings"
 	"testing"
@@ -28,7 +31,7 @@ func TestAppPasswordToken(t *testing.T) {
 
 	key := NewAppPasswordKey()
 	sid := strings.Repeat("a", 32)
-	mac := AppPasswordMAC(key, sid, id, secret)
+	mac := AppPasswordMAC(key, sid, id, secret, false)
 	if len(mac) != 64 || !macRe.MatchString(mac) {
 		t.Fatalf("mac %q", mac)
 	}
@@ -46,8 +49,35 @@ func TestAppPasswordToken(t *testing.T) {
 		CheckAppPassword(key, sid, AppPassword{ID: "aaaaaaaaaaaaaaaa", MAC: mac}, secret) || CheckAppPassword(key, sid, ap, wrong) {
 		t.Fatal("MAC not bound")
 	}
-	if AppPasswordMAC("zz", sid, id, secret) != "" || CheckAppPassword("", sid, ap, secret) {
+	if AppPasswordMAC("zz", sid, id, secret, false) != "" || CheckAppPassword("", sid, ap, secret) {
 		t.Fatal("malformed key accepted")
+	}
+}
+
+// A sending key's MAC is made with a label of its own: one that lost its
+// SendOnly flag (or got it) on the way never checks, so a sending key can
+// never become an app password that reads mail. Both labels are stored
+// data and pinned here.
+func TestSendingKeyMAC(t *testing.T) {
+	id, secret, _ := NewAppPassword()
+	key := NewAppPasswordKey()
+	sid := strings.Repeat("a", 32)
+	pinned := func(label string) string {
+		k, _ := hex.DecodeString(key)
+		m := hmac.New(sha256.New, k)
+		m.Write([]byte(label + "\x00" + sid + "\x00" + id + "\x00" + secret))
+		return hex.EncodeToString(m.Sum(nil))
+	}
+	app, send := AppPasswordMAC(key, sid, id, secret, false), AppPasswordMAC(key, sid, id, secret, true)
+	if app != pinned("ownpanel app password") || send != pinned("ownmail sending key") {
+		t.Fatal("labels changed")
+	}
+	if !CheckAppPassword(key, sid, AppPassword{ID: id, MAC: send, SendOnly: true}, secret) {
+		t.Fatal("sending key does not check")
+	}
+	if CheckAppPassword(key, sid, AppPassword{ID: id, MAC: send}, secret) ||
+		CheckAppPassword(key, sid, AppPassword{ID: id, MAC: app, SendOnly: true}, secret) {
+		t.Fatal("a key checks as the other kind")
 	}
 }
 
@@ -87,7 +117,7 @@ func TestValidateAccounts(t *testing.T) {
 			Mailboxes: []Mailbox{{
 				StorageID: sid, Address: "a@example.com", DisplayName: "Anna",
 				PasswordHash: "$argon2id$v=19$m=65536,t=2,p=2$c2FsdHNhbHRzYWx0$aGFzaGhhc2hoYXNoaGFzaA",
-				AppPasswords: []AppPassword{{ID: id, Name: "Phone", MAC: AppPasswordMAC(key, sid, id, secret), Created: time.Now()}},
+				AppPasswords: []AppPassword{{ID: id, Name: "Phone", MAC: AppPasswordMAC(key, sid, id, secret, false), Created: time.Now()}},
 				Revision:     3,
 			}},
 		}

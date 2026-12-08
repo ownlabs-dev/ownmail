@@ -64,6 +64,9 @@ type Options struct {
 	OAuthHandler http.Handler
 	// JMAPHandler serves JMAP (package jmap) on the web socket.
 	JMAPHandler http.Handler
+	// SendHandler serves the sending endpoint (package sendapi) on the web
+	// socket (see web.Options.Send).
+	SendHandler http.Handler
 	// Listener addresses: SMTP (port 25), submission with STARTTLS (587),
 	// submission with TLS (465) and IMAPS (993). An empty address leaves
 	// that listener closed.

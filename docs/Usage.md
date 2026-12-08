@@ -81,6 +81,9 @@ setting alone. Bounces to senders on other servers stay English.
   behaves as if its password was stolen is stopped from sending until an
   administrator allows it again.
 - **Access for AI programs** per mailbox (see [AI programs](#ai-programs)).
+- **Sending from your own programs** (a web shop, a contact form, a
+  script) with a key that only sends (see
+  [Sending from your own programs](#sending-from-your-own-programs)).
 - **Server status:** what stands between your server and good delivery.
 - **Mails to administrators** when the certificate is about to expire,
   the disk is nearly full, backups fail, a mailbox is stopped from sending
@@ -436,6 +439,75 @@ App passwords are created and revoked in the administration, through the
 never by an AI program. Changing the mailbox's password does not revoke
 them, unless the person asks for it when changing it in their own account.
 
+When adding one, **Used for** chooses between **A mail program or
+device** and **Only sending, from your own program**: the second makes a
+[sending key](#sending-from-your-own-programs). The list marks sending
+keys with **Only sends**.
+
+### Sending from your own programs
+
+A web shop, a contact form or a script can send mail as a mailbox with a
+**sending key**: an app password that only sends. It works for the
+sending address below and as the password for sending (SMTP, ports 587
+and 465), and nowhere else: not in mail programs that read mail, not for
+calendars and contacts, not for AI programs. Someone who finds it in the
+program's settings can send as the mailbox, but never read its mail.
+
+> **One address for all mail.** Mail sent this way leaves from the same
+> server, the same address and the same domains as everyone's personal
+> mail on it. If a program sends too much, writes to old or bought lists,
+> or people mark its mail as spam, Gmail, Microsoft and others start to
+> refuse all mail from the server or file it as spam, and the address
+> can end up on blocklists. Repairing that takes weeks. Use sending keys
+> for mail people expect (confirmations, password resets, notifications,
+> invoices), not for newsletters or advertising: use a service made for
+> those, or a server and domain of their own. A separate address or
+> subdomain for the program (for example `notify@example.com` or
+> `notify.example.com`) keeps its replies and bounces apart from personal
+> mail.
+
+Make one under **App passwords** → **Add app password** → **Only sending,
+from your own program** (in the administration or in the mailbox's own
+account). It is shown once, with the address programs send to,
+`https://<mail server name>/send`.
+
+To send, the program posts the message as JSON with the key as bearer
+token:
+
+```sh
+curl https://mail.example.com/send/emails \
+  -H "Authorization: Bearer op_…" \
+  -H "Content-Type: application/json" \
+  -d '{"from": "Shop <shop@example.com>", "to": "ann@example.org",
+       "subject": "Your order", "html": "<p>Thanks!</p>"}'
+```
+
+The answer is `{"id": "<Message-ID>"}`. The request has the shape of
+[Resend](https://resend.com/docs/api-reference/emails/send-email)'s, so
+its libraries work when their base address can be set to
+`https://<mail server name>/send`.
+
+| Field | |
+|---|---|
+| `from` | the sender, `"Name <address>"` or an address: the mailbox's own, an alias of it, or an address it may send as or on behalf of |
+| `to`, `cc`, `bcc` | one address or a list; together at most the mailbox's recipient limit |
+| `reply_to` | one address or a list |
+| `subject` | required |
+| `text`, `html` | at least one; with `html` alone, a text version is made from it |
+| `attachments` | `[{"filename", "content" (base64), "content_type"}]`, at most 20 MB together |
+
+- The mail goes out like mail from a mail program: the mailbox's sending
+  limits count, a mailbox that behaves as if its password was stolen is
+  stopped, and it is signed with the domain's key. No copy is kept in
+  **Sent**.
+- Header fields, tags, sending later and attachments given by address
+  (`headers`, `tags`, `scheduled_at`, `path`) are refused, as is any field
+  OwnMail does not know.
+- At most 120 requests a minute per key and 240 per mailbox; more get `429`
+  with `Retry-After`. Errors have Resend's form:
+  `{"statusCode": 422, "name": "validation_error", "message": "…"}`
+  (`401` for a missing or wrong key, `403` when sending is refused).
+
 ### The mailbox's own account
 
 The people who use a mailbox manage it themselves at
@@ -507,7 +579,7 @@ routes:
 | `PUT` | `/password` | `{"current_password", "new_password", "revoke_app_passwords"}` |
 | `PUT` | `/display-name` | `{"display_name"}` |
 | `PUT` | `/app-passwords-only` | `{"app_passwords_only"}` |
-| `POST`, `DELETE` | `/app-passwords`, `/app-passwords/{id}` | create (`{"name"}`, the password is in the answer only this once), revoke |
+| `POST`, `DELETE` | `/app-passwords`, `/app-passwords/{id}` | create (`{"name", "send_only"}`, the password is in the answer only this once; `send_only` makes a [sending key](#sending-from-your-own-programs)), revoke |
 | `GET` | `/apple-setup` | the setup for Apple devices |
 | `PUT` | `/delegations` | `{"grants": [{"address", "rights"}]}`: who the mailbox is shared with, the full list |
 | `GET` | `/filters` | out-of-office, forwarding and filters; `?mailbox=<address>` for a mailbox it has the Manage right on |

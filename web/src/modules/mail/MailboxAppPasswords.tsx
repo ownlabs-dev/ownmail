@@ -37,7 +37,18 @@ export function MailboxAppPasswords({ mailbox, onCreate }: { mailbox: Mailbox; o
   const list = apps.status === 'success' ? apps.data : []
 
   async function revoke(app: AppPassword) {
-    const last = mailbox.app_passwords_only && list.length === 1
+    if (app.send_only) {
+      const yes = await confirm({
+        title: t({ defaultMessage: 'Delete the sending key “{name}”?' }, { name: app.name }),
+        description: t({ defaultMessage: "Programs using it can't send as {address} with it anymore." }, { address: mailbox.address }),
+        confirmLabel: t({ defaultMessage: 'Delete sending key' }),
+        cancelLabel: t({ defaultMessage: 'Keep it' }),
+      })
+      if (!yes) return
+      await saved(revokeApp.mutateAsync({ id: mailbox.id, appId: app.id }), t({ defaultMessage: 'The sending key “{name}” was deleted.' }, { name: app.name }))
+      return
+    }
+    const last = mailbox.app_passwords_only && list.filter((a) => !a.send_only).length === 1
     const yes = await confirm({
       title: t({ defaultMessage: 'Delete the app password “{name}”?' }, { name: app.name }),
       description: last
@@ -109,6 +120,7 @@ export function MailboxAppPasswords({ mailbox, onCreate }: { mailbox: Mailbox; o
               <div className="mail-app-main">
                 <strong>{app.name}</strong>
                 <ul className="record-facts">
+                  {app.send_only ? <li>{t({ defaultMessage: 'Only sends' })}</li> : null}
                   <li>{t({ defaultMessage: 'Created {when}' }, { when: formatDateTime(app.created_at) })}</li>
                   <li>{appPasswordUse(app, formatDateTime)}</li>
                 </ul>

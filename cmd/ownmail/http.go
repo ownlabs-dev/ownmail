@@ -12,8 +12,9 @@ import (
 
 // mailWebPaths are served by the mail service's web handler (package
 // web): the mailbox's own account API, calendars and contacts, the
-// mailbox's endpoint for AI programs and its authorization server.
-var mailWebPaths = append(append([]string{"/account/api/", "/dav", "/dav/", "/.well-known/caldav", "/.well-known/carddav", web.MCPPath},
+// mailbox's endpoint for AI programs and its authorization server, and the
+// sending endpoint.
+var mailWebPaths = append(append([]string{"/account/api/", "/dav", "/dav/", "/.well-known/caldav", "/.well-known/carddav", web.MCPPath, web.SendPrefix},
 	web.OAuthPaths...), web.JMAPPaths...)
 
 // handler routes the main HTTP listener:
@@ -22,7 +23,8 @@ var mailWebPaths = append(append([]string{"/account/api/", "/dav", "/dav/", "/.w
 //	/api/oauth/..., and their         connecting programs to it with OAuth
 //	/.well-known/oauth-...documents
 //	/api/...                          the administration API
-//	/account/api/, /dav, /mcp, /jmap/ the mail service's web handler
+//	/account/api/, /dav, /mcp, /jmap/, the mail service's web handler
+//	/send/
 //	/.well-known/acme-challenge/...   the mail host's certificate (HTTP-01)
 //	autoconfig and autodiscover paths settings for mail programs
 //	/admin, /admin/...                the administration (web interface)

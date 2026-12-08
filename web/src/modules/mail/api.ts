@@ -170,8 +170,8 @@ const appPasswordsPath = (id: string) => `/mail/mailboxes/${encodeSegment(id)}/a
 
 export const listAppPasswords = async (id: string) => (await request<AppPassword[] | null>(appPasswordsPath(id))) ?? []
 // The answer carries the password once; callers show it and drop it.
-export const createAppPassword = (id: string, name: string) =>
-  request<NewAppPassword>(appPasswordsPath(id), { method: 'POST', body: { name } })
+export const createAppPassword = (id: string, name: string, sendOnly: boolean) =>
+  request<NewAppPassword>(appPasswordsPath(id), { method: 'POST', body: { name, send_only: sendOnly } })
 export const revokeAppPassword = (id: string, appId: string) =>
   request<void>(`${appPasswordsPath(id)}/${encodeSegment(appId)}`, { method: 'DELETE' })
 // ---- out-of-office and forwarding ----

@@ -552,3 +552,15 @@ a[data-slot='menu-item'] {
   color: var(--ui-muted-foreground);
   font-size: 0.8125rem;
 }
+
+/* Why a sending key needs care: under the choice in the form that makes one. */
+.sending-warning {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.sending-warning p {
+  margin: 0;
+}

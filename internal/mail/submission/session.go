@@ -92,7 +92,7 @@ func (ss *session) Auth(mech string) (sasl.Server, error) {
 }
 
 func (ss *session) signIn(user, pass string) error {
-	m, err := ss.s.opts.SignIn.Check(ss.s.opts.Directory(), ss.ip, user, pass)
+	m, err := ss.s.opts.SignIn.CheckSend(ss.s.opts.Directory(), ss.ip, user, pass)
 	if errors.Is(err, signin.ErrThrottled) {
 		return errThrottled
 	}

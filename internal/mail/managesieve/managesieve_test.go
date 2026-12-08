@@ -62,7 +62,7 @@ func start(t *testing.T) *env {
 		Certificates:   []config.Certificate{mailtest.Cert(t, "mail.example.net", false)},
 		Domains:        []config.Domain{{Name: "example.org"}},
 		Mailboxes: []config.Mailbox{{StorageID: idAlice, Address: alice, PasswordHash: mailtest.CheapHash(password),
-			AppPasswords: []config.AppPassword{{ID: apID, Name: "Phone", MAC: config.AppPasswordMAC(key, idAlice, apID, secret)}}}},
+			AppPasswords: []config.AppPassword{{ID: apID, Name: "Phone", MAC: config.AppPasswordMAC(key, idAlice, apID, secret, false)}}}},
 	}
 	e.dir.Store(directory.New(e.cfg))
 	kp, err := tls.X509KeyPair([]byte(e.cfg.Certificates[0].CertPEM), []byte(e.cfg.Certificates[0].KeyPEM))

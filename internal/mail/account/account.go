@@ -601,6 +601,8 @@ type appPasswordView struct {
 	CreatedAt       time.Time  `json:"created_at"`
 	LastUsedAt      *time.Time `json:"last_used_at"`
 	LastUsedNetwork string     `json:"last_used_network"`
+	// SendOnly: a sending key (sends only, never reads mail).
+	SendOnly bool `json:"send_only"`
 }
 
 type meView struct {
@@ -717,7 +719,7 @@ func (h *Handler) view(ctx context.Context, m *config.Mailbox) (meView, error) {
 			Shared: a.Mailbox.Shared(), Rights: a.Rights.Names(), Folder: "Shared/" + a.Mailbox.Address})
 	}
 	for _, ap := range m.AppPasswords {
-		pv := appPasswordView{ID: ap.ID, Name: ap.Name, CreatedAt: ap.Created.UTC()}
+		pv := appPasswordView{ID: ap.ID, Name: ap.Name, CreatedAt: ap.Created.UTC(), SendOnly: ap.SendOnly}
 		if u, ok := uses[ap.ID]; ok {
 			at := u.At
 			pv.LastUsedAt, pv.LastUsedNetwork = &at, u.Network
@@ -1078,7 +1080,8 @@ func (h *Handler) setInvitationMail(w http.ResponseWriter, r *http.Request, s *s
 
 func (h *Handler) createAppPassword(w http.ResponseWriter, r *http.Request, s *session) {
 	var in struct {
-		Name string `json:"name"`
+		Name     string `json:"name"`
+		SendOnly bool   `json:"send_only"`
 	}
 	if !decode(w, r, &in) {
 		return
@@ -1099,8 +1102,8 @@ func (h *Handler) createAppPassword(w http.ResponseWriter, r *http.Request, s *s
 	}
 	id, secret, token := config.NewAppPassword()
 	ap := config.AppPassword{
-		ID: id, Name: name, MAC: config.AppPasswordMAC(key, s.mailbox.StorageID, id, secret),
-		Created: h.opts.Now().UTC().Truncate(time.Second),
+		ID: id, Name: name, MAC: config.AppPasswordMAC(key, s.mailbox.StorageID, id, secret, in.SendOnly),
+		Created: h.opts.Now().UTC().Truncate(time.Second), SendOnly: in.SendOnly,
 	}
 	if !h.apply(w, r, s, config.AccountChange{AppPassword: &ap}) {
 		return
@@ -1108,7 +1111,7 @@ func (h *Handler) createAppPassword(w http.ResponseWriter, r *http.Request, s *s
 	writeJSON(w, http.StatusCreated, struct {
 		AppPassword appPasswordView `json:"app_password"`
 		Password    string          `json:"password"`
-	}{appPasswordView{ID: ap.ID, Name: ap.Name, CreatedAt: ap.Created}, token})
+	}{appPasswordView{ID: ap.ID, Name: ap.Name, CreatedAt: ap.Created, SendOnly: ap.SendOnly}, token})
 }
 
 func (h *Handler) revokeAppPassword(w http.ResponseWriter, r *http.Request, s *session) {

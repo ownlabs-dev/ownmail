@@ -74,6 +74,8 @@ type OutAttachment struct {
 // composed is what the server decides about a message beyond the Draft.
 type composed struct {
 	from string
+	// fromName is the name shown with from ("" for none).
+	fromName string
 	// sender, when set, is the Sender header (sending on behalf).
 	sender string
 	// keepBcc keeps the Bcc header (drafts); sent messages leave it out.
@@ -91,6 +93,9 @@ func build(d Draft, o composed, now time.Time, hostname string, maxRecipients in
 	fromAddr, err := parseList([]string{from}, 1)
 	if err != nil || len(fromAddr) != 1 {
 		return nil, invalid("the sender address is not valid")
+	}
+	if o.fromName != "" {
+		fromAddr[0].Name = o.fromName
 	}
 	h.SetAddressList("From", fromAddr)
 	if o.sender != "" {

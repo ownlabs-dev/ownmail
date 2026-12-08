@@ -24,8 +24,13 @@
 //     Mailbox.AppPasswordsOnly the main password is refused here. The use of
 //     an app password is reported (config.EventAppPasswordUsed) at most once
 //     per config.AppPasswordUseEvery, with the network, not the address.
+//   - Sending keys (app passwords with config.AppPassword.SendOnly) only
+//     send: CheckSend (submission) and CheckSendingKey (the sending
+//     endpoint) accept them, Check and CheckToken fail them like a wrong
+//     password. CheckSendingKey accepts nothing else.
 //
-// Check is for mail programs (IMAP, submission; later DAV and ManageSieve).
+// Check is for mail programs (IMAP, JMAP, DAV, ManageSieve), CheckSend
+// for submission.
 // The self-service area must not use it: there only the main password is
 // valid, also with AppPasswordsOnly; it uses CheckMain on a Checker of its
 // own.
@@ -184,7 +189,45 @@ func ipKey(ip netip.Addr) netip.Prefix {
 // Check signs in address with password (the main password or an app
 // password) from ip against dir. On success it returns the mailbox (a copy)
 // and the credential. address is normalized here (lowercase).
+//
+// Sending keys (config.AppPassword.SendOnly) fail here: they never read
+// mail. Submission uses CheckSend.
 func (c *Checker) Check(dir *directory.Directory, ip netip.Addr, address, password string) (Grant, error) {
+	return c.check(dir, ip, address, password, useMail)
+}
+
+// CheckSend is Check for SMTP submission: sending keys work there too.
+func (c *Checker) CheckSend(dir *directory.Directory, ip netip.Addr, address, password string) (Grant, error) {
+	return c.check(dir, ip, address, password, useSend)
+}
+
+// use is what a sign-in is for, and so which credentials count.
+type use int
+
+const (
+	// useMail: reading and changing mail (IMAP, JMAP, DAV, ManageSieve,
+	// MCP): the main password and app passwords, never sending keys.
+	useMail use = iota
+	// useSend: submission: the main password, app passwords and sending
+	// keys.
+	useSend
+	// useSendingKey: the sending endpoint: sending keys only.
+	useSendingKey
+)
+
+// accepts tells whether an app password of this kind counts for u.
+func (u use) accepts(sendOnly bool) bool {
+	switch u {
+	case useSend:
+		return true
+	case useSendingKey:
+		return sendOnly
+	default:
+		return !sendOnly
+	}
+}
+
+func (c *Checker) check(dir *directory.Directory, ip netip.Addr, address, password string, u use) (Grant, error) {
 	address = directory.Normalize(address)
 	now := c.opts.Now()
 	pk, ipw, err := c.begin(ip, address, now)
@@ -200,9 +243,9 @@ func (c *Checker) Check(dir *directory.Directory, ip netip.Addr, address, passwo
 		m, ok = nil, false
 	}
 	if id, secret, isApp := config.ParseAppPassword(password); isApp {
-		return c.checkApp(dir, ip, now, pk, ipw, m, ok, id, secret)
+		return c.checkApp(dir, ip, now, pk, ipw, m, ok, id, secret, u)
 	}
-	if ok && !m.AppPasswordsOnly && password != "" && len(password) <= MaxPasswordBytes {
+	if ok && u != useSendingKey && !m.AppPasswordsOnly && password != "" && len(password) <= MaxPasswordBytes {
 		ck := c.cacheKey(address, "", password, m.PasswordHash)
 		c.mu.Lock()
 		exp, cached := c.cache[ck]
@@ -297,7 +340,18 @@ func (c *Checker) CheckMain(dir *directory.Directory, ip netip.Addr, address, pa
 // Check for that address, with its throttle, events and timing. Anything
 // not of the form of an app password, the main password above all, fails
 // without hashing (charged to the IP like any failure).
+// Sending keys fail.
 func (c *Checker) CheckToken(dir *directory.Directory, ip netip.Addr, token string) (Grant, error) {
+	return c.checkToken(dir, ip, token, useMail)
+}
+
+// CheckSendingKey is CheckToken for the sending endpoint: only sending
+// keys work, never an app password that may read mail.
+func (c *Checker) CheckSendingKey(dir *directory.Directory, ip netip.Addr, token string) (Grant, error) {
+	return c.checkToken(dir, ip, token, useSendingKey)
+}
+
+func (c *Checker) checkToken(dir *directory.Directory, ip netip.Addr, token string, u use) (Grant, error) {
 	id, _, ok := config.ParseAppPassword(token)
 	if !ok || len(token) > MaxPasswordBytes {
 		if _, _, err := c.begin(ip, "", c.opts.Now()); err != nil {
@@ -309,7 +363,7 @@ func (c *Checker) CheckToken(dir *directory.Directory, ip netip.Addr, token stri
 	if m, found := dir.AppPasswordOwner(id); found {
 		addr = m.Address
 	}
-	return c.Check(dir, ip, addr, token)
+	return c.check(dir, ip, addr, token, u)
 }
 
 // refundLocked takes back the failure charged for a successful attempt.
@@ -324,9 +378,10 @@ func (c *Checker) refundLocked(pk pairKey, ipw *window) {
 }
 
 // checkApp checks an app password: one HMAC whether or not the mailbox
-// and the id exist.
+// and the id exist, and whether or not its kind counts for u (a key of the
+// wrong kind fails like a wrong one).
 func (c *Checker) checkApp(dir *directory.Directory, ip netip.Addr, now time.Time, pk pairKey, ipw *window,
-	m *config.Mailbox, ok bool, id, secret string) (Grant, error) {
+	m *config.Mailbox, ok bool, id, secret string, u use) (Grant, error) {
 	key := dir.Config().AppPasswordKey
 	var ap config.AppPassword
 	found := false
@@ -349,7 +404,7 @@ func (c *Checker) checkApp(dir *directory.Directory, ip netip.Addr, now time.Tim
 	if ok {
 		sid = m.StorageID
 	}
-	if config.CheckAppPassword(key, sid, ap, secret) && found {
+	if config.CheckAppPassword(key, sid, ap, secret) && found && u.accepts(ap.SendOnly) {
 		c.mu.Lock()
 		c.refundLocked(pk, ipw)
 		report := false

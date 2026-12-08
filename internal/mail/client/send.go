@@ -60,6 +60,12 @@ type SendRequest struct {
 	Allow func(ctx context.Context, outside []string) (done func(sent bool), err error)
 	// Via is how the message came in (its Received header).
 	Via submission.Via
+	// FromName is the name shown with the sender address (a valid
+	// config.ValidDisplayName; "" for none).
+	FromName string
+	// NoSentCopy: keep no copy in the Sent folder (mail programs sending
+	// on their own, through the sending endpoint).
+	NoSentCopy bool
 }
 
 // Sent is a message that went out.
@@ -132,7 +138,10 @@ func (c *Client) Send(ctx context.Context, req SendRequest) (Sent, error) {
 	if max := min(int64(MaxSendAttachmentBytes), dir.Limits().MaxMessageBytes); int64(total) > max {
 		return Sent{}, invalid("the attachments are larger than %d MB together", max>>20)
 	}
-	msg, err := build(req.Draft, composed{from: from, sender: sender, attachments: req.Attachments}, c.opts.Now(), dir.Hostname(), dir.Limits().MaxRecipients)
+	if !config.ValidDisplayName(req.FromName) {
+		return Sent{}, invalid("the sender name must be one line of at most %d characters, without < > and \"", config.MaxDisplayName)
+	}
+	msg, err := build(req.Draft, composed{from: from, fromName: req.FromName, sender: sender, attachments: req.Attachments}, c.opts.Now(), dir.Hostname(), dir.Limits().MaxRecipients)
 	if err != nil {
 		return Sent{}, err
 	}
@@ -164,10 +173,12 @@ func (c *Client) Send(ctx context.Context, req SendRequest) (Sent, error) {
 	// are reported as a warning, never as an error (or the caller would
 	// send again).
 	var warnings []string
-	if id, err := c.keepSent(ctx, me, msg); err != nil {
-		warnings = append(warnings, err.Error())
-	} else {
-		out.SentID = id
+	if !req.NoSentCopy {
+		if id, err := c.keepSent(ctx, me, msg); err != nil {
+			warnings = append(warnings, err.Error())
+		} else {
+			out.SentID = id
+		}
 	}
 	switch {
 	case req.NoChanges && draft != nil:

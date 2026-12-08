@@ -218,6 +218,8 @@ type appPasswordRow struct {
 	CreatedAt   time.Time
 	LastUsedAt  *time.Time
 	LastUsedNet string
+	// SendOnly: a sending key (config.AppPassword.SendOnly).
+	SendOnly bool
 }
 
 // grantRow: MailboxID != GranteeID, checked in Go.

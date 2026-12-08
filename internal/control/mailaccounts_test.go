@@ -183,7 +183,7 @@ func TestAppPasswords(t *testing.T) {
 
 	w := newMailWorld(t)
 	svc := w.svc
-	ap, err := svc.CreateAppPassword(ctx, bob, w.bobBox, " Phone ")
+	ap, err := svc.CreateAppPassword(ctx, bob, w.bobBox, " Phone ", false)
 	if err != nil || ap.Name != "Phone" || !config.LooksLikeAppPassword(ap.Password) || ap.LastUsedAt != nil {
 		t.Fatalf("create %+v %v", ap, err)
 	}
@@ -220,20 +220,59 @@ func TestAppPasswords(t *testing.T) {
 		t.Fatalf("activity %s %s %s", act, target, detail)
 	}
 
+	// A sending key reaches the mail service as one, with a MAC that only
+	// checks as a sending key.
+	sk, err := svc.CreateAppPassword(ctx, bob, w.bobBox, "Shop", true)
+	if err != nil || !sk.SendOnly {
+		t.Fatalf("sending key %+v %v", sk, err)
+	}
+	_, ssecret, _ := config.ParseAppPassword(sk.Password)
+	cfg = w.mail.last()
+	pm = pushedMailbox(t, cfg, "info@bobsite.example.com")
+	var pushed config.AppPassword
+	for _, a := range pm.AppPasswords {
+		if a.ID == sk.ID {
+			pushed = a
+		}
+	}
+	if len(pm.AppPasswords) != 2 || !pushed.SendOnly || !config.CheckAppPassword(cfg.AppPasswordKey, pm.StorageID, pushed, ssecret) {
+		t.Fatalf("pushed %+v", pm.AppPasswords)
+	}
+	lost := pushed
+	lost.SendOnly = false
+	if config.CheckAppPassword(cfg.AppPasswordKey, pm.StorageID, lost, ssecret) {
+		t.Fatal("a sending key checks as an app password")
+	}
+	if act, _, detail, _ := lastActivity(t, w); act != "mail.mailbox.sending-key-create" || detail != "Shop" {
+		t.Fatalf("activity %s %s", act, detail)
+	}
+	list, _ = svc.AppPasswords(ctx, bob, w.bobBox)
+	if len(list) != 2 {
+		t.Fatalf("list %+v", list)
+	}
+	for _, a := range list {
+		if a.SendOnly != (a.ID == sk.ID) {
+			t.Fatalf("list %+v", list)
+		}
+	}
+	if err := svc.RevokeAppPassword(ctx, bob, w.bobBox, sk.ID); err != nil {
+		t.Fatal(err)
+	}
+
 	// Permissions: missing mailboxes are not found; the system cannot
 	// create.
-	if _, err := svc.CreateAppPassword(ctx, bob, "missing", "x"); KindOf(err) != NotFound {
+	if _, err := svc.CreateAppPassword(ctx, bob, "missing", "x", false); KindOf(err) != NotFound {
 		t.Fatalf("missing mailbox: %v", err)
 	}
 	if _, err := svc.AppPasswords(ctx, bob, "missing"); KindOf(err) != NotFound {
 		t.Fatalf("list missing: %v", err)
 	}
 	for _, a := range []Actor{System} {
-		if _, err := svc.CreateAppPassword(ctx, a, w.bobBox, "x"); KindOf(err) != Forbidden {
+		if _, err := svc.CreateAppPassword(ctx, a, w.bobBox, "x", false); KindOf(err) != Forbidden {
 			t.Errorf("%s: %v", a.Name, err)
 		}
 	}
-	if _, err := svc.CreateAppPassword(ctx, bob, w.bobBox, ""); KindOf(err) != Invalid {
+	if _, err := svc.CreateAppPassword(ctx, bob, w.bobBox, "", false); KindOf(err) != Invalid {
 		t.Fatalf("empty name: %v", err)
 	}
 
@@ -266,7 +305,7 @@ func TestAccountEvents(t *testing.T) {
 	}
 	newHash := testHash() + "" // a well-formed hash; the value does not matter here
 	id, secret, _ := config.NewAppPassword()
-	mac := config.AppPasswordMAC(key, box.StorageID, id, secret)
+	mac := config.AppPasswordMAC(key, box.StorageID, id, secret, false)
 	name := "Anna B."
 	off := true
 	at := w.now.Add(-time.Minute)
@@ -339,6 +378,28 @@ func TestAccountEvents(t *testing.T) {
 	if pm := pushedMailbox(t, w.mail.last(), "info@bobsite.example.com"); pm.Revision != 6 || pm.PasswordHash != adminHash.PasswordHash {
 		t.Fatalf("pushed %+v", pm)
 	}
+
+	// A sending key made in the mailbox's own area stays one on the way
+	// back to the mail service.
+	sid, ssecret, _ := config.NewAppPassword()
+	smac := config.AppPasswordMAC(key, box.StorageID, sid, ssecret, true)
+	w.mail.set(func(f *fakeMail) {
+		f.events = append(f.events, config.Event{ID: 10, At: w.now, Kind: config.EventAppPasswordCreated, StorageID: box.StorageID,
+			Account: &config.AccountChange{Revision: 7, AppPassword: &config.AppPassword{ID: sid, Name: "Shop", MAC: smac, Created: w.now, SendOnly: true}}})
+	})
+	if err := svc.recordMailEvents(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if aps, _ := svc.AppPasswords(ctx, bob, w.bobBox); len(aps) != 1 || !aps[0].SendOnly {
+		t.Fatalf("sending key %+v", aps)
+	}
+	pm = pushedMailbox(t, w.mail.last(), "info@bobsite.example.com")
+	if len(pm.AppPasswords) != 1 || !config.CheckAppPassword(key, box.StorageID, pm.AppPasswords[0], ssecret) || !pm.AppPasswords[0].SendOnly {
+		t.Fatalf("pushed %+v", pm.AppPasswords)
+	}
+	if !strings.Contains(activityText(t, w), "mail.mailbox.sending-key-created") {
+		t.Fatal("not recorded as a sending key")
+	}
 }
 
 // TestLongStandaloneDomain: a domain of the longest possible name that
@@ -374,7 +435,7 @@ func TestAppPasswordEventOverLimit(t *testing.T) {
 	svc := w.svc
 	box, _ := svc.store.Mailbox(ctx, w.bobBox)
 	for i := 0; i < config.MaxAppPasswords; i++ {
-		if _, err := svc.CreateAppPassword(ctx, bob, w.bobBox, "Device"); err != nil {
+		if _, err := svc.CreateAppPassword(ctx, bob, w.bobBox, "Device", false); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -383,7 +444,7 @@ func TestAppPasswordEventOverLimit(t *testing.T) {
 	w.mail.set(func(f *fakeMail) {
 		f.events = []config.Event{{ID: 1, At: w.now, Kind: config.EventAppPasswordCreated, StorageID: box.StorageID,
 			Account: &config.AccountChange{Revision: 1, AppPassword: &config.AppPassword{
-				ID: id, Name: "One too many", MAC: config.AppPasswordMAC(key, box.StorageID, id, secret), Created: w.now}}}}
+				ID: id, Name: "One too many", MAC: config.AppPasswordMAC(key, box.StorageID, id, secret, false), Created: w.now}}}}
 	})
 	if err := svc.recordMailEvents(ctx); err != nil {
 		t.Fatal(err)
@@ -419,7 +480,7 @@ func TestBuildMailConfigSkipsBadMailbox(t *testing.T) {
 	for i := 0; i < config.MaxAppPasswords+3; i++ {
 		id, secret, _ := config.NewAppPassword()
 		if _, err := svc.store.CreateAppPassword(ctx, store.AppPassword{ID: id, MailboxID: box.ID, Name: "Device",
-			MAC: config.AppPasswordMAC(key, box.StorageID, id, secret)}, 0); err != nil {
+			MAC: config.AppPasswordMAC(key, box.StorageID, id, secret, false)}, 0); err != nil {
 			t.Fatal(err)
 		}
 	}
