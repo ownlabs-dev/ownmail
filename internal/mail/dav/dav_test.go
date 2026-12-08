@@ -53,7 +53,7 @@ type env struct {
 func baseConfig(t *testing.T) (*config.Config, string) {
 	key := config.NewAppPasswordKey()
 	id, secret, token := config.NewAppPassword()
-	ap := config.AppPassword{ID: id, Name: "Phone", MAC: config.AppPasswordMAC(key, mailtest.ID('a'), id, secret), Created: time.Now().UTC().Truncate(time.Second)}
+	ap := config.AppPassword{ID: id, Name: "Phone", MAC: config.AppPasswordMAC(key, mailtest.ID('a'), id, secret, false), Created: time.Now().UTC().Truncate(time.Second)}
 	return &config.Config{
 		Hostname:       host,
 		Certificates:   []config.Certificate{mailtest.Cert(t, host, false)},

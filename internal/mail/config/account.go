@@ -44,6 +44,11 @@ type AppPassword struct {
 	// MAC is AppPasswordMAC of the token's secret, in hex.
 	MAC     string    `json:"mac"`
 	Created time.Time `json:"created"`
+	// SendOnly makes it a sending key: it only sends (SMTP submission and
+	// the sending endpoint), never reads mail. Its MAC is made with another
+	// label (AppPasswordMAC), so a copy that lost this flag on the way does
+	// not work at all instead of working for everything.
+	SendOnly bool `json:"send_only,omitempty"`
 }
 
 // App password tokens are "op_<id>_<secret>": AppPasswordIDLen characters of
@@ -105,21 +110,28 @@ func NewAppPasswordKey() string {
 
 // AppPasswordMAC is HMAC-SHA-256 under key (hex, Config.AppPasswordKey) of
 // the token's secret, bound to the mailbox and the id: a MAC copied to
-// another mailbox or id never matches. It returns "" for a malformed key.
-func AppPasswordMAC(keyHex, storageID, id, secret string) string {
+// another mailbox or id never matches. A sending key (sendOnly) has a
+// label of its own, so its MAC never passes as that of an app password
+// that may read mail. It returns "" for a malformed key.
+func AppPasswordMAC(keyHex, storageID, id, secret string, sendOnly bool) string {
 	key, err := hex.DecodeString(keyHex)
 	if err != nil || len(key) != AppPasswordKeyBytes {
 		return ""
 	}
+	// Both labels are part of stored data: never change them.
+	label := "ownpanel app password\x00"
+	if sendOnly {
+		label = "ownmail sending key\x00"
+	}
 	mac := hmac.New(sha256.New, key)
-	mac.Write([]byte("ownpanel app password\x00" + storageID + "\x00" + id + "\x00" + secret))
+	mac.Write([]byte(label + storageID + "\x00" + id + "\x00" + secret))
 	return hex.EncodeToString(mac.Sum(nil))
 }
 
 // CheckAppPassword compares a token's secret with a stored MAC in constant
 // time.
 func CheckAppPassword(keyHex, storageID string, ap AppPassword, secret string) bool {
-	want := AppPasswordMAC(keyHex, storageID, ap.ID, secret)
+	want := AppPasswordMAC(keyHex, storageID, ap.ID, secret, ap.SendOnly)
 	return want != "" && hmac.Equal([]byte(want), []byte(ap.MAC))
 }
 

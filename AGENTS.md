@@ -82,7 +82,11 @@ CONTRIBUTING.md       building, testing, running it locally; SECURITY.md: report
   (never `<data>/secret.key`; losing it locks the second step until an admin
   turns it off).
   The same holds for the backups' purposes (`"ownpanel/backup/target-credentials"`,
-  `"ownpanel/backup/recovery-key"`, `"ownpanel/backup-target/recovery-key"`).
+  `"ownpanel/backup/recovery-key"`, `"ownpanel/backup-target/recovery-key"`),
+  and for the HMAC label of sending keys, `"ownmail sending key\x00"`
+  (`config.AppPasswordMAC`): it differs from the app passwords' label on
+  purpose, so a sending key that lost its `SendOnly` flag stops working
+  instead of reading mail.
 - **The backup format is frozen.** `internal/backup/repo` is the
   format v1 of an earlier version, unchanged (`testdata/v1` pins it; its
   strings keep that version's name because they name the format), and the parts of an OwnMail snapshot

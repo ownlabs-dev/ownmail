@@ -14,7 +14,7 @@ import { Radio, RadioGroup, RadioIndicator } from '@ui-sdk/react/radio'
 import { useState, type FormEvent } from 'react'
 import { errorMessage } from '../../shared/api/index.ts'
 import { PASSWORD_MIN, validatePasswordPair } from '../../shared/session/index.ts'
-import { copyText, FormDialog, PasswordField } from '../../shared/ui/index.ts'
+import { AppPasswordKind, copyText, FormDialog, PasswordField, SendingKeyUse } from '../../shared/ui/index.ts'
 import {
   APP_PASSWORD_NAME_MAX,
   bytesToGb,
@@ -598,8 +598,9 @@ export function MailboxLimitsDialog({
 
 // ---- app passwords ----
 
-function AppPasswordForm({ onSubmit }: { onSubmit: (name: string) => Promise<void> }) {
+function AppPasswordForm({ onSubmit }: { onSubmit: (name: string, sendOnly: boolean) => Promise<void> }) {
   const [name, setName] = useState('')
+  const [sendOnly, setSendOnly] = useState(false)
   const [errors, setErrors] = useState<{ name?: string; form?: string }>({})
   const [busy, setBusy] = useState(false)
 
@@ -613,7 +614,7 @@ function AppPasswordForm({ onSubmit }: { onSubmit: (name: string) => Promise<voi
     setErrors({})
     setBusy(true)
     try {
-      await onSubmit(name.trim())
+      await onSubmit(name.trim(), sendOnly)
     } catch (error) {
       setErrors({ form: errorMessage(error) })
       setBusy(false)
@@ -638,11 +639,12 @@ function AppPasswordForm({ onSubmit }: { onSubmit: (name: string) => Promise<voi
         <FieldDescription>{t({ defaultMessage: 'Where you will use it, so you can tell the app passwords apart later.' })}</FieldDescription>
         {errors.name ? <FieldError match>{errors.name}</FieldError> : null}
       </Field>
+      <AppPasswordKind sendOnly={sendOnly} disabled={busy} onChange={setSendOnly} />
       <FormError message={errors.form} />
       <div className="form-actions">
         <DialogClose disabled={busy}>{t({ defaultMessage: 'Cancel' })}</DialogClose>
         <Button type="submit" data-variant="solid" disabled={busy}>
-          {busy ? t({ defaultMessage: 'Adding…' }) : t({ defaultMessage: 'Add app password' })}
+          {busy ? t({ defaultMessage: 'Adding…' }) : sendOnly ? t({ defaultMessage: 'Add sending key' }) : t({ defaultMessage: 'Add app password' })}
         </Button>
       </div>
     </form>
@@ -656,7 +658,7 @@ export function CreateAppPasswordDialog({
 }: {
   mailbox: Mailbox | null
   onClose: () => void
-  onSubmit: (name: string) => Promise<void>
+  onSubmit: (name: string, sendOnly: boolean) => Promise<void>
 }) {
   const [shown, setShown] = useState(mailbox)
   if (mailbox && mailbox !== shown) setShown(mailbox)
@@ -680,10 +682,11 @@ export function NewAppPasswordDialog({
   created,
   onClose,
 }: {
-  created: { address: string; name: string; password: string } | null
+  created: { address: string; name: string; password: string; sendOnly: boolean } | null
   onClose: () => void
 }) {
   const shown = created
+  const key = shown?.sendOnly === true
   return (
     <Dialog
       open={created !== null}
@@ -699,17 +702,22 @@ export function NewAppPasswordDialog({
       <DialogBackdrop />
       <DialogContent>
         <div className="dialog-head">
-          <DialogTitle>{t({ defaultMessage: 'Your new app password' })}</DialogTitle>
+          <DialogTitle>{key ? t({ defaultMessage: 'Your new sending key' }) : t({ defaultMessage: 'Your new app password' })}</DialogTitle>
           <DialogDescription>
-            {t(
-              { defaultMessage: 'Enter it in “{name}” as the password for {address}. Copy it now: it will not be shown again. If you lose it, delete it and add a new one.' },
-              { name: shown?.name, address: shown?.address },
-            )}
+            {key
+              ? t(
+                  { defaultMessage: 'Enter it in “{name}” as the key for sending. Copy it now: it will not be shown again. If you lose it, delete it and add a new one.' },
+                  { name: shown?.name },
+                )
+              : t(
+                  { defaultMessage: 'Enter it in “{name}” as the password for {address}. Copy it now: it will not be shown again. If you lose it, delete it and add a new one.' },
+                  { name: shown?.name, address: shown?.address },
+                )}
           </DialogDescription>
         </div>
         <div className="form">
           <Field name="app_password">
-            <FieldLabel>{t({ defaultMessage: 'App password' })}</FieldLabel>
+            <FieldLabel>{key ? t({ defaultMessage: 'Sending key' }) : t({ defaultMessage: 'App password' })}</FieldLabel>
             <Input
               readOnly
               value={shown?.password ?? ''}
@@ -719,8 +727,18 @@ export function NewAppPasswordDialog({
               onFocus={(event) => event.currentTarget.select()}
             />
           </Field>
+          {key && shown ? (
+            <>
+              <div className="form-actions">
+                <Button onClick={() => copyText(shown.password)}>{t({ defaultMessage: 'Copy key' })}</Button>
+              </div>
+              <SendingKeyUse address={shown.address} />
+            </>
+          ) : null}
           <div className="form-actions">
-            <Button onClick={() => (shown ? copyText(shown.password) : undefined)}>{t({ defaultMessage: 'Copy password' })}</Button>
+            {key ? null : (
+              <Button onClick={() => (shown ? copyText(shown.password) : undefined)}>{t({ defaultMessage: 'Copy password' })}</Button>
+            )}
             <DialogClose data-variant="solid">{t({ defaultMessage: 'I’ve entered it' })}</DialogClose>
           </div>
         </div>

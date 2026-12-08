@@ -14,6 +14,9 @@
   "+9JS15": {
     "defaultMessage": "(kein Betreff)"
   },
+  "+AnPVf": {
+    "defaultMessage": "Adresse zum Senden"
+  },
   "+Cegy+": {
     "defaultMessage": "Verschlüsselt"
   },
@@ -109,6 +112,9 @@
   },
   "+nWPK0": {
     "defaultMessage": "{who} hat die Organisation {target} angelegt"
+  },
+  "+p0FQc": {
+    "defaultMessage": "Sendeschlüssel löschen"
   },
   "+p3OfG": {
     "defaultMessage": "Konnte nicht prüfen, ob die Adressen des Servers auf Listen von Spam-Absendern stehen."
@@ -850,6 +856,9 @@
   "3tTjgw": {
     "defaultMessage": "Eine Weiterleitungsadresse kann an höchstens {max} Adressen zustellen."
   },
+  "3v58zE": {
+    "defaultMessage": "Schickt es zu viel, schreibt es an alte oder gekaufte Listen oder markieren Leute seine Mails als Spam, können Mailanbieter alle Mails dieses Servers ablehnen oder als Spam einsortieren. Das wieder in Ordnung zu bringen dauert Wochen."
+  },
   "3vcLDd": {
     "defaultMessage": "{count, plural, one {# Stunde} other {# Stunden}}"
   },
@@ -1553,6 +1562,9 @@
   "8yhUl7": {
     "defaultMessage": "Die Buchungsregeln von {address} wurden gespeichert."
   },
+  "9+AvR2": {
+    "defaultMessage": "Ein Mailprogramm oder Gerät"
+  },
   "9+VZZz": {
     "defaultMessage": "Die Adressen des Servers"
   },
@@ -2021,6 +2033,9 @@
   },
   "BvcmNb": {
     "defaultMessage": "Der Name des Mailservers ist noch nicht festgelegt; leg ihn in den Einstellungen fest."
+  },
+  "Bz63Vi": {
+    "defaultMessage": "Dein Programm schickt jede Nachricht mit diesem Schlüssel dorthin. Der Schlüssel funktioniert auch als Passwort, um aus einem Mailprogramm als {address} zu senden."
   },
   "BzKBrQ": {
     "defaultMessage": "Optional. Ein bereits vorhandener Ordner, relativ zu dem Ort, an dem du nach der Anmeldung landest. Leer: genau dort."
@@ -2755,6 +2770,9 @@
   "GXCuGE": {
     "defaultMessage": "{pct} % der empfangenen"
   },
+  "Gad0VK": {
+    "defaultMessage": "Der Sendeschlüssel „{name}“ wurde gelöscht."
+  },
   "GbP6Ut": {
     "defaultMessage": "Zuletzt geprüft {when}."
   },
@@ -3085,6 +3103,9 @@
   "Ifr58Y": {
     "defaultMessage": "{address} wurde angelegt. Wähle auf seiner Seite, wer es nutzen darf."
   },
+  "IgewFE": {
+    "defaultMessage": "Programme, die ihn nutzen, können damit nicht mehr als {address} senden."
+  },
   "IguXe+": {
     "defaultMessage": "Noch nicht gesetzt. Bis dahin empfängt keine Domain Mails."
   },
@@ -3278,6 +3299,9 @@
   "Jox7K/": {
     "defaultMessage": "Mailprogramme dieser Domain verbinden sich mit {name}."
   },
+  "JrVgsW": {
+    "defaultMessage": "Adresse kopieren"
+  },
   "JsAXd0": {
     "defaultMessage": "Konnte nicht prüfen, ob andere Server Rückläufern und weitergeleiteten Mails von hier vertrauen."
   },
@@ -3333,6 +3357,9 @@
   "KLnXJG": {
     "defaultMessage": "{lists} hat Anfragen dieses Servers nicht beantwortet."
   },
+  "KLnua+": {
+    "defaultMessage": "Ein Sendeschlüssel wurde angelegt"
+  },
   "KLtrTn": {
     "defaultMessage": "Mailingliste"
   },
@@ -3356,6 +3383,9 @@
   },
   "KVASDE": {
     "defaultMessage": "die Sicherungen"
+  },
+  "KXw1Cz": {
+    "defaultMessage": "Gib ihn in „{name}“ als Schlüssel zum Senden ein. Kopiere ihn jetzt: Er wird nicht noch einmal angezeigt. Wenn du ihn verlierst, lösch ihn und leg einen neuen an."
   },
   "KZ812j": {
     "defaultMessage": "ruft <code>{site}</code> ohne Token auf"
@@ -3449,6 +3479,9 @@
   },
   "LLtKhp": {
     "defaultMessage": "Betreff"
+  },
+  "LMRY+U": {
+    "defaultMessage": "Sendeschlüssel hinzufügen"
   },
   "LMdl+/": {
     "defaultMessage": "App-Passwörter werden geladen…"
@@ -4370,6 +4403,9 @@
   "SANEek": {
     "defaultMessage": "Nicht mehr mit {address} teilen?"
   },
+  "SBEpa5": {
+    "defaultMessage": "Wie Programme damit senden"
+  },
   "SDKHto": {
     "defaultMessage": "Nicht wirksam: Dieses Postfach gehört nicht mehr zu den Leuten deiner Organisation. Es funktioniert wieder, wenn sich das ändert."
   },
@@ -4816,6 +4852,9 @@
   },
   "UkZZSm": {
     "defaultMessage": "Die Adressen des Servers sind keine öffentlichen, daher haben Listen von Spam-Absendern nichts über sie zu sagen."
+  },
+  "UkpkG8": {
+    "defaultMessage": "Für {target} wurde ein Sendeschlüssel angelegt"
   },
   "UlE0Jc": {
     "defaultMessage": "Abwesenheit und Weiterleitung"
@@ -5390,6 +5429,9 @@
   "YaEHga": {
     "defaultMessage": "Jeden Monat"
   },
+  "YaJbQH": {
+    "defaultMessage": "Für einen Webshop, ein Kontaktformular oder ein Skript, das Mails verschickt. Er kann keine Mails lesen."
+  },
   "Yd5bM3": {
     "defaultMessage": "Andere Programme"
   },
@@ -5786,6 +5828,9 @@
   "bXsKZ1": {
     "defaultMessage": "Jetzt prüfen"
   },
+  "bbWrIY": {
+    "defaultMessage": "{target} hat einen Sendeschlüssel angelegt"
+  },
   "bcUuID": {
     "defaultMessage": "Dein Kalender"
   },
@@ -5986,6 +6031,9 @@
   "cyR7Kh": {
     "defaultMessage": "Zurück"
   },
+  "d+H1x7": {
+    "defaultMessage": "Dein neuer Sendeschlüssel"
+  },
   "d+enI+": {
     "defaultMessage": "Dieser Server erreicht keine anderen Mailserver."
   },
@@ -6063,6 +6111,9 @@
   },
   "dOQCL8": {
     "defaultMessage": "Anzeigename"
+  },
+  "dOjJCO": {
+    "defaultMessage": "Gedacht für"
   },
   "dOoBUz": {
     "defaultMessage": "Fasse die Domains eines Unternehmens zusammen, damit ihre Postfächer Mails, Kalender und Kontakte teilen können."
@@ -6673,6 +6724,9 @@
   "hNf4qA": {
     "defaultMessage": "Gib deine vollständige E-Mail-Adresse ein, etwa anna@example.com."
   },
+  "hO1FJQ": {
+    "defaultMessage": "Gib ihn in „{name}“ als Schlüssel zum Senden ein. Kopiere ihn jetzt: Er wird nicht noch einmal angezeigt. Wenn du ihn verlierst, lösch ihn und leg einen neuen an."
+  },
   "hPKkkB": {
     "defaultMessage": "Es wurden keine Mails zum Kopieren gefunden."
   },
@@ -7012,6 +7066,9 @@
   },
   "jrVJZE": {
     "defaultMessage": "Verwende höchstens 64 Zeichen."
+  },
+  "jrbbLn": {
+    "defaultMessage": "Sendet nur"
   },
   "jtg5Hs": {
     "defaultMessage": "Leute, mit denen es geteilt ist"
@@ -7457,11 +7514,17 @@
   "mm+cLT": {
     "defaultMessage": "Punkte für Spam"
   },
+  "mobQtf": {
+    "defaultMessage": "{who} hat einen Sendeschlüssel für {target} angelegt"
+  },
   "mpT/vT": {
     "defaultMessage": "Jeden Tag um {times}"
   },
   "mskFbC": {
     "defaultMessage": "OwnMail fragt die Liste seiner veröffentlichten Versionen ab. Über diesen Server wird nichts gesendet."
+  },
+  "mtweRC": {
+    "defaultMessage": "Die Mails deines Programms gehen vom selben Server aus wie alle anderen Mails hier."
   },
   "mu6JQA": {
     "defaultMessage": "In den Posteingang verschoben. Mails wie diese bleiben mit der Zeit aus dem Spam heraus."
@@ -7471,6 +7534,9 @@
   },
   "muh87+": {
     "defaultMessage": "Wiederhergestellt"
+  },
+  "mwi+B5": {
+    "defaultMessage": "Nutze den Schlüssel für Mails, die Leute erwarten, etwa Bestätigungen, neue Passwörter und Rechnungen. Für Newsletter und Werbung nimm einen Dienst, der dafür gemacht ist."
   },
   "mxNiBm": {
     "defaultMessage": "Adressen speichern"
@@ -7536,6 +7602,9 @@
   },
   "nLvZRT": {
     "defaultMessage": "Eine Bereinigung hat während der Sicherung Daten entfernt; nichts wurde gespeichert, die nächste Sicherung versucht es erneut."
+  },
+  "nMneNo": {
+    "defaultMessage": "Sendeschlüssel"
   },
   "nOFjWm": {
     "defaultMessage": "Verwende höchstens 100 Zeichen."
@@ -8225,6 +8294,9 @@
   "recCg9": {
     "defaultMessage": "Updates"
   },
+  "relLLY": {
+    "defaultMessage": "Liest und sendet Mails, wie das Postfach-Passwort."
+  },
   "rj8A19": {
     "defaultMessage": "Mails werden kopiert."
   },
@@ -8254,6 +8326,9 @@
   },
   "rsSUP3": {
     "defaultMessage": "Port"
+  },
+  "rvWgfc": {
+    "defaultMessage": "Den Sendeschlüssel „{name}“ löschen?"
   },
   "rvX0G4": {
     "defaultMessage": "Das eigene Zertifikat des Servers. Mailprogramme warnen davor, bis ein vertrauenswürdiges genutzt wird."
@@ -8993,6 +9068,9 @@
   "wxrG1f": {
     "defaultMessage": "Dort liegen bereits Sicherungen dieses Servers. Neue Sicherungen kommen dazu."
   },
+  "wylCzK": {
+    "defaultMessage": "Nur senden, aus deinem eigenen Programm"
+  },
   "wzFtF/": {
     "defaultMessage": "Namen in der Seitenleiste ein- oder ausblenden"
   },
@@ -9169,6 +9247,9 @@
   },
   "y1Z3or": {
     "defaultMessage": "Sprache"
+  },
+  "y1otnN": {
+    "defaultMessage": "{who} hat einen Sendeschlüssel angelegt"
   },
   "y33IU6": {
     "defaultMessage": "Dein Postfach ist voll. Neue Mails an dich werden abgelehnt und gehen an den Absender zurück, bis du Platz schaffst: Lösch Mails, die du nicht mehr brauchst, und leere den Papierkorb."

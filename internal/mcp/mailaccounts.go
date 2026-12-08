@@ -59,6 +59,7 @@ type appPasswordInfo struct {
 	CreatedAt       string `json:"created_at" jsonschema:"when it was made, RFC 3339 (UTC)"`
 	LastUsedAt      string `json:"last_used_at" jsonschema:"when it was last used, RFC 3339 (UTC); empty if never"`
 	LastUsedNetwork string `json:"last_used_network" jsonschema:"the network it was last used from"`
+	SendOnly        bool   `json:"send_only" jsonschema:"a sending key: it only sends mail from the person's own programs and never reads mail"`
 }
 
 type appPasswordsOutput struct {
@@ -172,7 +173,7 @@ func addMailAccountTools(s *sdk.Server, svc *control.Service) {
 		out := appPasswordsOutput{AppPasswords: []appPasswordInfo{}}
 		for _, p := range list {
 			out.AppPasswords = append(out.AppPasswords, appPasswordInfo{ID: p.ID, Name: p.Name, CreatedAt: stamp(p.CreatedAt),
-				LastUsedAt: rfc3339(p.LastUsedAt), LastUsedNetwork: p.LastUsedNetwork})
+				LastUsedAt: rfc3339(p.LastUsedAt), LastUsedNetwork: p.LastUsedNetwork, SendOnly: p.SendOnly})
 		}
 		return out, nil
 	})

@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"github.com/emersion/go-imap/v2/imapclient"
+	"github.com/emersion/go-sasl"
+	"github.com/emersion/go-smtp"
 
 	"github.com/ownlabs-dev/ownmail/internal/mail/config"
 	"github.com/ownlabs-dev/ownmail/internal/mail/mailtest"
@@ -19,7 +21,7 @@ func strp(s string) *string { return &s }
 // newAppPassword makes an app password of alice under key.
 func newAppPassword(key, name string) (config.AppPassword, string) {
 	id, secret, token := config.NewAppPassword()
-	return config.AppPassword{ID: id, Name: name, MAC: config.AppPasswordMAC(key, idAlice, id, secret), Created: time.Now().UTC().Truncate(time.Second)}, token
+	return config.AppPassword{ID: id, Name: name, MAC: config.AppPasswordMAC(key, idAlice, id, secret, false), Created: time.Now().UTC().Truncate(time.Second)}, token
 }
 
 func accountEvents(t *testing.T, in *instance) []config.Event {
@@ -267,5 +269,46 @@ func TestAdminSetFieldDropsOverlay(t *testing.T) {
 	}
 	if m, _ := in.srv.Directory().MailboxByStorageID(idAlice); m.PasswordHash != later {
 		t.Fatal("a change after the reset was dropped")
+	}
+}
+
+// TestSendingKey: a sending key made in the mailbox's own area is reported
+// to the panel as one, signs in to submission and never to IMAP.
+func TestSendingKey(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	in := run(t, t.TempDir(), socketDir(t))
+	defer in.stop(t)
+	cfg := testConfig(t)
+	cfg.AppPasswordKey = config.NewAppPasswordKey()
+	if err := in.client.Load(ctx, cfg); err != nil {
+		t.Fatal(err)
+	}
+	id, secret, token := config.NewAppPassword()
+	key := config.AppPassword{ID: id, Name: "Shop", SendOnly: true, Created: time.Now().UTC().Truncate(time.Second),
+		MAC: config.AppPasswordMAC(cfg.AppPasswordKey, idAlice, id, secret, true)}
+	if _, err := in.srv.ApplyAccountChange(ctx, idAlice, config.AccountChange{AppPassword: &key}); err != nil {
+		t.Fatal(err)
+	}
+	if evs := accountEvents(t, in); len(evs) != 1 || evs[0].Account.AppPassword == nil || !evs[0].Account.AppPassword.SendOnly {
+		t.Fatalf("events %+v", evs)
+	}
+
+	st, _ := in.client.Status(ctx)
+	c, err := smtp.DialStartTLS(listener(st, "submission").Address, &tls.Config{InsecureSkipVerify: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	if err := c.Auth(sasl.NewPlainClient("", "alice@example.org", token)); err != nil {
+		t.Fatalf("submission: %v", err)
+	}
+	ic, err := imapclient.DialTLS(listener(st, "imaps").Address, &imapclient.Options{TLSConfig: &tls.Config{InsecureSkipVerify: true}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ic.Close()
+	if err := ic.Login("alice@example.org", token).Wait(); err == nil {
+		t.Fatal("a sending key signed in to IMAP")
 	}
 }

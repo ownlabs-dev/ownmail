@@ -181,13 +181,15 @@ type AppPassword struct {
 	CreatedAt   time.Time
 	LastUsedAt  *time.Time
 	LastUsedNet string
+	// SendOnly: a sending key, which only sends.
+	SendOnly bool
 }
 
 var errAppPasswordNotFound = notFoundf("app password not found")
 
 func appPasswordOf(a appPasswordRow) AppPassword {
 	return AppPassword{ID: a.ID, MailboxID: a.MailboxID, Name: a.Name, MAC: a.MAC, CreatedAt: a.CreatedAt,
-		LastUsedAt: a.LastUsedAt, LastUsedNet: a.LastUsedNet}
+		LastUsedAt: a.LastUsedAt, LastUsedNet: a.LastUsedNet, SendOnly: a.SendOnly}
 }
 
 // AppPasswords returns the app passwords of a mailbox ("": of every
@@ -234,7 +236,7 @@ func insertAppPassword(ctx context.Context, r repos, a AppPassword, now time.Tim
 	if !a.CreatedAt.IsZero() {
 		created = seconds(a.CreatedAt)
 	}
-	row := appPasswordRow{ID: a.ID, MailboxID: a.MailboxID, Name: a.Name, MAC: a.MAC, CreatedAt: created}
+	row := appPasswordRow{ID: a.ID, MailboxID: a.MailboxID, Name: a.Name, MAC: a.MAC, CreatedAt: created, SendOnly: a.SendOnly}
 	if row.ID == "" {
 		return AppPassword{}, invalidf("an app password needs an id")
 	}

@@ -20,7 +20,7 @@ const me: Me = {
   messages: 12,
   quota_bytes: 1024 ** 3,
   app_passwords: [
-    { id: 'abcdefghijklmnop', name: 'Phone', created_at: '2026-11-20T10:00:00Z', last_used_at: null, last_used_network: '' },
+    { id: 'abcdefghijklmnop', name: 'Phone', created_at: '2026-11-20T10:00:00Z', last_used_at: null, last_used_network: '', send_only: false },
   ],
   app_passwords_only: false,
   free_busy_shown: true,

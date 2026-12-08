@@ -445,7 +445,7 @@ func TestDomainAdminPermissionMatrix(t *testing.T) {
 		return err
 	})
 	pair("make app password", ok, func(w *domWorld, a Actor, mine bool) error {
-		_, err := w.svc.CreateAppPassword(ctx, a, box(w, mine), "Phone")
+		_, err := w.svc.CreateAppPassword(ctx, a, box(w, mine), "Phone", false)
 		return err
 	})
 	pair("revoke app password", anyResult, func(w *domWorld, a Actor, mine bool) error {

@@ -234,6 +234,8 @@ export type AppPassword = {
   last_used_at: string | null
   // The network of the last sign-in, like 203.0.113.0/24.
   last_used_network: string
+  // A sending key: it only sends, from the person's own program, and never reads mail.
+  send_only: boolean
 }
 
 // Only the answer to creating one carries the password, and only once.

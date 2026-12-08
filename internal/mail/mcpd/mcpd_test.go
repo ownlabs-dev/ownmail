@@ -50,7 +50,7 @@ func newEnv(t *testing.T) *env {
 	app := func(sid, addr string) []config.AppPassword {
 		id, secret, token := config.NewAppPassword()
 		e.tokens[addr] = token
-		return []config.AppPassword{{ID: id, Name: "Claude", MAC: config.AppPasswordMAC(key, sid, id, secret)}}
+		return []config.AppPassword{{ID: id, Name: "Claude", MAC: config.AppPasswordMAC(key, sid, id, secret, false)}}
 	}
 	e.cfg = &config.Config{
 		Hostname:       "mail.example.net",

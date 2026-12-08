@@ -408,6 +408,9 @@ type AppPassword struct {
 	LastUsedAt *time.Time `json:"last_used_at"`
 	// LastUsedNetwork is the network (/24 or /48) of the last use.
 	LastUsedNetwork string `json:"last_used_network"`
+	// SendOnly: a sending key, which only sends (SMTP and the sending
+	// endpoint) and never reads mail.
+	SendOnly bool `json:"send_only"`
 }
 
 // NewAppPassword is a created app password with its token, which is shown
@@ -418,7 +421,7 @@ type NewAppPassword struct {
 }
 
 func appPasswordView(a store.AppPassword) AppPassword {
-	return AppPassword{ID: a.ID, Name: a.Name, CreatedAt: a.CreatedAt, LastUsedAt: a.LastUsedAt, LastUsedNetwork: a.LastUsedNet}
+	return AppPassword{ID: a.ID, Name: a.Name, CreatedAt: a.CreatedAt, LastUsedAt: a.LastUsedAt, LastUsedNetwork: a.LastUsedNet, SendOnly: a.SendOnly}
 }
 
 // AppPasswords lists a mailbox's app passwords, oldest first.
@@ -439,8 +442,9 @@ func (s *Service) AppPasswords(ctx context.Context, a Actor, mailboxID string) (
 }
 
 // CreateAppPassword makes an app password for a mail program or device and
-// returns it with the token, which is never shown again.
-func (s *Service) CreateAppPassword(ctx context.Context, a Actor, mailboxID string, name string) (NewAppPassword, error) {
+// returns it with the token, which is never shown again. sendOnly makes a
+// sending key: it only sends, from the person's own programs.
+func (s *Service) CreateAppPassword(ctx context.Context, a Actor, mailboxID string, name string, sendOnly bool) (NewAppPassword, error) {
 	m, err := s.visibleMailbox(ctx, a, mailboxID)
 	if err != nil {
 		return NewAppPassword{}, err
@@ -464,12 +468,16 @@ func (s *Service) CreateAppPassword(ctx context.Context, a Actor, mailboxID stri
 	}
 	id, secret, token := config.NewAppPassword()
 	saved, err := s.store.CreateAppPassword(ctx, store.AppPassword{
-		ID: id, MailboxID: m.ID, Name: n, MAC: config.AppPasswordMAC(key, m.StorageID, id, secret),
+		ID: id, MailboxID: m.ID, Name: n, MAC: config.AppPasswordMAC(key, m.StorageID, id, secret, sendOnly), SendOnly: sendOnly,
 	}, config.MaxAppPasswords)
 	if err != nil {
 		return NewAppPassword{}, storeError(err)
 	}
-	s.record(ctx, a, "mail.mailbox.app-password-create", m.LocalPart+"@"+m.Domain, n)
+	kind := "mail.mailbox.app-password-create"
+	if sendOnly {
+		kind = "mail.mailbox.sending-key-create"
+	}
+	s.record(ctx, a, kind, m.LocalPart+"@"+m.Domain, n)
 	return NewAppPassword{AppPassword: appPasswordView(saved), Password: token}, s.mailChanged(ctx, m.Domain)
 }
 
@@ -615,7 +623,7 @@ func (s *Service) applyAccountEvent(ctx context.Context, e config.Event) (bool, 
 		if created.IsZero() || created.After(s.now()) {
 			created = at
 		}
-		mc.AddAppPassword = &store.AppPassword{ID: ap.ID, Name: ap.Name, MAC: ap.MAC, CreatedAt: created}
+		mc.AddAppPassword = &store.AppPassword{ID: ap.ID, Name: ap.Name, MAC: ap.MAC, CreatedAt: created, SendOnly: ap.SendOnly}
 		detail = ap.Name
 	case config.EventAppPasswordRevoked:
 		if !config.ValidAppPasswordID(ch.AppPasswordID) {
@@ -653,6 +661,10 @@ func (s *Service) applyAccountEvent(ctx context.Context, e config.Event) (bool, 
 		detail = strings.TrimSpace(detail + " (not taken: the mailbox has the most app passwords it may have)")
 	}
 	addr := r.Mailbox.LocalPart + "@" + r.Mailbox.Domain
-	s.record(ctx, Actor{Name: addr}, "mail."+e.Kind, addr, detail)
+	kind := "mail." + e.Kind
+	if e.Kind == config.EventAppPasswordCreated && ch.AppPassword.SendOnly {
+		kind = "mail.mailbox.sending-key-created"
+	}
+	s.record(ctx, Actor{Name: addr}, kind, addr, detail)
 	return true, nil
 }

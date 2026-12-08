@@ -144,7 +144,7 @@ func TestTokenNeverGetsPasswordsOrMail(t *testing.T) {
 	only := true
 	for name, err := range map[string]error{
 		"password":           svc.SetMailboxPassword(ctx, tok, w.rootBox, pw),
-		"app password":       second(svc.CreateAppPassword(ctx, tok, w.rootBox, "phone")),
+		"app password":       second(svc.CreateAppPassword(ctx, tok, w.rootBox, "phone", false)),
 		"app passwords only": second(svc.SetMailboxAccount(ctx, tok, w.rootBox, MailboxAccount{AppPasswordsOnly: &only})),
 		"kind with password": second(svc.SetMailboxKind(ctx, tok, shared.ID, "personal", pw)),
 		"create with password": second(svc.CreateMailbox(ctx, tok, "rootsite.example.com",

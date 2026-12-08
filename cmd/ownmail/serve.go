@@ -25,6 +25,7 @@ import (
 	"github.com/ownlabs-dev/ownmail/internal/mail/jmap"
 	"github.com/ownlabs-dev/ownmail/internal/mail/mcpd"
 	"github.com/ownlabs-dev/ownmail/internal/mail/oauth"
+	"github.com/ownlabs-dev/ownmail/internal/mail/sendapi"
 	"github.com/ownlabs-dev/ownmail/internal/mail/server"
 	"github.com/ownlabs-dev/ownmail/internal/mail/web"
 	"github.com/ownlabs-dev/ownmail/internal/store"
@@ -144,6 +145,7 @@ func runServe(args []string) error {
 	var acct *account.Handler
 	var davH *dav.Handler
 	var mcpH http.Handler
+	var sendH http.Handler
 	var jmapH *jmap.Handler
 	var oa *oauth.Server
 	srv, err := server.New(server.Options{
@@ -161,6 +163,7 @@ func runServe(args []string) error {
 		MCPHandler:      http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { mcpH.ServeHTTP(w, r) }),
 		OAuthHandler:    http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { oa.ServeHTTP(w, r) }),
 		JMAPHandler:     http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { jmapH.ServeHTTP(w, r) }),
+		SendHandler:     http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { sendH.ServeHTTP(w, r) }),
 		Logger:          slog.Default(),
 	})
 	if err != nil {
@@ -177,6 +180,7 @@ func runServe(args []string) error {
 	acct = account.New(account.Options{Backend: srv, Logger: slog.Default(), OAuth: oa, TwoFactorKey: mailBox})
 	davH = dav.New(dav.Options{Backend: srv, Logger: slog.Default(), Authenticate: acct.Grant, SessionCookie: account.CookieName})
 	mcpH = mcpd.Handler(mcpd.Options{Backend: srv, Logger: slog.Default(), Version: version, OAuth: oa})
+	sendH = sendapi.Handler(sendapi.Options{Backend: srv, Logger: slog.Default()})
 	jmapH = jmap.New(jmap.Options{Backend: srv, Logger: slog.Default(), Authenticate: acct.Grant,
 		SessionCookie: account.CookieName})
 	go jmapH.Run(ctx)
@@ -240,7 +244,7 @@ func runServe(args []string) error {
 	}()
 
 	apiSrv := &api.Server{Control: svc, Build: webui.Build(webui.FS()), TrustedProxies: trusted, InsecureHTTP: f.insecureHTTP}
-	h := handler(apiSrv, svc, web.Handler(web.Options{Account: acct, DAV: davH, MCP: mcpH, OAuth: oa, JMAP: jmapH}), webui.Handler(webui.FS()))
+	h := handler(apiSrv, svc, web.Handler(web.Options{Account: acct, DAV: davH, MCP: mcpH, OAuth: oa, JMAP: jmapH, Send: sendH}), webui.Handler(webui.FS()))
 	httpSrv := timeouts.Server(f.listen, h)
 	ln, err := net.Listen("tcp", f.listen)
 	if err != nil {

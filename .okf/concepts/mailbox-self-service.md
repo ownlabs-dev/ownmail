@@ -3,7 +3,7 @@ type: Core Concept
 title: Mailbox self-service, app passwords and AI access
 description: Mailbox owners never use the admin API; the mail service authenticates them itself for their account, DAV and MCP, and reports their changes back as events.
 tags: [mail, self-service, app-passwords, mcp, oauth]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T01:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T02:00:00Z }
 sources:
   - id: actor-go
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/control/actor.go
@@ -20,6 +20,15 @@ sources:
   - id: web-account
     resource: https://github.com/ownlabs-dev/ownmail/tree/main/web/src/account
     title: web/src/account (the mailbox area)
+  - id: sendapi
+    resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/sendapi/sendapi.go
+    title: internal/mail/sendapi/sendapi.go (the sending endpoint)
+  - id: signin-go
+    resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/signin/signin.go
+    title: internal/mail/signin/signin.go (which credentials count where)
+  - id: issue-170
+    resource: https://github.com/ownlabs-dev/ownmail/issues/170
+    title: "Issue #170: send mail from your own programs over HTTPS (sending keys)"
   - id: connect-screen
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/web/src/account/ConnectScreen.tsx
     title: web/src/account/ConnectScreen.tsx
@@ -119,6 +128,38 @@ Created by an admin (`POST /api/mail/mailboxes/{id}/app-passwords`) or the
 mailbox itself, shown once, stored only as a MAC keyed with the sealed app
 password key. With app-passwords-only, mail programs must use them.[^docs-usage] [^docs-groupware]
 
+## Sending keys
+
+A sending key is an app password with `SendOnly` (`config.AppPassword`,
+store column `send_only`), made with the same two calls plus
+`send_only: true`. It exists so a person's own program (a web shop, a
+form, a script) can send without holding a credential that reads the
+mailbox.[^issue-170]
+
+- **Where it counts** (`signin`): `CheckSend` (SMTP submission) takes
+  the main password, app passwords and sending keys; `Check` (IMAP, JMAP,
+  DAV, ManageSieve) and `CheckToken` (the mailbox's MCP) fail a sending
+  key like a wrong password; `CheckSendingKey` (the sending endpoint)
+  takes sending keys only.[^signin-go]
+- **Fail closed:** its MAC has its own label, `"ownmail sending key\x00"`
+  instead of `"ownpanel app password\x00"`, so a copy that lost the flag
+  on its way through events, the store and the pushed configuration never
+  checks, rather than becoming a key that reads mail. The label is stored
+  data and frozen.
+- **Sending endpoint** (`internal/mail/sendapi`, mounted at `/send/` on the
+  mail host): `POST /send/emails` in the shape of Resend's API, so its
+  libraries work with `https://<mail host>/send` as base address. Messages
+  go through `client.Send` and the submission pipeline (send-as, limits,
+  the stolen-password block, DKIM) with `NoSentCopy`; unknown fields,
+  header fields and attachments by URL are refused; requests are limited
+  per key and per mailbox.[^sendapi]
+- **Why careful:** the program's mail leaves from the server's one address
+  and domains, so bulk or unwanted mail hurts everyone's delivery. The
+  form that makes a key and `docs/Usage.md` say so; it is meant for mail
+  people expect, not newsletters.[^docs-usage]
+- Activity: `mail.mailbox.sending-key-create` (by an admin) and
+  `mail.mailbox.sending-key-created` (by the mailbox itself).
+
 # AI access
 
 MCP per mailbox at `https://<mail host>/mcp` (`internal/mail/mcpd`) with its
@@ -145,3 +186,6 @@ and chooses the rights (`web/src/account/ConnectScreen.tsx`).[^connect-screen] [
 [^account-twofactor]: internal/mail/account/twofactor.go (two-factor sign-in of mailboxes)
 [^control-mailtwofactor]: internal/control/mailtwofactor.go (an admin turns it off)
 [^issue-16]: "Issue #16: two-factor sign-in"
+[^sendapi]: internal/mail/sendapi/sendapi.go (the sending endpoint)
+[^signin-go]: internal/mail/signin/signin.go (which credentials count where)
+[^issue-170]: Issue #170 (sending keys)

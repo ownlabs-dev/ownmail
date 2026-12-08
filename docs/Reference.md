@@ -60,6 +60,7 @@ What `serve` answers on `-listen`:
 | `/account/api/`, `/dav/`, `/.well-known/caldav`, `/.well-known/carddav` | the mailbox's own account, calendars and contacts |
 | `/mcp`, `/oauth/...`, `/.well-known/oauth-...` | one mailbox's mail for AI programs ([Usage.md](Usage.md#ai-programs)) |
 | `/jmap/...`, `/.well-known/jmap` | mail and contacts over JMAP for mail programs ([Groupware.md](Groupware.md#jmap)) |
+| `/send/emails` | sending from a person's own programs with a sending key ([Usage.md](Usage.md#sending-from-your-own-programs)) |
 | `/.well-known/acme-challenge/...` | the mail server's certificate (`-tls acme`; the reverse proxy must pass port 80's challenges for the mail server's name on, as Caddy does and Traefik does not, see [Docker.md](Docker.md#certificates)) |
 | `/mail/config-v1.1.xml`, `/autodiscover/autodiscover.xml` | settings for mail programs (under `autoconfig.<domain>` and `autodiscover.<domain>`; the reverse proxy needs certificates for those names, see [Docker.md](Docker.md#settings-for-mail-programs)) |
 

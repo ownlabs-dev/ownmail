@@ -79,7 +79,7 @@ export function useMailboxActions({ onDeleted }: { onDeleted?: () => void } = {}
   const [personalFor, setPersonalFor] = useState<Mailbox | null>(null)
   const [appFor, setAppFor] = useState<Mailbox | null>(null)
   // The new app password, shown once; dropped when its dialog closes.
-  const [newApp, setNewApp] = useState<{ address: string; name: string; password: string } | null>(null)
+  const [newApp, setNewApp] = useState<{ address: string; name: string; password: string; sendOnly: boolean } | null>(null)
   // While the new app password is shown, a newer OwnMail doesn't reload the page: it is shown only once.
   const showingApp = newApp !== null
   useEffect(() => (showingApp ? holdReload() : undefined), [showingApp])
@@ -104,7 +104,7 @@ export function useMailboxActions({ onDeleted }: { onDeleted?: () => void } = {}
   })
   // The answer holds the new password: not kept once the dialog has it.
   const saveAppPassword = useMutation({
-    mutationFn: ({ id, name }: { id: string; name: string }) => createAppPassword(id, name),
+    mutationFn: ({ id, name, sendOnly }: { id: string; name: string; sendOnly: boolean }) => createAppPassword(id, name, sendOnly),
     gcTime: 0,
   })
   const changePassword = useMutation({
@@ -173,13 +173,13 @@ export function useMailboxActions({ onDeleted }: { onDeleted?: () => void } = {}
     setPersonalFor(null)
   }
 
-  async function createApp(name: string) {
+  async function createApp(name: string, sendOnly: boolean) {
     if (!appFor) return
     const mailbox = appFor
     // Errors stay in the form. The server always answers a saved app password with its password.
-    const created = await saveAppPassword.mutateAsync({ id: mailbox.id, name })
+    const created = await saveAppPassword.mutateAsync({ id: mailbox.id, name, sendOnly })
     setAppFor(null)
-    setNewApp({ address: mailbox.address, name: created.name, password: created.password })
+    setNewApp({ address: mailbox.address, name: created.name, password: created.password, sendOnly: created.send_only })
   }
 
   async function savePassword(password: string) {

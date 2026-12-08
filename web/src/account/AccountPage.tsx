@@ -166,10 +166,10 @@ export function AccountPage({
     else toast.success(notice.text)
   }
 
-  async function addAppPassword(name: string) {
-    const result = await newAppPassword.mutateAsync(name)
+  async function addAppPassword(name: string, sendOnly: boolean) {
+    const result = await newAppPassword.mutateAsync({ name, sendOnly })
     setDialog(null)
-    setCreated({ address: me.address, name: result.app_password.name, password: result.password })
+    setCreated({ address: me.address, name: result.app_password.name, password: result.password, sendOnly: result.app_password.send_only })
     try {
       onChange(await loadMe())
     } catch (error) {
@@ -178,7 +178,24 @@ export function AccountPage({
   }
 
   async function revoke(app: AppPassword) {
-    const last = me.app_passwords_only && me.app_passwords.length === 1
+    if (app.send_only) {
+      const yes = await confirm({
+        title: t({ defaultMessage: 'Delete the sending key “{name}”?' }, { name: app.name }),
+        description: t({ defaultMessage: "Programs using it can't send as {address} with it anymore." }, { address: me.address }),
+        confirmLabel: t({ defaultMessage: 'Delete sending key' }),
+        cancelLabel: t({ defaultMessage: 'Keep it' }),
+      })
+      if (!yes) return
+      if (!(await wentThrough(revokeApp.mutateAsync(app.id)))) return
+      toast.success(t({ defaultMessage: 'The sending key “{name}” was deleted.' }, { name: app.name }))
+      try {
+        onChange(await loadMe())
+      } catch (error) {
+        failed(error)
+      }
+      return
+    }
+    const last = me.app_passwords_only && me.app_passwords.filter((a) => !a.send_only).length === 1
     const yes = await confirm({
       title: t({ defaultMessage: 'Delete the app password “{name}”?' }, { name: app.name }),
       description: last
@@ -431,6 +448,7 @@ export function AccountPage({
                     <div className="account-app-main">
                       <strong>{app.name}</strong>
                       <ul className="record-facts">
+                        {app.send_only ? <li>{t({ defaultMessage: 'Only sends' })}</li> : null}
                         <li>{t({ defaultMessage: 'Created {when}' }, { when: formatDateTime(app.created_at) })}</li>
                         <li>{appPasswordUse(app, me.uses_known_days, formatDateTime)}</li>
                       </ul>

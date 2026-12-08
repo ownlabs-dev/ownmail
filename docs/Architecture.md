@@ -73,7 +73,9 @@ are single-page apps embedded with the `webui` build tag
   configuration it was given and starts with it.
 - **The web handler of the mail service** (`internal/mail/web`) serves the
   mailbox's account API, calendars and contacts (`/dav`), the MCP endpoint
-  (`/mcp`) and its authorisation server (`/oauth/...`). `ownmail serve`
+  (`/mcp`) and its authorisation server (`/oauth/...`), JMAP and the
+  sending endpoint for a person's own programs (`/send/`,
+  `internal/mail/sendapi`). `ownmail serve`
   routes those paths to it on the same listener as the administration API
   (`cmd/ownmail/http.go`).
 

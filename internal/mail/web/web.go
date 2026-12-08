@@ -7,6 +7,7 @@
 //	/dav/…, /.well-known/caldav|carddav calendars and contacts (from Options.DAV)
 //	/mcp                               the mailbox's endpoint for AI programs (from Options.MCP)
 //	/oauth/…, /.well-known/oauth-…      connecting AI programs by address (from Options.OAuth)
+//	/send/…                            sending from a person's own programs (from Options.Send)
 //
 // Only Caddy can connect to the socket, so the X-Forwarded-For header it
 // sets is trusted on this listener alone (ClientIP).
@@ -34,6 +35,9 @@ const (
 	// MaxMCPBodyBytes is the limit of /mcp alone (drafts and, later,
 	// attachments to send); Caddy has the same in its own route.
 	MaxMCPBodyBytes = 32 << 20
+	// MaxSendBodyBytes is the limit of the sending endpoint (attachments
+	// as base64).
+	MaxSendBodyBytes = 32 << 20
 	// MaxJMAPUploadBytes is the limit of JMAP uploads (attachments and
 	// messages to import); the JMAP handler applies the mail size limit.
 	MaxJMAPUploadBytes = 64 << 20
@@ -44,6 +48,9 @@ var JMAPPaths = []string{"/jmap/", "/.well-known/jmap"}
 
 // MCPPath is where the mailbox's MCP endpoint is served.
 const MCPPath = "/mcp"
+
+// SendPrefix is where the sending endpoint is served (package sendapi).
+const SendPrefix = "/send/"
 
 // OAuthPaths are served by Options.OAuth (patterns of http.ServeMux): the
 // authorization server of /mcp and its discovery documents.
@@ -65,6 +72,9 @@ type Options struct {
 	OAuth http.Handler
 	// JMAP serves JMAPPaths (package jmap). nil answers 404.
 	JMAP http.Handler
+	// Send serves SendPrefix, the sending endpoint (package sendapi). nil
+	// answers 404.
+	Send http.Handler
 }
 
 // NewServer returns the HTTP server for the web socket, with its time and
@@ -117,6 +127,9 @@ func Handler(o Options) http.Handler {
 			mux.Handle(p, o.JMAP)
 		}
 	}
+	if o.Send != nil {
+		mux.Handle(SendPrefix, o.Send)
+	}
 	mux.HandleFunc("/", notFound)
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -126,6 +139,8 @@ func Handler(o Options) http.Handler {
 		limit := int64(MaxBodyBytes)
 		if r.URL.Path == MCPPath {
 			limit = MaxMCPBodyBytes
+		} else if strings.HasPrefix(r.URL.Path, SendPrefix) {
+			limit = MaxSendBodyBytes
 		} else if strings.HasPrefix(r.URL.Path, "/jmap/upload/") {
 			limit = MaxJMAPUploadBytes
 		}
