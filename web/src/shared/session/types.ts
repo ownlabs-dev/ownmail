@@ -16,5 +16,7 @@ export type Admin = {
 
 export type SessionInfo = {
   setup_required: boolean
+  // The setup screen asks whether to send anonymous error reports (missing from older servers).
+  error_reports_offered?: boolean
   admin: Admin | null
 }

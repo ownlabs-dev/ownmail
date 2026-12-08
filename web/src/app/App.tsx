@@ -31,7 +31,7 @@ function Screen() {
         </div>
       )
     case 'setup':
-      return <SetupScreen />
+      return <SetupScreen errorReportsOffered={state.errorReportsOffered} />
     case 'signedOut': {
       const step = connectStep(window.location.search)
       if (step.kind === 'error') return <ConnectError message={step.message} />

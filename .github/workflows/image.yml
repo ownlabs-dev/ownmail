@@ -121,6 +121,7 @@ jobs:
           build-args: |
             VERSION=${{ steps.tags.outputs.version }}
             REVISION=${{ github.sha }}
+            ERROR_REPORTS_DSN=${{ inputs.version != '' && vars.ERROR_REPORTS_DSN || '' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
       # The binary says the version it was built as.

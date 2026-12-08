@@ -35,6 +35,7 @@ import { ErrorState, LoadingState, PageHeader, PageTabs, Section } from '../../s
 import type { ModuleProps } from '../types.ts'
 import { cancelOnEscape } from './inline.ts'
 import { UpdatesSection } from './UpdatesPage.tsx'
+import { ErrorReportsSection } from './ErrorReportsPage.tsx'
 import { RelayForm } from './RelayForm.tsx'
 import { relayText } from './relay.ts'
 import {
@@ -663,28 +664,32 @@ function ServerSettingsTab() {
 }
 
 export function SettingsPage({ segments }: ModuleProps) {
-  const tab = segments[0] === 'updates' ? 'updates' : 'server'
-  usePageTitle(tab === 'updates' ? t({ defaultMessage: 'Updates · {settings}' }, { settings: AREA.settings }) : AREA.settings)
+  const tab = segments[0] === 'updates' ? 'updates' : segments[0] === 'error-reports' ? 'error-reports' : 'server'
+  const titles = {
+    server: AREA.settings,
+    updates: t({ defaultMessage: 'Updates · {settings}' }, { settings: AREA.settings }),
+    'error-reports': t({ defaultMessage: 'Error reports · {settings}' }, { settings: AREA.settings }),
+  }
+  usePageTitle(titles[tab])
+  const descriptions = {
+    server: t({ defaultMessage: "The mail server's name, addresses, spam checks and certificate." }),
+    updates: t({ defaultMessage: 'The version of OwnMail, new versions and how this server updates.' }),
+    'error-reports': t({ defaultMessage: 'Whether OwnMail tells its developers when something goes wrong.' }),
+  }
 
   return (
     <>
-      <PageHeader
-        title={AREA.settings}
-        description={
-          tab === 'updates'
-            ? t({ defaultMessage: 'The version of OwnMail, new versions and how this server updates.' })
-            : t({ defaultMessage: "The mail server's name, addresses, spam checks and certificate." })
-        }
-      />
+      <PageHeader title={AREA.settings} description={descriptions[tab]} />
       <PageTabs
         label={t({ defaultMessage: 'Pages of the settings' })}
         current={tab}
         tabs={[
           { id: 'server', label: t({ defaultMessage: 'Mail server' }), href: hrefFor('settings') },
           { id: 'updates', label: t({ defaultMessage: 'Updates' }), href: hrefFor('settings', 'updates') },
+          { id: 'error-reports', label: t({ defaultMessage: 'Error reports' }), href: hrefFor('settings', 'error-reports') },
         ]}
       />
-      {tab === 'updates' ? <UpdatesSection /> : <ServerSettingsTab />}
+      {tab === 'updates' ? <UpdatesSection /> : tab === 'error-reports' ? <ErrorReportsSection /> : <ServerSettingsTab />}
     </>
   )
 }

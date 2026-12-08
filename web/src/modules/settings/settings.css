@@ -257,3 +257,44 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Error reports: an example of what one report holds. */
+.report-example {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) 1fr;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+}
+
+.report-example dt {
+  color: var(--ui-muted-foreground);
+  font-size: 0.875rem;
+}
+
+.report-example dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.report-example [data-mono],
+.report-frames [data-mono] {
+  font-family: var(--ui-font-mono, ui-monospace, monospace);
+  font-size: 0.875rem;
+}
+
+.report-frames {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+@media (max-width: 40rem) {
+  .report-example {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  .report-example dd + dt {
+    margin-top: 0.5rem;
+  }
+}

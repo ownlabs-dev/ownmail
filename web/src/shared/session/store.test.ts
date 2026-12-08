@@ -38,7 +38,11 @@ afterEach(() => {
 
 describe('toSessionState', () => {
   it('maps the three states the server can report', () => {
-    expect(toSessionState({ setup_required: true, admin: null })).toEqual({ status: 'setup' })
+    expect(toSessionState({ setup_required: true, admin: null })).toEqual({ status: 'setup', errorReportsOffered: false })
+    expect(toSessionState({ setup_required: true, error_reports_offered: true, admin: null })).toEqual({
+      status: 'setup',
+      errorReportsOffered: true,
+    })
     expect(toSessionState({ setup_required: false, admin: null })).toEqual({ status: 'signedOut', notice: null })
     expect(toSessionState({ setup_required: false, admin: anna })).toEqual({ status: 'signedIn', admin: anna })
   })
@@ -59,6 +63,17 @@ describe('session', () => {
     expect(init.method).toBe('POST')
     expect(JSON.parse(String(init.body))).toEqual({ code: 'ABCD-EFGH', email: 'anna@example.com', password: 'a long password' })
     expect(getSessionState()).toEqual({ status: 'signedIn', admin: anna })
+  })
+
+  it('sends the choice about error reports along with the setup', async () => {
+    const fetch = mockFetch(json(anna, 201))
+    await completeSetup('ABCD-EFGH', 'anna@example.com', 'a long password', false)
+    expect(JSON.parse(String(call(fetch, 0)[1].body))).toEqual({
+      code: 'ABCD-EFGH',
+      email: 'anna@example.com',
+      password: 'a long password',
+      error_reports: false,
+    })
   })
 
   it('signs in and out', async () => {

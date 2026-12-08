@@ -109,6 +109,12 @@ type Config struct {
 	// UpdateCheckOff turns looking for new versions off for good
 	// (-update-check=false).
 	UpdateCheckOff bool
+	// ErrorReports sends anonymous error reports when they are turned on
+	// (errorreports.go); nil means this server cannot send them.
+	ErrorReports ErrorReporter
+	// ErrorReportsOff turns error reports off for good
+	// (-error-reports=false).
+	ErrorReportsOff bool
 }
 
 // Service owns every operation of OwnMail.
@@ -123,6 +129,9 @@ type Service struct {
 	releases   updates.Source
 	updates    updateState
 	hookClient *http.Client
+
+	// reporter sends error reports (errorreports.go); nil when there is none.
+	reporter ErrorReporter
 
 	resolver dns.Resolver
 	mx       dns.MXResolver
@@ -192,6 +201,7 @@ type options struct {
 	ACMEDirectory           string
 	UpdatesDir              string
 	UpdateCheckOff          bool
+	ErrorReportsOff         bool
 }
 
 // New returns a Service and loads the settings.
@@ -211,7 +221,8 @@ func New(ctx context.Context, cfg Config) (*Service, error) {
 		secrets: cfg.Secrets,
 		now:     cfg.Now,
 		opts: options{TLSMode: cfg.TLSMode, TLSCertFile: cfg.TLSCertFile, TLSKeyFile: cfg.TLSKeyFile,
-			ACMEEmail: cfg.ACMEEmail, ACMEDirectory: cfg.ACMEDirectory, UpdatesDir: cfg.UpdatesDir, UpdateCheckOff: cfg.UpdateCheckOff},
+			ACMEEmail: cfg.ACMEEmail, ACMEDirectory: cfg.ACMEDirectory, UpdatesDir: cfg.UpdatesDir, UpdateCheckOff: cfg.UpdateCheckOff,
+			ErrorReportsOff: cfg.ErrorReportsOff},
 		resolver:       cfg.Resolver,
 		mx:             cfg.MXResolver,
 		serverIPs:      slices.Clone(cfg.ServerIPs),
@@ -224,6 +235,7 @@ func New(ctx context.Context, cfg Config) (*Service, error) {
 		version:        cfg.Version,
 		releases:       cfg.Releases,
 		hookClient:     newHookClient(),
+		reporter:       cfg.ErrorReports,
 	}
 	if s.version == "" {
 		s.version = "dev"
@@ -257,6 +269,7 @@ func New(ctx context.Context, cfg Config) (*Service, error) {
 	if err := s.loadSettings(ctx); err != nil {
 		return nil, err
 	}
+	s.loadErrorReports(ctx)
 	if d := s.mailHostFlag; d != "" {
 		if _, err := s.store.MailDomain(ctx, d); err == nil {
 			return nil, fmt.Errorf("mail host %s is also a mail domain; the mail server needs a name of its own", d)

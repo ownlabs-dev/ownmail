@@ -43,6 +43,7 @@ on the command line wins.
 | `-smtp`, `-submission`, `-submissions`, `-imaps`, `-managesieve` | `:25`, `:587`, `:465`, `:993`, `:4190` | mail ports (`""` turns one off) |
 | `-ipv6-outbound` | off | also deliver over IPv6; only when the IPv6 address has a matching reverse name ([Docker.md](Docker.md#reverse-dns-ptr)) |
 | `-update-check` | on | look for new versions every 6 hours; `false` turns it off for good ([Updates.md](Updates.md)) |
+| `-error-reports` | on | offer anonymous error reports, sent only when chosen in the setup or the settings; `false` turns them off for good ([ErrorReports.md](ErrorReports.md)) |
 | `-updates-dir` | | the volume shared with the update container (`ownmail updater`), which then updates OwnMail on a click |
 | `-sync-every` | `30s` | how often the mail service is checked against the stored state |
 | `-allow-private-mx` | off | deliver to mail servers on private addresses (test setups only) |

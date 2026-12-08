@@ -13,6 +13,7 @@ require (
 	github.com/emersion/go-sasl v0.0.0-20241020182733-b788ff22d5a6
 	github.com/emersion/go-smtp v0.26.0
 	github.com/emersion/go-vcard v0.1.0
+	github.com/getsentry/sentry-go v0.50.0
 	github.com/modelcontextprotocol/go-sdk v1.9.0
 	github.com/ownlabs-dev/ablage v0.5.0
 	github.com/ownlabs-dev/depot v0.3.0

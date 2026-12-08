@@ -12,6 +12,29 @@ func (s *Server) settingsRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/settings", s.putSettings)
 	mux.HandleFunc("POST /api/settings/relay/test", s.testMailRelay)
 	mux.HandleFunc("GET /api/status", s.status)
+	mux.HandleFunc("GET /api/settings/error-reports", s.getErrorReports)
+	mux.HandleFunc("PUT /api/settings/error-reports", s.putErrorReports)
+}
+
+func (s *Server) getErrorReports(w http.ResponseWriter, r *http.Request) {
+	v, err := s.Control.ErrorReports(r.Context(), actorOf(r))
+	answer(w, http.StatusOK, v, err)
+}
+
+// putErrorReports turns anonymous error reports on or off: {"on": true}.
+func (s *Server) putErrorReports(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		On *bool `json:"on"`
+	}
+	if !decodeJSON(w, r, &body, `{"on": true}`) {
+		return
+	}
+	if body.On == nil {
+		writeError(w, http.StatusBadRequest, `say whether to send error reports: {"on": true} or {"on": false}`)
+		return
+	}
+	v, err := s.Control.SetErrorReports(r.Context(), actorOf(r), *body.On)
+	answer(w, http.StatusOK, v, err)
 }
 
 // status: the version of this OwnMail (signed in only: the exact version
