@@ -3,8 +3,10 @@ package submission
 import (
 	"bytes"
 	"context"
+	"crypto/sha1"
 	"crypto/tls"
 	"encoding/base64"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -25,6 +27,7 @@ import (
 	"github.com/ownlabs-dev/ownmail/internal/mail/auth"
 	"github.com/ownlabs-dev/ownmail/internal/mail/config"
 	"github.com/ownlabs-dev/ownmail/internal/mail/directory"
+	"github.com/ownlabs-dev/ownmail/internal/mail/filter"
 	"github.com/ownlabs-dev/ownmail/internal/mail/mailtest"
 	"github.com/ownlabs-dev/ownmail/internal/mail/queue"
 	"github.com/ownlabs-dev/ownmail/internal/mail/signin"
@@ -58,19 +61,25 @@ func (c *clock) Now() time.Time      { return time.Unix(0, c.t.Load()) }
 func (c *clock) Add(d time.Duration) { c.t.Add(int64(d)) }
 
 type env struct {
-	t       *testing.T
-	store   *storage.Store
-	dir     atomic.Pointer[directory.Directory]
-	clock   *clock
-	sink    *mailtest.Sink
-	q       *queue.Queue
-	limits  *Limiter
+	t      *testing.T
+	store  *storage.Store
+	dir    atomic.Pointer[directory.Directory]
+	clock  *clock
+	sink   *mailtest.Sink
+	q      *queue.Queue
+	limits *Limiter
+	// filter knows knownMalware as malware in config.CymruMalwareZone; it
+	// is only asked when the configuration names that list.
+	filter  *filter.Filter
 	addr    string // 587 style
 	tlsAddr string // 465 style
 
 	mu     sync.Mutex
 	events []config.Event
 }
+
+// knownMalware is an attachment every test filter knows as malware.
+var knownMalware = []byte("%PDF-1.7 known malware")
 
 func testConfig(t testing.TB) *config.Config {
 	key, _ := dkimKey(t)
@@ -138,6 +147,10 @@ func start(t *testing.T) *env {
 	if err != nil {
 		t.Fatal(err)
 	}
+	sum := sha1.Sum(knownMalware)
+	e.filter = filter.New(filter.Options{Resolver: &mailtest.Resolver{TXT: map[string][]string{
+		hex.EncodeToString(sum[:]) + "." + config.CymruMalwareZone: {"1796586280 97"},
+	}}})
 	checker := signin.New(signin.Options{Now: e.clock.Now})
 	for _, implicit := range []bool{false, true} {
 		srv := New(Options{
@@ -152,6 +165,7 @@ func start(t *testing.T) *env {
 			Logger:      log,
 			FreeBytes:   func() (int64, error) { return 10 << 30, nil },
 			Now:         e.clock.Now,
+			Filter:      e.filter,
 		})
 		ln, err := net.Listen("tcp", "127.0.0.1:0")
 		if err != nil {

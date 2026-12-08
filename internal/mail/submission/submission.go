@@ -26,6 +26,7 @@ import (
 	"github.com/ownlabs-dev/ownmail/internal/mail/auth"
 	"github.com/ownlabs-dev/ownmail/internal/mail/deliver"
 	"github.com/ownlabs-dev/ownmail/internal/mail/directory"
+	"github.com/ownlabs-dev/ownmail/internal/mail/filter"
 	"github.com/ownlabs-dev/ownmail/internal/mail/queue"
 	"github.com/ownlabs-dev/ownmail/internal/mail/signin"
 	"github.com/ownlabs-dev/ownmail/internal/mail/smtpd"
@@ -59,6 +60,9 @@ type Options struct {
 	// Deliver stores mail for mailboxes of this server and runs their
 	// filters; nil means one with Store, Queue and Signer.
 	Deliver *deliver.Deliverer
+	// Filter looks attachments up in the lists of known malware; nil looks
+	// up none (see PipelineOptions.Filter).
+	Filter *filter.Filter
 }
 
 // Server is one submission port.
@@ -94,7 +98,7 @@ func New(opts Options) *Server {
 	opts.TLSConfig = tc
 	s := &Server{opts: opts, log: opts.Logger, pipe: NewPipeline(PipelineOptions{
 		Store: opts.Store, Directory: opts.Directory, Limits: opts.Limits, Queue: opts.Queue, Signer: opts.Signer,
-		Deliver: opts.Deliver, FreeBytes: opts.FreeBytes, MinFreeBytes: opts.MinFreeBytes, Now: opts.Now, Logger: opts.Logger,
+		Deliver: opts.Deliver, Filter: opts.Filter, FreeBytes: opts.FreeBytes, MinFreeBytes: opts.MinFreeBytes, Now: opts.Now, Logger: opts.Logger,
 	})}
 	s.smtp = smtpd.New(smtpd.Options{
 		Store:       opts.Store,

@@ -18,20 +18,22 @@ type detectedIPInfo struct {
 }
 
 type settingsOutput struct {
-	MailHost              string           `json:"mail_host" jsonschema:"the mail server's name (MX target, server name in mail programs)"`
-	MailHostLocked        bool             `json:"mail_host_locked" jsonschema:"set when OwnMail was started and cannot be changed here"`
-	PostmasterAddress     string           `json:"postmaster_address" jsonschema:"where mail to postmaster@ and abuse@ of every domain goes"`
-	ServerIPs             []string         `json:"server_ips" jsonschema:"the public addresses the mail server's name should point to"`
-	ServerIPsLocked       bool             `json:"server_ips_locked" jsonschema:"set when OwnMail was started and cannot be changed here"`
-	DetectedIPs           []detectedIPInfo `json:"detected_ips" jsonschema:"addresses of this machine, as suggestions"`
-	ACMEEmail             string           `json:"acme_email" jsonschema:"address that gets notices about the certificate"`
-	ACMEEmailLocked       bool             `json:"acme_email_locked" jsonschema:"set when OwnMail was started and cannot be changed here"`
-	TLSMode               string           `json:"tls_mode" jsonschema:"where the certificate comes from: acme (a public certificate authority), internal (self-made) or files"`
-	MailBlocklists        []string         `json:"mail_blocklists" jsonschema:"blocklists incoming mail is checked against (access keys hidden); empty means off"`
-	MailBlocklistsDefault bool             `json:"mail_blocklists_default" jsonschema:"whether the default list is used"`
-	MailJunkScore         float64          `json:"mail_junk_score" jsonschema:"score from which incoming mail goes to the Junk folder"`
-	MailGreylisting       bool             `json:"mail_greylisting" jsonschema:"whether unknown senders are asked to try again later"`
-	MailCheckService      string           `json:"mail_check_service" jsonschema:"the checking service that answers test messages of the deliverability check"`
+	MailHost               string           `json:"mail_host" jsonschema:"the mail server's name (MX target, server name in mail programs)"`
+	MailHostLocked         bool             `json:"mail_host_locked" jsonschema:"set when OwnMail was started and cannot be changed here"`
+	PostmasterAddress      string           `json:"postmaster_address" jsonschema:"where mail to postmaster@ and abuse@ of every domain goes"`
+	ServerIPs              []string         `json:"server_ips" jsonschema:"the public addresses the mail server's name should point to"`
+	ServerIPsLocked        bool             `json:"server_ips_locked" jsonschema:"set when OwnMail was started and cannot be changed here"`
+	DetectedIPs            []detectedIPInfo `json:"detected_ips" jsonschema:"addresses of this machine, as suggestions"`
+	ACMEEmail              string           `json:"acme_email" jsonschema:"address that gets notices about the certificate"`
+	ACMEEmailLocked        bool             `json:"acme_email_locked" jsonschema:"set when OwnMail was started and cannot be changed here"`
+	TLSMode                string           `json:"tls_mode" jsonschema:"where the certificate comes from: acme (a public certificate authority), internal (self-made) or files"`
+	MailBlocklists         []string         `json:"mail_blocklists" jsonschema:"blocklists incoming mail is checked against (access keys hidden); empty means off"`
+	MailBlocklistsDefault  bool             `json:"mail_blocklists_default" jsonschema:"whether the default list is used"`
+	MailJunkScore          float64          `json:"mail_junk_score" jsonschema:"score from which incoming mail goes to the Junk folder"`
+	MailGreylisting        bool             `json:"mail_greylisting" jsonschema:"whether unknown senders are asked to try again later"`
+	MailCheckService       string           `json:"mail_check_service" jsonschema:"the checking service that answers test messages of the deliverability check"`
+	MailMalwareLists       []string         `json:"mail_malware_lists" jsonschema:"lists of known malware the checksums of attachments are looked up in, of incoming and sent mail: cymru (Team Cymru, free for non-commercial use), spamhaus (needs a paid Spamhaus subscription); empty means none"`
+	MailMalwareSpamhausKey bool             `json:"mail_malware_spamhaus_key" jsonschema:"whether the blocklists hold the Spamhaus access key the spamhaus list needs"`
 }
 
 func settingsOf(v control.Settings) settingsOutput {
@@ -39,7 +41,7 @@ func settingsOf(v control.Settings) settingsOutput {
 		ServerIPs: nonNil(v.ServerIPs), ServerIPsLocked: v.ServerIPsLocked, DetectedIPs: []detectedIPInfo{}, ACMEEmail: v.ACMEEmail,
 		ACMEEmailLocked: v.ACMEEmailLocked, TLSMode: v.TLSMode, MailBlocklists: nonNil(v.MailBlocklists),
 		MailBlocklistsDefault: v.MailBlocklistsDefault, MailJunkScore: v.MailJunkScore, MailGreylisting: v.MailGreylisting,
-		MailCheckService: v.MailCheckService}
+		MailCheckService: v.MailCheckService, MailMalwareLists: nonNil(v.MailMalwareLists), MailMalwareSpamhausKey: v.MailMalwareSpamhausKey}
 	for _, d := range v.DetectedIPs {
 		out.DetectedIPs = append(out.DetectedIPs, detectedIPInfo{IP: d.IP, Public: d.Public})
 	}
@@ -56,6 +58,7 @@ type updateSettingsInput struct {
 	MailJunkScore         *float64  `json:"mail_junk_score,omitempty" jsonschema:"score from which incoming mail goes to the Junk folder"`
 	MailGreylisting       *bool     `json:"mail_greylisting,omitempty" jsonschema:"true asks unknown senders to try again later"`
 	MailCheckService      *string   `json:"mail_check_service,omitempty" jsonschema:"address of a checking service that answers test messages automatically; empty returns to the default"`
+	MailMalwareLists      *[]string `json:"mail_malware_lists,omitempty" jsonschema:"lists of known malware to look attachments up in: cymru (free for non-commercial use only), spamhaus (needs a paid Spamhaus subscription and its access key in the blocklists); an empty list turns them off. Only choose a list the user asked for: their terms apply"`
 }
 
 type activityInput struct {
@@ -104,7 +107,8 @@ func addServerTools(s *sdk.Server, svc *control.Service) {
 	}, func(ctx context.Context, c call, in updateSettingsInput) (settingsOutput, error) {
 		v, err := svc.UpdateSettings(ctx, c.actor, control.SettingsUpdate{MailHost: in.MailHost, PostmasterAddress: in.PostmasterAddress,
 			ServerIPs: in.ServerIPs, ACMEEmail: in.ACMEEmail, MailBlocklistsDefault: in.MailBlocklistsDefault, MailBlocklists: in.MailBlocklists,
-			MailJunkScore: in.MailJunkScore, MailGreylisting: in.MailGreylisting, MailCheckService: in.MailCheckService})
+			MailJunkScore: in.MailJunkScore, MailGreylisting: in.MailGreylisting, MailCheckService: in.MailCheckService,
+			MailMalwareLists: in.MailMalwareLists})
 		return settingsOf(v), err
 	})
 

@@ -20,6 +20,8 @@ export function settingsFixture(overrides: Partial<ServerSettings> = {}): Server
     mail_blocklists_default: true,
     mail_junk_score: 5,
     mail_greylisting: false,
+    mail_malware_lists: [],
+    mail_malware_spamhaus_key: false,
     mail_relay: null,
     mail_check_service: 'check-auth@verifier.port25.com',
     mail_check_service_default: true,

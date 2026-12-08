@@ -19,6 +19,10 @@ export type ServerSettings = {
   mail_blocklists_default: boolean
   mail_junk_score: number
   mail_greylisting: boolean
+  // Lists of known malware attachments are looked up in ("cymru", "spamhaus"); mail_malware_spamhaus_key tells
+  // whether the spam lists hold the Spamhaus key the "spamhaus" list needs.
+  mail_malware_lists: string[]
+  mail_malware_spamhaus_key: boolean
   // The server all mail to other servers goes through; null sends it directly.
   mail_relay: MailRelay | null
   // Where test messages of the deliverability check go; mail_check_service_default when it is the built-in one.
@@ -42,6 +46,7 @@ export type SettingsChange = {
   mail_blocklists_default?: boolean
   mail_junk_score?: number
   mail_greylisting?: boolean
+  mail_malware_lists?: string[]
   mail_relay?: RelayInput
   mail_check_service?: string
 }
@@ -62,6 +67,8 @@ function normalize(settings: ServerSettings): ServerSettings {
     mail_blocklists_default: settings.mail_blocklists_default ?? true,
     mail_junk_score: settings.mail_junk_score ?? 5,
     mail_greylisting: settings.mail_greylisting ?? false,
+    mail_malware_lists: settings.mail_malware_lists ?? [],
+    mail_malware_spamhaus_key: settings.mail_malware_spamhaus_key ?? false,
     mail_relay: settings.mail_relay ?? null,
     mail_check_service: settings.mail_check_service ?? '',
     mail_check_service_default: settings.mail_check_service_default ?? true,

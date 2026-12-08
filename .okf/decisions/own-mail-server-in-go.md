@@ -3,7 +3,7 @@ type: Decision
 title: Own mail server in Go
 description: OwnMail implements SMTP, IMAP, queue, filtering and groupware itself in Go instead of running Postfix, Dovecot or another mail product, using libraries only for wire formats and well-specified algorithms.
 tags: [decision, mail]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T12:00:00Z }
 sources:
   - id: docs-arch
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/docs/Architecture.md
@@ -36,9 +36,16 @@ container. [^docs-arch]
 
 * Limits against hostile input (sizes, counts, time, cost) are ours to
   enforce in every parser.
-* Missing features (virus scanning, MTA-STS, DANE, webmail) are built, not
-  configured; [docs/Usage.md](https://github.com/ownlabs-dev/ownmail/blob/main/docs/Usage.md)
+* Missing features (MTA-STS, DANE, webmail) are built, not configured;
+  [docs/Usage.md](https://github.com/ownlabs-dev/ownmail/blob/main/docs/Usage.md)
   lists what is not there yet.
+* There is no virus scanner (#40). OwnMail's own attachment rules refuse
+  what is dangerous by name or content, in mail from outside and in mail
+  its mailboxes send, and the checksums of attachments can be looked up in
+  lists of known malware (Team Cymru, Spamhaus) by DNS. A hand-off of the
+  mail itself to an outside scanner was ruled out: it would send people's
+  mail to another service. A checksum tells such a list nothing about a
+  file it does not already know.
 * Before the move, the mail service was a separate service so the panel stayed
   unprivileged and could not read mail. In OwnMail both parts share one
   process, user and data directory; the admin socket is still the only

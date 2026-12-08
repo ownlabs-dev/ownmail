@@ -466,13 +466,18 @@ resolver interface, replaced in tests).
   pass or without PTR; triplets use the /24 (IPv4) or /64 (IPv6).
 - Content score: missing `Message-ID`/`Date`, malformed headers, no PTR,
   display-name spoofing of the recipient's own domain.
-- Dangerous attachments (executables, scripts, Office macros) are refused.
+- Dangerous attachments (programs, scripts, shortcuts, disk images, Office
+  macros, also in archives and renamed) are refused, in mail from outside
+  and in mail our mailboxes send; suspicious ones add points.
+- Lists of known malware (off by default): the checksums of attachments
+  are looked up by DNS; a known one is refused, in and out.
 - Learning (`internal/mail/bayes`, `storage/learn.go`): moving or copying
   messages into Junk teaches spam, out of Junk (not into Trash) ham; the
   judgement adds points per mailbox (below).
 - Score at or above the Junk threshold: delivered to `Junk`.
-- Virus scanning: not built; it would need a scanner product this design
-  avoids.
+- Virus scanning with a scanner product (ClamAV and the like): not built,
+  by design; the attachment rules and the lists of known malware stand in
+  for it (below).
 
 Details:
 
@@ -528,19 +533,75 @@ Details:
   `spf-softfail` 1, `spf-fail` 2.5, `dkim-fail` 1.5 (a failing signature
   and none passing), `listed:<zone>` 3 per listing that does not refuse,
   `mime-broken` 1. DMARC `quarantine` sends to Junk whatever the score.
-- **Attachments:** the MIME structure is read to depth 5 and 500 parts;
-  file names come from `Content-Disposition` and `Content-Type`. Refused
-  extensions: `exe scr com bat cmd pif js jse vbs vbe wsf wsh ps1 msi msp
-  jar lnk hta cpl reg scf iso img vhd vhdx docm dotm xlsm xltm xlam pptm
-  potm ppam ppsm sldm`. What an attachment up to 10 MB is counts too,
-  whatever its name: a program for Windows (`MZ` leading to the `PE` mark),
-  Linux (ELF) or macOS (Mach-O), or an old Office file (`.doc`, `.xls`,
-  `.ppt`) with macros (a `_VBA_PROJECT` part) is refused. Zip archives up
-  to 10 MB, found by their content (also Office documents such as
-  `.docx`), are looked into one level, at most 1000 entries: a refused
-  name, the macros of an Office document (`vbaProject.bin`) or the start of
-  a program (the first 4 KB of each file are unpacked) refuses the
-  message. The refusal names the attachment, or the file in the archive.
+- **Attachments** (`filter/attach.go`, #40): the same rules for mail on
+  port 25 and for mail our mailboxes send (the submission pipeline, so
+  also the webmail, JMAP, the sending API and the MCP endpoints; mail
+  between our mailboxes too). The MIME structure is read to depth 5 and
+  500 parts; file names come from `Content-Disposition` and
+  `Content-Type`. Refused extensions, close to what big mail services
+  refuse: `exe scr com bat cmd pif cpl dll sys drv ocx vxd ex_ lib js jse
+  mjs vbs vbe vb wsf wsh wsc sct ps1 psm1 psd1 ps1xml psc1 hta msh msh1
+  msh2 mshxml msi msp mst msix msixbundle appx appxbundle appinstaller
+  application xbap jar jnlp apk lnk url scf inf ins isp reg msc gadget shb
+  nsh library-ms settingcontent-ms appref-ms chm hlp diagcab diagcfg
+  diagpkg cab iso img vhd vhdx dmg ade adp mde accde docm dotm xlsm xltm
+  xlam xll pptm potm ppam ppsm sldm`.
+  What an attachment is counts too, whatever its name. Attachments up to
+  10 MB are read in full, of bigger ones the first 64 KB. Refused:
+  - a program for Windows (`MZ` leading to the `PE` mark), Linux (ELF) or
+    macOS (Mach-O); an old Office file (`.doc`, `.xls`, `.ppt`) with
+    macros (a `_VBA_PROJECT` part); a disk image (ISO 9660 or UDF mark at
+    `0x8001`, VHD, VHDX); a Windows shortcut; a compiled help file;
+  - archives, found by their content: zip (also Office documents such as
+    `.docx`), gzip, bzip2 and tar, looked into up to 3 archives deep, at
+    most 1000 files each and 50 MB unpacked per message, each file up to
+    10 MB in full. A refused name, `vbaProject.bin` (an Office document's
+    macros) or a refused content inside refuses the message. A file with a
+    password in a zip archive cannot be read: one with a refused name or
+    that is itself an archive refuses the message;
+  - an HTML attachment that builds a file in the browser and saves it
+    (HTML smuggling: decoding such as `atob` or `new Blob` together with
+    saving such as `download` or `createObjectURL`);
+  - an SVG picture with scripts, event handlers (`onload=`), `javascript:`
+    or embedded web content;
+  - a PDF that starts a program (`/Launch`, also written with `#xx`);
+  - an Office document whose links load something through `mhtml:` or a
+    `ms-…:` scheme (as in CVE-2022-30190).
+
+  Suspicious attachments only add points (mail from outside only), each
+  reason once: `attachment-encrypted` 2.5 (a file with a password in a
+  zip archive), `attachment-login-page` 3 (an HTML attachment with a
+  password field or a form sent to the internet), `attachment-pdf-script`
+  1.5 (a PDF with `/JS` or `/JavaScript`), `attachment-rtf-object` 2.5 (an
+  RTF document with `\objdata`), `attachment-remote-template` 3 (an Office
+  document that loads a template, an object or a frame from the internet).
+  Names in compressed parts of a PDF, and rar or 7z archives, are not
+  looked into. The refusal is `554 5.7.1 Attachments of this type are not
+  accepted (<name>)` on port 25 and `… cannot be sent (<name>)` for our
+  mailboxes, naming the attachment or the file in the archive.
+- **Lists of known malware** (`filter/malware.go`, `control/malwarelists.go`):
+  off by default, chosen under Settings → Spam checks, since both lists
+  have terms of their own. The scan keeps the SHA-1 and SHA-256 of up to
+  20 attachments and files in archives that were read in full (pictures
+  other than SVG are left out) and looks them up by DNS, within 5 seconds
+  per message; a failed lookup counts as not listed. Only a checksum
+  leaves the server, never the mail (this is no hand-off to a scanner).
+  - Team Cymru's Malware Hash Registry (`cymru`, free for non-commercial
+    use): TXT `<sha1 hex>.malware.hash.cymru.com`, answering `<last seen>
+    <percent of virus scanners that detect it>`. From 25 % the message is
+    refused, below that `malware-suspicious` adds 3 points.
+  - Spamhaus' list of malware files (`spamhaus`, a paid subscription): A
+    `<sha256 base32, no padding>._file.<key>.hbl.dq.spamhaus.net`, with the
+    key of the Spamhaus DQS blocklist in the settings (the list cannot be
+    chosen without one, and is not asked while there is none). `127.0.3.10`
+    refuses the message, `127.0.3.15` adds `malware-suspicious`;
+    `127.255.255.0/24` is a refusal of the query, shown under Server status
+    like a blocklist's (also when the key has no subscription to the list).
+
+  The refusal is `554 5.7.1 The attachment <name> is known malware`
+  (port 25), or `… is known malware and cannot be sent` (our mailboxes).
+  Mail with a refused attachment shows on the domain's Filtered mail page
+  with this reason; nothing of the message is kept.
 - **Greylisting:** only for clients without reverse DNS or without an SPF
   pass. Triplet: network (/24, /64), envelope sender, recipient. The first
   attempt and retries within 5 minutes get `451 4.7.1`; a retry after 5
@@ -555,7 +616,10 @@ Details:
 
 The spam settings are pushed in the configuration (`filter.blocklists`,
 at most 10 zones, `[]` turns them off; `filter.junk_score`;
-`filter.greylisting`).
+`filter.greylisting`; `filter.malware_lists`, the zones of the lists of
+known malware, the Spamhaus key in plain text as in the blocklists). The
+administration stores the chosen lists by name (`mail_malware_lists`,
+`cymru,spamhaus`) and builds the zones when it pushes.
 
 ## Deliverability
 

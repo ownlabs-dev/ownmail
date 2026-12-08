@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { settingsFixture } from '../../shared/settings/testing.ts'
-import { parseLists, spamChange, spamDraft, validateSpamDraft } from './spamChecks.ts'
+import { hasSpamhausKey, parseLists, spamChange, spamDraft, validateSpamDraft } from './spamChecks.ts'
 
 describe('spam checks', () => {
   it('reads the three choices for the lists from the settings', () => {
@@ -85,5 +85,24 @@ describe('spam checks', () => {
     expect(validateSpamDraft({ ...base, junkScore: null }).junkScore).toBe('Enter a number.')
     expect(validateSpamDraft({ ...base, junkScore: 0.5 }).junkScore).toMatch(/from 1 to 50/)
     expect(validateSpamDraft({ ...base, mode: 'off', lists: 'garbage here' })).toEqual({})
+  })
+
+  it('sends the lists of known malware only when they change', () => {
+    const settings = settingsFixture({ mail_malware_lists: ['spamhaus', 'cymru'] })
+    // Kept in a fixed order, whatever order the server answers in.
+    expect(spamDraft(settings).malwareLists).toEqual(['cymru', 'spamhaus'])
+    expect(spamChange(spamDraft(settings), settings)).toEqual({})
+    expect(spamChange({ ...spamDraft(settings), malwareLists: ['cymru'] }, settings)).toEqual({ mail_malware_lists: ['cymru'] })
+    expect(spamChange({ ...spamDraft(settings), malwareLists: [] }, settings)).toEqual({ mail_malware_lists: [] })
+  })
+
+  it('knows when the Spamhaus key is in the lists', () => {
+    const base = spamDraft(settingsFixture())
+    expect(hasSpamhausKey(base)).toBe(false)
+    expect(hasSpamhausKey({ ...base, mode: 'own', lists: 'zen.spamhaus.org' })).toBe(false)
+    expect(hasSpamhausKey({ ...base, mode: 'own', lists: '••••.zen.dq.spamhaus.net' })).toBe(true)
+    expect(hasSpamhausKey({ ...base, mode: 'own', lists: 'zen.spamhaus.org\nabc123.zen.dq.spamhaus.net' })).toBe(true)
+    // Not checking any list drops the key.
+    expect(hasSpamhausKey({ ...base, mode: 'off', lists: '••••.zen.dq.spamhaus.net' })).toBe(false)
   })
 })

@@ -75,8 +75,11 @@ setting alone. Bounces to senders on other servers stay English.
 - **Spam checks** on incoming mail: senders' signatures and policies,
   blocklists, a simple score and a Junk folder, and a filter that learns
   from the mail people move into and out of Junk. Dangerous attachments
-  (programs, scripts, documents with macros) are refused, also when they
-  are renamed or packed into a zip file.
+  (programs, scripts, shortcuts, disk images, documents with macros, fake
+  web pages that download something) are refused, also when they are
+  renamed or packed into archives, and also in mail your own mailboxes
+  send. Optionally, attachments are compared with lists of known malware
+  (see [Spam checks](#spam-checks)).
 - **Limits** on how much each mailbox and domain may send. A mailbox that
   behaves as if its password was stolen is stopped from sending until an
   administrator allows it again.
@@ -92,8 +95,9 @@ setting alone. Bounces to senders on other servers stay English.
 - **Mail traffic** on the Overview: how much mail came in, went out and
   was turned away over the last 24 hours or 7 days.
 
-Not there yet: virus scanning, reports from receivers about your mail, and
-outgoing encryption policies (DANE).
+Not there yet: reports from receivers about your mail, and outgoing
+encryption policies (DANE). OwnMail has no virus scanner of its own; the
+attachment rules and the lists of known malware stand in for one.
 
 ## Running it
 
@@ -1686,6 +1690,31 @@ log. API: `GET /api/mail/domains/{domain}/filtered?q=&cursor=`,
   message from a server that cannot show it may send for its domain is
   accepted only when it tries again. Real mail servers do, so such mail
   arrives some minutes later; much spam never comes back.
+- **Lists of known malware** (off by default): attachments of mail that
+  comes in and of mail your mailboxes send are compared with lists of
+  files that virus scanners know as malware. Only a fingerprint (checksum)
+  of each attachment is sent to a list, never the mail. Mail with known
+  malware is turned away; with an attachment a list only finds suspicious,
+  it gets points towards Junk. Choose one or both:
+  - **Team Cymru**: free for private and other non-commercial use;
+    businesses need an agreement with Team Cymru.
+  - **Spamhaus**: needs a paid Spamhaus subscription. It uses your Spamhaus
+    key from **Use my own lists** (`<key>.zen.dq.spamhaus.net`); without
+    one it cannot be chosen. If Spamhaus refuses the queries (for example
+    because the subscription does not include this list), Server status
+    shows it.
+
+**Attachments that are refused.** Programs, scripts, installers,
+shortcuts, disk images, help files and Office files with macros are
+refused by their name and by what they are, also when renamed or packed
+into zip, gzip or tar archives (up to 3 archives deep). So are web pages
+attached to a mail that save a file when opened, SVG pictures with
+scripts, PDFs that start a program, and archives with a password that
+hold another archive. Some attachments only count towards Junk: archives
+with a password, attached web pages that ask for a password, PDFs with
+scripts and documents that load parts from the internet. The same rules
+apply to mail your mailboxes send: the mail program, the webmail or your
+own program gets an answer naming the attachment, and nothing is sent.
 
 Mail that claims to come from one of your own domains but was not sent by
 its servers (no passing SPF or signature) is refused. So is mail from other

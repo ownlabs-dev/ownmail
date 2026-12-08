@@ -629,6 +629,9 @@
   "2D3WPm": {
     "defaultMessage": "{who} hat den Spamfilter von {target} neu anfangen lassen"
   },
+  "2FobJ2": {
+    "defaultMessage": "Die Spamhaus-Liste bekannter Schadsoftware braucht deinen Spamhaus-Schlüssel: Trag zuerst deine Liste wie {example} bei deinen eigenen Listen von Spam-Absendern ein."
+  },
   "2GOzVX": {
     "defaultMessage": "Lege einen TXT-Eintrag für {name} mit dem Wert {value} an."
   },
@@ -2218,6 +2221,9 @@
   },
   "Ct8peD": {
     "defaultMessage": "{name} (Name vom Programm selbst angegeben)"
+  },
+  "CtEW+8": {
+    "defaultMessage": "Team Cymru"
   },
   "CtOPxP": {
     "defaultMessage": "Verbinde als Nächstes ein Telefon oder Mailprogramm, um seine Mails zu lesen und zu senden."
@@ -4907,6 +4913,9 @@
   "UhX5fY": {
     "defaultMessage": "Die Organisationen konnten nicht geladen werden"
   },
+  "UhiFzY": {
+    "defaultMessage": "Anhänge eingehender Mails und der Mails, die deine Postfächer senden, werden mit diesen Listen verglichen. An die Listen geht nur ein Fingerabdruck jedes Anhangs, nie die Mail. Mails mit bekannter Schadsoftware werden abgewiesen."
+  },
   "UkZZSm": {
     "defaultMessage": "Die Adressen des Servers sind keine öffentlichen, daher haben Listen von Spam-Absendern nichts über sie zu sagen."
   },
@@ -5081,6 +5090,9 @@
   },
   "W+MoSe": {
     "defaultMessage": "Ein gelöschtes Postfach"
+  },
+  "W/9fCB": {
+    "defaultMessage": "Braucht ein bezahltes Spamhaus-Abo; nutzt deinen Spamhaus-Schlüssel aus den Listen oben."
   },
   "W/BiKr": {
     "defaultMessage": "Zur Seite deines Postfachs"
@@ -6032,6 +6044,9 @@
   },
   "cYf2OZ": {
     "defaultMessage": "Höchstens {max} Adressen und Domains können ausgewählt werden."
+  },
+  "cZFp6q": {
+    "defaultMessage": "Listen bekannter Schadsoftware"
   },
   "cb+QWn": {
     "defaultMessage": "Gib den Benutzernamen des anderen Mailkontos ein."
@@ -7927,6 +7942,9 @@
   "opLVe9": {
     "defaultMessage": "Auch Personen außerhalb der Organisation, zum Beispiel Kunden."
   },
+  "oqI92i": {
+    "defaultMessage": "Kostenlos für private und andere nicht-kommerzielle Nutzung. Firmen brauchen eine Vereinbarung mit Team Cymru."
+  },
   "oqkGg3": {
     "defaultMessage": "Eine Sicherung an diesen Ort ist schon angefordert und beginnt, wenn die laufende fertig ist."
   },
@@ -8084,6 +8102,9 @@
   "pbovE7": {
     "defaultMessage": "Lässt Absender Probleme mit der verschlüsselten Zustellung melden"
   },
+  "pbwSxQ": {
+    "defaultMessage": "Spamhaus"
+  },
   "pemHEi": {
     "defaultMessage": "Das Passwort des Postfachs funktioniert dann nicht mehr in Mailprogrammen und auf Telefonen, nur noch App-Passwörter. Ein verlorenes Gerät wird ausgesperrt, indem sein App-Passwort widerrufen wird, ohne die anderen zu ändern."
   },
@@ -8240,6 +8261,9 @@
     "defaultMessage": "Uhrzeit {number}",
     "description": "Hidden words after a button label, for screen readers"
   },
+  "qgSWHa": {
+    "defaultMessage": "Ohne deinen Spamhaus-Schlüssel in den Listen oben wird diese Liste nicht gefragt."
+  },
   "qhg+3A": {
     "defaultMessage": "Gib diesem Ort einen Namen."
   },
@@ -8251,6 +8275,9 @@
   },
   "qje+kd": {
     "defaultMessage": "{display_name} aus deiner Liste entfernen?"
+  },
+  "qkSAMd": {
+    "defaultMessage": "„{name}“ ist keine Liste bekannter Schadsoftware, die OwnMail nutzen kann; wähle Team Cymru oder Spamhaus."
   },
   "qkSIYo": {
     "defaultMessage": "Mailverkehr"
@@ -8732,6 +8759,9 @@
   },
   "u1/2xM": {
     "defaultMessage": "Signatur gesendeter Mails"
+  },
+  "u3++EL": {
+    "defaultMessage": "Braucht ein bezahltes Spamhaus-Abo und deinen Spamhaus-Schlüssel in deinen eigenen Listen oben."
   },
   "u3OTzi": {
     "defaultMessage": "Wird erlaubt"

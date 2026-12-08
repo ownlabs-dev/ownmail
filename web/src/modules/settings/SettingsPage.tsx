@@ -1,5 +1,6 @@
 import { confirm } from '@ui-sdk/react/alert-dialog'
 import { Button } from '@ui-sdk/react/button'
+import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@ui-sdk/react/field'
 import { Input } from '@ui-sdk/react/input'
 import {
@@ -41,11 +42,14 @@ import { relayText } from './relay.ts'
 import {
   JUNK_MAX,
   JUNK_MIN,
+  MALWARE_LISTS,
   MAX_LISTS,
+  hasSpamhausKey,
   spamChange,
   spamDraft,
   validateSpamDraft,
   type ListMode,
+  type MalwareList,
   type SpamDraft,
   type SpamErrors,
 } from './spamChecks.ts'
@@ -363,6 +367,11 @@ function SpamChecksForm({ settings, onSaved }: FormProps) {
           </FieldDescription>
         </div>
       </Field>
+      <MalwareListsChoice
+        value={draft.malwareLists}
+        spamhausKey={hasSpamhausKey(draft)}
+        onChange={(malwareLists) => update({ malwareLists })}
+      />
       {formError ? (
         <Field invalid>
           <FieldError match>{formError}</FieldError>
@@ -375,6 +384,69 @@ function SpamChecksForm({ settings, onSaved }: FormProps) {
         </Button>
       </div>
     </form>
+  )
+}
+
+// The lists of known malware. Only a fingerprint of each attachment is sent to them, never the mail. Spamhaus' list
+// can only be chosen with the Spamhaus key in the spam lists above; once chosen, it stays chosen without one, with
+// a note that it isn't asked.
+function MalwareListsChoice({
+  value,
+  spamhausKey,
+  onChange,
+}: {
+  value: readonly MalwareList[]
+  spamhausKey: boolean
+  onChange: (lists: MalwareList[]) => void
+}) {
+  const info = (list: MalwareList) =>
+    list === 'cymru'
+      ? {
+          label: t({ defaultMessage: 'Team Cymru' }),
+          description: t({ defaultMessage: 'Free for private and other non-commercial use. Businesses need an agreement with Team Cymru.' }),
+        }
+      : {
+          label: t({ defaultMessage: 'Spamhaus' }),
+          description: spamhausKey
+            ? t({ defaultMessage: 'Needs a paid Spamhaus subscription; uses your Spamhaus key from the lists above.' })
+            : t({ defaultMessage: 'Needs a paid Spamhaus subscription and your Spamhaus key in your own lists above.' }),
+        }
+  return (
+    <fieldset className="malware-lists">
+      <legend>{t({ defaultMessage: 'Lists of known malware' })}</legend>
+      <p className="malware-lists-note">
+        {t({
+          defaultMessage:
+            'Attachments of mail that comes in and of mail your mailboxes send are compared with these lists. Only a fingerprint of each attachment is sent to them, never the mail. Mail with known malware is turned away.',
+        })}
+      </p>
+      {MALWARE_LISTS.map((list) => {
+        const checked = value.includes(list)
+        const disabled = list === 'spamhaus' && !spamhausKey && !checked
+        return (
+          <Field key={list} className="setting-switch" disabled={disabled}>
+            <Checkbox
+              checked={checked}
+              disabled={disabled}
+              onCheckedChange={(next) =>
+                onChange(MALWARE_LISTS.filter((l) => (l === list ? next === true : value.includes(l))))
+              }
+            >
+              <CheckboxIndicator />
+            </Checkbox>
+            <div className="choice-text">
+              <FieldLabel>{info(list).label}</FieldLabel>
+              <FieldDescription>{info(list).description}</FieldDescription>
+              {list === 'spamhaus' && checked && !spamhausKey ? (
+                <FieldDescription className="malware-lists-warning">
+                  {t({ defaultMessage: "Without your Spamhaus key in the lists above, this list isn't asked." })}
+                </FieldDescription>
+              ) : null}
+            </div>
+          </Field>
+        )
+      })}
+    </fieldset>
   )
 }
 

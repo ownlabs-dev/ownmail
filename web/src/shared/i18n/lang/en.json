@@ -629,6 +629,9 @@
   "2D3WPm": {
     "defaultMessage": "{who} let the spam filter of {target} start over"
   },
+  "2FobJ2": {
+    "defaultMessage": "Spamhaus' list of known malware needs your Spamhaus key: first add your list like {example} to your own lists of spam senders."
+  },
   "2GOzVX": {
     "defaultMessage": "Add a TXT record for {name} with the value {value}."
   },
@@ -2222,6 +2225,9 @@
   },
   "Ct8peD": {
     "defaultMessage": "{name} (name given by the program)"
+  },
+  "CtEW+8": {
+    "defaultMessage": "Team Cymru"
   },
   "CtOPxP": {
     "defaultMessage": "Next, connect a phone or mail program to read and send its mail."
@@ -4918,6 +4924,9 @@
   "UhX5fY": {
     "defaultMessage": "Couldn't load the organisations"
   },
+  "UhiFzY": {
+    "defaultMessage": "Attachments of mail that comes in and of mail your mailboxes send are compared with these lists. Only a fingerprint of each attachment is sent to them, never the mail. Mail with known malware is turned away."
+  },
   "UkZZSm": {
     "defaultMessage": "The server's addresses are not public ones, so blocklists have nothing to say about them."
   },
@@ -5092,6 +5101,9 @@
   },
   "W+MoSe": {
     "defaultMessage": "A removed mailbox"
+  },
+  "W/9fCB": {
+    "defaultMessage": "Needs a paid Spamhaus subscription; uses your Spamhaus key from the lists above."
   },
   "W/BiKr": {
     "defaultMessage": "Go to your mailbox's page"
@@ -6044,6 +6056,9 @@
   },
   "cYf2OZ": {
     "defaultMessage": "At most {max} addresses and domains may be chosen."
+  },
+  "cZFp6q": {
+    "defaultMessage": "Lists of known malware"
   },
   "cb+QWn": {
     "defaultMessage": "Enter the user name of the other mail account."
@@ -7945,6 +7960,9 @@
   "opLVe9": {
     "defaultMessage": "Also people outside the organisation, for example customers."
   },
+  "oqI92i": {
+    "defaultMessage": "Free for private and other non-commercial use. Businesses need an agreement with Team Cymru."
+  },
   "oqkGg3": {
     "defaultMessage": "A backup to this target was asked for already and starts when the one under way ends."
   },
@@ -8102,6 +8120,9 @@
   "pbovE7": {
     "defaultMessage": "Lets senders report problems with encrypted delivery"
   },
+  "pbwSxQ": {
+    "defaultMessage": "Spamhaus"
+  },
   "pemHEi": {
     "defaultMessage": "The mailbox password then no longer works in mail programs and on phones; only app passwords do. A lost device is locked out by revoking its app password, without changing the others."
   },
@@ -8258,6 +8279,9 @@
     "defaultMessage": "time {number}",
     "description": "Hidden words after a button label, for screen readers"
   },
+  "qgSWHa": {
+    "defaultMessage": "Without your Spamhaus key in the lists above, this list isn't asked."
+  },
   "qhg+3A": {
     "defaultMessage": "Give this place a name."
   },
@@ -8269,6 +8293,9 @@
   },
   "qje+kd": {
     "defaultMessage": "Remove {display_name} from your list?"
+  },
+  "qkSAMd": {
+    "defaultMessage": "\"{name}\" is not a list of known malware OwnMail can use; choose Team Cymru or Spamhaus."
   },
   "qkSIYo": {
     "defaultMessage": "Mail traffic"
@@ -8752,6 +8779,9 @@
   },
   "u1/2xM": {
     "defaultMessage": "Signature of sent mail"
+  },
+  "u3++EL": {
+    "defaultMessage": "Needs a paid Spamhaus subscription and your Spamhaus key in your own lists above."
   },
   "u3OTzi": {
     "defaultMessage": "Allowing"
