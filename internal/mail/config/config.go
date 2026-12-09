@@ -391,7 +391,11 @@ func ValidLocalPart(l string) bool {
 	return l != "*" && len(l) <= 64 && localPartRe.MatchString(l)
 }
 
-// SplitAddress splits local@domain. It does not validate.
+// SplitAddress splits local@domain at the last "@". It does not validate
+// and does not convert: callers pass a normalized address
+// (directory.Normalize), whose domain is in ASCII form already (an
+// internationalized domain as its A-label, see ASCIIDomain), so the domain
+// it returns can be compared with configured domains and looked up in DNS.
 func SplitAddress(addr string) (local, domain string, ok bool) {
 	i := strings.LastIndexByte(addr, '@')
 	if i <= 0 || i == len(addr)-1 {

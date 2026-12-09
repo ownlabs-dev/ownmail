@@ -69,3 +69,22 @@ func TestReopenKeepsData(t *testing.T) {
 		t.Fatalf("%+v %v", a, err)
 	}
 }
+
+// An internationalized domain name is kept as its A-label.
+func TestNormalizeDomainIDN(t *testing.T) {
+	for in, want := range map[string]string{
+		"bücher.de":        "xn--bcher-kva.de",
+		"BÜCHER.de.":       "xn--bcher-kva.de",
+		"xn--bcher-kva.de": "xn--bcher-kva.de",
+		"Example.ORG":      "example.org",
+	} {
+		if got, err := NormalizeDomain(in); err != nil || got != want {
+			t.Errorf("%q: %q %v, want %q", in, got, err, want)
+		}
+	}
+	for _, bad := range []string{"bü\xffcher.de", "bücher", "a\u200d.de"} {
+		if got, err := NormalizeDomain(bad); err == nil {
+			t.Errorf("%q accepted as %q", bad, got)
+		}
+	}
+}

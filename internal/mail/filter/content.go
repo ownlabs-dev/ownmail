@@ -6,6 +6,8 @@ import (
 	"net/mail"
 	"net/textproto"
 	"strings"
+
+	"github.com/ownlabs-dev/ownmail/internal/mail/config"
 )
 
 // CheckHeader scores the header of an incoming message and returns the
@@ -47,7 +49,9 @@ func CheckHeader(h textproto.MIMEHeader, rcptDomains []string, own func(string) 
 				bad = true
 				continue
 			}
-			d := strings.ToLower(a.Address[i+1:])
+			// An internationalized domain is compared and looked up as
+			// its A-label (RFC 8616), like the envelope's.
+			d := config.ASCIIDomain(a.Address[i+1:])
 			if !contains(domains, d) {
 				domains = append(domains, d)
 			}

@@ -33,6 +33,8 @@ type SinkMessage struct {
 	TLS  bool
 	// Body is the BODY parameter of MAIL FROM ("" when not given).
 	Body smtp.BodyType
+	// UTF8: MAIL FROM declared SMTPUTF8.
+	UTF8 bool
 }
 
 // Sink is an SMTP server for tests of outgoing mail.
@@ -47,8 +49,12 @@ type Sink struct {
 	notify chan struct{}
 }
 
+// NoSMTPUTF8 makes NewSink not offer SMTPUTF8 (RFC 6531), which it offers
+// otherwise. Pass it after the mode.
+type NoSMTPUTF8 struct{}
+
 // NewSink starts a sink on 127.0.0.1; it stops with the test.
-func NewSink(t testing.TB, mode SinkTLS) *Sink {
+func NewSink(t testing.TB, mode SinkTLS, opts ...NoSMTPUTF8) *Sink {
 	t.Helper()
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -61,6 +67,7 @@ func NewSink(t testing.TB, mode SinkTLS) *Sink {
 	}))
 	srv.Domain = "sink.test"
 	srv.AllowInsecureAuth = true
+	srv.EnableSMTPUTF8 = len(opts) == 0
 	switch mode {
 	case SinkStartTLS:
 		c := Cert(t, "sink.test", false)
@@ -121,15 +128,17 @@ type sinkSession struct {
 	c    *smtp.Conn
 	from string
 	body smtp.BodyType
+	utf8 bool
 	to   []string
 }
 
-func (ss *sinkSession) Reset()        { ss.from, ss.body, ss.to = "", "", nil }
+func (ss *sinkSession) Reset()        { ss.from, ss.body, ss.utf8, ss.to = "", "", false, nil }
 func (ss *sinkSession) Logout() error { return nil }
 func (ss *sinkSession) Mail(from string, opts *smtp.MailOptions) error {
 	ss.from = from
 	if opts != nil {
 		ss.body = opts.Body
+		ss.utf8 = opts.UTF8
 	}
 	return nil
 }
@@ -162,7 +171,7 @@ func (ss *sinkSession) Data(r io.Reader) error {
 	}
 	_, isTLS := ss.c.TLSConnectionState()
 	ss.s.mu.Lock()
-	ss.s.msgs = append(ss.s.msgs, SinkMessage{Helo: ss.c.Hostname(), From: ss.from, To: ss.to, Data: b, TLS: isTLS, Body: ss.body})
+	ss.s.msgs = append(ss.s.msgs, SinkMessage{Helo: ss.c.Hostname(), From: ss.from, To: ss.to, Data: b, TLS: isTLS, Body: ss.body, UTF8: ss.utf8})
 	ss.s.mu.Unlock()
 	select {
 	case ss.s.notify <- struct{}{}:

@@ -239,7 +239,7 @@ func TestRelayFor(t *testing.T) {
 	dir := func(serverRelay *config.Relay) *directory.Directory {
 		return directory.New(&config.Config{
 			Hostname: "mail.example.net",
-			Domains:  []config.Domain{{Name: "example.org", Relay: own}, {Name: "other.org"}},
+			Domains:  []config.Domain{{Name: "example.org", Relay: own}, {Name: "other.org"}, {Name: "xn--bcher-kva.test", Relay: own}},
 			Mailboxes: []config.Mailbox{
 				{StorageID: idAlice, Address: "alice@example.org", PasswordHash: mailtest.Hash},
 				{StorageID: idBob, Address: "bob@other.org", PasswordHash: mailtest.Hash},
@@ -265,6 +265,8 @@ func TestRelayFor(t *testing.T) {
 		{"null sender (bounce, report)", "", "", server, server},
 		{"null sender, no server relay", "", "", nil, nil},
 		{"sender of another server", "someone@elsewhere.test", "", server, server},
+		{"internationalized domain, A-label", "info@xn--bcher-kva.test", "", nil, own},
+		{"internationalized domain, U-label", "info@Bücher.test", "", nil, own},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got := relayFor(dir(tc.serverRelay), storage.QueuedMessage{Sender: tc.sender, StorageID: tc.storageID})

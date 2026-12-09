@@ -32,6 +32,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/ownlabs-dev/ownmail/internal/mail/auth"
 	"github.com/ownlabs-dev/ownmail/internal/mail/config"
@@ -632,9 +633,26 @@ func loopMark(host, storageID string) string {
 	return hex.EncodeToString(h[:10])
 }
 
-// sanitize keeps printable ASCII without spaces or angle brackets.
+// sanitize keeps printable ASCII without spaces or angle brackets (the
+// Return-Path).
+//
+// Characters beyond ASCII are kept when s is valid UTF-8 (an
+// internationalized address taken with SMTPUTF8, RFC 6532), except
+// control characters and line separators.
 func sanitize(s string) string {
 	var b strings.Builder
+	if !config.IsASCII(s) && utf8.ValidString(s) {
+		for _, r := range s {
+			if b.Len()+utf8.RuneLen(r) > 255 {
+				break
+			}
+			if r > 0x20 && r != 0x7f && !(r >= 0x80 && r < 0xa0) && r != 0x2028 && r != 0x2029 &&
+				r != '<' && r != '>' && r != '(' && r != ')' {
+				b.WriteRune(r)
+			}
+		}
+		return b.String()
+	}
 	for i := 0; i < len(s) && b.Len() < 255; i++ {
 		c := s[i]
 		if c > 0x20 && c < 0x7f && c != '<' && c != '>' && c != '(' && c != ')' {

@@ -2,6 +2,7 @@ package directory
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/ownlabs-dev/ownmail/internal/mail/config"
@@ -136,5 +137,32 @@ func TestClientSettings(t *testing.T) {
 	cfg.Domains[0].ClientHost = "not a name"
 	if err := cfg.Validate(); err == nil {
 		t.Fatal("invalid own name accepted")
+	}
+}
+
+// Internationalized addresses: an IDN domain in either spelling is the
+// same address; local parts are lowercased by Unicode rules and in NFC.
+func TestNormalizeInternationalized(t *testing.T) {
+	for in, want := range map[string]string{
+		" Alice@Example.ORG ":   "alice@example.org",
+		"jörg@bücher.de":        "jörg@xn--bcher-kva.de",
+		"JÖRG@BÜCHER.DE":        "jörg@xn--bcher-kva.de",
+		"jörg@xn--bcher-kva.de": "jörg@xn--bcher-kva.de",
+		"jo\u0308rg@example.de": "jörg@example.de",
+		"alice@bücher.de":       "alice@xn--bcher-kva.de",
+	} {
+		if got := Normalize(in); got != want {
+			t.Errorf("%q: %q, want %q", in, got, want)
+		}
+	}
+	d := New(&config.Config{
+		Hostname:  "mail.example.net",
+		Domains:   []config.Domain{{Name: "xn--bcher-kva.de"}},
+		Mailboxes: []config.Mailbox{{StorageID: strings.Repeat("a", 32), Address: "info@xn--bcher-kva.de"}},
+	})
+	for _, a := range []string{"info@bücher.de", "INFO@BÜCHER.DE", "info@xn--bcher-kva.de"} {
+		if _, out := d.Resolve(Normalize(a)); out != Deliver {
+			t.Errorf("%s: %v", a, out)
+		}
 	}
 }

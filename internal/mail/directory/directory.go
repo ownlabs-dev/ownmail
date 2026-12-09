@@ -143,7 +143,7 @@ func (d *Directory) SenderDomain(storageID, sender string) string {
 		}
 	}
 	if _, dom, ok := config.SplitAddress(sender); ok {
-		dom = strings.ToLower(dom)
+		dom = config.ASCIIDomain(dom) // domains are kept as A-labels (#179)
 		if _, ok := d.domains[dom]; ok {
 			return dom
 		}
@@ -186,7 +186,15 @@ func (d *Directory) MayUseAI(m *config.Mailbox) bool {
 // Normalize returns an address in the form the configuration uses:
 // lowercase. Local parts are compared without case, like nearly every mail
 // server does in practice.
-func Normalize(addr string) string { return strings.ToLower(strings.TrimSpace(addr)) }
+//
+// Internationalized addresses (RFC 6531): the domain becomes its A-label
+// (config.EnvelopeAddress), so "jörg@bücher.de" and "jörg@xn--bcher-kva.de"
+// are the same address; a local part with non-ASCII characters is
+// lowercased by Unicode rules and put in normalization form C (RFC 6532
+// 3.1). ASCII addresses are only lowercased, as before.
+func Normalize(addr string) string {
+	return config.EnvelopeAddress(strings.ToLower(strings.TrimSpace(addr)))
+}
 
 // SubaddressSeparator divides an address's local part into the user and
 // a tag of its own choosing ("alice+news@example.com", RFC 5233).

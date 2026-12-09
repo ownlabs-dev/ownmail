@@ -270,6 +270,24 @@ says so.
   and Server status warns.
 - Over quota or low disk (below 1 GB free): `452`, temporary.
 - Filtering, see [Filtering](#filtering).
+- SMTPUTF8 (RFC 6531) is offered on port 25 and at submission. An address
+  with non-ASCII characters is taken only with the `SMTPUTF8` parameter on
+  `MAIL` (`553 5.6.7` otherwise), must be valid UTF-8 without control
+  characters, spaces, `<>\"` or line separators, with at most 64 octets
+  before the `@` and 254 in all (`553 5.1.7`/`5.1.3` otherwise). The
+  `Received` field says `UTF8SMTP(S)`, at submission `UTF8SMTPSA`.
+- Addresses are compared lowercase; one with non-ASCII characters is also
+  put in Unicode normalization form C (RFC 6532), and an internationalized
+  domain becomes its A-label (`bücher.de` → `xn--bcher-kva.de`, IDNA2008
+  with the UTS #46 mapping), in the envelope and for the header `From`
+  domain. SPF, DKIM, DMARC, SRS, the domain lookups and the stored
+  `Return-Path` all see that form, so both spellings are one address
+  (`directory.Normalize`, `config.EnvelopeAddress`). Domains are added and
+  configured as A-labels too (`store.NormalizeDomain` converts a U-label).
+  Addresses of mailboxes, forwarding addresses and groups stay ASCII.
+  Messages are stored as received; IMAP offers IMAP4rev2 and
+  `UTF8=ACCEPT` (RFC 6855, from go-imap), so mail programs get such
+  addresses in UTF-8.
 
 ## Mailboxes and mail programs
 
@@ -413,6 +431,17 @@ duplicates.
   offers 8BITMIME (RFC 6152 allows it for 7-bit messages too). Messages
   are never converted for servers without it: that would break the DKIM
   signature, and practically every server takes 8-bit mail anyway.
+- `SMTPUTF8` goes with `MAIL FROM` when the envelope has non-ASCII
+  characters, or the header an address with them in `From`, `Sender`,
+  `Reply-To`, `To` or `Cc`, and the receiving server (or relay) offers it.
+  When it does not: with an internationalized envelope sender every
+  recipient fails, otherwise only the internationalized recipients, for
+  good with `5.6.7` (RFC 6531 3.2), and the others are delivered; an
+  internationalized header alone goes out as before. A recipient domain
+  given as U-label is sent as its A-label. Bounces name internationalized
+  recipients as `utf-8` addresses in a `message/global-delivery-status`
+  part, and a header with UTF-8 comes back as `message/global-headers`
+  (RFC 6533).
 - Source address: IPv4 unless `-ipv6-outbound` is set. Set it only when
   the IPv6 address has a reverse name naming `mail_host` and `mail_host`
   has a matching AAAA record.

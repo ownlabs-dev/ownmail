@@ -6,6 +6,9 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode/utf8"
+
+	"golang.org/x/net/idna"
 )
 
 var (
@@ -66,8 +69,17 @@ func ValidateName(name string) error {
 }
 
 // NormalizeDomain lowercases a domain and checks it is a plain hostname.
+// An internationalized domain name ("bücher.de") is kept as its A-label
+// ("xn--bcher-kva.de"), the form DNS and the mail service use.
 func NormalizeDomain(d string) (string, error) {
 	d = strings.ToLower(strings.TrimSuffix(strings.TrimSpace(d), "."))
+	if strings.IndexFunc(d, func(r rune) bool { return r >= utf8.RuneSelf }) >= 0 {
+		a, err := idna.Registration.ToASCII(d)
+		if err != nil {
+			return "", invalidf("invalid domain %q", d)
+		}
+		d = a
+	}
 	if d == "" || len(d) > 253 {
 		return "", invalidf("invalid domain %q", d)
 	}

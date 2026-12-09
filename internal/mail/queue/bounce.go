@@ -166,13 +166,25 @@ func BuildDSN(t lang.Tag, hostname, sender string, now, arrived time.Time, origi
 	}
 	w("\r\n")
 
+	// Internationalized recipients (RFC 6533): their addresses are of
+	// type utf-8 in a message/global-delivery-status, which may hold UTF-8.
+	statusType := "message/delivery-status"
+	for _, f := range failed {
+		if !config.IsASCII(f.Recipient) {
+			statusType = "message/global-delivery-status"
+		}
+	}
 	w("--%s\r\n", boundary)
-	w("Content-Type: message/delivery-status\r\n\r\n")
+	w("Content-Type: %s\r\n\r\n", statusType)
 	w("Reporting-MTA: dns; %s\r\n", hostname)
 	w("Arrival-Date: %s\r\n", arrived.Format(time.RFC1123Z))
 	for _, f := range failed {
 		w("\r\n")
-		w("Final-Recipient: rfc822; %s\r\n", f.Recipient)
+		if config.IsASCII(f.Recipient) {
+			w("Final-Recipient: rfc822; %s\r\n", f.Recipient)
+		} else {
+			w("Final-Recipient: utf-8; %s\r\n", utf8AddrUnitext(f.Recipient))
+		}
 		w("Action: failed\r\n")
 		status := f.Status
 		if status == "" {
@@ -185,10 +197,32 @@ func BuildDSN(t lang.Tag, hostname, sender string, now, arrived time.Time, origi
 
 	if len(originalHeader) > 0 {
 		w("--%s\r\n", boundary)
-		w("Content-Type: text/rfc822-headers\r\n\r\n")
+		// A header with UTF-8 (RFC 6532) is a message/global-headers
+		// part (RFC 6533 6.4).
+		if config.IsASCII(string(originalHeader)) {
+			w("Content-Type: text/rfc822-headers\r\n\r\n")
+		} else {
+			w("Content-Type: message/global-headers\r\n\r\n")
+		}
 		b.Write(bytes.TrimRight(originalHeader, "\r\n"))
 		w("\r\n\r\n")
 	}
 	w("--%s--\r\n", boundary)
 	return b.Bytes()
+}
+
+// utf8AddrUnitext encodes an address for a utf-8 address type in a
+// message/global-delivery-status (RFC 6533 3, utf-8-addr-unitext): UTF-8
+// as it is, and of ASCII only printable characters other than a
+// backslash, "+" and "=", the rest as \x{HEX}.
+func utf8AddrUnitext(addr string) string {
+	var b strings.Builder
+	for _, r := range addr {
+		if r < 0x80 && (r <= 0x20 || r >= 0x7f || r == '\\' || r == '+' || r == '=') || r >= 0x80 && r < 0xa0 {
+			fmt.Fprintf(&b, "\\x{%X}", r)
+			continue
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
 }

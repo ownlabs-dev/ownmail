@@ -125,6 +125,7 @@ the only way the control plane changes it.[^serve-go] [^commit-move]
   per recipient a bounce is made for, rejected per permanent (5xx) answer
   to a recipient or message; greylisting answers are a counter of their
   own, not "turned away", since most senders retry.[^traffic-go]
+* Addresses with non-ASCII characters (SMTPUTF8, IDN): normalized to A-label domains and NFC local parts at the edges, sent with SMTPUTF8 only where offered — see [Addresses with non-ASCII characters](/concepts/internationalized-addresses.md).
 * Connection slots: one listener wrapper (`smtpd/listener.go`) limits
   connections per client and in total for SMTP, submission, IMAP and
   ManageSieve. A client is an IPv4 address or an IPv6 /64, so one network

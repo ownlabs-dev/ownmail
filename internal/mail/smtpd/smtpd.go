@@ -273,6 +273,9 @@ func (s *Server) Reconfigure() {
 	srv.MaxRecipients = lim.MaxRecipients
 	srv.WriteTimeout = s.opts.WriteTimeout
 	srv.TLSConfig = s.opts.TLSConfig
+	// Addresses with non-ASCII characters (RFC 6531): taken on port 25
+	// and at submission alike (the sessions check them, checkIntl).
+	srv.EnableSMTPUTF8 = true
 	srv.ErrorLog = errorLog{s.log}
 	g.srv = srv
 	g.run.Add(1)
