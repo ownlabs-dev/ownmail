@@ -497,6 +497,9 @@
   "1DLskH": {
     "defaultMessage": "Searching the archive…"
   },
+  "1E0uiY": {
+    "defaultMessage": "{count, plural, one {Not needed: mail from other servers arrives through the relay {names}.} other {Not needed: mail from other servers arrives through the relays {names}.}}"
+  },
   "1FdU72": {
     "defaultMessage": "The ports were checked a moment ago; wait a little before checking again."
   },
@@ -2446,9 +2449,6 @@
   },
   "D8NbxV": {
     "defaultMessage": "\"{sender}\" is neither an e-mail address nor a domain."
-  },
-  "D8OWpL": {
-    "defaultMessage": "Until then, the backup relay {names} keeps mail for your domains."
   },
   "D9800D": {
     "defaultMessage": "Mail to all other addresses on {domain} now goes to {targets}."
@@ -6141,9 +6141,6 @@
   "aXpfRN": {
     "defaultMessage": "Enter at least one list, or choose not to check."
   },
-  "acAfHr": {
-    "defaultMessage": "Not needed: mail from other servers arrives through the relay {names}."
-  },
   "acB2VQ": {
     "defaultMessage": "With Read the person sees the calendar of {address} with every booking; with Write they also accept, decline and cancel bookings."
   },
@@ -7718,6 +7715,9 @@
   },
   "kWI6zX": {
     "defaultMessage": "Shared"
+  },
+  "kWs3KA": {
+    "defaultMessage": "{count, plural, one {Until then, the backup relay {names} keeps mail for your domains.} other {Until then, the backup relays {names} keep mail for your domains.}}"
   },
   "kY6il5": {
     "defaultMessage": "Not set up yet: no checking service is set."

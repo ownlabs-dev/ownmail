@@ -497,6 +497,9 @@
   "1DLskH": {
     "defaultMessage": "Archiv wird durchsucht…"
   },
+  "1E0uiY": {
+    "defaultMessage": "{count, plural, one {Nicht nötig: Mail von anderen Servern kommt über den weiterleitenden Server {names} an.} other {Nicht nötig: Mail von anderen Servern kommt über die weiterleitenden Server {names} an.}}"
+  },
   "1FdU72": {
     "defaultMessage": "Die Ports wurden gerade erst geprüft; warte kurz, bevor du sie noch einmal prüfst."
   },
@@ -2440,9 +2443,6 @@
   },
   "D8NbxV": {
     "defaultMessage": "„{sender}“ ist weder eine E-Mail-Adresse noch eine Domain."
-  },
-  "D8OWpL": {
-    "defaultMessage": "Bis dahin behält das Ersatz-Relay {names} die Mails für deine Domains."
   },
   "D9800D": {
     "defaultMessage": "Mails an alle anderen Adressen auf {domain} gehen jetzt an {targets}."
@@ -6126,9 +6126,6 @@
   "aXpfRN": {
     "defaultMessage": "Gib mindestens eine Liste ein, oder wähle, nicht zu prüfen."
   },
-  "acAfHr": {
-    "defaultMessage": "Nicht nötig: Mail von anderen Servern kommt über das Relay {names} an."
-  },
   "acB2VQ": {
     "defaultMessage": "Mit Lesen sieht die Person den Kalender von {address} mit jeder Buchung; mit Schreiben nimmt sie außerdem Buchungen an, lehnt sie ab und sagt sie ab."
   },
@@ -7697,6 +7694,9 @@
   },
   "kWI6zX": {
     "defaultMessage": "Geteilt"
+  },
+  "kWs3KA": {
+    "defaultMessage": "{count, plural, one {Bis dahin behält der Ersatzserver {names} die Mails für deine Domains.} other {Bis dahin behalten die Ersatzserver {names} die Mails für deine Domains.}}"
   },
   "kY6il5": {
     "defaultMessage": "Noch nicht eingerichtet: Es ist kein Prüfdienst festgelegt."

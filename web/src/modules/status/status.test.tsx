@@ -291,6 +291,15 @@ describe('reachable from outside', () => {
     expect(text).toContain('Until then, the backup relay Backup keeps mail for your domains.')
   })
 
+  it('names several relays as a list', async () => {
+    const { text } = await page({
+      service: running,
+      health: healthy,
+      reach: { ...reachResult([{ port: 25, family: 'ipv4', state: 'closed', not_needed: true }]), incoming_relay: { backup: false, names: ['A', 'B'] } },
+    })
+    expect(text).toContain('Not needed: mail from other servers arrives through the relays A and B.')
+  })
+
   it('says it in German', async () => {
     setCurrentIntl('de', toMessages(de as Catalog))
     try {
@@ -303,7 +312,19 @@ describe('reachable from outside', () => {
         reach: { ...reachResult([{ port: 25, family: 'ipv4', state: 'closed', not_needed: true }]), incoming_relay: { backup: false, names: ['Inbound'] } },
       })
       expect(relay.text).toContain('IPv4: Nicht nötig')
-      expect(relay.text).toContain('Nicht nötig: Mail von anderen Servern kommt über das Relay Inbound an.')
+      expect(relay.text).toContain('Nicht nötig: Mail von anderen Servern kommt über den weiterleitenden Server Inbound an.')
+      const two = await page({
+        service: running,
+        health: healthy,
+        reach: { ...reachResult([{ port: 25, family: 'ipv4', state: 'closed', not_needed: true }]), incoming_relay: { backup: false, names: ['A', 'B'] } },
+      })
+      expect(two.text).toContain('kommt über die weiterleitenden Server A und B an.')
+      const backup = await page({
+        service: running,
+        health: healthy,
+        reach: { ...reachResult([{ port: 25, family: 'ipv4', state: 'filtered' }]), incoming_relay: { backup: true, names: ['Ersatz'] } },
+      })
+      expect(backup.text).toContain('Bis dahin behält der Ersatzserver Ersatz die Mails für deine Domains.')
     } finally {
       setCurrentIntl('en', {})
     }
