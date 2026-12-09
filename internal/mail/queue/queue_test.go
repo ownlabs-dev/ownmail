@@ -267,8 +267,15 @@ func TestTemporaryFailureRetries(t *testing.T) {
 		}
 		return nil
 	})
+	if o, err := e.q.Oldest(context.Background()); err != nil || !o.IsZero() {
+		t.Fatalf("oldest of an empty queue: %v %v", o, err)
+	}
+	queuedAt := e.clock.Now()
 	e.enqueue("alice@example.org", "bob@remote.test")
 	e.q.Flush()
+	if o, err := e.q.Oldest(context.Background()); err != nil || o.Unix() != queuedAt.Unix() {
+		t.Fatalf("oldest %v %v, want %v", o, err, queuedAt)
+	}
 	m := e.queued(1)
 	if m.Rcpts[0].Attempts != 1 || m.Rcpts[0].State != storage.RcptPending ||
 		!m.Rcpts[0].NextTry.Equal(e.clock.Now().Add(5*time.Minute).Truncate(time.Second)) ||
@@ -292,6 +299,9 @@ func TestTemporaryFailureRetries(t *testing.T) {
 	e.q.Flush()
 	if len(e.sink.Messages()) != 1 || e.length() != 0 || len(e.inbox()) != 0 {
 		t.Fatal("not delivered after retry")
+	}
+	if o, err := e.q.Oldest(context.Background()); err != nil || !o.IsZero() {
+		t.Fatalf("oldest after delivery: %v %v", o, err)
 	}
 }
 

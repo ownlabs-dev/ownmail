@@ -221,6 +221,10 @@ func (q *Queue) Enqueue(ctx context.Context, r io.Reader, sender, storageID stri
 // Len is the number of messages waiting.
 func (q *Queue) Len(ctx context.Context) (int, error) { return q.opts.Store.QueueLength(ctx) }
 
+// Oldest is when the oldest message still waiting was queued; zero when
+// nothing waits.
+func (q *Queue) Oldest(ctx context.Context) (time.Time, error) { return q.opts.Store.QueueOldest(ctx) }
+
 // Kick makes the queue look for due messages now.
 func (q *Queue) Kick() {
 	select {

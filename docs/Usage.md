@@ -91,8 +91,9 @@ setting alone. Bounces to senders on other servers stay English.
 - **Outgoing mail:** what waits to be sent to other servers and what they
   answered, to try again or remove (see [Outgoing mail](#outgoing-mail)).
 - **Mails to administrators** when the certificate is about to expire,
-  the disk is nearly full, backups fail, a mailbox is stopped from sending
-  or a domain's DNS records are wrong (see
+  the disk is nearly full, backups fail, a mailbox is stopped from sending,
+  a domain's DNS records are wrong, or what the server status checks
+  breaks: port 25, the relay, the reverse name, the queue, the ports (see
   [Mails to administrators](#mails-to-administrators)).
 - **Mail traffic** on the Overview: how much mail came in, went out and
   was turned away over the last 24 hours or 7 days.
@@ -1598,7 +1599,30 @@ the whole server get one when:
 - a place for backups had no backup that worked for longer than its set
   number of days,
 - a public address of the server is on a blocklist (not while mail goes
-  through a relay, see [Checking delivery](#checking-delivery)).
+  through a relay, see [Checking delivery](#checking-delivery)),
+- the mail server name's own records (its A/AAAA records and its SPF
+  record) are missing or have another value,
+- the reverse name of the server's IPv4 address is no longer the mail
+  server name (providers sometimes reset it when a server moves or is set
+  up again; not while mail goes through a relay, and a wrong IPv6 name
+  only shows on the status page, since mail then goes over IPv4),
+- connections to port 25 of other mail servers no longer get through (not
+  while mail goes through a relay),
+- the relay cannot be reached or refuses the sign-in, usually because the
+  password is wrong or expired (it signs in without sending anything, like
+  **Test connection**),
+- mail to other servers piles up: more than 50 messages wait, or one has
+  waited longer than 12 hours,
+- a port of the mail service does not work (another program holds it, or
+  OwnMail was started with other settings).
+
+These are the problems [Server status](#server-status) shows, and like the
+DNS records of a domain each is mailed only once two checks in a row found
+it, so a relay that is down for a few minutes sends no mail. A check that
+could not tell (a lookup failed, the mail service did not answer) counts
+for nothing. The mail server name's records and reverse name are checked
+every 6 hours, port 25 every 3 hours, the relay, the queue and the ports
+every hour.
 
 About a domain, its administrators get one too (and those of the whole
 server) when:
@@ -1607,7 +1631,13 @@ server) when:
   password was stolen (see [Limits](#limits)),
 - DNS records the domain needs are missing or have another value, in two
   checks in a row; each active domain is checked every 6 hours, and a
-  check whose lookups fail counts for nothing,
+  check whose lookups fail counts for nothing. Of the recommended records,
+  those for encrypted delivery (`mta-sts` and `_mta-sts`) and the
+  domain's [own name for mail programs](#own-name-for-mail-programs)
+  count once they were found right: when they go missing or change
+  afterwards, that is mailed too. Recommended records never entered stay
+  quiet. OwnMail remembers which were right while it runs; after a start
+  a record has to be found right once more before it counts,
 - the certificate of the domain's
   [own name for mail programs](#own-name-for-mail-programs) expires in
   less than 14 days or has expired,
@@ -1623,6 +1653,15 @@ again once a week; when it is over, no mail is sent, and if it comes back,
 a new one is. OwnMail looks every hour, right after each backup and when a
 mailbox is stopped from sending. Each mail sent is listed under
 **Activity**. No mail goes out while the mail server name is not set.
+
+These mails go out through the server's own outgoing mail. When outgoing
+port 25 or the relay is what broke, a mail to an address on another server
+waits in the queue like any other mail and arrives only once sending works
+again (or goes back after 5 days). Administrators whose address is a
+mailbox on this server still get it at once. **Server status** shows the
+problem anyway, and the start page warns once more than 50 messages wait,
+so it is seen on the next visit. For warnings that must reach you while
+sending is broken, use an address on this server as your sign-in address.
 
 Each administrator turns the mails off or on for themselves under
 **Mails about problems** in the account menu (the round button with their

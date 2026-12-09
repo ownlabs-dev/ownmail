@@ -21,7 +21,12 @@ import (
 // administration. A round looks at what is wrong now (the mail host's
 // certificate, the disk, backups, blocked mailboxes, the domains' DNS
 // records and the certificates of their own names) and compares it with
-// what was reported before (store.Notice):
+// what was reported before (store.Notice). Problems of the server itself
+// that the status page shows are looked at too (notifyserver.go): the mail
+// host's DNS records and reverse name, outgoing port 25, the relay, the
+// queue and the ports of the mail service.
+//
+// What is reported:
 //
 //   - a problem that is new is mailed at once;
 //   - one that lasts is mailed again after noticeRemindAfter;
@@ -53,16 +58,18 @@ const (
 	// noticeDiskMargin: the disk counts as nearly full below this many
 	// times the free space the mail service needs to accept mail.
 	noticeDiskMargin = 2
-	// noticeDNSBadChecks: DNS records are reported once this many checks
-	// in a row found some missing or wrong, so a change on its way through
-	// the nameservers is not.
-	noticeDNSBadChecks = 2
+	// noticeBadChecks: DNS records and the problems of the server itself
+	// are reported once this many checks in a row found them, so a change
+	// on its way through the nameservers, or a relay down for a few
+	// minutes, is not. A check whose lookup failed counts for nothing.
+	noticeBadChecks = 2
 )
 
 // IDs of notices; backups add ":<target id>", blocked mailboxes
 // ":<storage id>", the DNS records, the own name's certificate and the
 // TLS reports of a domain ":<domain>", a server address in a blocklist
-// ":<address>".
+// ":<address>". The problems of the server itself (notifyserver.go) are
+// one notice each, without a suffix.
 const (
 	noticeCertificate    = "certificate"
 	noticeDisk           = "disk"
@@ -72,6 +79,12 @@ const (
 	noticeDNS            = "dns"
 	noticeOwnCertificate = "own-certificate"
 	noticeListed         = "listed"
+	noticeMailHost       = "mail-host"
+	noticePTR            = "ptr"
+	noticeOutbound       = "outbound-port"
+	noticeRelay          = "relay"
+	noticeQueue          = "queue"
+	noticeListeners      = "listeners"
 )
 
 // MailSender is the part of the mail service's admin socket that sends a
@@ -80,25 +93,32 @@ type MailSender interface {
 	Send(ctx context.Context, m config.OutgoingMail) error
 }
 
-// notifier wakes RunNotifications and keeps what the DNS checks found.
+// notifier wakes RunNotifications and keeps what the checks found. It
+// lives in memory only: after a start, the checks begin anew, and what was
+// reported before stays reported until a check finds it over.
 type notifier struct {
 	wake chan struct{}
-	// mu serializes rounds and guards dns.
+	// mu serializes rounds and guards dns and server.
 	mu sync.Mutex
 	// dns is the newest DNS check of each active domain.
 	dns map[string]*dnsWatch
+	// server are the checks of the server itself, by notice id.
+	server map[string]*problemWatch
 }
 
 // dnsWatch is what the DNS checks of a domain found: bad counts the checks
-// in a row that found records missing or wrong, wrong lists them.
+// in a row that found records missing or wrong, wrong lists them. right
+// are the optional records watched once found right (watchedOptional),
+// by recordKey.
 type dnsWatch struct {
 	checkedAt time.Time
 	bad       int
 	wrong     []wrongRecord
+	right     map[string]bool
 }
 
 func newNotifier() *notifier {
-	return &notifier{wake: make(chan struct{}, 1), dns: map[string]*dnsWatch{}}
+	return &notifier{wake: make(chan struct{}, 1), dns: map[string]*dnsWatch{}, server: map[string]*problemWatch{}}
 }
 
 // poke makes RunNotifications look at once (one pending wake-up is enough).
@@ -208,11 +228,13 @@ func noticeKind(id string) string {
 // not answer) is not over just because it is missing.
 func (s *Service) currentProblems(ctx context.Context, now time.Time, reported map[string]store.Notice) (list []notice, checked map[string]bool) {
 	checked = map[string]bool{}
+	var status *config.Status
 	if s.mail != nil {
 		sctx, cancel := context.WithTimeout(ctx, mailTimeout)
 		st, err := s.mail.Status(sctx)
 		cancel()
 		if err == nil {
+			status = &st
 			checked[noticeCertificate], checked[noticeDisk] = true, true
 			if n, ok := certificateNotice(s.MailHost(), st.CertificateExpires, now); ok {
 				list = append(list, n)
@@ -234,6 +256,11 @@ func (s *Service) currentProblems(ctx context.Context, now time.Time, reported m
 		} else if ctx.Err() == nil {
 			slog.Warn("notifications: the mail service could not be asked about its state", "err", err)
 		}
+	}
+	server, serverChecked := s.serverProblems(ctx, now, status, reported)
+	list = append(list, server...)
+	for kind, ok := range serverChecked {
+		checked[kind] = ok
 	}
 	domains, err := s.store.MailDomains(ctx)
 	if err == nil {
@@ -416,7 +443,7 @@ func (s *Service) ownCertificateProblems(domains []store.MailDomain, now time.Ti
 }
 
 // dnsProblems: active domains whose DNS records were missing or wrong in
-// noticeDNSBadChecks checks in a row (each domain is looked up every
+// noticeBadChecks checks in a row (each domain is looked up every
 // noticeDNSEvery). A domain reported before stays reported until a check
 // finds its records right, also while the first checks after a start have
 // not settled yet. ok is false while there is no mail host name.
@@ -443,12 +470,14 @@ func (s *Service) dnsProblems(ctx context.Context, now time.Time, domains []stor
 				w.checkedAt = now
 				// A check whose lookups failed tells nothing unless it
 				// found something wrong anyway.
-				switch wrong, unknown := wrongRecords(recs); {
+				wrong, unknown := wrongRecords(recs, w.right)
+				switch {
 				case len(wrong) > 0:
 					w.bad, w.wrong = w.bad+1, wrong
 				case !unknown:
 					w.bad, w.wrong = 0, nil
 				}
+				w.right = rightRecords(recs, w.right)
 			case ctx.Err() != nil:
 				return nil, false
 			default:
@@ -456,7 +485,7 @@ func (s *Service) dnsProblems(ctx context.Context, now time.Time, domains []stor
 			}
 		}
 		_, was := reported[noticeDNS+":"+d.Domain]
-		if w.bad < noticeDNSBadChecks && !(was && (w.bad > 0 || w.checkedAt.IsZero())) {
+		if w.bad < noticeBadChecks && !(was && (w.bad > 0 || w.checkedAt.IsZero())) {
 			continue
 		}
 		text := words("dns_text")
@@ -483,12 +512,26 @@ func (s *Service) dnsProblems(ctx context.Context, now time.Time, domains []stor
 }
 
 // wrongRecords names the records a domain needs that are missing or
-// different; unknown tells whether a lookup failed. Optional records do
-// not count, nor those of the mail host itself (the status page shows
-// them).
-func wrongRecords(recs MailRecords) (wrong []wrongRecord, unknown bool) {
-	for _, r := range recs.Records {
-		if r.Optional || strings.HasPrefix(r.Kind, "mail-host") {
+// different; unknown tells whether a lookup failed. Optional records count
+// only once they were found right (wasRight, by recordKey) and only those
+// of a feature that is on (watchedOptional: they are listed only then);
+// those never entered stay quiet. The records of the mail host itself are
+// checked once for the whole server (mailHostProblem).
+func wrongRecords(recs MailRecords, wasRight map[string]bool) (wrong []wrongRecord, unknown bool) {
+	return judgedRecords(recs.Records, func(r MailRecord) bool {
+		if strings.HasPrefix(r.Kind, "mail-host") {
+			return false
+		}
+		return !r.Optional || watchedOptional[r.Kind] && wasRight[recordKey(r)]
+	})
+}
+
+// judgedRecords names the records among recs that counts says matter and
+// that are missing or different; unknown tells whether a lookup of one of
+// them failed.
+func judgedRecords(recs []MailRecord, counts func(MailRecord) bool) (wrong []wrongRecord, unknown bool) {
+	for _, r := range recs {
+		if !counts(r) {
 			continue
 		}
 		switch r.Status {
@@ -501,6 +544,40 @@ func wrongRecords(recs MailRecords) (wrong []wrongRecord, unknown bool) {
 		}
 	}
 	return wrong, unknown
+}
+
+// watchedOptional are the kinds of optional records that matter while
+// their feature is on: MTA-STS (the policy's name and id) and the domain's
+// own name for mail programs. Once found right, they are reported when
+// they go missing or change.
+var watchedOptional = map[string]bool{
+	MailRecordMTASTS:         true,
+	MailRecordMTASTSTXT:      true,
+	MailRecordClientHost:     true,
+	MailRecordClientHostA:    true,
+	MailRecordClientHostAAAA: true,
+}
+
+// recordKey names a record across checks.
+func recordKey(r MailRecord) string {
+	return r.Kind + " " + r.Type + " " + r.FQDN
+}
+
+// rightRecords are the watched optional records found right now, or found
+// right before and not known to be right now (missing, different or not
+// looked up). Records no longer listed (their feature was turned off) are
+// forgotten.
+func rightRecords(recs MailRecords, before map[string]bool) map[string]bool {
+	out := map[string]bool{}
+	for _, r := range recs.Records {
+		if !watchedOptional[r.Kind] {
+			continue
+		}
+		if k := recordKey(r); r.Status == RecordOK || before[k] {
+			out[k] = true
+		}
+	}
+	return out
 }
 
 // wrongRecord is a record a domain needs that is missing or has another
