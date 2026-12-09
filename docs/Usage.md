@@ -1654,9 +1654,12 @@ Server status then shows the relay instead of the port 25 check.
   large public DNS resolvers with a refusal; Server status shows it when
   that happens. With a free Spamhaus key, enter
   `<key>.zen.dq.spamhaus.net`: the key is stored encrypted and only shown
-  masked.
+  masked. Senders connecting over IPv6 are looked up too (lists that only
+  know IPv4 addresses simply find nothing).
 - **Points for Junk** (1–50, default 5): every sign of spam adds points
-  (failed sender checks, suspicious content). Mail with at least this many
+  (failed sender checks, suspicious content, a sending server without a
+  proper name: one that greets with a made-up name or with this server's
+  own name, or whose address has no name pointing back to it). Mail with at least this many
   points goes to the Junk folder and is not forwarded to outside addresses.
 
 **Learning from Junk.** Every time someone moves a message into Junk (in

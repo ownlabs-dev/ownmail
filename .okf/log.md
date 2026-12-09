@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-09
+* **Update**: smaller filter gaps (#179, items 2 and 5) — blocklists are looked up for IPv6 clients too (nibble-reversed names, every zone, also DQS); new score points `ptr-mismatch` 1 (forward-confirmed reverse DNS), `helo-bad` 1 and `helo-ours` 2, skipped for loopback and private clients; the stale "MTA-STS policy hosting and TLS-RPT: not built" line left docs/Architecture.md — [Mail service](/subsystems/mail-service.md).
+
 ## 2026-12-08
 * **Update**: attachments without a virus scanner (#40, continued) — the attachment rules now also apply to mail our mailboxes send (submission pipeline, also between mailboxes), look into archives in archives (zip, gzip, bzip2, tar; 3 deep, 50 MB unpacked per message), refuse disk images, shortcuts and help files by content, HTML smuggling, SVG with scripts, PDF `/Launch`, Office links through `mhtml:`/`ms-…:`, encrypted archives holding an archive, and a longer list of names; suspicious attachments add points; optional lists of known malware by checksum over DNS (Team Cymru, Spamhaus HBL with the DQS key; setting `mail_malware_lists`, off by default) — [Mail service](/subsystems/mail-service.md), [Own mail server in Go](/decisions/own-mail-server-in-go.md).
 * **New**: anonymous error reports (opt-in at setup and in the settings, `-error-reports=false`, allowlisted fields, crashes, HTTP panics and Error log records, release builds only) — [Error reports](/decisions/error-reports.md).
