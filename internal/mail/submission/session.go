@@ -14,6 +14,7 @@ import (
 	"github.com/emersion/go-sasl"
 	"github.com/emersion/go-smtp"
 
+	"github.com/ownlabs-dev/ownmail/internal/mail/config"
 	"github.com/ownlabs-dev/ownmail/internal/mail/signin"
 	"github.com/ownlabs-dev/ownmail/internal/mail/smtpd"
 )
@@ -46,6 +47,9 @@ var (
 	errLocal         = &smtp.SMTPError{Code: 451, EnhancedCode: smtp.EnhancedCode{4, 3, 0}, Message: "Local error, try again later"}
 	errNoRecipients  = &smtp.SMTPError{Code: 554, EnhancedCode: smtp.EnhancedCode{5, 5, 1}, Message: "No valid recipients"}
 	errSenderAddress = &smtp.SMTPError{Code: 553, EnhancedCode: smtp.EnhancedCode{5, 1, 7}, Message: "Sender address not valid"}
+	// errNeedUTF8: a recipient with non-ASCII characters without the
+	// SMTPUTF8 parameter on MAIL (RFC 6531 3.4).
+	errNeedUTF8 = &smtp.SMTPError{Code: 553, EnhancedCode: smtp.EnhancedCode{5, 6, 7}, Message: "Addresses with non-ASCII characters need SMTPUTF8"}
 )
 
 type session struct {
@@ -54,8 +58,10 @@ type session struct {
 	ip   netip.Addr
 	box  *signin.Grant // signed-in mailbox (a copy), nil before AUTH
 
-	// tx is the transaction MAIL started; nil before.
-	tx *transaction
+	// tx is the transaction MAIL started; nil before. utf8: MAIL came with
+	// SMTPUTF8.
+	tx   *transaction
+	utf8 bool
 }
 
 func newSession(s *Server, c *smtp.Conn) *session {
@@ -106,7 +112,7 @@ func (ss *session) signIn(user, pass string) error {
 	return nil
 }
 
-func (ss *session) Mail(from string, _ *smtp.MailOptions) error {
+func (ss *session) Mail(from string, opts *smtp.MailOptions) error {
 	if ss.s.smtp.Stopping() {
 		return errShutdown
 	}
@@ -124,6 +130,7 @@ func (ss *session) Mail(from string, _ *smtp.MailOptions) error {
 		return err
 	}
 	ss.tx = tx
+	ss.utf8 = opts != nil && opts.UTF8
 	smtpd.TransactionStarted(ss.conn)
 	return nil
 }
@@ -132,11 +139,15 @@ func (ss *session) Rcpt(to string, _ *smtp.RcptOptions) error {
 	if ss.tx == nil {
 		return errLocal
 	}
+	if !ss.utf8 && !config.IsASCII(to) {
+		return errNeedUTF8
+	}
 	return ss.tx.rcpt(to)
 }
 
 // validLocal accepts printable ASCII local parts without spaces (quoted
-// local parts with spaces and UTF-8 addresses are not supported).
+// local parts with spaces are not supported). Local parts with non-ASCII
+// characters are checked by config.ValidIntlAddress.
 func validLocal(l string) bool {
 	if l == "" || len(l) > 64 {
 		return false
@@ -181,6 +192,9 @@ func (ss *session) Data(r io.Reader) error {
 		return errLocal
 	}
 	with := "ESMTPSA"
+	if ss.utf8 {
+		with = "UTF8SMTPSA" // RFC 6531 4.3
+	}
 	if st, ok := ss.conn.TLSConnectionState(); ok {
 		with += " (" + tlsVersion(st.Version) + ")"
 	}

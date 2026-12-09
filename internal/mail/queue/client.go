@@ -9,11 +9,13 @@ import (
 	"io"
 	"net"
 	"net/textproto"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/emersion/go-smtp"
 
+	"github.com/ownlabs-dev/ownmail/internal/mail/config"
 	"github.com/ownlabs-dev/ownmail/internal/mail/storage"
 )
 
@@ -48,10 +50,32 @@ func (q *Queue) tryAddr(ctx context.Context, host string, ip net.IP, m storage.Q
 // everything after it is in the results.
 func (q *Queue) transact(c *smtp.Client, m storage.QueuedMessage, rcpts []storage.QueuedRcpt) ([]result, error) {
 	results := make([]result, len(rcpts))
+	// SMTPUTF8 (utf8.go): declared when the envelope or the header has
+	// internationalized addresses and the server offers it; without it,
+	// recipients that need it fail for good and are not sent.
+	offersUTF8, _ := c.Extension("SMTPUTF8")
+	senderIntl := !config.IsASCII(m.Sender)
+	utf8 := senderIntl
+	skip := make([]bool, len(rcpts))
+	for i, r := range rcpts {
+		intl := !config.IsASCII(r.Address)
+		utf8 = utf8 || intl
+		skip[i] = !offersUTF8 && (senderIntl || intl)
+	}
+	if len(rcpts) > 0 && !slices.Contains(skip, false) {
+		for i := range results {
+			results[i] = errNoUTF8
+		}
+		c.Quit()
+		return results, nil
+	}
+	if offersUTF8 && !utf8 {
+		utf8 = q.intlHeaderOf(m)
+	}
 	// go-smtp adds BODY=8BITMIME whenever the server offers 8BITMIME (RFC
 	// 6152 allows it for 7-bit messages too). Messages are never converted
 	// for servers without it: that would break the DKIM signature.
-	if err := c.Mail(m.Sender, &smtp.MailOptions{Size: m.Size}); err != nil {
+	if err := c.Mail(m.Sender, &smtp.MailOptions{Size: m.Size, UTF8: utf8 && offersUTF8}); err != nil {
 		var se *smtp.SMTPError
 		if errors.As(err, &se) && se.Code >= 500 {
 			r := classify(err)
@@ -65,6 +89,10 @@ func (q *Queue) transact(c *smtp.Client, m storage.QueuedMessage, rcpts []storag
 	}
 	var accepted []int
 	for i, r := range rcpts {
+		if skip[i] {
+			results[i] = errNoUTF8
+			continue
+		}
 		if err := c.Rcpt(r.Address, nil); err != nil {
 			results[i] = classify(err)
 			continue

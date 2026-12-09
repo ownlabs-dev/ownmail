@@ -58,6 +58,11 @@ var (
 	errJunkNowhere = &smtp.SMTPError{Code: 550, EnhancedCode: smtp.EnhancedCode{5, 7, 1}, Message: "The message looks like spam and is not accepted"}
 	errTooManyHops = &smtp.SMTPError{Code: 554, EnhancedCode: smtp.EnhancedCode{5, 4, 6}, Message: "Too many hops"}
 	errLoop        = &smtp.SMTPError{Code: 554, EnhancedCode: smtp.EnhancedCode{5, 4, 6}, Message: "Mail loop detected"}
+	// errNeedUTF8: an address with non-ASCII characters without the
+	// SMTPUTF8 parameter on MAIL (RFC 6531 3.4).
+	errNeedUTF8   = &smtp.SMTPError{Code: 553, EnhancedCode: smtp.EnhancedCode{5, 6, 7}, Message: "Addresses with non-ASCII characters need SMTPUTF8"}
+	errBadSender  = &smtp.SMTPError{Code: 553, EnhancedCode: smtp.EnhancedCode{5, 1, 7}, Message: "Malformed sender address"}
+	errBadAddress = &smtp.SMTPError{Code: 553, EnhancedCode: smtp.EnhancedCode{5, 1, 3}, Message: "Malformed recipient address"}
 )
 
 // maxReceived is the number of Received fields above which a message is
@@ -119,8 +124,11 @@ type session struct {
 	rdns    filter.ReverseDNS
 
 	// One transaction:
-	dir         *directory.Directory
-	from        string
+	dir  *directory.Directory
+	from string
+	// utf8: MAIL came with SMTPUTF8 (RFC 6531); only then may addresses
+	// have non-ASCII characters.
+	utf8        bool
 	spfDone     bool
 	spf         auth.SPFResult
 	boxes       []*config.Mailbox // deduplicated over all recipients
@@ -165,6 +173,7 @@ func (ss *session) Reset() {
 	}
 	ss.dir = nil
 	ss.from = ""
+	ss.utf8 = false
 	ss.spfDone = false
 	ss.spf = auth.SPFResult{}
 	ss.boxes = nil
@@ -189,9 +198,15 @@ func (ss *session) Mail(from string, opts *smtp.MailOptions) error {
 		return errShutdown
 	}
 	ss.Reset()
+	if err := checkIntl(from, opts != nil && opts.UTF8, errBadSender); err != nil {
+		return err
+	}
 	// One configuration for the whole transaction.
 	ss.dir = ss.s.opts.Directory()
-	ss.from = from
+	// An internationalized sender is kept with its domain as A-label, so
+	// SPF, DMARC and the domain checks look up what DNS has.
+	ss.from = config.EnvelopeAddress(from)
+	ss.utf8 = opts != nil && opts.UTF8
 	TransactionStarted(ss.conn)
 	ss.blocklists()
 	return nil
@@ -247,7 +262,29 @@ func (ss *session) ours(d string) bool {
 	return ok || d == ss.dir.Hostname()
 }
 
+// checkIntl checks an envelope address with non-ASCII characters: allowed
+// only with SMTPUTF8 (utf8), and then only in the strict form
+// config.ValidIntlAddress takes; bad is the answer for a malformed one.
+func checkIntl(addr string, utf8 bool, bad error) error {
+	if config.IsASCII(addr) {
+		return nil
+	}
+	if !utf8 {
+		return errNeedUTF8
+	}
+	if !config.ValidIntlAddress(directory.Normalize(addr)) {
+		return bad
+	}
+	return nil
+}
+
 func (ss *session) Rcpt(to string, _ *smtp.RcptOptions) error {
+	if ss.dir != nil {
+		if err := checkIntl(to, ss.utf8, errBadAddress); err != nil {
+			ss.countRefusal(err)
+			return err
+		}
+	}
 	err := ss.rcpt(to)
 	ss.countRefusal(err)
 	if err != nil && ss.dir != nil && ss.bl.Refuse != "" && !ss.listedNoted {
@@ -456,7 +493,7 @@ func (ss *session) rcptSRS(addr, dom string) error {
 		return errUnknownRcpt
 	}
 	orig, err := ss.s.opts.SRS.Reverse(addr)
-	if err != nil || !config.ValidAddress(directory.Normalize(orig)) {
+	if err != nil || !config.ValidOutsideAddress(directory.Normalize(orig)) {
 		return errUnknownRcpt
 	}
 	if ss.from != "" {
@@ -1238,9 +1275,12 @@ func (ss *session) received() []byte {
 		helo = "unknown"
 	}
 	with := "ESMTP"
+	if ss.utf8 {
+		with = "UTF8SMTP" // RFC 6531 4.3
+	}
 	tlsNote := ""
 	if ss.tls {
-		with = "ESMTPS"
+		with += "S"
 		tlsNote = " (" + ss.tlsVer + ")"
 	}
 	id := make([]byte, 8)

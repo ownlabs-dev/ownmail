@@ -1381,6 +1381,31 @@ write to it).
   `PUT /api/mail/domains/{domain}/plus-addressing` with `{"on": false}`;
   MCP: `set_mail_domain_plus_addressing`.
 
+### Addresses with non-Latin letters
+
+Mail to and from addresses such as `jörg@example.de`, `δοκιμή@παράδειγμα.δοκιμή`
+or `info@bücher.de` works:
+
+- **Receiving:** senders with such addresses can write to every mailbox
+  here. The message is checked like any other (SPF, DKIM, DMARC, spam
+  checks, filters) and arrives unchanged; mail programs show the sender as
+  sent.
+- **Sending:** mailboxes can write to such addresses from mail programs,
+  the browser and the API. When the receiving server does not take them,
+  the message comes back at once for those recipients with a bounce saying
+  that the receiving server does not accept addresses with non-ASCII
+  characters (status 5.6.7); other recipients of the same message still
+  get it. With a relay, the relay must take them.
+- **Domains with non-Latin letters:** a domain can be added as
+  `bücher.de`; it is kept and shown in the form DNS uses,
+  `xn--bcher-kva.de`, and both spellings reach the same mailboxes. Enter
+  the DNS records at your provider under that form, or under the name with
+  the letters if the provider converts it.
+- The addresses of mailboxes, forwarding addresses and groups here stay
+  Latin letters, digits and `.!#$%&'*+/=?^_{|}~-` (the domain may have
+  other letters as above). Forwarding to an outside address with
+  non-Latin letters in the part before the `@` is not possible yet.
+
 ### Distribution groups
 
 A forwarding address that delivers to several mailboxes is a distribution

@@ -234,7 +234,7 @@ func (tx *transaction) mail(ctx context.Context, from string) error {
 func (tx *transaction) rcpt(to string) error {
 	addr := directory.Normalize(to)
 	local, dom, ok := config.SplitAddress(addr)
-	if !ok || !config.ValidDomain(dom) || len(addr) > 254 || !validLocal(local) {
+	if !ok || !config.ValidDomain(dom) || len(addr) > 254 || !validLocal(local) && !config.ValidIntlAddress(addr) {
 		return errBadRcpt
 	}
 	_, isLocal := tx.dir.Domain(dom)

@@ -201,8 +201,11 @@ func (q *Queue) now() time.Time { return q.opts.Now() }
 // mailbox that receives bounces ("" for none). It returns once the message
 // is durable.
 func (q *Queue) Enqueue(ctx context.Context, r io.Reader, sender, storageID string, rcpts []string) error {
-	m := storage.QueuedMessage{Sender: sender, StorageID: storageID, Created: q.now()}
+	m := storage.QueuedMessage{Sender: config.EnvelopeAddress(sender), StorageID: storageID, Created: q.now()}
 	for _, a := range rcpts {
+		// An internationalized domain goes out as its A-label (RFC 6531
+		// 3.2): MX lookup, RCPT and grouping by domain use it.
+		a = config.EnvelopeAddress(a)
 		_, d, ok := config.SplitAddress(a)
 		if !ok {
 			return fmt.Errorf("invalid recipient %q", a)
