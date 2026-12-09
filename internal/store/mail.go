@@ -36,6 +36,8 @@ type MailDomain struct {
 	AddSignature bool
 	// NoPlusAddressing: see mailDomainRow.
 	NoPlusAddressing bool
+	// Relay: see mailDomainRow. It holds a sealed password.
+	Relay string
 }
 
 // MTA-STS modes of a domain ("" is MTASTSTesting).
@@ -197,7 +199,7 @@ func mailDomainsOf(ctx context.Context, r repos, rows []mailDomainRow) ([]MailDo
 			CheckedAt: d.CheckedAt, CheckError: d.CheckError, CreatedAt: d.CreatedAt, Mailboxes: mailboxes[d.ID], Aliases: aliases[d.ID], NoMCP: d.NoMCP,
 			ClientHost: d.ClientHost, ClientHostRecord: d.ClientHostRecord, MTASTSMode: d.MTASTSMode,
 			ArchiveYears: d.ArchiveYears, ArchiveHold: d.ArchiveHold, AddSignature: d.AddSignature,
-			NoPlusAddressing: d.NoPlusAddressing}
+			NoPlusAddressing: d.NoPlusAddressing, Relay: d.Relay}
 		if o, ok := orgs[deref(d.OrganisationID)]; ok {
 			m.OrganisationID, m.OrganisationName = o.ID, o.Name
 		}
@@ -614,6 +616,15 @@ func (s *Store) SetMailDomainNoPlusAddressing(ctx context.Context, domain string
 		return errMailDomainNotFound
 	}
 	return missing(s.r.mailDomains.Patch(ctx, domain, ablage.Row{"no_plus_addressing": off}), errMailDomainNotFound)
+}
+
+// SetMailDomainRelay sets the domain's own relay ("" for none; see
+// mailDomainRow).
+func (s *Store) SetMailDomainRelay(ctx context.Context, domain, relay string) error {
+	if domain == "" {
+		return errMailDomainNotFound
+	}
+	return missing(s.r.mailDomains.Patch(ctx, domain, ablage.Row{"relay": relay}), errMailDomainNotFound)
 }
 
 // SetMailDomainArchive sets how long the domain keeps its archive (0:

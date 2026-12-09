@@ -130,6 +130,27 @@ func (d *Directory) Domain(name string) (*config.Domain, bool) {
 	return dom, ok
 }
 
+// SenderDomain is the configured domain a queued message comes from: that
+// of the mailbox with storageID (bounces go back to it), else that of the
+// envelope sender when it is a configured domain; "" for none (the null
+// sender, mail from outside forwarded with its own sender).
+func (d *Directory) SenderDomain(storageID, sender string) string {
+	if storageID != "" {
+		if mb, ok := d.byStorage[storageID]; ok {
+			if _, dom, ok := config.SplitAddress(mb.Address); ok {
+				return strings.ToLower(dom)
+			}
+		}
+	}
+	if _, dom, ok := config.SplitAddress(sender); ok {
+		dom = strings.ToLower(dom)
+		if _, ok := d.domains[dom]; ok {
+			return dom
+		}
+	}
+	return ""
+}
+
 // Mailbox returns the mailbox with an address (normalized by Normalize).
 func (d *Directory) Mailbox(addr string) (*config.Mailbox, bool) {
 	m, ok := d.mailboxes[addr]

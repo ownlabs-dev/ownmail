@@ -57,8 +57,9 @@ with a mailbox.
   was turned away; **Outgoing mail** lists what is still waiting to be
   sent and why, to try again or remove. Administrators get a mail when the certificate is about
   to expire, the disk is nearly full, a backup fails, a mailbox is stopped
-  from sending or a domain's DNS records are wrong; a mailbox gets one
-  mail when it is nearly full.
+  from sending, a domain's DNS records are wrong, or sending breaks
+  (outgoing port 25, the relay, the reverse name, a growing queue); a
+  mailbox gets one mail when it is nearly full.
 
 ## What it does not do (yet)
 

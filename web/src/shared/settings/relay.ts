@@ -1,5 +1,6 @@
-import { validateDomain, type MailRelay, type RelayInput } from '../../shared/settings/index.ts'
-import { t } from '../../shared/i18n/index.ts'
+import type { MailRelay, RelayInput } from './api.ts'
+import { validateDomain } from './rules.ts'
+import { t } from '../i18n/index.ts'
 
 // What the relay form holds: everything as typed.
 export type RelayDraft = { host: string; port: string; username: string; password: string }

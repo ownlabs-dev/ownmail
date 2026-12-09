@@ -351,52 +351,9 @@ func (s *Service) healthPTR(ctx context.Context, host string) MailHealthCheck {
 		c.setDetail(say("ptr_impossible", "Reverse lookups are not possible here."))
 		return c
 	}
-	type result struct {
-		names []string
-		err   error
-	}
-	res := make([]result, len(ips))
-	lctx, cancel := context.WithTimeout(ctx, lookupTimeout)
-	defer cancel()
-	var wg sync.WaitGroup
-	for i, ip := range ips {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			names, err := r.LookupAddr(lctx, ip.Unmap().String())
-			res[i] = result{names, err}
-		}()
-	}
-	wg.Wait()
-	var bad4, bad6, unknown []string
-	for i, ip := range ips {
-		ip = ip.Unmap()
-		c.Expected = append(c.Expected, ip.String()+" → "+host)
-		var names []string
-		for _, n := range res[i].names {
-			names = append(names, strings.ToLower(strings.TrimSuffix(n, ".")))
-		}
-		err := res[i].err
-		var de *net.DNSError
-		if err != nil && !(errors.As(err, &de) && de.IsNotFound) {
-			unknown = append(unknown, ip.String())
-			c.Found = append(c.Found, ip.String()+" → (lookup failed)")
-			continue
-		}
-		if len(names) == 0 {
-			c.Found = append(c.Found, ip.String()+" → (none)")
-		} else {
-			c.Found = append(c.Found, ip.String()+" → "+strings.Join(names, ", "))
-		}
-		if slices.Contains(names, host) {
-			continue
-		}
-		if ip.Is4() {
-			bad4 = append(bad4, ip.String())
-		} else {
-			bad6 = append(bad6, ip.String())
-		}
-	}
+	p := checkPTR(ctx, r, host, ips)
+	c.Found, c.Expected = p.found, p.expected
+	bad4, bad6, unknown := p.bad4, p.bad6, p.unknown
 	switch {
 	case len(bad4) > 0:
 		c.State = HealthError
@@ -414,6 +371,65 @@ func (s *Service) healthPTR(ctx context.Context, host string) MailHealthCheck {
 		c.setDetail(c.detail().also(say("ptr_wrong_also_ipv6", "The same goes for {addresses} (IPv6).", "addresses", strings.Join(bad6, ", "))))
 	}
 	return c
+}
+
+// ptrCheck is what the reverse lookups of the server's addresses found:
+// the IPv4 and IPv6 addresses whose reverse name is not the mail host, and
+// those whose lookup failed.
+type ptrCheck struct {
+	bad4, bad6, unknown []string
+	found, expected     []string
+}
+
+// checkPTR looks up the reverse names of ips (within lookupTimeout).
+func checkPTR(ctx context.Context, r dns.AddrResolver, host string, ips []netip.Addr) ptrCheck {
+	type result struct {
+		names []string
+		err   error
+	}
+	res := make([]result, len(ips))
+	lctx, cancel := context.WithTimeout(ctx, lookupTimeout)
+	defer cancel()
+	var wg sync.WaitGroup
+	for i, ip := range ips {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			names, err := r.LookupAddr(lctx, ip.Unmap().String())
+			res[i] = result{names, err}
+		}()
+	}
+	wg.Wait()
+	var p ptrCheck
+	for i, ip := range ips {
+		ip = ip.Unmap()
+		p.expected = append(p.expected, ip.String()+" → "+host)
+		var names []string
+		for _, n := range res[i].names {
+			names = append(names, strings.ToLower(strings.TrimSuffix(n, ".")))
+		}
+		err := res[i].err
+		var de *net.DNSError
+		if err != nil && !(errors.As(err, &de) && de.IsNotFound) {
+			p.unknown = append(p.unknown, ip.String())
+			p.found = append(p.found, ip.String()+" → (lookup failed)")
+			continue
+		}
+		if len(names) == 0 {
+			p.found = append(p.found, ip.String()+" → (none)")
+		} else {
+			p.found = append(p.found, ip.String()+" → "+strings.Join(names, ", "))
+		}
+		if slices.Contains(names, host) {
+			continue
+		}
+		if ip.Is4() {
+			p.bad4 = append(p.bad4, ip.String())
+		} else {
+			p.bad6 = append(p.bad6, ip.String())
+		}
+	}
+	return p
 }
 
 // outbound returns the outbound port check, from the cache if it is fresh.

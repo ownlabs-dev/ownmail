@@ -17,6 +17,7 @@ import (
 	"github.com/emersion/go-smtp"
 
 	"github.com/ownlabs-dev/ownmail/internal/mail/config"
+	"github.com/ownlabs-dev/ownmail/internal/mail/directory"
 	"github.com/ownlabs-dev/ownmail/internal/mail/mailtest"
 	"github.com/ownlabs-dev/ownmail/internal/mail/storage"
 )
@@ -224,5 +225,88 @@ func TestRelayFailuresAreTemporary(t *testing.T) {
 				t.Fatalf("check: %v", err)
 			}
 		})
+	}
+}
+
+// TestRelayFor: the relay is chosen by the domain a message comes from
+// (#179), with the server's relay, else direct delivery, as fallback.
+// Forwarded mail with a rewritten sender and mail with the null sender
+// are not a domain's own mail.
+func TestRelayFor(t *testing.T) {
+	server := &config.Relay{Host: "server-relay.test", Port: 465}
+	own := &config.Relay{Host: "own-relay.test", Port: 587, Username: "u", Password: "p"}
+	idBob := mailtest.ID('b')
+	dir := func(serverRelay *config.Relay) *directory.Directory {
+		return directory.New(&config.Config{
+			Hostname: "mail.example.net",
+			Domains:  []config.Domain{{Name: "example.org", Relay: own}, {Name: "other.org"}},
+			Mailboxes: []config.Mailbox{
+				{StorageID: idAlice, Address: "alice@example.org", PasswordHash: mailtest.Hash},
+				{StorageID: idBob, Address: "bob@other.org", PasswordHash: mailtest.Hash},
+			},
+			Relay: serverRelay,
+		})
+	}
+	for _, tc := range []struct {
+		name        string
+		sender      string
+		storageID   string
+		serverRelay *config.Relay
+		want        *config.Relay
+	}{
+		{"mailbox of a domain with a relay", "alice@example.org", idAlice, server, own},
+		{"envelope sender of a domain with a relay", "news@example.org", "", nil, own},
+		{"sender domain in capitals", "News@Example.ORG", "", nil, own},
+		{"mailbox decides over the envelope sender", "alice@other.org", idAlice, nil, own},
+		{"domain without a relay, server relay", "bob@other.org", idBob, server, server},
+		{"domain without a relay, no server relay", "bob@other.org", idBob, nil, nil},
+		{"forwarded with a rewritten sender", "SRS0=abcd=TT=elsewhere.test=someone@example.org", "", server, server},
+		{"forwarded with a rewritten sender, no server relay", "SRS0=abcd=TT=elsewhere.test=someone@example.org", "", nil, nil},
+		{"null sender (bounce, report)", "", "", server, server},
+		{"null sender, no server relay", "", "", nil, nil},
+		{"sender of another server", "someone@elsewhere.test", "", server, server},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := relayFor(dir(tc.serverRelay), storage.QueuedMessage{Sender: tc.sender, StorageID: tc.storageID})
+			if got != tc.want {
+				t.Fatalf("relay %+v, want %+v", got, tc.want)
+			}
+		})
+	}
+}
+
+// TestDomainRelayDelivers: mail from a domain with its own relay goes to
+// that relay; mail from another domain goes directly to the MX hosts, and
+// a bounce does too.
+func TestDomainRelayDelivers(t *testing.T) {
+	r := newTestRelay(t, relayStartTLS)
+	e := newEnv(t, mailtest.SinkPlain)
+	e.close()
+	e.relayCAs = r.cas
+	e.configure = func(c *config.Config) {
+		c.Domains[0].Relay = &config.Relay{Host: "relay.test", Port: r.port, Username: "ownmail", Password: "relay-pw"}
+		c.Domains = append(c.Domains, config.Domain{Name: "other.org"})
+	}
+	e.open()
+	e.enqueue("alice@example.org", "bob@remote.test")
+	if err := e.q.Enqueue(context.Background(), strings.NewReader(msg), "carol@other.org", "", []string{"dave@remote.test"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.q.Enqueue(context.Background(), strings.NewReader(msg), "", "", []string{"erin@remote.test"}); err != nil {
+		t.Fatal(err)
+	}
+	e.q.Flush()
+	from, to, _, isTLS := r.got()
+	if len(from) != 1 || from[0] != "alice@example.org" || to[0] != "bob@remote.test" || !isTLS[0] {
+		t.Fatalf("relay got from %v to %v tls %v", from, to, isTLS)
+	}
+	direct := e.sink.Messages()
+	if len(direct) != 2 || e.length() != 0 {
+		t.Fatalf("MX sink got %d, queued %d", len(direct), e.length())
+	}
+	for _, m := range direct {
+		if m.From == "alice@example.org" {
+			t.Fatalf("domain mail went directly: %+v", m)
+		}
 	}
 }

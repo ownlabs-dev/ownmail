@@ -673,6 +673,13 @@ func (s *Server) Status(ctx context.Context) (config.Status, error) {
 	if st.QueueLength, err = s.queue.Len(ctx); err != nil {
 		return st, err
 	}
+	if st.QueueLength > 0 {
+		oldest, err := s.queue.Oldest(ctx)
+		if err != nil {
+			return st, err
+		}
+		st.QueueOldest = oldest.UTC()
+	}
 	blocks, err := s.store.Blocks(ctx)
 	if err != nil {
 		return st, err

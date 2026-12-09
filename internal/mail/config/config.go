@@ -55,9 +55,10 @@ type Config struct {
 	// keeps it sealed. Empty: no app passwords (then no mailbox may have
 	// any). It is a secret like the rest of the configuration.
 	AppPasswordKey string `json:"app_password_key,omitempty"`
-	// Relay, when set, is where all mail to other servers goes instead of
-	// their MX hosts (for hosts whose outgoing port 25 is blocked). It
-	// holds a password: a secret like the rest of the configuration.
+	// Relay, when set, is where mail to other servers goes instead of
+	// their MX hosts (for hosts whose outgoing port 25 is blocked), unless
+	// the sender's domain has a relay of its own (Domain.Relay). It holds
+	// a password: a secret like the rest of the configuration.
 	Relay *Relay `json:"relay,omitempty"`
 }
 
@@ -208,6 +209,11 @@ type Domain struct {
 	// directory resolves only exact addresses and the catch-all); taken by
 	// default.
 	NoPlusAddressing bool `json:"no_plus_addressing,omitempty"`
+	// Relay, when set, is where mail from the domain to other servers goes
+	// instead of Config.Relay or the recipients' MX hosts (#179). Which
+	// messages count as the domain's: SenderRelay. It holds a password: a
+	// secret like the rest of the configuration.
+	Relay *Relay `json:"relay,omitempty"`
 }
 
 // MaxArchiveYears is the longest a domain keeps its archive.
@@ -566,6 +572,11 @@ func validateDomain(d Domain) error {
 	if d.ArchiveYears < 0 || d.ArchiveYears > MaxArchiveYears {
 		return fmt.Errorf("domain %s: archive years %d out of range", d.Name, d.ArchiveYears)
 	}
+	if d.Relay != nil {
+		if err := CheckRelay(d.Relay); err != nil {
+			return fmt.Errorf("domain %s: %w", d.Name, err)
+		}
+	}
 	return nil
 }
 
@@ -711,6 +722,8 @@ func validateAlias(a Alias) error {
 //     is left out, and with it its mailboxes and aliases. Invalid DKIM keys
 //     are left out; if then not exactly one is active, the domain is pushed
 //     without DKIM keys. An invalid organisation id makes it stand alone.
+//     An invalid relay of its own is removed: its mail goes out like that
+//     of domains without one.
 //   - A mailbox that is not valid on its own, or whose address or storage id
 //     is used twice, is left out. An invalid display name is removed.
 //     Invalid app passwords and ids used twice are left out, and beyond
@@ -748,6 +761,13 @@ func (c *Config) DropInvalid() []string {
 			// Keeping longer than asked is better than losing mail.
 			note("domain %s: archive years out of range; kept for %d", d.Name, MaxArchiveYears)
 			d.ArchiveYears = MaxArchiveYears
+		}
+		if d.Relay != nil {
+			r := *d.Relay
+			if CheckRelay(&r) != nil {
+				note("domain %s: its relay is not valid; its mail goes out like that of the others", d.Name)
+				d.Relay = nil
+			}
 		}
 		if validateDKIM(d.DKIM) != nil {
 			keys := make([]DKIMKey, 0, len(d.DKIM))

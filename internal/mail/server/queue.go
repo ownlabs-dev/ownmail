@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"regexp"
 	"slices"
-	"strings"
 
 	"github.com/ownlabs-dev/ownmail/internal/mail/config"
 	"github.com/ownlabs-dev/ownmail/internal/mail/directory"
@@ -30,20 +29,7 @@ var queueIDRe = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 // senderDomain is the configured domain m comes from: that of its mailbox,
 // else that of its envelope sender; "" for none.
 func senderDomain(dir *directory.Directory, m storage.QueuedMessage) string {
-	if m.StorageID != "" {
-		if mb, ok := dir.MailboxByStorageID(m.StorageID); ok {
-			if _, d, ok := config.SplitAddress(mb.Address); ok {
-				return strings.ToLower(d)
-			}
-		}
-	}
-	if _, d, ok := config.SplitAddress(m.Sender); ok {
-		d = strings.ToLower(d)
-		if _, ok := dir.Domain(d); ok {
-			return d
-		}
-	}
-	return ""
+	return dir.SenderDomain(m.StorageID, m.Sender)
 }
 
 func queuedMessage(dir *directory.Directory, m storage.QueuedMessage) config.QueuedMessage {

@@ -1,5 +1,6 @@
 import { ApiError, encodeSegment, fallbackMessage, isNotFound, request } from '../../shared/api/index.ts'
 import { t } from '../../shared/i18n/index.ts'
+import type { RelayCheck, RelayInput } from '../../shared/settings/index.ts'
 import type { FilteredEntry, FilteredResult, LearnedCounts } from './types.ts'
 import type { AliasOptions, AppPassword, ArchiveQuery, ArchiveResult, BookingChange, ClientHostRecord, ImportCheck, ImportChoices, ImportSource, LimitsChange, MailAlias, MailDeliverability, MailDomain, MailDomainArchive, MailImport, MailOrganisation, MailRecords, MailRestore, MailStatus, MailTLSReports, Mailbox, MailboxBackups, MailboxChange, MailboxKind, MailboxRules, NewAppPassword, NewMailbox } from './types.ts'
 
@@ -77,6 +78,14 @@ export const setMailDomainSignature = async (domain: string, add: boolean) =>
 
 export const setMailDomainPlusAddressing = async (domain: string, on: boolean) =>
   withDomainLists(await request<MailDomain>(`${domainPath(domain)}/plus-addressing`, { method: 'PUT', body: { on } }))
+
+// The domain's own relay; host "" removes it, a password left out keeps the saved one for the same relay and user.
+export const setMailDomainRelay = async (domain: string, relay: RelayInput) =>
+  withDomainLists(await request<MailDomain>(`${domainPath(domain)}/relay`, { method: 'PUT', body: relay }))
+
+// Connects to a relay for the domain and signs in, as sending would; nothing is sent or saved.
+export const testMailDomainRelay = (domain: string, relay: RelayInput) =>
+  request<RelayCheck>(`${domainPath(domain)}/relay/test`, { method: 'POST', body: relay })
 
 export const setMailDomainArchive = async (domain: string, archive: MailDomainArchive) =>
   withDomainLists(await request<MailDomain>(`${domainPath(domain)}/archive`, { method: 'PUT', body: archive }))

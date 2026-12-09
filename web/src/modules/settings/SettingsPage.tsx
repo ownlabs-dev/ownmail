@@ -24,6 +24,7 @@ import {
   lockedNote,
   normalizeAddress,
   normalizeDomain,
+  relayText,
   saveSettings,
   settingsKey,
   settingsQuery,
@@ -38,7 +39,6 @@ import { cancelOnEscape } from './inline.ts'
 import { UpdatesSection } from './UpdatesPage.tsx'
 import { ErrorReportsSection } from './ErrorReportsPage.tsx'
 import { RelayForm } from './RelayForm.tsx'
-import { relayText } from './relay.ts'
 import {
   JUNK_MAX,
   JUNK_MIN,

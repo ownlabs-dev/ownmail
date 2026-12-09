@@ -1,5 +1,7 @@
 // Shapes of /api/mail (see internal/control/mail.go, mailboxes.go, mailsync.go and mailrecords.go).
 
+import type { MailRelay } from '../../shared/settings/index.ts'
+
 export type MailDomain = {
   domain: string
   active: boolean
@@ -30,6 +32,8 @@ export type MailDomain = {
   add_signature?: boolean
   // Mail to name+tag@ reaches name@ when that whole address isn't set up. Older servers don't send it (on).
   plus_addressing?: boolean
+  // The domain's own relay for mail to other servers; null or missing: it goes out as the server's settings say.
+  relay?: MailRelay | null
 }
 
 export type MailDomainArchive = { years: number; hold: boolean }

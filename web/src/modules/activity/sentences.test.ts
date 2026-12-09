@@ -53,6 +53,7 @@ describe('e-mail activity', () => {
     ['mail.alias.create', 'sales@example.com', 'anna added forwarding for sales@example.com'],
     ['mail.alias.update', '*@example.com', 'anna changed the forwarding of all other addresses @example.com'],
     ['mail.alias.delete', 'sales@example.com', 'anna deleted the forwarding of sales@example.com'],
+    ['mail.domain.relay', 'example.com', 'anna changed the server mail from example.com goes out through'],
   ])('describes %s', (action, target, sentence) => {
     expect(describeActivity(entry(action, target))).toBe(sentence)
   })
@@ -345,5 +346,11 @@ describe('settings changes', () => {
         detail: 'mail goes to Junk from spam score 6; mail from unknown senders is delayed briefly (spam protection on)',
       }),
     ).toBe('Mail goes to Junk from spam score 6 · Mail from unknown senders is delayed briefly (spam protection on)')
+  })
+
+  it('words the server a domain sends through', () => {
+    expect(describeDetail({ action: 'mail.domain.relay', detail: 'smtp.provider.example:587 as me' })).toBe('Through smtp.provider.example:587 as me')
+    expect(describeDetail({ action: 'mail.domain.relay', detail: 'smtp.provider.example:465' })).toBe('Through smtp.provider.example:465')
+    expect(describeDetail({ action: 'mail.domain.relay', detail: 'removed' })).toBe('Goes out like the mail of the other domains again')
   })
 })

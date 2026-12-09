@@ -14,7 +14,11 @@ import (
 func (f *fakeMail) CheckRelay(_ context.Context, r config.Relay) (config.RelayCheck, error) {
 	f.mu.Lock()
 	f.relayChecks = append(f.relayChecks, r)
+	err := f.relayErr
 	f.mu.Unlock()
+	if err != nil {
+		return config.RelayCheck{}, err
+	}
 	if r.Password != "relay-pw" {
 		return config.RelayCheck{Error: "signing in: 535 wrong user name or password"}, nil
 	}

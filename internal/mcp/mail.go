@@ -3,6 +3,8 @@ package mcp
 import (
 	"context"
 	"fmt"
+	"net"
+	"strconv"
 	"strings"
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
@@ -37,6 +39,7 @@ type mailDomainInfo struct {
 	ClientHostInUse  bool   `json:"client_host_in_use,omitempty" jsonschema:"true once the name has a valid certificate and mail programs are told to use it; until then they get the mail server's name"`
 	AddSignature     bool   `json:"add_signature" jsonschema:"whether each mailbox's signature is added to mail sent from the domain to outside addresses, also from mail programs (set_mail_domain_signature)"`
 	PlusAddressing   bool   `json:"plus_addressing" jsonschema:"whether mail to name+anything@ of the domain reaches name@ when that whole address is not set up itself (set_mail_domain_plus_addressing); true by default"`
+	Relay            string `json:"relay,omitempty" jsonschema:"host:port of the server the domain's mail to other servers goes through instead of the server's own setting; empty when the domain has none. Set in the web interface only, by a person signed in with a password"`
 }
 
 func mailDomainInfoOf(d control.MailDomain) mailDomainInfo {
@@ -51,6 +54,9 @@ func mailDomainInfoOf(d control.MailDomain) mailDomainInfo {
 	}
 	if h := d.ClientHost; h != nil {
 		v.ClientHost, v.ClientHostRecord, v.ClientHostInUse = h.Name, h.Record, h.InUse
+	}
+	if r := d.Relay; r != nil {
+		v.Relay = net.JoinHostPort(r.Host, strconv.Itoa(r.Port))
 	}
 	return v
 }

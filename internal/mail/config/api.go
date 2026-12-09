@@ -362,6 +362,10 @@ type Status struct {
 	CertificateExpires time.Time `json:"certificate_expires"`
 	// QueueLength is the number of messages waiting to be delivered.
 	QueueLength int `json:"queue_length"`
+	// QueueOldest is when the oldest message still waiting was queued;
+	// zero when nothing waits (or by a service from before it was
+	// reported).
+	QueueOldest time.Time `json:"queue_oldest,omitzero"`
 	// DiskFreeBytes is the free space where the service keeps mail; nil
 	// when it could not be measured (or by a service from before it was
 	// reported). Below DiskMinFreeBytes the service refuses new mail.
