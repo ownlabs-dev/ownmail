@@ -1555,6 +1555,9 @@
   "80yJGv": {
     "defaultMessage": "The name for mail programs, encrypted delivery, the delivery check, the server for outgoing mail, connected programs, the archive and the organisation of {domain}."
   },
+  "81OmRV": {
+    "defaultMessage": "Not needed"
+  },
   "83iNhN": {
     "defaultMessage": "Delete the forwarding of {value}?"
   },
@@ -2443,6 +2446,9 @@
   },
   "D8NbxV": {
     "defaultMessage": "\"{sender}\" is neither an e-mail address nor a domain."
+  },
+  "D8OWpL": {
+    "defaultMessage": "Until then, the backup relay {names} keeps mail for your domains."
   },
   "D9800D": {
     "defaultMessage": "Mail to all other addresses on {domain} now goes to {targets}."
@@ -6134,6 +6140,9 @@
   },
   "aXpfRN": {
     "defaultMessage": "Enter at least one list, or choose not to check."
+  },
+  "acAfHr": {
+    "defaultMessage": "Not needed: mail from other servers arrives through the relay {names}."
   },
   "acB2VQ": {
     "defaultMessage": "With Read the person sees the calendar of {address} with every booking; with Write they also accept, decline and cancel bookings."

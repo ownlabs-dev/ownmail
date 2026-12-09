@@ -1554,6 +1554,9 @@
   "80yJGv": {
     "defaultMessage": "Der Name für Mailprogramme, verschlüsselte Zustellung, die Zustellprüfung, der Server für ausgehende Mails, verbundene Programme, das Archiv und die Organisation von {domain}."
   },
+  "81OmRV": {
+    "defaultMessage": "Nicht nötig"
+  },
   "83iNhN": {
     "defaultMessage": "Die Weiterleitung von {value} löschen?"
   },
@@ -2437,6 +2440,9 @@
   },
   "D8NbxV": {
     "defaultMessage": "„{sender}“ ist weder eine E-Mail-Adresse noch eine Domain."
+  },
+  "D8OWpL": {
+    "defaultMessage": "Bis dahin behält das Ersatz-Relay {names} die Mails für deine Domains."
   },
   "D9800D": {
     "defaultMessage": "Mails an alle anderen Adressen auf {domain} gehen jetzt an {targets}."
@@ -6119,6 +6125,9 @@
   },
   "aXpfRN": {
     "defaultMessage": "Gib mindestens eine Liste ein, oder wähle, nicht zu prüfen."
+  },
+  "acAfHr": {
+    "defaultMessage": "Nicht nötig: Mail von anderen Servern kommt über das Relay {names} an."
   },
   "acB2VQ": {
     "defaultMessage": "Mit Lesen sieht die Person den Kalender von {address} mit jeder Buchung; mit Schreiben nimmt sie außerdem Buchungen an, lehnt sie ab und sagt sie ab."
