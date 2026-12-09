@@ -37,8 +37,13 @@ import (
 // shows after a restart and to read-only access tokens, which may read it
 // but not run a check.
 //
-// TODO(#180): with an incoming relay, port 25 at the mail host need not
-// be open; then say so instead of reporting a closed port 25 as a problem.
+// Receiving through a relay (#180, #196): when the domains' MX records
+// point to an incoming relay instead of the mail host, no other mail
+// server connects to port 25 here, so a closed or filtered port 25 is
+// marked NotNeeded instead of being a problem. With only backup relays the
+// mail host stays the first MX and port 25 is judged as without a relay.
+// Both are worked out when the result is read, from the current setting,
+// so a result kept from before a change of the relays shows the change.
 
 const (
 	keyReachURL  = "reach_check_url"
@@ -73,6 +78,27 @@ type ReachCheck struct {
 	Running bool   `json:"running"`
 	// Result is the last finished check; nil before the first.
 	Result *ReachResult `json:"result"`
+	// IncomingRelay is how mail from other servers arrives today when it
+	// goes through relays that are MX hosts; nil when it arrives directly.
+	IncomingRelay *ReachRelay `json:"incoming_relay,omitempty"`
+}
+
+// ReachRelay is the incoming relay setting as it bears on port 25.
+type ReachRelay struct {
+	// Backup: the relays are only backup MX hosts; the mail host stays
+	// the first MX, so port 25 is still needed.
+	Backup bool `json:"backup"`
+	// Names are the relays mail arrives through: those that are MX hosts,
+	// and only the backups when Backup is set.
+	Names []string `json:"names"`
+}
+
+// ReachPort is one port and family of a result.
+type ReachPort struct {
+	probe.PortCheck
+	// NotNeeded: port 25 is closed or filtered, but mail arrives through
+	// a relay, so that is no problem. Never stored; set when read.
+	NotNeeded bool `json:"not_needed,omitempty"`
 }
 
 // ReachResult is one finished check.
@@ -82,8 +108,8 @@ type ReachResult struct {
 	// Error is set when the check could not be made: a code of the
 	// checking service (probe.ErrToken, ...), ReachUnreachable or
 	// ReachBadAnswer.
-	Error  string            `json:"error,omitempty"`
-	Checks []probe.PortCheck `json:"checks"`
+	Error  string      `json:"error,omitempty"`
+	Checks []ReachPort `json:"checks"`
 }
 
 // reachState is the running check; the zero value is ready.
@@ -192,12 +218,34 @@ func (s *Service) reachView(ctx context.Context) (ReachCheck, error) {
 			slog.Warn("ignoring the stored check from outside", "err", err)
 		} else {
 			if r.Checks == nil {
-				r.Checks = []probe.PortCheck{}
+				r.Checks = []ReachPort{}
 			}
 			v.Result = &r
 		}
 	}
+	v.IncomingRelay = s.reachRelay()
+	if v.IncomingRelay != nil && !v.IncomingRelay.Backup && v.Result != nil {
+		for i, c := range v.Result.Checks {
+			v.Result.Checks[i].NotNeeded = c.Port == 25 && (c.State == probe.Closed || c.State == probe.Filtered)
+		}
+	}
 	return v, nil
+}
+
+// reachRelay is the incoming relay setting as it bears on port 25; nil
+// when no relay is an MX host.
+func (s *Service) reachRelay() *ReachRelay {
+	backup := !s.receivesThroughRelay(s.MailHost())
+	r := &ReachRelay{Backup: backup, Names: []string{}}
+	for _, ir := range s.state().incomingRelays {
+		if len(ir.MXHosts) > 0 && ir.Backup == backup {
+			r.Names = append(r.Names, ir.Name)
+		}
+	}
+	if len(r.Names) == 0 {
+		return nil
+	}
+	return r
 }
 
 // StartReachCheck asks the checking service to connect to the mail
@@ -268,37 +316,41 @@ func askProbe(ctx context.Context, client *http.Client, svc, host, token string)
 	body, _ := json.Marshal(probe.Request{Host: host, Token: token})
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, svc+probe.Path, bytes.NewReader(body))
 	if err != nil {
-		return ReachResult{Error: ReachUnreachable, Checks: []probe.PortCheck{}}
+		return ReachResult{Error: ReachUnreachable, Checks: []ReachPort{}}
 	}
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := client.Do(req)
 	if err != nil {
-		return ReachResult{Error: ReachUnreachable, Checks: []probe.PortCheck{}}
+		return ReachResult{Error: ReachUnreachable, Checks: []ReachPort{}}
 	}
 	defer resp.Body.Close()
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, maxReachAnswer+1))
 	if err != nil || len(raw) > maxReachAnswer {
-		return ReachResult{Error: ReachBadAnswer, Checks: []probe.PortCheck{}}
+		return ReachResult{Error: ReachBadAnswer, Checks: []ReachPort{}}
 	}
 	if resp.StatusCode != http.StatusOK {
 		var e probe.ErrorAnswer
 		if json.Unmarshal(raw, &e) == nil {
 			switch e.Error {
 			case probe.ErrToken, probe.ErrTooMany, probe.ErrBusy, probe.ErrNoAddress, probe.ErrInvalid:
-				return ReachResult{Error: e.Error, Checks: []probe.PortCheck{}}
+				return ReachResult{Error: e.Error, Checks: []ReachPort{}}
 			}
 		}
-		return ReachResult{Error: ReachUnreachable, Checks: []probe.PortCheck{}}
+		return ReachResult{Error: ReachUnreachable, Checks: []ReachPort{}}
 	}
 	var res probe.Result
 	if err := json.Unmarshal(raw, &res); err != nil || res.Host != host {
-		return ReachResult{Error: ReachBadAnswer, Checks: []probe.PortCheck{}}
+		return ReachResult{Error: ReachBadAnswer, Checks: []ReachPort{}}
 	}
 	checks, ok := validChecks(res.Checks)
 	if !ok {
-		return ReachResult{Error: ReachBadAnswer, Checks: []probe.PortCheck{}}
+		return ReachResult{Error: ReachBadAnswer, Checks: []ReachPort{}}
 	}
-	return ReachResult{Checks: checks}
+	out := make([]ReachPort, 0, len(checks))
+	for _, c := range checks {
+		out = append(out, ReachPort{PortCheck: c})
+	}
+	return ReachResult{Checks: out}
 }
 
 // validChecks keeps an answer only when every entry is one OwnMail knows,

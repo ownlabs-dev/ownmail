@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
+	"slices"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -322,4 +324,111 @@ func TestReachURL(t *testing.T) {
 	if v, _ := svc.ReachCheck(context.Background(), admin); v.Configured {
 		t.Error("still set up after clearing")
 	}
+}
+
+// TestReachRelay: with an incoming relay that is the MX, a closed or
+// filtered port 25 is not needed; with only backup MX relays or none, the
+// result is as before. A kept result follows the current setting.
+func TestReachRelay(t *testing.T) {
+	ctx := context.Background()
+	svc := newReachService(t, false)
+	fp := newFakeProbe(t, svc)
+	fp.answer = func(req probe.Request) probe.Result {
+		return probe.Result{Host: req.Host, Checks: []probe.PortCheck{
+			{Port: 25, Family: probe.IPv4, State: probe.Closed},
+			{Port: 25, Family: probe.IPv6, State: probe.Filtered},
+			{Port: 993, Family: probe.IPv4, State: probe.Closed},
+			{Port: 993, Family: probe.IPv6, State: probe.Filtered},
+		}}
+	}
+	setReachURL(t, svc, fp.srv.URL)
+	// Checked before any relay is set.
+	if _, err := svc.StartReachCheck(ctx, admin); err != nil {
+		t.Fatal(err)
+	}
+	svc.waitReach()
+	if raw, _ := svc.store.Settings(ctx); strings.Contains(raw[keyReachLast], "not_needed") {
+		t.Errorf("stored with the relay state: %s", raw[keyReachLast])
+	}
+
+	setRelays := func(list []IncomingRelay) {
+		t.Helper()
+		if _, err := svc.UpdateSettings(ctx, admin, SettingsUpdate{MailIncomingRelays: &list}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	notNeeded := func() []bool {
+		t.Helper()
+		v, err := svc.ReachCheck(ctx, admin)
+		if err != nil || v.Result == nil || len(v.Result.Checks) != 4 {
+			t.Fatalf("view %+v %v", v, err)
+		}
+		var out []bool
+		for _, c := range v.Result.Checks {
+			out = append(out, c.NotNeeded)
+		}
+		return out
+	}
+	view := func() ReachCheck {
+		v, _ := svc.ReachCheck(ctx, admin)
+		return v
+	}
+
+	// No relay: as before.
+	if got := notNeeded(); slices.Contains(got, true) || view().IncomingRelay != nil {
+		t.Errorf("without a relay: %v %+v", got, view().IncomingRelay)
+	}
+
+	// Relay only: port 25 is not needed, other ports still count.
+	setRelays([]IncomingRelay{
+		{Name: "Inbound", Networks: []string{"192.0.2.0/24"}, MXHosts: []string{"mx.relay.example"}},
+		{Name: "Forwarder", Networks: []string{"198.51.100.7"}},
+	})
+	if got := notNeeded(); !slices.Equal(got, []bool{true, true, false, false}) {
+		t.Errorf("relay only: %v", got)
+	}
+	if r := view().IncomingRelay; r == nil || r.Backup || !slices.Equal(r.Names, []string{"Inbound"}) {
+		t.Errorf("relay only: %+v", r)
+	}
+	// Open or mismatched port 25 is never marked.
+	if !reachPort25Open(svc) {
+		t.Error("an open port 25 is marked as not needed")
+	}
+
+	// Only backup MX: port 25 is still needed.
+	setRelays([]IncomingRelay{{Name: "Backup", Networks: []string{"192.0.2.0/24"}, MXHosts: []string{"mx2.relay.example"}, Backup: true}})
+	if got := notNeeded(); slices.Contains(got, true) {
+		t.Errorf("backup MX: %v", got)
+	}
+	if r := view().IncomingRelay; r == nil || !r.Backup || !slices.Equal(r.Names, []string{"Backup"}) {
+		t.Errorf("backup MX: %+v", r)
+	}
+
+	// A relay that is no MX: mail still comes to port 25 here.
+	setRelays([]IncomingRelay{{Name: "Forwarder", Networks: []string{"198.51.100.7"}}})
+	if got := notNeeded(); slices.Contains(got, true) || view().IncomingRelay != nil {
+		t.Errorf("forwarder only: %v %+v", got, view().IncomingRelay)
+	}
+
+	// Relays removed again: as before.
+	setRelays([]IncomingRelay{})
+	if got := notNeeded(); slices.Contains(got, true) || view().IncomingRelay != nil {
+		t.Errorf("after removing: %v", got)
+	}
+}
+
+// reachPort25Open stores a result with port 25 open and mismatched and
+// tells whether neither is marked as not needed.
+func reachPort25Open(svc *Service) bool {
+	ctx := context.Background()
+	r := ReachResult{Host: reachHost, Finished: time.Now(), Checks: []ReachPort{
+		{PortCheck: probe.PortCheck{Port: 25, Family: probe.IPv4, State: probe.Open}},
+		{PortCheck: probe.PortCheck{Port: 25, Family: probe.IPv6, State: probe.Mismatch, Problem: probe.ProblemOther}},
+	}}
+	old, _ := svc.store.Settings(ctx)
+	raw, _ := json.Marshal(r)
+	svc.store.PutSettings(ctx, map[string]string{keyReachLast: string(raw)})
+	defer svc.store.PutSettings(ctx, map[string]string{keyReachLast: old[keyReachLast]})
+	v, _ := svc.ReachCheck(ctx, admin)
+	return v.Result != nil && !v.Result.Checks[0].NotNeeded && !v.Result.Checks[1].NotNeeded
 }

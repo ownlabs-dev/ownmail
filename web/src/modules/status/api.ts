@@ -48,9 +48,15 @@ export type ReachPort = {
   // What doesn't fit when state is 'mismatch': other_program, greeting_name, no_starttls, tls, certificate.
   problem?: string
   certificate?: 'fits' | 'wrong'
+  // Port 25 is closed or filtered, but mail from other servers arrives through a relay, so that is no problem.
+  not_needed?: boolean
 }
 
 export type ReachResult = { host: string; finished: string; error?: string; checks: ReachPort[] }
+
+// How mail from other servers arrives when relays are MX hosts; null when it arrives directly. backup: the relays only
+// keep mail while this server can't be reached, so port 25 is still needed.
+export type ReachRelay = { backup: boolean; names: string[] } | null
 
 export type ReachCheck = {
   // false when the check is turned off for good when the server starts.
@@ -60,6 +66,7 @@ export type ReachCheck = {
   service?: string
   running: boolean
   result: ReachResult | null
+  incoming_relay?: ReachRelay
 }
 
 export const reachKey = ['status', 'reach'] as const
@@ -71,6 +78,7 @@ function normalizeReach(data: ReachCheck): ReachCheck {
     service: data.service ?? '',
     running: data.running ?? false,
     result: data.result ? { ...data.result, checks: data.result.checks ?? [] } : null,
+    incoming_relay: data.incoming_relay ? { backup: data.incoming_relay.backup ?? false, names: data.incoming_relay.names ?? [] } : null,
   }
 }
 

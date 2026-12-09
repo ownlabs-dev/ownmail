@@ -3,7 +3,7 @@ type: Core Concept
 title: Reachable from outside
 description: An admin-started check in which a checking service on another machine (ownmail probe) connects to the mail host's ports over IPv4 and IPv6 after fetching a token OwnMail serves only while the check runs; states per port, no default service yet, -reach-check=false turns it off for good.
 tags: [mail, health, ports, firewall, probe]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-09T16:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-09T18:00:00Z }
 sources:
   - id: reach-go
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/control/reach.go
@@ -20,6 +20,9 @@ sources:
   - id: issue-182
     resource: https://github.com/ownlabs-dev/ownmail/issues/182
     title: "Issue #182: check from outside whether the mail ports can be reached"
+  - id: issue-196
+    resource: https://github.com/ownlabs-dev/ownmail/issues/196
+    title: "Issue #196: don't report a closed port 25 when mail arrives through a relay"
   - id: docs-usage
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/docs/Usage.md
     title: docs/Usage.md, Reachable from outside
@@ -97,8 +100,23 @@ the settings table, so it survives a restart. At most one check runs, and a
 new one waits 30 seconds after the last start. The activity log notes the
 check and the service's host name.
 
-TODO (#180): with an incoming relay, a closed port 25 at the mail host is
-fine; the check should say so.
+# With an incoming relay
+
+When the domains' MX records point to an [incoming relay](/concepts/incoming-relays.md)
+instead of the mail host (`receivesThroughRelay`), no other mail server
+connects to port 25 here.[^issue-196] `reachView` then marks a `closed` or
+`filtered` port 25 `not_needed` (`ReachPort.NotNeeded`), which the status
+page shows as **Not needed** with the relay's name, no advice, and not
+counted as a problem; `open` and `mismatch` stay as they are. With only
+backup relays the mail host stays the first MX and port 25 is judged as
+without a relay; the hint adds that the backup keeps mail meanwhile. A relay
+without MX hosts (it forwards mail it got another way) changes nothing.
+`ReachCheck.IncomingRelay` (`incoming_relay`: `backup`, `names`) carries the
+setting. Both are worked out when the result is read, never stored, so a
+result kept from before a change of the relays follows the current setting.
+The port the relays deliver to (`-smtp-relay`) is not checked: the probe
+stays on its fixed ports, and the relay provider's own test shows whether
+delivery works.
 
 # Where
 
@@ -113,4 +131,5 @@ Not offered during first-run setup and not run in the background yet.
 [^probe-cmd]: cmd/ownmail/probe.go
 [^reach-section]: web/src/modules/status/ReachSection.tsx
 [^issue-182]: https://github.com/ownlabs-dev/ownmail/issues/182
+[^issue-196]: https://github.com/ownlabs-dev/ownmail/issues/196
 [^docs-usage]: docs/Usage.md, Reachable from outside

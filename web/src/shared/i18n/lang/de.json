@@ -497,6 +497,9 @@
   "1DLskH": {
     "defaultMessage": "Archiv wird durchsucht…"
   },
+  "1E0uiY": {
+    "defaultMessage": "{count, plural, one {Nicht nötig: Mail von anderen Servern kommt über den weiterleitenden Server {names} an.} other {Nicht nötig: Mail von anderen Servern kommt über die weiterleitenden Server {names} an.}}"
+  },
   "1FdU72": {
     "defaultMessage": "Die Ports wurden gerade erst geprüft; warte kurz, bevor du sie noch einmal prüfst."
   },
@@ -1553,6 +1556,9 @@
   },
   "80yJGv": {
     "defaultMessage": "Der Name für Mailprogramme, verschlüsselte Zustellung, die Zustellprüfung, der Server für ausgehende Mails, verbundene Programme, das Archiv und die Organisation von {domain}."
+  },
+  "81OmRV": {
+    "defaultMessage": "Nicht nötig"
   },
   "83iNhN": {
     "defaultMessage": "Die Weiterleitung von {value} löschen?"
@@ -7688,6 +7694,9 @@
   },
   "kWI6zX": {
     "defaultMessage": "Geteilt"
+  },
+  "kWs3KA": {
+    "defaultMessage": "{count, plural, one {Bis dahin behält der Ersatzserver {names} die Mails für deine Domains.} other {Bis dahin behalten die Ersatzserver {names} die Mails für deine Domains.}}"
   },
   "kY6il5": {
     "defaultMessage": "Noch nicht eingerichtet: Es ist kein Prüfdienst festgelegt."

@@ -5,7 +5,7 @@ import { t } from '../../shared/i18n/index.ts'
 import { useMutation, useQuery, useQueryClient, wentThrough } from '../../shared/query/index.ts'
 import { hrefFor } from '../../shared/routing/index.ts'
 import { ErrorState, LoadingState, Section, StatusBadge } from '../../shared/ui/index.ts'
-import { getReach, reachKey, startReach, type ReachCheck, type ReachResult } from './api.ts'
+import { getReach, reachKey, startReach, type ReachCheck, type ReachRelay, type ReachResult } from './api.ts'
 import { familyName, reachBadge, reachError, reachHint, reachRows, reachSummary } from './reach.ts'
 
 // Whether the mail ports can be reached from the Internet: a checking service on another machine connects to them
@@ -80,7 +80,7 @@ function ReachBody({ data }: { data: ReachCheck }) {
         </p>
       ) : null}
       {data.running ? <LoadingState label={t({ defaultMessage: 'Checking from outside… This takes up to a minute.' })} /> : null}
-      {data.result && !data.running ? <ReachResultView result={data.result} service={data.service ?? ''} /> : null}
+      {data.result && !data.running ? <ReachResultView result={data.result} service={data.service ?? ''} relay={data.incoming_relay ?? null} /> : null}
       {data.configured && !data.result && !data.running ? (
         <p className="muted">
           {t({ defaultMessage: 'The checking service {service} gets the name of this server and connects to its mail ports. Nothing is sent before you start the check.' }, { service: data.service })}
@@ -90,7 +90,7 @@ function ReachBody({ data }: { data: ReachCheck }) {
   )
 }
 
-function ReachResultView({ result, service }: { result: ReachResult; service: string }) {
+function ReachResultView({ result, service, relay }: { result: ReachResult; service: string; relay: ReachRelay }) {
   const when = formatDateTime(result.finished)
   const footer = service
     ? t({ defaultMessage: 'Checked {when} for {host} by {service}.' }, { when, host: result.host, service })
@@ -131,14 +131,12 @@ function ReachResultView({ result, service }: { result: ReachResult; service: st
                   })}
                 </span>
               </div>
-              {row.checks.map((check) => {
-                const hint = reachHint(check, result.host)
-                return hint ? (
-                  <p key={check.family} className="muted">
-                    {hint}
-                  </p>
-                ) : null
-              })}
+              {/* The same sentence for both families (port 25 not needed) is said once. */}
+              {[...new Set(row.checks.map((check) => reachHint(check, result.host, relay)).filter(Boolean))].map((hint) => (
+                <p key={hint} className="muted">
+                  {hint}
+                </p>
+              ))}
             </li>
           ))}
         </ul>
