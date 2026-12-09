@@ -74,6 +74,16 @@ type fakeMail struct {
 	queueBusy bool
 	retries   []config.QueueRetry
 	removes   []config.QueueRemove
+	// outbound and outboundErr answer CheckOutbound (nil: port 25 works).
+	outbound    *config.OutboundCheck
+	outboundErr error
+	// relayErr fails CheckRelay as if the mail service could not be asked.
+	relayErr error
+	// listeners, queueLength and queueOldest are reported by Status
+	// (listeners nil: smtp listens on :25).
+	listeners   []config.Listener
+	queueLength int
+	queueOldest time.Time
 }
 
 func (f *fakeMail) TLSReports(_ context.Context, since time.Time) ([]config.TLSReport, error) {
@@ -121,8 +131,12 @@ func (f *fakeMail) Status(context.Context) (config.Status, error) {
 	if f.statusErr != nil {
 		return config.Status{}, f.statusErr
 	}
-	st := config.Status{ConfigHash: f.hash, Mailboxes: f.usage, Listeners: []config.Listener{{Name: "smtp", Address: ":25", Listening: true}}, Web: f.web, Kinds: f.kinds,
-		CertificateExpires: f.certExpires, DiskFreeBytes: f.diskFree}
+	listeners := f.listeners
+	if listeners == nil {
+		listeners = []config.Listener{{Name: "smtp", Address: ":25", Listening: true}}
+	}
+	st := config.Status{ConfigHash: f.hash, Mailboxes: f.usage, Listeners: listeners, Web: f.web, Kinds: f.kinds,
+		CertificateExpires: f.certExpires, DiskFreeBytes: f.diskFree, QueueLength: f.queueLength, QueueOldest: f.queueOldest}
 	if f.diskFree != nil {
 		st.DiskMinFreeBytes = 1 << 30
 	}
@@ -170,6 +184,14 @@ func (f *fakeMail) DeleteMailbox(_ context.Context, id string) error {
 }
 
 func (f *fakeMail) CheckOutbound(context.Context) (config.OutboundCheck, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.outboundErr != nil {
+		return config.OutboundCheck{}, f.outboundErr
+	}
+	if f.outbound != nil {
+		return *f.outbound, nil
+	}
 	return config.OutboundCheck{OK: true, Target: "example.net:25"}, nil
 }
 

@@ -75,6 +75,31 @@ func day(d time.Time) func(lang.Tag) string {
 	return func(t lang.Tag) string { return t.Date(d) }
 }
 
+// messages is "1 message is", "3 messages are" in the language.
+func messages(n int) func(lang.Tag) string {
+	return func(t lang.Tag) string {
+		if t == lang.German {
+			return strconv.Itoa(n) + " " + lang.Plural(n, "Mail wartet", "Mails warten")
+		}
+		return strconv.Itoa(n) + " " + lang.Plural(n, "message is", "messages are")
+	}
+}
+
+// waitedFor is how long something waited, in hours below two days, else
+// in days ("14 hours", "3 days"; German "14 Stunden", "3 Tagen").
+func waitedFor(d time.Duration) func(lang.Tag) string {
+	if d < 48*time.Hour {
+		h := max(int(d.Hours()), 1)
+		return func(t lang.Tag) string {
+			if t == lang.German {
+				return strconv.Itoa(h) + " " + lang.Plural(h, "Stunde", "Stunden")
+			}
+			return strconv.Itoa(h) + " " + lang.Plural(h, "hour", "hours")
+		}
+	}
+	return days(int(d.Hours() / 24))
+}
+
 // tlsResultWords says what a result type of RFC 8460 means, in the
 // language (tlsResultText in English).
 func tlsResultWords(result string) func(lang.Tag) string {
@@ -245,6 +270,70 @@ var noticeTexts = lang.Catalog{
 	"dns_text_end": {
 		lang.English: "Until they are right, mail to or from the domain may not arrive or may be taken for spam. The domain's page lists the values to enter.",
 		lang.German:  "Solange sie nicht stimmen, kommen Mails an oder von der Domain vielleicht nicht an oder werden für Spam gehalten. Die Seite der Domain listet die einzutragenden Werte.",
+	},
+	"reason": {
+		lang.English: " ({reason})",
+		lang.German:  " ({reason})",
+	},
+	"mail_host_title": {
+		lang.English: "DNS records of the mail server {host} need attention",
+		lang.German:  "Die DNS-Einträge des Mailservers {host} brauchen Aufmerksamkeit",
+	},
+	"mail_host_text": {
+		lang.English: "Some records of {host} at its DNS provider are missing or have another value than this server needs:\n",
+		lang.German:  "Einige Einträge von {host} bei seinem DNS-Anbieter fehlen oder haben einen anderen Wert, als dieser Server braucht:\n",
+	},
+	"mail_host_text_end": {
+		lang.English: "Until they are right, mail programs and other servers may not find this server, and mail from it may be refused or taken for spam. The status page lists the values to enter.",
+		lang.German:  "Solange sie nicht stimmen, finden Mailprogramme und andere Server diesen Server vielleicht nicht, und Mails von ihm werden vielleicht abgelehnt oder für Spam gehalten. Die Statusseite listet die einzutragenden Werte.",
+	},
+	"ptr_title": {
+		lang.English: "The server's address does not answer with the name {host}",
+		lang.German:  "Die Adresse des Servers antwortet nicht mit dem Namen {host}",
+	},
+	"ptr_text": {
+		lang.English: "The address {addresses} answers with another name than {host} (its reverse name). Many receivers refuse mail from such an address or take it for spam. Only the hosting provider can set it; this sometimes changes when the server moves or is set up again. Ask your hosting provider to set the reverse name of {addresses} to {host}.",
+		lang.German:  "Die Adresse {addresses} antwortet mit einem anderen Namen als {host} (ihr Reverse-Name). Viele Empfänger lehnen Mails von einer solchen Adresse ab oder halten sie für Spam. Nur der Hosting-Anbieter kann ihn setzen; das ändert sich manchmal, wenn der Server umzieht oder neu aufgesetzt wird. Bitte deinen Hosting-Anbieter, den Reverse-Namen von {addresses} auf {host} zu setzen.",
+	},
+	"outbound_title": {
+		lang.English: "Outgoing port 25 is blocked: mail cannot leave the server",
+		lang.German:  "Ausgehender Port 25 ist gesperrt: Mails können den Server nicht verlassen",
+	},
+	"outbound_text": {
+		lang.English: "Connections from this server to port 25 of other mail servers do not get through, so mail to other servers waits in the queue and goes back to its sender after 5 days. Hosting providers block the port, sometimes later after a complaint or a change of plan. Ask yours to unblock it, or send through a relay (in the settings).",
+		lang.German:  "Verbindungen von diesem Server zu Port 25 anderer Mailserver kommen nicht durch, deshalb warten Mails an andere Server in der Warteschlange und gehen nach 5 Tagen an ihren Absender zurück. Hosting-Anbieter sperren den Port, manchmal auch später nach einer Beschwerde oder einem Tarifwechsel. Bitte deinen Anbieter, ihn freizugeben, oder sende über ein Relay (in den Einstellungen).",
+	},
+	"relay_title": {
+		lang.English: "Mail cannot get through the relay {relay}",
+		lang.German:  "Mails kommen nicht über das Relay {relay} hinaus",
+	},
+	"relay_text": {
+		lang.English: "This server could not connect and sign in to the relay {relay}. Mail to other servers waits in the queue until it can, and goes back to its sender after 5 days. A wrong or expired password is the usual reason; check the relay in the settings and test it there.",
+		lang.German:  "Dieser Server konnte sich nicht mit dem Relay {relay} verbinden und anmelden. Mails an andere Server warten in der Warteschlange, bis das geht, und gehen nach 5 Tagen an ihren Absender zurück. Meist ist das Passwort falsch oder abgelaufen; prüfe das Relay in den Einstellungen und teste es dort.",
+	},
+	"queue_title": {
+		lang.English: "Mail to other servers is piling up in the queue",
+		lang.German:  "Mails an andere Server stauen sich in der Warteschlange",
+	},
+	"queue_text": {
+		lang.English: "{count} waiting to be delivered to other servers.",
+		lang.German:  "{count} darauf, an andere Server zugestellt zu werden.",
+	},
+	"queue_oldest": {
+		lang.English: " The oldest has been waiting for {waited}.",
+		lang.German:  " Die älteste wartet seit {waited}.",
+	},
+	"queue_text_end": {
+		lang.English: " Mail that cannot be delivered within 5 days goes back to its sender. The status page shows whether outgoing port 25, the relay or the server's reverse name stands in the way.",
+		lang.German:  " Mails, die nicht innerhalb von 5 Tagen zugestellt werden können, gehen an ihren Absender zurück. Die Statusseite zeigt, ob ausgehender Port 25, das Relay oder der Reverse-Name des Servers im Weg steht.",
+	},
+	"listeners_title": {
+		lang.English: "Some ports of the mail service do not work",
+		lang.German:  "Einige Ports des Mail-Dienstes funktionieren nicht",
+	},
+	"listeners_text": {
+		lang.English: "The mail service could not open these ports: {ports}. Mail programs or other servers cannot connect there. Another program may be using the port, or the server was started with other settings; the status page shows the details.",
+		lang.German:  "Der Mail-Dienst konnte diese Ports nicht öffnen: {ports}. Mailprogramme oder andere Server können sich dort nicht verbinden. Vielleicht nutzt ein anderes Programm den Port, oder der Server wurde mit anderen Einstellungen gestartet; die Statusseite zeigt die Einzelheiten.",
 	},
 	"subject_many": {
 		lang.English: "{count} things on {host} need your attention",

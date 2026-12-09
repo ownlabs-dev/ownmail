@@ -166,6 +166,9 @@ func (f *fakeDNS) LookupSRV(_ context.Context, _, _, name string) (string, []*ne
 func (f *fakeDNS) LookupAddr(_ context.Context, addr string) ([]string, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if err := f.errs[addr]; err != nil {
+		return nil, err
+	}
 	if n, ok := f.ptr[addr]; ok {
 		return n, nil
 	}

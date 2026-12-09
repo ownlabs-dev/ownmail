@@ -267,6 +267,31 @@ func (s *Store) QueueLength(ctx context.Context) (int, error) {
 	return len(rows), err
 }
 
+// QueueOldest is when the oldest message with recipients still pending was
+// queued; zero when nothing waits.
+func (s *Store) QueueOldest(ctx context.Context) (time.Time, error) {
+	var out time.Time
+	err := s.read(ctx, func(tx *repos) error {
+		rows, err := tx.queueRcpts.Aggregate(ctx, ablage.Aggregation{Where: ablage.Eq("state", int64(RcptPending)), GroupBy: []string{"message_id"}})
+		if err != nil || len(rows) == 0 {
+			return err
+		}
+		ids := make([]string, 0, len(rows))
+		for _, r := range rows {
+			if id, ok := r["message_id"].(string); ok {
+				ids = append(ids, id)
+			}
+		}
+		msgs, err := tx.queue.Find(ctx, ablage.Query{Where: ablage.In("id", ids...), OrderBy: []ablage.Order{ablage.Asc("created")}, Limit: 1})
+		if err != nil || len(msgs) == 0 {
+			return err
+		}
+		out = local(msgs[0].Created)
+		return nil
+	})
+	return out, err
+}
+
 // OpenQueued opens the file of a queued message.
 func (s *Store) OpenQueued(m QueuedMessage) (*os.File, error) {
 	if !queueFileRe.MatchString(m.File) {

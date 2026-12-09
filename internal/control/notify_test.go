@@ -3,6 +3,7 @@ package control
 import (
 	"context"
 	"errors"
+	"net/netip"
 	"slices"
 	"strings"
 	"testing"
@@ -420,7 +421,7 @@ func TestWrongRecords(t *testing.T) {
 		{Kind: MailRecordHostSPF, Type: "TXT", FQDN: "mail.host", Status: RecordMissing},
 		{Kind: MailRecordSPF, Type: "TXT", FQDN: "a.org", Status: RecordUnknown},
 	}}
-	wrong, unknown := wrongRecords(recs)
+	wrong, unknown := wrongRecords(recs, nil)
 	want := []wrongRecord{{typ: "MX", name: "a.org", missing: true}, {typ: "TXT", name: "s._domainkey.a.org"}}
 	if !slices.Equal(wrong, want) || !unknown {
 		t.Fatalf("%v %v", wrong, unknown)
@@ -516,5 +517,330 @@ func TestBackupReasonsInGerman(t *testing.T) {
 	}
 	if got := backupReason(backupRunMessage(codeUnknown, ""))(lang.English); got != backupRunMessage(codeUnknown, "") {
 		t.Errorf("English %q", got)
+	}
+}
+
+// serverProblem is one kind of problem of the server itself, for
+// TestNoticesOfServerProblems: how to make its check find it, find it
+// over and fail to tell, and the words its notice starts with.
+type serverProblem struct {
+	id                 string
+	every              time.Duration
+	setup              func(w *noticeWorld, d *fakeDNS)
+	bad, good, unknown func(w *noticeWorld, d *fakeDNS)
+	title, text        string
+}
+
+var serverProblems = []serverProblem{
+	{
+		id: noticeMailHost, every: noticeHostEvery,
+		setup: func(w *noticeWorld, d *fakeDNS) { w.svc.serverIPs = []netip.Addr{serverV4} },
+		bad:   func(w *noticeWorld, d *fakeDNS) { d.fail(testMailHost, nil); d.put(testMailHost, "A") },
+		good: func(w *noticeWorld, d *fakeDNS) {
+			d.fail(testMailHost, nil)
+			d.put(testMailHost, "A", serverV4.String())
+			d.put(testMailHost, "TXT", "v=spf1 a -all")
+		},
+		unknown: func(w *noticeWorld, d *fakeDNS) { d.fail(testMailHost, errors.New("timeout")) },
+		title:   "DNS records of the mail server " + testMailHost + " need attention",
+		text:    "  - A record " + testMailHost + ": missing\n",
+	},
+	{
+		id: noticePTR, every: noticeHostEvery,
+		setup: func(w *noticeWorld, d *fakeDNS) { w.svc.serverIPs = []netip.Addr{serverV4} },
+		bad: func(w *noticeWorld, d *fakeDNS) {
+			d.fail(serverV4.String(), nil)
+			d.setPTR(serverV4.String(), "other.example.net.")
+		},
+		good: func(w *noticeWorld, d *fakeDNS) {
+			d.fail(serverV4.String(), nil)
+			d.setPTR(serverV4.String(), testMailHost+".")
+		},
+		unknown: func(w *noticeWorld, d *fakeDNS) { d.fail(serverV4.String(), errors.New("timeout")) },
+		title:   "The server's address does not answer with the name " + testMailHost,
+		text:    "Ask your hosting provider to set the reverse name of " + serverV4.String() + " to " + testMailHost + ".",
+	},
+	{
+		id: noticeOutbound, every: noticeOutboundEvery,
+		bad: func(w *noticeWorld, d *fakeDNS) {
+			w.mail.set(func(f *fakeMail) {
+				f.outboundErr, f.outbound = nil, &config.OutboundCheck{Target: "mx.example.net:25", Error: "dial tcp: i/o timeout"}
+			})
+		},
+		good: func(w *noticeWorld, d *fakeDNS) {
+			w.mail.set(func(f *fakeMail) { f.outboundErr, f.outbound = nil, nil })
+		},
+		unknown: func(w *noticeWorld, d *fakeDNS) { w.mail.set(func(f *fakeMail) { f.outboundErr = errors.New("down") }) },
+		title:   "Outgoing port 25 is blocked: mail cannot leave the server",
+		text:    "or send through a relay (in the settings). (dial tcp: i/o timeout)",
+	},
+	{
+		id: noticeRelay, every: noticeRelayEvery,
+		bad: func(w *noticeWorld, d *fakeDNS) {
+			w.mail.set(func(f *fakeMail) { f.relayErr = nil })
+			w.setRelay("expired-pw")
+		},
+		good: func(w *noticeWorld, d *fakeDNS) {
+			w.mail.set(func(f *fakeMail) { f.relayErr = nil })
+			w.setRelay("relay-pw")
+		},
+		unknown: func(w *noticeWorld, d *fakeDNS) { w.mail.set(func(f *fakeMail) { f.relayErr = errors.New("down") }) },
+		title:   "Mail cannot get through the relay smtp.relay.example:587",
+		text:    "check the relay in the settings and test it there. (signing in: 535 wrong user name or password)",
+	},
+	{
+		id: noticeQueue, every: noticeStatusEvery,
+		bad: func(w *noticeWorld, d *fakeDNS) {
+			w.mail.set(func(f *fakeMail) { f.statusErr, f.queueLength = nil, 120 })
+		},
+		good: func(w *noticeWorld, d *fakeDNS) {
+			w.mail.set(func(f *fakeMail) { f.statusErr, f.queueLength = nil, 3 })
+		},
+		unknown: func(w *noticeWorld, d *fakeDNS) { w.mail.set(func(f *fakeMail) { f.statusErr = errors.New("down") }) },
+		title:   "Mail to other servers is piling up in the queue",
+		text:    "120 messages are waiting to be delivered to other servers.",
+	},
+	{
+		id: noticeListeners, every: noticeStatusEvery,
+		bad: func(w *noticeWorld, d *fakeDNS) {
+			w.mail.set(func(f *fakeMail) {
+				f.listeners = []config.Listener{{Name: "smtp", Address: ":25", Error: "address already in use"}, {Name: "imaps", Address: ":993", Listening: true}}
+			})
+		},
+		good: func(w *noticeWorld, d *fakeDNS) { w.mail.set(func(f *fakeMail) { f.listeners = nil }) },
+		// Listening on nothing yet: the mail service is starting.
+		unknown: func(w *noticeWorld, d *fakeDNS) { w.mail.set(func(f *fakeMail) { f.listeners = []config.Listener{} }) },
+		title:   "Some ports of the mail service do not work",
+		text:    "The mail service could not open these ports: smtp (:25): address already in use.",
+	},
+}
+
+// setRelay saves the relay smtp.relay.example:587 with password.
+func (w *noticeWorld) setRelay(password string) {
+	w.t.Helper()
+	in := RelayInput{Host: "smtp.relay.example", Port: 587, Username: "ownmail", Password: &password}
+	if _, err := w.svc.UpdateSettings(context.Background(), admin, SettingsUpdate{MailRelay: &in}); err != nil {
+		w.t.Fatal(err)
+	}
+}
+
+func (d *fakeDNS) setPTR(addr string, names ...string) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.ptr[addr] = names
+}
+
+// mailsWith are the recipients of the mails that contain s.
+func mailsWith(mails []config.OutgoingMail, s string) []string {
+	var to []string
+	for _, m := range mails {
+		if strings.Contains(m.Subject, s) || strings.Contains(m.Text, s) {
+			to = append(to, m.To)
+		}
+	}
+	return to
+}
+
+// TestNoticesOfServerProblems: each problem of the server itself is
+// mailed to the admins of the whole server once two checks in a row found
+// it (not after one, and a check that could not tell counts for nothing),
+// again after a week, and is over once a check finds it gone.
+func TestNoticesOfServerProblems(t *testing.T) {
+	for _, p := range serverProblems {
+		t.Run(p.id, func(t *testing.T) {
+			w := newNoticeWorld(t)
+			d := newFakeDNS()
+			w.svc.resolver, w.svc.mx = d, d
+			if p.setup != nil {
+				p.setup(w, d)
+			}
+			reported := func() bool { return slices.Contains(w.reported(), p.id) }
+			step := func() []config.OutgoingMail {
+				t.Helper()
+				w.now = w.now.Add(p.every)
+				return w.round()
+			}
+
+			p.good(w, d)
+			if got := w.round(); len(mailsWith(got, p.title)) != 0 || reported() {
+				t.Fatalf("all well, but mailed %+v", got)
+			}
+
+			p.bad(w, d)
+			if got := step(); len(mailsWith(got, p.title)) != 0 || reported() {
+				t.Fatalf("mailed after one bad check: %+v", got)
+			}
+			p.unknown(w, d)
+			if got := step(); len(mailsWith(got, p.title)) != 0 || reported() {
+				t.Fatalf("a check that could not tell counted: %+v", got)
+			}
+			p.bad(w, d)
+			got := step()
+			if to := mailsWith(got, p.title); !slices.Equal(to, []string{"ops@example.org"}) || !reported() {
+				t.Fatalf("after two bad checks: mailed to %v, reported %v", to, w.reported())
+			}
+			if len(mailsWith(got, p.text)) != 1 {
+				t.Fatalf("text lacks %q:\n%+v", p.text, got)
+			}
+			sentAt := w.now
+
+			// Within the week nothing again, also while it cannot be told.
+			p.unknown(w, d)
+			if got := step(); len(mailsWith(got, p.title)) != 0 || !reported() {
+				t.Fatalf("within the week: mailed %+v, reported %v", got, w.reported())
+			}
+			p.bad(w, d)
+			w.now = sentAt.Add(7*24*time.Hour + time.Minute)
+			got = w.round()
+			if len(mailsWith(got, p.title)) != 1 || len(mailsWith(got, "This has been the case since")) == 0 {
+				t.Fatalf("reminder %+v", got)
+			}
+
+			// Good again: over, without a mail.
+			p.good(w, d)
+			if got := step(); len(mailsWith(got, p.title)) != 0 || reported() {
+				t.Fatalf("over: mailed %+v, reported %v", got, w.reported())
+			}
+		})
+	}
+}
+
+// TestNoticeOfOldQueue: a queue that is short but whose oldest message has
+// waited longer than noticeQueueAge is a problem too.
+func TestNoticeOfOldQueue(t *testing.T) {
+	st := config.Status{QueueLength: 2}
+	now := time.Date(2026, 11, 25, 12, 0, 0, 0, time.UTC)
+	st.QueueOldest = now.Add(-noticeQueueAge + time.Minute)
+	if n, unknown := queueProblem(st, now); n != nil || unknown {
+		t.Fatalf("young queue: %+v %v", n, unknown)
+	}
+	st.QueueOldest = now.Add(-14 * time.Hour)
+	n, _ := queueProblem(st, now)
+	if n == nil {
+		t.Fatal("old queue not reported")
+	}
+	if got := n.text.in(lang.English); !strings.Contains(got, "2 messages are waiting to be delivered to other servers. The oldest has been waiting for 14 hours.") {
+		t.Fatalf("text %q", got)
+	}
+	if got := n.text.in(lang.German); !strings.Contains(got, "2 Mails warten darauf, an andere Server zugestellt zu werden. Die älteste wartet seit 14 Stunden.") {
+		t.Fatalf("German %q", got)
+	}
+}
+
+// TestNoticesWhileARelayIsUsed: with a relay, outgoing port 25 and the
+// reverse name do not matter (receivers see the relay), so what was
+// reported about them is over.
+func TestNoticesWhileARelayIsUsed(t *testing.T) {
+	w := newNoticeWorld(t)
+	d := newFakeDNS()
+	w.svc.resolver, w.svc.mx = d, d
+	w.mail.set(func(f *fakeMail) { f.outbound = &config.OutboundCheck{Error: "blocked"} })
+	w.round()
+	w.now = w.now.Add(noticeOutboundEvery)
+	w.round()
+	if !slices.Contains(w.reported(), noticeOutbound) {
+		t.Fatalf("reported %v", w.reported())
+	}
+	w.setRelay("relay-pw")
+	w.now = w.now.Add(noticeOutboundEvery)
+	w.round()
+	if ids := w.reported(); slices.Contains(ids, noticeOutbound) || slices.Contains(ids, noticeRelay) {
+		t.Fatalf("reported %v", ids)
+	}
+}
+
+// TestNoticesOfOptionalRecords: an optional record of a feature that is on
+// (here MTA-STS) is reported once it was found right and then went
+// missing; one never entered stays quiet.
+func TestNoticesOfOptionalRecords(t *testing.T) {
+	w := newNoticeWorld(t)
+	ctx := context.Background()
+	d := newFakeDNS()
+	w.svc.resolver, w.svc.mx = d, d
+	w.svc.serverIPs = []netip.Addr{serverV4}
+	d.put(testMailHost, "A", serverV4.String())
+	d.put(testMailHost, "TXT", "v=spf1 a -all")
+	d.setPTR(serverV4.String(), testMailHost+".")
+	var mtaSTS string
+	for _, domain := range []string{"bobsite.example.com", "rootsite.example.com"} {
+		recs, err := w.svc.MailRecords(ctx, System, domain)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, r := range recs.Records {
+			if !r.Optional && !strings.HasPrefix(r.Kind, "mail-host") {
+				d.put(r.FQDN, r.Type, r.Want)
+			}
+			// Only bobsite has entered its MTA-STS records.
+			if domain == "bobsite.example.com" && r.Kind == MailRecordMTASTSTXT {
+				mtaSTS = r.Want
+				d.put(r.FQDN, "TXT", r.Want)
+			}
+			if domain == "bobsite.example.com" && r.Kind == MailRecordMTASTS {
+				d.put(r.FQDN, "CNAME", testMailHost+".")
+			}
+		}
+	}
+	if mtaSTS == "" {
+		t.Fatal("no MTA-STS record listed")
+	}
+	step := func() []config.OutgoingMail {
+		t.Helper()
+		got := w.round()
+		w.now = w.now.Add(noticeDNSEvery)
+		return got
+	}
+	for range 3 {
+		if got := step(); len(got) != 0 || len(w.reported()) != 0 {
+			t.Fatalf("all needed records right: mailed %+v, reported %v", got, w.reported())
+		}
+	}
+
+	// bobsite's policy id is removed: reported after two checks.
+	d.put("_mta-sts.bobsite.example.com", "TXT")
+	if got := step(); len(got) != 0 {
+		t.Fatalf("mailed after one check: %+v", got)
+	}
+	got := byRecipient(step())
+	if len(got) != 2 || got["dom@example.org"].Subject != "DNS records of bobsite.example.com need attention" ||
+		!strings.Contains(got["dom@example.org"].Text, "  - TXT record _mta-sts.bobsite.example.com: missing\n") {
+		t.Fatalf("mails %+v", got)
+	}
+	if ids := w.reported(); !slices.Equal(ids, []string{noticeDNS + ":bobsite.example.com"}) {
+		t.Fatalf("reported %v", ids)
+	}
+
+	// Back: over.
+	d.put("_mta-sts.bobsite.example.com", "TXT", mtaSTS)
+	step()
+	if ids := w.reported(); len(ids) != 0 {
+		t.Fatalf("reported %v", ids)
+	}
+}
+
+func TestOptionalRecordsCountOnceRight(t *testing.T) {
+	recs := MailRecords{Records: []MailRecord{
+		{Kind: MailRecordMTASTSTXT, Type: "TXT", FQDN: "_mta-sts.a.org", Status: RecordMissing, Optional: true},
+		{Kind: MailRecordMTASTS, Type: "CNAME", FQDN: "mta-sts.a.org", Status: RecordOK, Optional: true},
+		{Kind: MailRecordAutoconfig, Type: "CNAME", FQDN: "autoconfig.a.org", Status: RecordOK, Optional: true},
+	}}
+	if wrong, _ := wrongRecords(recs, nil); len(wrong) != 0 {
+		t.Fatalf("never right, but %v", wrong)
+	}
+	right := rightRecords(recs, nil)
+	if !right["mta-sts CNAME mta-sts.a.org"] || len(right) != 1 {
+		t.Fatalf("right %v", right)
+	}
+	recs.Records[1].Status = RecordDifferent
+	wrong, _ := wrongRecords(recs, right)
+	if !slices.Equal(wrong, []wrongRecord{{typ: "CNAME", name: "mta-sts.a.org"}}) {
+		t.Fatalf("wrong %v", wrong)
+	}
+	// Still remembered while it is wrong; forgotten once no longer listed.
+	if right = rightRecords(recs, right); len(right) != 1 {
+		t.Fatalf("right %v", right)
+	}
+	if right = rightRecords(MailRecords{}, right); len(right) != 0 {
+		t.Fatalf("right %v", right)
 	}
 }
