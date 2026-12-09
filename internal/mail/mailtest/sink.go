@@ -31,6 +31,8 @@ type SinkMessage struct {
 	To   []string
 	Data []byte
 	TLS  bool
+	// Body is the BODY parameter of MAIL FROM ("" when not given).
+	Body smtp.BodyType
 }
 
 // Sink is an SMTP server for tests of outgoing mail.
@@ -118,13 +120,17 @@ type sinkSession struct {
 	s    *Sink
 	c    *smtp.Conn
 	from string
+	body smtp.BodyType
 	to   []string
 }
 
-func (ss *sinkSession) Reset()        { ss.from, ss.to = "", nil }
+func (ss *sinkSession) Reset()        { ss.from, ss.body, ss.to = "", "", nil }
 func (ss *sinkSession) Logout() error { return nil }
-func (ss *sinkSession) Mail(from string, _ *smtp.MailOptions) error {
+func (ss *sinkSession) Mail(from string, opts *smtp.MailOptions) error {
 	ss.from = from
+	if opts != nil {
+		ss.body = opts.Body
+	}
 	return nil
 }
 
@@ -156,7 +162,7 @@ func (ss *sinkSession) Data(r io.Reader) error {
 	}
 	_, isTLS := ss.c.TLSConnectionState()
 	ss.s.mu.Lock()
-	ss.s.msgs = append(ss.s.msgs, SinkMessage{Helo: ss.c.Hostname(), From: ss.from, To: ss.to, Data: b, TLS: isTLS})
+	ss.s.msgs = append(ss.s.msgs, SinkMessage{Helo: ss.c.Hostname(), From: ss.from, To: ss.to, Data: b, TLS: isTLS, Body: ss.body})
 	ss.s.mu.Unlock()
 	select {
 	case ss.s.notify <- struct{}{}:

@@ -396,6 +396,22 @@ duplicates.
 - Retries after 5 min, 15 min, 30 min, 1 h, 2 h, then every 4 h, at most 5
   days; then a bounce message (DSN) to the sender. Permanent failures
   bounce at once. No bounce for bounces.
+- One bounce per message where possible: the recipient domains of a
+  message are tried together, and the failures of that round go into one
+  DSN. A recipient that fails later (given up after 5 days while the
+  others were refused at once) gets a bounce of its own then. The DSN's
+  `Arrival-Date` is when the message was queued.
+- At most 2 deliveries to one recipient domain run at once, so a domain
+  whose servers do not answer cannot hold up mail to all others. When no
+  server of a domain could be connected to (refused, unreachable, timed
+  out), the queue remembers it for 5 minutes and moves other due mail for
+  that domain to the end of that time without connecting; this is not
+  counted as an attempt and does not extend the 5 days. Kept in memory
+  only.
+- `BODY=8BITMIME` goes with `MAIL FROM` whenever the receiving server
+  offers 8BITMIME (RFC 6152 allows it for 7-bit messages too). Messages
+  are never converted for servers without it: that would break the DKIM
+  signature, and practically every server takes 8-bit mail anyway.
 - Source address: IPv4 unless `-ipv6-outbound` is set. Set it only when
   the IPv6 address has a reverse name naming `mail_host` and `mail_host`
   has a matching AAAA record.
