@@ -57,9 +57,6 @@ func TestBlocklists(t *testing.T) {
 	if r := f.Blocklists(ctx, netip.MustParseAddr("192.0.2.9"), zones); r.Refuse != "" || r.Score.Points != 0 {
 		t.Errorf("clean: %+v", r)
 	}
-	if r := f.Blocklists(ctx, netip.MustParseAddr("2001:db8::1"), zones); r.Refuse != "" || r.Score.Points != 0 {
-		t.Errorf("IPv6 looked up: %+v", r)
-	}
 	// Refused queries: no listing, one event per zone and day.
 	for i := 0; i < 3; i++ {
 		if r := f.Blocklists(ctx, netip.MustParseAddr("192.0.2.3"), zones); r.Refuse != "" || r.Score.Points != 0 {
@@ -76,6 +73,37 @@ func TestBlocklists(t *testing.T) {
 	}
 }
 
+// TestBlocklistsIPv6: IPv6 clients are looked up with the nibble-reversed
+// name (RFC 5782 2.4), in every zone.
+func TestBlocklistsIPv6(t *testing.T) {
+	const listed = "1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2"
+	const pbl = "2.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2"
+	if got := reverseName(netip.MustParseAddr("2001:db8::1")); got != listed {
+		t.Fatalf("reverse name %s", got)
+	}
+	f := New(Options{Resolver: &mailtest.Resolver{IP: map[string][]net.IPAddr{
+		listed + ".zen.spamhaus.org": ip4("127.0.0.3"), // CSS
+		pbl + ".zen.spamhaus.org":    ip4("127.0.0.10"),
+		pbl + ".bl.example":          ip4("127.0.0.2"),
+	}}})
+	zones := []string{"zen.spamhaus.org", "bl.example"}
+	ctx := context.Background()
+	if r := f.Blocklists(ctx, netip.MustParseAddr("2001:db8::1"), zones); r.Refuse != "zen.spamhaus.org" {
+		t.Errorf("listed: %+v", r)
+	}
+	if r := f.Blocklists(ctx, netip.MustParseAddr("2001:db8::2"), zones); r.Refuse != "" || r.Score.String() != "6 (listed:zen.spamhaus.org listed:bl.example)" {
+		t.Errorf("PBL: %+v", r)
+	}
+	if r := f.Blocklists(ctx, netip.MustParseAddr("2001:db8::9"), zones); r.Refuse != "" || r.Score.Points != 0 {
+		t.Errorf("unlisted: %+v", r)
+	}
+	// An IPv4-mapped address is looked up as IPv4.
+	f = New(Options{Resolver: &mailtest.Resolver{IP: map[string][]net.IPAddr{"1.2.0.192.zen.spamhaus.org": ip4("127.0.0.2")}}})
+	if r := f.Blocklists(ctx, netip.MustParseAddr("::ffff:192.0.2.1"), zones); r.Refuse != "zen.spamhaus.org" {
+		t.Errorf("mapped: %+v", r)
+	}
+}
+
 // TestBlocklistsSecretZone: the access key in a Spamhaus DQS zone is used
 // for the lookup only; the result, score, log and event show it masked.
 func TestBlocklistsSecretZone(t *testing.T) {
@@ -85,6 +113,7 @@ func TestBlocklistsSecretZone(t *testing.T) {
 	}
 	defer st.Close()
 	const key = "s3cr3tkey"
+	const v6 = "1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2" // 2001:db8::1
 	var events []config.Event
 	var logs bytes.Buffer
 	f := New(Options{
@@ -95,6 +124,7 @@ func TestBlocklistsSecretZone(t *testing.T) {
 			"1.2.0.192." + key + ".zen.dq.spamhaus.net": ip4("127.0.0.2"),
 			"2.2.0.192." + key + ".zen.dq.spamhaus.net": ip4("127.0.0.11"),
 			"3.2.0.192." + key + ".zen.dq.spamhaus.net": ip4("127.255.255.254"),
+			v6 + "." + key + ".zen.dq.spamhaus.net":     ip4("127.0.0.4"),
 		}},
 	})
 	zones := []string{key + ".zen.dq.spamhaus.net"}
@@ -108,6 +138,11 @@ func TestBlocklistsSecretZone(t *testing.T) {
 		t.Errorf("score: %v", r.Score)
 	}
 	f.Blocklists(ctx, netip.MustParseAddr("192.0.2.3"), zones)
+	// IPv6 through the DQS zone too.
+	r = f.Blocklists(ctx, netip.MustParseAddr("2001:db8::1"), zones)
+	if r.Refuse != "••••.zen.dq.spamhaus.net" {
+		t.Errorf("IPv6 refuse: %q", r.Refuse)
+	}
 	if len(events) != 1 || strings.Contains(events[0].Detail, key) || !strings.Contains(events[0].Detail, "••••.zen.dq.spamhaus.net") {
 		t.Errorf("event: %+v", events)
 	}

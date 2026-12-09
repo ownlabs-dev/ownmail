@@ -37,6 +37,7 @@ func senderDNS(t *testing.T, e *env, dmarc string) string {
 		e.res.TXT["_dmarc.sender.test"] = []string{dmarc}
 	}
 	e.res.PTR["192.0.2.10"] = []string{"mx.sender.test."}
+	e.res.IP["mx.sender.test."] = []net.IPAddr{{IP: net.ParseIP("192.0.2.10")}}
 	return keyPEM
 }
 
@@ -209,6 +210,71 @@ func TestBlocklistAtRcpt(t *testing.T) {
 	ev, _ := e.store.Events(context.Background(), 0)
 	if len(ev) != 1 || ev[0].Kind != config.EventBlocklistRefused {
 		t.Fatalf("events %+v", ev)
+	}
+}
+
+// TestBlocklistIPv6: an IPv6 client is looked up with the nibble-reversed
+// name and refused like an IPv4 one.
+func TestBlocklistIPv6(t *testing.T) {
+	t.Parallel()
+	e := start(t, bigConfig(t))
+	e.res.IP["1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.zen.spamhaus.org"] = []net.IPAddr{{IP: net.ParseIP("127.0.0.3")}}
+	e.from("2001:db8::1")
+	c := dial(t, e.addr, false)
+	if err := c.Mail("a@sender.test", nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Rcpt("alice@example.org", nil); code(err) != 554 {
+		t.Fatalf("listed: %v", err)
+	}
+	if err := c.Reset(); err != nil {
+		t.Fatal(err)
+	}
+	e.from("2001:db8::2") // not listed
+	c = dial(t, e.addr, false)
+	if err := send(c, "a@sender.test", []string{"alice@example.org"}, goodMsg); err != nil {
+		t.Fatal(err)
+	}
+	if m := inbox(t, e, idAlice); len(m) != 1 || strings.Contains(m[0], "listed:") {
+		t.Fatalf("%q", m)
+	}
+}
+
+// TestHeloAndReverseDNS: points for a greeting that is not a full domain
+// name, one with our own name, and a reverse DNS name that does not point
+// back; loopback clients get none.
+func TestHeloAndReverseDNS(t *testing.T) {
+	t.Parallel()
+	e := start(t, bigConfig(t))
+	senderDNS(t, e, "")
+	e.res.PTR["192.0.2.11"] = []string{"forged.test."}
+	e.res.IP["forged.test."] = []net.IPAddr{{IP: net.ParseIP("198.51.100.1")}}
+	greet := func(helo string) *smtp.Client {
+		c, err := smtp.Dial(e.addr)
+		if err == nil {
+			err = c.Hello(helo)
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { c.Close() })
+		return c
+	}
+	for i, tc := range []struct{ ip, helo, want string }{
+		{"192.0.2.10", "mx.sender.test", "X-Ownmail-Score: 0\r\n"},
+		{"192.0.2.11", "mx.sender.test", "X-Ownmail-Score: 1 (ptr-mismatch)\r\n"},
+		{"192.0.2.10", "desktop-pc", "X-Ownmail-Score: 1 (helo-bad)\r\n"},
+		{"192.0.2.10", "example.org", "X-Ownmail-Score: 2 (helo-ours)\r\n"},
+		{"192.0.2.10", "mail.example.net", "X-Ownmail-Score: 2 (helo-ours)\r\n"},
+		{"127.0.0.1", "localhost", "X-Ownmail-Score: 2.5 (spf-fail)\r\n"}, // the fixture's SPF only
+	} {
+		e.from(tc.ip)
+		if err := send(greet(tc.helo), "a@sender.test", []string{"alice@example.org"}, goodMsg); err != nil {
+			t.Fatal(err)
+		}
+		if m := inbox(t, e, idAlice); len(m) != i+1 || !strings.Contains(m[i], tc.want) {
+			t.Fatalf("%s %s: %q", tc.ip, tc.helo, m)
+		}
 	}
 }
 
