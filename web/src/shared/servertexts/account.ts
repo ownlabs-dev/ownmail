@@ -17,6 +17,8 @@ export const ACCOUNT_ERRORS = defineMessages({
   calendar_span_invalid: { defaultMessage: 'Choose a time span of at most two months.' },
   group_shares_max: { defaultMessage: 'A calendar or address book can be shared with at most {max} forwarding addresses.' },
   held_failed: { defaultMessage: 'The message could not be delivered to everyone the address delivers to.' },
+  held_group_gone: { defaultMessage: 'This address no longer delivers to anyone. The message keeps waiting until you discard it.' },
+  held_mailbox_full: { defaultMessage: 'A mailbox this address delivers to is full. The message keeps waiting: let it through again once there is room.' },
   held_gone: { defaultMessage: 'This message no longer waits: someone decided on it already, or it was removed.' },
   invitation_too_large: { defaultMessage: 'This invitation is too large to show.' },
   invitation_unreadable: { defaultMessage: "This invitation can't be read." },

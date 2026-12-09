@@ -1379,10 +1379,13 @@ it being refused.
 - Under **Waiting for you** on their account page, moderators read the
   text and **Let through** (it goes to everyone the address delivers to
   then, as if it had just arrived) or **Discard** it. What one moderator
-  decides counts for all.
+  decides counts for all. When a mailbox the address delivers to is full,
+  letting it through says so and the message keeps waiting; let it
+  through again once there is room.
 - Mail nobody decides on is removed after 7 days. At most 100 messages
   wait per address, and 10 from one sender; beyond that, more mail is
-  dropped without a word. Mail judged as spam does not wait.
+  dropped without a word. Mail judged as spam does not wait: when nobody
+  else would get it, it is refused, so its sender is told.
 - Mail from mailboxes of this server that the address does not take is
   still refused, so the person sees it at once.
 - Waiting mail is kept in the mail data and is part of backups.
@@ -1474,7 +1477,10 @@ in the list of its domain, on its page and in the sidebar.
 
 When a mailbox is full, mail to it is refused with a temporary error:
 the sending server tries again for a while and then returns the message to
-its sender. Calendars and contacts cannot save new entries either.
+its sender. This also holds when the mailbox is one of several the
+message goes to, for example behind a forwarding address or group: then
+the whole message waits, so nobody's copy is lost. Calendars and contacts
+cannot save new entries either.
 
 ### Blocked from sending
 
@@ -1661,6 +1667,9 @@ Server status then shows the relay instead of the port 25 check.
   proper name: one that greets with a made-up name or with this server's
   own name, or whose address has no name pointing back to it). Mail with at least this many
   points goes to the Junk folder and is not forwarded to outside addresses.
+  When no mailbox of this server would get it (an address that only
+  forwards elsewhere, or a group whose mail waits for moderators), it is
+  refused instead, so its sender learns it did not arrive.
 
 **Learning from Junk.** Every time someone moves a message into Junk (in
 the webmail with **Junk**, or in any mail program), OwnMail learns it as

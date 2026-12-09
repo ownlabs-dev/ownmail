@@ -80,6 +80,7 @@ func testConfig(t *testing.T) *config.Config {
 			{Address: "team@example.org", Targets: []string{"alice@example.org", "bob@example.org", "friend@elsewhere.test"}},
 			{Address: "out@example.org", Targets: []string{"friend@elsewhere.test"}},
 			{Address: "postmaster@example.org", Targets: []string{"bob@example.org"}},
+			{Address: "fullteam@example.org", Targets: []string{"alice@example.org", "full@example.org"}},
 		},
 		Limits: config.Limits{MaxMessageBytes: 2000, ConnectionsPerIP: 3},
 	}
@@ -383,17 +384,41 @@ func TestQuota(t *testing.T) {
 		t.Fatalf("over quota at DATA: %d", got)
 	}
 	c.Reset()
-	// Through the alias: alice gets it, bob's failure is recorded.
-	if err := send(c, "x@sender.test", []string{"team@example.org"}, big); err != nil {
+	// Through the alias (#175): bob has no room, so the whole message
+	// waits; alice gets nothing yet (no second copy on the retry), and
+	// nothing is forwarded.
+	before := len(inbox(t, e, idAlice))
+	if got := code(send(c, "x@sender.test", []string{"team@example.org"}, big)); got != 452 {
+		t.Fatalf("alias with a mailbox without room: %d", got)
+	}
+	if n := len(inbox(t, e, idAlice)); n != before {
+		t.Fatalf("alice stored it anyway: %d", n)
+	}
+	e.q.Flush()
+	if got := e.sink.Messages(); len(got) != 0 {
+		t.Fatalf("forwarded anyway: %+v", got)
+	}
+	// Neither with another recipient that has room.
+	c.Reset()
+	if got := code(send(c, "x@sender.test", []string{"alice@example.org", "team@example.org"}, big)); got != 452 {
+		t.Fatalf("with another recipient: %d", got)
+	}
+	if n := len(inbox(t, e, idAlice)); n != before {
+		t.Fatalf("alice stored it anyway: %d", n)
+	}
+	c.Reset()
+	// A member already full is no longer left out quietly at RCPT.
+	c.Mail("x@sender.test", nil)
+	if got := code(c.Rcpt("fullteam@example.org", nil)); got != 452 {
+		t.Fatalf("alias with a full member at RCPT: %d", got)
+	}
+	c.Reset()
+	// A message that fits still goes to everyone.
+	if err := send(c, "x@sender.test", []string{"team@example.org"}, body); err != nil {
 		t.Fatal(err)
 	}
-	ev, _ := e.store.Events(ctx, 0)
-	found := false
-	for _, x := range ev {
-		found = found || (x.StorageID == idBob && strings.Contains(x.Detail, "full"))
-	}
-	if !found {
-		t.Fatalf("no event for bob: %+v", ev)
+	if n := len(inbox(t, e, idAlice)); n != before+1 {
+		t.Fatalf("small message: %d", n)
 	}
 }
 

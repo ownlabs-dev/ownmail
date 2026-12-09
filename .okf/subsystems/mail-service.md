@@ -136,6 +136,25 @@ the only way the control plane changes it.[^serve-go] [^commit-move]
   DKIM and DMARC pass on the signed field below, while mail programs show
   the top one. For the same reason the signer oversigns `From`,
   `Reply-To`, `Subject` and `Sender` (RFC 6376 8.15).[^smtpd-session] [^dkim-go]
+* Never `250` for mail kept nowhere (#175): a full mailbox anywhere
+  behind the recipients (also one alias or group member) makes the whole
+  message wait with `452 4.2.2`, checked at `RCPT` and again at `DATA`
+  before anything is stored; junk that no local mailbox would get (only
+  outside targets, or a moderated group) is refused with `550 5.7.1`,
+  since junk is neither forwarded nor held; letting a held message
+  through stores it everywhere first and only then removes it, so a full
+  mailbox leaves it waiting and the moderator is told
+  (`smtpd.ErrHeldMailboxFull`). The trade-off of the temporary answer
+  (other mailboxes may get a second copy on the retry when one fills up
+  between the check and storing) is the one already taken for local
+  errors.[^smtpd-session]
+* Loops: more than 100 `Received` fields are refused with `554 5.4.6`
+  (RFC 5321 6.3). Alias forwards carry `Delivered-To` and the alias's
+  `X-Ownmail-Loop` mark like Sieve redirects (`deliver.ForwardHeader`,
+  the frozen HMAC label `"ownpanel loop\x00"`), and a message with that
+  mark, that `Delivered-To` or 5 marks is not forwarded again
+  (`deliver.ForwardLoop`, also reading `X-Ownpanel-Loop`); with nowhere
+  else to go it gets `554 5.4.6`.[^smtpd-session]
 * Every write that changes messages or folders raises the mailbox's
   change counter once and stamps the rows (`mailstate.go`); paths that
   change mail record what they changed in `changes` (`changedMsgs`,

@@ -3,7 +3,7 @@ type: Core Concept
 title: Domains, mailboxes, forwarding addresses and organisations
 description: "The administered state: mail domains with DKIM keys, mailboxes of three kinds, aliases and distribution groups, and organisations as the sharing boundary."
 tags: [mail, domains, mailboxes, organisations]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-09T12:00:00Z }
 sources:
   - id: repos-go
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/store/repos.go
@@ -94,8 +94,10 @@ personal mailboxes only; rights add up with a person's own grant). Making
 the mailbox personal drops them. Aliases can have moderators (#154,
 `mail_aliases.moderators`, pushed with any policy but anyone): mail from
 outside that the policy refuses waits for them in the mail service
-(`held/`, table `held`, 7 days, 100 per group, 10 per sender, junk never)
-instead of being refused, and the sender is never told. `mailbox_app_passwords` keep a MAC, never the
+(`held/`, table `held`, 7 days, 100 per group, 10 per sender; junk is
+never held and is refused when nothing else gets it) instead of being
+refused, and the sender is never told. Letting one through keeps it
+waiting when a member's mailbox is full (#175). `mailbox_app_passwords` keep a MAC, never the
 password. See [Mailbox self-service](/concepts/mailbox-self-service.md).[^repos-go]
 
 [^repos-go]: internal/store/repos.go
