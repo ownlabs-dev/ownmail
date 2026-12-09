@@ -34,6 +34,8 @@ type MailDomain struct {
 	ArchiveHold  bool
 	// AddSignature: see mailDomainRow.
 	AddSignature bool
+	// NoPlusAddressing: see mailDomainRow.
+	NoPlusAddressing bool
 }
 
 // MTA-STS modes of a domain ("" is MTASTSTesting).
@@ -194,7 +196,8 @@ func mailDomainsOf(ctx context.Context, r repos, rows []mailDomainRow) ([]MailDo
 		m := MailDomain{Domain: d.ID, Active: d.Active, ActivatedAt: d.ActivatedAt,
 			CheckedAt: d.CheckedAt, CheckError: d.CheckError, CreatedAt: d.CreatedAt, Mailboxes: mailboxes[d.ID], Aliases: aliases[d.ID], NoMCP: d.NoMCP,
 			ClientHost: d.ClientHost, ClientHostRecord: d.ClientHostRecord, MTASTSMode: d.MTASTSMode,
-			ArchiveYears: d.ArchiveYears, ArchiveHold: d.ArchiveHold, AddSignature: d.AddSignature}
+			ArchiveYears: d.ArchiveYears, ArchiveHold: d.ArchiveHold, AddSignature: d.AddSignature,
+			NoPlusAddressing: d.NoPlusAddressing}
 		if o, ok := orgs[deref(d.OrganisationID)]; ok {
 			m.OrganisationID, m.OrganisationName = o.ID, o.Name
 		}
@@ -602,6 +605,15 @@ func (s *Store) SetMailDomainAddSignature(ctx context.Context, domain string, on
 		return errMailDomainNotFound
 	}
 	return missing(s.r.mailDomains.Patch(ctx, domain, ablage.Row{"add_signature": on}), errMailDomainNotFound)
+}
+
+// SetMailDomainNoPlusAddressing sets whether mail to "name+tag@" of the
+// domain is refused instead of taken for "name@".
+func (s *Store) SetMailDomainNoPlusAddressing(ctx context.Context, domain string, off bool) error {
+	if domain == "" {
+		return errMailDomainNotFound
+	}
+	return missing(s.r.mailDomains.Patch(ctx, domain, ablage.Row{"no_plus_addressing": off}), errMailDomainNotFound)
 }
 
 // SetMailDomainArchive sets how long the domain keeps its archive (0:

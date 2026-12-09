@@ -36,6 +36,7 @@ type mailDomainInfo struct {
 	ClientHostRecord string `json:"client_host_record,omitempty" jsonschema:"how that name points to the server: cname (to the mail server's name) or address (A/AAAA with the server's addresses)"`
 	ClientHostInUse  bool   `json:"client_host_in_use,omitempty" jsonschema:"true once the name has a valid certificate and mail programs are told to use it; until then they get the mail server's name"`
 	AddSignature     bool   `json:"add_signature" jsonschema:"whether each mailbox's signature is added to mail sent from the domain to outside addresses, also from mail programs (set_mail_domain_signature)"`
+	PlusAddressing   bool   `json:"plus_addressing" jsonschema:"whether mail to name+anything@ of the domain reaches name@ when that whole address is not set up itself (set_mail_domain_plus_addressing); true by default"`
 }
 
 func mailDomainInfoOf(d control.MailDomain) mailDomainInfo {
@@ -43,6 +44,7 @@ func mailDomainInfoOf(d control.MailDomain) mailDomainInfo {
 		Domain: d.Domain, Active: d.Active, Problem: d.Problem, CheckedAt: rfc3339(d.CheckedAt),
 		Mailboxes: d.Mailboxes, Aliases: d.Aliases, DKIMSelector: d.DKIMSelector, DKIMRecord: d.DKIMRecord,
 		CreatedAt: stamp(d.CreatedAt), MayUseAI: d.MayUseAI, AddSignature: d.AddSignature,
+		PlusAddressing: d.PlusAddressing,
 	}
 	if o := d.Organisation; o != nil {
 		v.Organisation, v.OrganisationID = o.Name, o.ID

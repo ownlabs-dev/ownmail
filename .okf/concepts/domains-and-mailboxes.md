@@ -3,7 +3,7 @@ type: Core Concept
 title: Domains, mailboxes, forwarding addresses and organisations
 description: "The administered state: mail domains with DKIM keys, mailboxes of three kinds, aliases and distribution groups, and organisations as the sharing boundary."
 tags: [mail, domains, mailboxes, organisations]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-09T15:00:00Z }
 sources:
   - id: repos-go
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/store/repos.go
@@ -17,6 +17,9 @@ sources:
   - id: api-mail
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/api/mail.go
     title: internal/api/mail.go
+  - id: directory-go
+    resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/directory/directory.go
+    title: internal/mail/directory/directory.go
 ---
 
 # Domains
@@ -76,6 +79,21 @@ programs; signed or encrypted messages, other charsets and messages that
 already hold the signature (white space collapsed) are left alone
 (`internal/mail/submission/signature.go`).[^docs-usage]
 
+# Addresses with a tag
+
+Mail to `name+tag@domain` goes where `name@domain` goes when the whole
+address is neither a mailbox nor an alias, before the catch-all (#178).
+Only `+` separates the tag, at its first occurrence. The mail service's
+directory does it in one place (`Directory.recipient`), used by `Resolve`,
+alias expansion, `Group` (so a group's sender policy and moderators hold
+for every tag; sharing with a group compares the exact address),
+`MaySendAs` and `SendMode` (a mailbox may send from its own addresses and
+aliases with a tag). The recipient as given stays the envelope recipient of
+the delivery, so Sieve sees the tag (`subaddress`: `:user`, `:detail`).
+`NoPlusAddressing` on a domain (store `no_plus_addressing`, API and MCP
+`plus_addressing`, default on) turns it off: then only exact addresses and
+the catch-all count.[^directory-go] [^docs-usage]
+
 # Organisations
 
 Every domain stands alone by default; admins group domains into an
@@ -94,11 +112,14 @@ personal mailboxes only; rights add up with a person's own grant). Making
 the mailbox personal drops them. Aliases can have moderators (#154,
 `mail_aliases.moderators`, pushed with any policy but anyone): mail from
 outside that the policy refuses waits for them in the mail service
-(`held/`, table `held`, 7 days, 100 per group, 10 per sender, junk never)
-instead of being refused, and the sender is never told. `mailbox_app_passwords` keep a MAC, never the
+(`held/`, table `held`, 7 days, 100 per group, 10 per sender; junk is
+never held and is refused when nothing else gets it) instead of being
+refused, and the sender is never told. Letting one through keeps it
+waiting when a member's mailbox is full (#175). `mailbox_app_passwords` keep a MAC, never the
 password. See [Mailbox self-service](/concepts/mailbox-self-service.md).[^repos-go]
 
 [^repos-go]: internal/store/repos.go
 [^api-mail]: internal/api/mail.go
 [^docs-groupware]: docs/Groupware.md, Decisions
 [^docs-usage]: docs/Usage.md
+[^directory-go]: internal/mail/directory/directory.go

@@ -167,6 +167,49 @@ func (d *Directory) MayUseAI(m *config.Mailbox) bool {
 // server does in practice.
 func Normalize(addr string) string { return strings.ToLower(strings.TrimSpace(addr)) }
 
+// SubaddressSeparator divides an address's local part into the user and
+// a tag of its own choosing ("alice+news@example.com", RFC 5233).
+const SubaddressSeparator = "+"
+
+// SplitSubaddress splits a local part at its first separator into the
+// user and the detail (the tag); ok is false when it has none.
+func SplitSubaddress(local string) (user, detail string, ok bool) {
+	return strings.Cut(local, SubaddressSeparator)
+}
+
+// recipient returns the address the configuration knows addr by
+// (normalized): addr itself when it is a mailbox or an alias, else, for
+// "user+tag@domain" in a domain that takes tagged addresses, "user@domain"
+// when that is a mailbox or an alias. Anything else comes back unchanged,
+// so the catch-all still sees the address as it was given.
+func (d *Directory) recipient(addr string) string {
+	if _, ok := d.mailboxes[addr]; ok {
+		return addr
+	}
+	if _, ok := d.aliases[addr]; ok {
+		return addr
+	}
+	local, dom, ok := config.SplitAddress(addr)
+	if !ok {
+		return addr
+	}
+	user, _, tagged := SplitSubaddress(local)
+	if !tagged || user == "" || user == "*" {
+		return addr
+	}
+	if c, ok := d.domains[dom]; !ok || c.NoPlusAddressing {
+		return addr
+	}
+	base := user + "@" + dom
+	if _, ok := d.mailboxes[base]; ok {
+		return base
+	}
+	if _, ok := d.aliases[base]; ok {
+		return base
+	}
+	return addr
+}
+
 // Outcome says whether an address can receive mail.
 type Outcome int
 
@@ -198,9 +241,13 @@ type Route struct {
 // Accepted are: a mailbox; an alias; postmaster@ and abuse@ of every
 // configured domain and of the hostname (to the alias of that name, else
 // the domain's oldest mailbox, else the postmaster address, forwarded when
-// it is outside); and the catch-all of a configured domain.
+// it is outside); and the catch-all of a configured domain. An address
+// with a tag ("alice+news@") that is not configured itself goes where the
+// address without it goes, before the catch-all, unless its domain turned
+// that off (config.Domain.NoPlusAddressing).
 func (d *Directory) Resolve(addr string) (Route, Outcome) {
 	var r Route
+	addr = d.recipient(addr)
 	local, dom, ok := config.SplitAddress(addr)
 	if !ok {
 		return r, Unknown
@@ -252,7 +299,7 @@ func (d *Directory) expand(targets []string) (Route, Outcome) {
 	var walk func(ts []string, depth int)
 	walk = func(ts []string, depth int) {
 		for _, t := range ts {
-			t = Normalize(t)
+			t = d.recipient(Normalize(t))
 			if seenAddr[t] {
 				continue
 			}
@@ -298,8 +345,10 @@ func (d *Directory) expand(targets []string) (Route, Outcome) {
 }
 
 // MaySendAs tells whether mailbox m may send as addr (normalized): its own
-// address, or an alias (not the catch-all) that delivers to m.
+// address, or an alias (not the catch-all) that delivers to m; each also
+// with a tag ("alice+news@") where its domain takes tagged addresses.
 func (d *Directory) MaySendAs(m *config.Mailbox, addr string) bool {
+	addr = d.recipient(addr)
 	if addr == m.Address {
 		return true
 	}

@@ -138,6 +138,9 @@ type mailDomainRow struct {
 	// AddSignature: the mail service adds the mailbox's signature to mail
 	// sent from the domain to outside addresses.
 	AddSignature bool `db:"add_signature"`
+	// NoPlusAddressing: mail to "name+tag@" is not taken for "name@";
+	// false, the default, takes it.
+	NoPlusAddressing bool `db:"no_plus_addressing"`
 }
 
 // dkimKeyRow: ActiveDomain holds the domain while the key is active and is

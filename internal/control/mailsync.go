@@ -73,7 +73,8 @@ func (s *Service) buildMailConfig(ctx context.Context) (*config.Config, error) {
 			// organisation id and fail the push for everyone.
 			cd := config.Domain{Name: d.Domain, DKIM: []config.DKIMKey{}, SendPerHour: config.DefaultDomainSendPerHour,
 				Organisation: d.OrganisationID, NoMCP: d.NoMCP, ClientHost: s.clientHostInUse(d),
-				ArchiveYears: d.ArchiveYears, ArchiveHold: d.ArchiveHold, AddSignature: d.AddSignature}
+				ArchiveYears: d.ArchiveYears, ArchiveHold: d.ArchiveHold, AddSignature: d.AddSignature,
+				NoPlusAddressing: d.NoPlusAddressing}
 			keys, err := s.store.DKIMKeys(ctx, d.Domain)
 			if err != nil {
 				return nil, err

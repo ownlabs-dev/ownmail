@@ -10,7 +10,7 @@ import (
 var Extensions = []string{
 	"fileinto", "mailbox", "envelope", "imap4flags", "body", "copy",
 	"variables", "relational", "date", "vacation", "vacation-seconds",
-	"include", "duplicate", "spamtest", "spamtestplus", "regex",
+	"include", "duplicate", "spamtest", "spamtestplus", "regex", "subaddress",
 	"comparator-i;ascii-numeric", "comparator-i;octet", "comparator-i;ascii-casemap",
 }
 
@@ -148,7 +148,7 @@ type matcher struct {
 type testAddress struct {
 	pos
 	m        matcher
-	part     string // all, localpart, domain
+	part     string // all, localpart, domain, user, detail
 	envelope bool
 	headers  []string
 	keys     []string
@@ -261,7 +261,8 @@ type argSpec struct {
 	tags map[string]valKind
 	// match: comparator and match type tags are allowed.
 	match bool
-	// addressPart: :all, :localpart, :domain are allowed.
+	// addressPart: :all, :localpart, :domain are allowed, and :user and
+	// :detail with "subaddress".
 	addressPart bool
 	positional  []valKind
 }
@@ -352,6 +353,14 @@ func (c *compiler) args(n *node, spec argSpec) (*parsedArgs, error) {
 			}
 			pa.m.comparator = name
 		case spec.addressPart && (a.tag == "all" || a.tag == "localpart" || a.tag == "domain"):
+			if pa.partSeen {
+				return nil, errorAt(a.line, "only one address part is allowed")
+			}
+			pa.partSeen, pa.part = true, a.tag
+		case spec.addressPart && (a.tag == "user" || a.tag == "detail"):
+			if err := c.need(a.line, "subaddress", ":"+a.tag); err != nil {
+				return nil, err
+			}
 			if pa.partSeen {
 				return nil, errorAt(a.line, "only one address part is allowed")
 			}

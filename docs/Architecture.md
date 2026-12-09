@@ -347,11 +347,21 @@ duplicates.
   base32, compared without case. SRS addresses are accepted for 21 days;
   bounces to them are routed back to the original sender.
 - **The message** keeps its original `From` and body; only header fields
-  are prepended (`Received`, `Authentication-Results`, `X-Ownmail-Score`),
-  so the original DKIM signature still verifies.
+  are prepended (`Received`, `Authentication-Results`, `X-Ownmail-Score`,
+  and on the forwarded copy `Delivered-To: <alias>` and `X-Ownmail-Loop`
+  with the alias's opaque mark, as for Sieve redirects), so the original
+  DKIM signature still verifies.
 - **Not forwarded:** mail judged Junk (score or DMARC `quarantine`); the
   local copies go to Junk and an event `delivery.not-forwarded` names the
-  address and targets.
+  address and targets. Junk that no local mailbox would get (only outside
+  targets, or a moderated group with nothing else) is refused with
+  `550 5.7.1` before `250`, so it is never accepted and kept nowhere.
+- **Loops:** a message that carries the alias's own mark or
+  `Delivered-To`, or 5 marks of this server (also `X-Ownpanel-Loop`), is
+  not forwarded again (event `delivery.not-forwarded`); when it had
+  nowhere else to go it is refused with `554 5.4.6`. Any message with
+  more than 100 `Received` fields is refused with `554 5.4.6 Too many
+  hops` (RFC 5321 6.3).
 - **Limits:** forwarded mail counts once per message against the
   **forwarding domain's** hourly limit, on a counter of its own for mail
   that outside mail makes the server send (forwards, delivery reports
@@ -464,7 +474,6 @@ address of is never optional: it has to be removed.
 Each record has a suggested TTL of an hour and a state: ok, missing,
 different, or unknown when the lookup failed. Long TXT values are split
 into strings of 255 characters, which some providers need done by hand.
-MTA-STS policy hosting and TLS-RPT: not built.
 
 ## Filtering
 
@@ -474,14 +483,16 @@ resolver interface, replaced in tests).
 - SPF, DKIM, DMARC (alignment with the organisational domain): an
   `Authentication-Results` header on every message. A DMARC failure with
   `p=reject` is refused; with `p=quarantine` it goes to Junk.
-- DNS blocklists (default `zen.spamhaus.org`): a listing adds to the score;
+- DNS blocklists (default `zen.spamhaus.org`), for IPv4 and IPv6 clients
+  (RFC 5782; a zone without IPv6 listings finds nothing): a listing adds to the score;
   SBL/XBL listings are refused. Answers in `127.255.255.0/24` mean the
   query was refused (common through public resolvers) and count as a
   lookup error, shown under Server status. Optional Spamhaus DQS key.
 - Greylisting: off by default; when on, only for senders without an SPF
   pass or without PTR; triplets use the /24 (IPv4) or /64 (IPv6).
-- Content score: missing `Message-ID`/`Date`, malformed headers, no PTR,
-  display-name spoofing of the recipient's own domain.
+- Content score: missing `Message-ID`/`Date`, malformed headers, no PTR or
+  one that does not point back, a HELO name that is not a full domain name
+  or is one of ours, display-name spoofing of the recipient's own domain.
 - Dangerous attachments (programs, scripts, shortcuts, disk images, Office
   macros, also in archives and renamed) are refused, in mail from outside
   and in mail our mailboxes send; suspicious ones add points.
@@ -498,10 +509,17 @@ resolver interface, replaced in tests).
 Details:
 
 - **Order on port 25.** At `MAIL FROM` (once per connection) the client's
-  IPv4 address is looked up in the blocklists (IPv6 addresses are not
-  looked up yet). At `RCPT TO`: blocklist refusal, recipient, greylisting.
+  address is looked up in the blocklists: reversed octets for IPv4,
+  reversed nibbles for IPv6 (RFC 5782 §2.4), in every configured zone.
+  At `RCPT TO`: blocklist refusal, recipient, greylisting.
   At the end of `DATA`: SPF, DKIM, DMARC, attachments, score. Loopback and
-  private client addresses skip blocklists and the PTR check.
+  private client addresses skip blocklists, the reverse DNS and the HELO
+  checks; the submission service (authenticated) runs none of them.
+- **Reverse DNS** (`filter/client.go`, once per connection): the PTR
+  lookup (10 s), then the addresses of at most 5 of its names at once
+  (5 s together); a name pointing back to the client confirms it. Lookup
+  errors give no points: a failed PTR lookup none at all, forward lookups
+  that all fail no `ptr-mismatch`.
 - **SPF** checks `MAIL FROM` (the HELO name for the null sender). **DKIM**
   verifies at most 5 signatures. **DMARC** reads `_dmarc.<From domain>`,
   else `_dmarc.<organisational domain>`, whose `sp=` then applies; it
@@ -514,7 +532,13 @@ Details:
   `multiple-from` points instead); Spamhaus
   SBL/CSS/XBL/DROP listings `554 5.7.1` for every recipient; dangerous
   attachment `554 5.7.1`; greylisted `451 4.7.1`; header over 1 MB
-  `552 5.3.4`.
+  `552 5.3.4`; more than 100 `Received` fields or a forwarding loop
+  `554 5.4.6`; junk that no local mailbox would keep `550 5.7.1`.
+- **Full mailboxes.** A recipient with a full mailbox behind it (also one
+  member of an alias or group) gets `452 4.2.2` at `RCPT`. At `DATA`,
+  before anything is stored, a message that does not fit into every
+  mailbox it goes to gets `452 4.2.2` as a whole: the sender retries and
+  then bounces it, and no copy is dropped while the sender sees `250`.
 - **Learning.** `storage.Store.Copy`/`Move` (IMAP, JMAP and the webmail,
   the MCP tools) write a job per message (at most 500 per move) in the
   same transaction; the server works them off in the background, reading
@@ -544,7 +568,12 @@ Details:
   other servers' results are kept.
 - **Score points** (threshold `mail_junk_score`, default 5): `no-message-id`
   1, `no-date`/`bad-date` 1, `no-from`/`bad-from`/`multiple-from` 2.5 each,
-  `no-ptr` 1.5 (only when the lookup answered), `spoofed-name` 3 (display
+  `no-ptr` 1.5 (only when the lookup answered), `ptr-mismatch` 1 (no name
+  of the reverse DNS resolves back to the client), `helo-bad` 1 (the
+  HELO/EHLO name is neither a full domain name nor an address literal such
+  as `[192.0.2.1]`: a bare address, `localhost`, a name without a dot),
+  `helo-ours` 2 (an outside client greets with `mail_host` or one of our
+  mail domains), `spoofed-name` 3 (display
   name contains `@<recipient's domain>` while the From domain is not ours),
   `spf-softfail` 1, `spf-fail` 2.5, `dkim-fail` 1.5 (a failing signature
   and none passing), `listed:<zone>` 3 per listing that does not refuse,

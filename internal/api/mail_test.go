@@ -135,7 +135,7 @@ func newMailEnvWith(t *testing.T, mail control.MailService) *env {
 }
 
 var (
-	mailDomainKeys = []string{"domain", "active", "activated_at", "checked_at", "problem", "mailboxes", "aliases", "dkim_selector", "dkim_record", "mta_sts", "dkim_change", "created_at", "organisation", "may_use_ai", "client_host", "archive", "add_signature"}
+	mailDomainKeys = []string{"domain", "active", "activated_at", "checked_at", "problem", "mailboxes", "aliases", "dkim_selector", "dkim_record", "mta_sts", "dkim_change", "created_at", "organisation", "may_use_ai", "client_host", "archive", "add_signature", "plus_addressing"}
 	mailboxKeys    = []string{"id", "address", "domain", "local_part", "quota_bytes", "send_per_hour", "send_per_day", "created_at", "usage", "display_name", "app_passwords_only", "kind", "keep_sent_copy", "booking", "shared_with", "access_to", "shared_with_groups", "backup_excluded", "backup_exclusion_offered", "may_use_ai"}
 	aliasKeys      = []string{"id", "address", "domain", "local_part", "catch_all", "targets", "created_at", "sender_policy", "senders", "hide_from_directory", "moderators"}
 )
@@ -240,6 +240,17 @@ func TestMailRoutes(t *testing.T) {
 	wantStatus(t, e.as("PUT", "/api/mail/domains/example.com/may-use-ai", `{"allowed":true}`), 200, "")
 	wantStatus(t, e.as("PUT", "/api/mail/domains/example.com/may-use-ai", `{}`), 400, "allowed")
 	wantStatus(t, e.as("PUT", "/api/mail/domains/missing.example/may-use-ai", `{"allowed":true}`), 404, "")
+	// Tagged addresses (#178): on by default, turned off and on again.
+	rec = e.as("PUT", "/api/mail/domains/example.com/plus-addressing", `{"on":false}`)
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"plus_addressing":false`) {
+		t.Fatalf("plus addressing off: %d %s", rec.Code, rec.Body)
+	}
+	rec = e.as("PUT", "/api/mail/domains/example.com/plus-addressing", `{"on":true}`)
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"plus_addressing":true`) {
+		t.Fatalf("plus addressing on: %d %s", rec.Code, rec.Body)
+	}
+	wantStatus(t, e.as("PUT", "/api/mail/domains/example.com/plus-addressing", `{}`), 400, "tagged")
+	wantStatus(t, e.as("PUT", "/api/mail/domains/missing.example/plus-addressing", `{"on":true}`), 404, "")
 
 	// Aliases.
 	rec = e.as("POST", "/api/mail/domains/example.com/aliases", `{"local_part":"sales","targets":["info@example.com"]}`)

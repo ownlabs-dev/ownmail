@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"net/textproto"
 	"slices"
 	"strings"
 	"time"
@@ -113,7 +114,32 @@ func (d *Deliverer) splitTargets(m *Message, box *config.Mailbox, targets []stri
 // forwardPrefix is what a forwarded copy starts with: Delivered-To and the
 // mailbox's loop mark.
 func forwardPrefix(dir *directory.Directory, box *config.Mailbox) []byte {
-	return []byte("Delivered-To: " + box.Address + "\r\n" + LoopHeader + ": " + loopMark(dir.Hostname(), box.StorageID) + "\r\n")
+	return ForwardHeader(dir.Hostname(), box.Address, box.StorageID)
+}
+
+// ForwardHeader is what a copy forwarded by address starts with:
+// Delivered-To and the loop mark of id (a mailbox's storage id, or the
+// address itself for forwarding addresses).
+func ForwardHeader(host, address, id string) []byte {
+	return []byte("Delivered-To: " + address + "\r\n" + LoopHeader + ": " + loopMark(host, id) + "\r\n")
+}
+
+// ForwardLoop tells why a message with header h must not be forwarded
+// again by address (with the loop mark of id, as in ForwardHeader), or "":
+// it carries that mark or Delivered-To already, or this server's
+// forwarding marks it too often. Marks under the name of earlier versions
+// count too.
+func ForwardLoop(h textproto.MIMEHeader, host, address, id string) string {
+	mark := loopMark(host, id)
+	marks := slices.Concat(h.Values(LoopHeader), h.Values(legacyLoopHeader))
+	switch {
+	case slices.ContainsFunc(marks, func(v string) bool { return strings.TrimSpace(v) == mark }),
+		slices.ContainsFunc(h.Values("Delivered-To"), func(v string) bool { return strings.EqualFold(strings.TrimSpace(v), address) }):
+		return "it was forwarded by this address before (a loop)"
+	case len(marks) >= maxLoopMarks:
+		return "it was forwarded too often (a loop)"
+	}
+	return ""
 }
 
 // sendLimits are the mailbox's hourly and daily limits and its domain's

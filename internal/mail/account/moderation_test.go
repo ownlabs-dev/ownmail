@@ -54,3 +54,32 @@ func TestModeration(t *testing.T) {
 		t.Fatalf("left: %+v", left)
 	}
 }
+
+// Letting a message through into a mailbox without room (#175) tells the
+// moderator so, and the message keeps waiting.
+func TestModerationMailboxFull(t *testing.T) {
+	e := newEnv(t)
+	ctx := context.Background()
+	e.cfg.Aliases = []config.Alias{{Address: "staff@example.org", Targets: []string{"bob@example.org"}, SenderPolicy: config.SenderMembers,
+		Moderators: []string{address}}}
+	for i := range e.cfg.Mailboxes {
+		if e.cfg.Mailboxes[i].Address == "bob@example.org" {
+			e.cfg.Mailboxes[i].QuotaBytes = 10
+		}
+	}
+	if err := e.srv.Load(ctx, e.cfg); err != nil {
+		t.Fatal(err)
+	}
+	st := e.srv.Store()
+	h, err := st.Hold(ctx, "staff@example.org", "x@outside.test", `{"envelope_from":"x@outside.test"}`,
+		strings.NewReader("From: X <x@outside.test>\r\nSubject: Big\r\n\r\nPlease buy.\r\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cookie := e.signIn(address, password)
+	want(t, e.do(req{method: "POST", path: "/account/api/moderation/" + h.ID + "/release", cookie: cookie}), 409, "held_mailbox_full")
+	want(t, e.do(req{method: "GET", path: "/account/api/moderation", cookie: cookie}), 200, `"subject":"Big"`)
+	if _, msgs, _ := st.Select(ctx, mailtest.ID('b'), storage.Inbox); len(msgs) != 0 {
+		t.Fatalf("stored anyway: %d", len(msgs))
+	}
+}
