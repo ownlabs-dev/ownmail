@@ -75,6 +75,9 @@ func (s *Service) buildMailConfig(ctx context.Context) (*config.Config, error) {
 				Organisation: d.OrganisationID, NoMCP: d.NoMCP, ClientHost: s.clientHostInUse(d),
 				ArchiveYears: d.ArchiveYears, ArchiveHold: d.ArchiveHold, AddSignature: d.AddSignature,
 				NoPlusAddressing: d.NoPlusAddressing}
+			if cd.Relay, err = s.domainRelay(d); err != nil {
+				return nil, err
+			}
 			keys, err := s.store.DKIMKeys(ctx, d.Domain)
 			if err != nil {
 				return nil, err

@@ -150,6 +150,9 @@ type MailDomain struct {
 	// PlusAddressing: mail to "name+tag@" of the domain goes where
 	// "name@" goes (on by default; #178).
 	PlusAddressing bool `json:"plus_addressing"`
+	// Relay is the domain's own relay for outgoing mail (#179); null:
+	// the server's relay, or directly. The password is never shown.
+	Relay *MailRelay `json:"relay"`
 }
 
 func (s *Service) mailDomainView(ctx context.Context, d store.MailDomain) (MailDomain, error) {
@@ -160,6 +163,7 @@ func (s *Service) mailDomainView(ctx context.Context, d store.MailDomain) (MailD
 		Archive:        MailDomainArchive{Years: d.ArchiveYears, Hold: d.ArchiveHold},
 		AddSignature:   d.AddSignature,
 		PlusAddressing: !d.NoPlusAddressing,
+		Relay:          relayView(domainRelaySettings(d)),
 	}
 	if d.Active {
 		v.Problem = ""

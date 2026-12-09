@@ -16,7 +16,9 @@ import (
 	"github.com/emersion/go-sasl"
 	"github.com/emersion/go-smtp"
 
+	"github.com/ownlabs-dev/ownmail/internal/mail/auth"
 	"github.com/ownlabs-dev/ownmail/internal/mail/config"
+	"github.com/ownlabs-dev/ownmail/internal/mail/directory"
 	"github.com/ownlabs-dev/ownmail/internal/mail/storage"
 )
 
@@ -28,6 +30,24 @@ import (
 // fails before the transaction is a temporary failure: the message is
 // tried again, as with an unreachable MX, until GiveUp. What the relay
 // answers to MAIL, RCPT and DATA counts like an MX's answer.
+
+// relayFor is the relay m goes through, nil for direct delivery: the
+// relay of the domain m comes from (#179), else the server's. Which domain
+// that is, the directory decides as for the admin queue (the mailbox's,
+// else the envelope sender's when it is ours); forwarded mail with a
+// rewritten sender (SRS) and mail with the null sender (bounces, reports,
+// out-of-office replies) are not the domain's own mail and use the
+// server's relay.
+func relayFor(dir *directory.Directory, m storage.QueuedMessage) *config.Relay {
+	if local, _, ok := config.SplitAddress(m.Sender); ok && !auth.IsSRS(local) {
+		if name := dir.SenderDomain(m.StorageID, m.Sender); name != "" {
+			if d, ok := dir.Domain(name); ok && d.Relay != nil {
+				return d.Relay
+			}
+		}
+	}
+	return dir.Config().Relay
+}
 
 // relayCheckTimeout bounds CheckRelay.
 const relayCheckTimeout = 15 * time.Second

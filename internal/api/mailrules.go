@@ -17,6 +17,8 @@ func (s *Server) mailRulesRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/mail/domains/{domain}/may-use-ai", s.setMailDomainMayUseAI)
 	mux.HandleFunc("PUT /api/mail/domains/{domain}/signature", s.setMailDomainSignature)
 	mux.HandleFunc("PUT /api/mail/domains/{domain}/plus-addressing", s.setMailDomainPlusAddressing)
+	mux.HandleFunc("PUT /api/mail/domains/{domain}/relay", s.setMailDomainRelay)
+	mux.HandleFunc("POST /api/mail/domains/{domain}/relay/test", s.testMailDomainRelay)
 }
 
 func (s *Server) getMailboxRules(w http.ResponseWriter, r *http.Request) {
@@ -147,5 +149,29 @@ func (s *Server) setMailDomainPlusAddressing(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	v, err := s.Control.SetMailDomainPlusAddressing(r.Context(), actorOf(r), r.PathValue("domain"), *body.On)
+	answer(w, http.StatusOK, v, err)
+}
+
+// setMailDomainRelay sets the domain's own relay for outgoing mail:
+// {"host", "port", "username", "password"}; {"host": ""} removes it, a
+// password left out keeps the saved one for the same relay and user.
+func (s *Server) setMailDomainRelay(w http.ResponseWriter, r *http.Request) {
+	var body control.RelayInput
+	if !decodeJSON(w, r, &body, `{"host": "smtp.example.com", "port": 465, "username": "…", "password": "…"}`) {
+		return
+	}
+	v, err := s.Control.SetMailDomainRelay(r.Context(), actorOf(r), r.PathValue("domain"), body)
+	answer(w, http.StatusOK, v, err)
+}
+
+// testMailDomainRelay connects to a relay for the domain and signs in,
+// without saving (the password left out uses the domain's saved one for
+// the same relay and user).
+func (s *Server) testMailDomainRelay(w http.ResponseWriter, r *http.Request) {
+	var body control.RelayInput
+	if !decodeJSON(w, r, &body, `{"host": "smtp.example.com", "port": 465, "username": "…", "password": "…"}`) {
+		return
+	}
+	v, err := s.Control.TestMailDomainRelay(r.Context(), actorOf(r), r.PathValue("domain"), body)
 	answer(w, http.StatusOK, v, err)
 }

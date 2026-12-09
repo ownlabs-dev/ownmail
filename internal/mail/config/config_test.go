@@ -58,7 +58,8 @@ func TestDropInvalid(t *testing.T) {
 		Domains: []Domain{
 			{Name: "example.com", Organisation: "dom-" + strings.Repeat("x", 200)},
 			{Name: "Bad..domain"},
-			{Name: "nodkim.example", DKIM: []DKIMKey{{Selector: "-bad", Active: true}}},
+			{Name: "nodkim.example", DKIM: []DKIMKey{{Selector: "-bad", Active: true}},
+				Relay: &Relay{Host: "smtp.example.net", Port: 465, Username: "u", Password: "relay\r\nsecret"}},
 		},
 		Mailboxes: []Mailbox{
 			{StorageID: strings.Repeat("a", 32), Address: "ok@example.com", PasswordHash: hash, AppPasswords: aps},
@@ -80,7 +81,7 @@ func TestDropInvalid(t *testing.T) {
 	if err := c.Validate(); err != nil {
 		t.Fatalf("still not valid: %v (%v)", err, notes)
 	}
-	if len(c.Domains) != 2 || c.Domains[0].Organisation != "" || len(c.Domains[1].DKIM) != 0 {
+	if len(c.Domains) != 2 || c.Domains[0].Organisation != "" || len(c.Domains[1].DKIM) != 0 || c.Domains[1].Relay != nil {
 		t.Fatalf("domains %+v", c.Domains)
 	}
 	if len(c.Mailboxes) != 2 || len(c.Mailboxes[0].AppPasswords) != MaxAppPasswords ||
@@ -91,7 +92,7 @@ func TestDropInvalid(t *testing.T) {
 		t.Fatalf("aliases %+v", c.Aliases)
 	}
 	for _, n := range notes {
-		if strings.Contains(n, mac) || strings.Contains(n, hash) || strings.Contains(n, c.AppPasswordKey) {
+		if strings.Contains(n, mac) || strings.Contains(n, hash) || strings.Contains(n, c.AppPasswordKey) || strings.Contains(n, "secret") {
 			t.Fatalf("secret in %q", n)
 		}
 	}
@@ -110,6 +111,22 @@ func TestValidImportID(t *testing.T) {
 	for _, id := range []string{"", "..", "../x", "a/b", "A1", "1.spool", "a b", "-1", strings.Repeat("a", 33), "ä"} {
 		if ValidImportID(id) {
 			t.Errorf("%q should be invalid", id)
+		}
+	}
+}
+
+// TestValidateDomainRelay: a domain's own relay (#179) is checked like the
+// server-wide one, its host normalized.
+func TestValidateDomainRelay(t *testing.T) {
+	c := &Config{Hostname: "mail.example.com", Domains: []Domain{{Name: "example.com",
+		Relay: &Relay{Host: "SMTP.Provider.example.", Port: 587, Username: "u", Password: "p"}}}}
+	if err := c.Validate(); err != nil || c.Domains[0].Relay.Host != "smtp.provider.example" {
+		t.Fatalf("valid relay: %v %+v", err, c.Domains[0].Relay)
+	}
+	for _, bad := range []Relay{{Host: "not a host", Port: 465}, {Host: "smtp.provider.example", Port: 0}, {Host: "smtp.provider.example", Port: 465, Password: "p"}} {
+		c.Domains[0].Relay = &bad
+		if err := c.Validate(); err == nil || !strings.Contains(err.Error(), "example.com") {
+			t.Fatalf("%+v: %v", bad, err)
 		}
 	}
 }
