@@ -33,7 +33,7 @@ func (q *Queue) tryAddr(ctx context.Context, host string, ip net.IP, m storage.Q
 	c, err := q.connect(ctx, host, ip, true)
 	var te *errTLS
 	if errors.As(err, &te) {
-		q.log.Info("mail queue: TLS failed, trying without", "host", host, "err", te.err)
+		q.log.Info("mail queue: TLS failed, trying without", "queue_id", m.ID, "host", host, "err", te.err)
 		c, err = q.connect(ctx, host, ip, false)
 	}
 	if err != nil {
@@ -86,7 +86,7 @@ func (q *Queue) transact(c *smtp.Client, m storage.QueuedMessage, rcpts []storag
 	if err != nil {
 		w.Close()
 		setAccepted(result{outcome: temporary, status: "4.3.0", diag: "local error reading the message"})
-		q.log.Error("mail queue: open message", "err", err)
+		q.log.Error("mail queue: open message", "queue_id", m.ID, "err", err)
 		return results, nil
 	}
 	_, err = io.Copy(w, f)

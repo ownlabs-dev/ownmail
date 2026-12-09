@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-09
+* **New**: the outgoing queue for administrators (#176) — list (sender domain from the mailbox or the envelope sender; domain admins only their domains, full recipient addresses), try again now per message or recipient domain, remove with or without a bounce; admin socket `/queue`, `/queue/message`, `/queue/retry`, `/queue/remove`; API `/api/mail/queue…`, MCP `list_mail_queue` (read only); queue id and recipient domain in every log line of a message, a new `deferred` line — [The outgoing queue for administrators](/concepts/outgoing-queue.md), [Mail service](/subsystems/mail-service.md).
+
 ## 2026-12-08
 * **Update**: attachments without a virus scanner (#40, continued) — the attachment rules now also apply to mail our mailboxes send (submission pipeline, also between mailboxes), look into archives in archives (zip, gzip, bzip2, tar; 3 deep, 50 MB unpacked per message), refuse disk images, shortcuts and help files by content, HTML smuggling, SVG with scripts, PDF `/Launch`, Office links through `mhtml:`/`ms-…:`, encrypted archives holding an archive, and a longer list of names; suspicious attachments add points; optional lists of known malware by checksum over DNS (Team Cymru, Spamhaus HBL with the DQS key; setting `mail_malware_lists`, off by default) — [Mail service](/subsystems/mail-service.md), [Own mail server in Go](/decisions/own-mail-server-in-go.md).
 * **New**: anonymous error reports (opt-in at setup and in the settings, `-error-reports=false`, allowlisted fields, crashes, HTTP panics and Error log records, release builds only) — [Error reports](/decisions/error-reports.md).

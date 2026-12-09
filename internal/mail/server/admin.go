@@ -34,6 +34,7 @@ func (s *Server) handler() http.Handler {
 	s.transferRoutes(mux)
 	s.archiveRoutes(mux)
 	s.filteredRoutes(mux)
+	s.queueRoutes(mux)
 	s.rulesRoutes(mux)
 	return mux
 }

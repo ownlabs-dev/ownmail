@@ -154,7 +154,7 @@ function statusItems(status: ServiceStatus, now: Date): Attention[] {
       severity: 'warning',
       title: t({ defaultMessage: '{count, plural, one {# message is waiting to be sent.} other {# messages are waiting to be sent.}}' }, { count: status.queue_length }),
       detail: t({ defaultMessage: 'Other mail servers may be turning them away, or this server may not reach them.' }),
-      action: statusAction(),
+      action: { label: t({ defaultMessage: 'Show waiting mail' }), href: hrefFor('queue') },
     })
   }
   return items

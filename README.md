@@ -54,7 +54,8 @@ with a mailbox.
   sends (`/send/emails`, shaped like Resend's API).
 - **You see what happens.** The start page shows what stands between
   your server and good delivery and how much mail came in, went out and
-  was turned away. Administrators get a mail when the certificate is about
+  was turned away; **Outgoing mail** lists what is still waiting to be
+  sent and why, to try again or remove. Administrators get a mail when the certificate is about
   to expire, the disk is nearly full, a backup fails, a mailbox is stopped
   from sending or a domain's DNS records are wrong; a mailbox gets one
   mail when it is nearly full.

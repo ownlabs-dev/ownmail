@@ -38,6 +38,9 @@
   "+F6HPP": {
     "defaultMessage": "Enter a number of days from {min} to {max}."
   },
+  "+GoV+b": {
+    "defaultMessage": "{who} tried again to send all waiting mail to {target}"
+  },
   "+JnDwj": {
     "defaultMessage": "Sent {when} from {sender} to {to}; answered {answered}."
   },
@@ -56,11 +59,17 @@
   "+P0R5W": {
     "defaultMessage": "Enter the whole path, starting with /, like /mnt/backup."
   },
+  "+RhcXB": {
+    "defaultMessage": "{who} tried again to send waiting mail"
+  },
   "+TeJ64": {
     "defaultMessage": "What this page sets up, as the mail server runs it. Mail programs that manage filters show it under the name “{active_script}”."
   },
   "+V9Yjk": {
     "defaultMessage": "The message isn't there any more."
+  },
+  "+VTIlg": {
+    "defaultMessage": "Couldn't load the mail waiting to be sent"
   },
   "+Wt//T": {
     "defaultMessage": "Amazon S3, Hetzner Object Storage, Backblaze B2, MinIO and others that work the same way."
@@ -115,6 +124,9 @@
   },
   "+nWPK0": {
     "defaultMessage": "{who} created the organisation {target}"
+  },
+  "+oGq87": {
+    "defaultMessage": "this mail server (a delivery report)"
   },
   "+p0FQc": {
     "defaultMessage": "Delete sending key"
@@ -190,6 +202,9 @@
   },
   "/KBNZB": {
     "defaultMessage": "Lists of known spam senders"
+  },
+  "/KW36z": {
+    "defaultMessage": "{who} removed a waiting message"
   },
   "/M6Kw4": {
     "defaultMessage": "Enter the password of the other mail account."
@@ -275,6 +290,9 @@
   },
   "0+LeKF": {
     "defaultMessage": "Connected programs"
+  },
+  "0/TTbY": {
+    "defaultMessage": "Try again now"
   },
   "02+U3v": {
     "defaultMessage": "Bucket {where} at {host}"
@@ -647,6 +665,9 @@
   "2KjZEm": {
     "defaultMessage": "{who} removed the backup place {target}"
   },
+  "2Lai+e": {
+    "defaultMessage": "This mail server cannot list what waits to be sent."
+  },
   "2LhxfA": {
     "defaultMessage": "Getting ready…"
   },
@@ -801,6 +822,9 @@
   },
   "3OOjpj": {
     "defaultMessage": "Adding attachments…"
+  },
+  "3Q9Gcu": {
+    "defaultMessage": "Mail that could not be delivered yet. It is tried again by itself for up to 5 days; after that, the sender gets a notice that it was not delivered. The content of the messages is never shown here."
   },
   "3Ret8M": {
     "defaultMessage": "Problems"
@@ -1065,6 +1089,9 @@
   "51jO/Y": {
     "defaultMessage": "Enter at least one address or domain that may write to the address."
   },
+  "54aOvO": {
+    "defaultMessage": "The message was removed, and its sender was told."
+  },
   "552adR": {
     "defaultMessage": "{who} looked at the filtered mail of {target}"
   },
@@ -1172,6 +1199,9 @@
   },
   "5tmEIl": {
     "defaultMessage": "You get no more mails about problems."
+  },
+  "5tzYko": {
+    "defaultMessage": "Remove message"
   },
   "5zZZ90": {
     "defaultMessage": "Address book"
@@ -1328,6 +1358,9 @@
   },
   "70hc/i": {
     "defaultMessage": "Domains of different owners"
+  },
+  "714qZs": {
+    "defaultMessage": "The oldest {shown, number} of {total, number}."
   },
   "72VXWL": {
     "defaultMessage": "Enter the user name."
@@ -1508,6 +1541,9 @@
     "defaultMessage": "An error was written to the log",
     "description": "Kind of an error report"
   },
+  "8NUn5X": {
+    "defaultMessage": "Tell the sender that it was not delivered"
+  },
   "8P8OoQ": {
     "defaultMessage": "iPhone, iPad or Mac"
   },
@@ -1644,6 +1680,9 @@
     "defaultMessage": "mail",
     "description": "Part of a backup, inside a sentence"
   },
+  "9Nzv92": {
+    "defaultMessage": "Last answer: {answer}"
+  },
   "9PGbAh": {
     "defaultMessage": "Results of the check"
   },
@@ -1655,6 +1694,9 @@
   },
   "9QJlYM": {
     "defaultMessage": "A personal mailbox or a forwarding address of the same organisation. People use their own sign-in. With a forwarding address, everyone it delivers to gets access, also those who join later."
+  },
+  "9RTZGk": {
+    "defaultMessage": "This message is being delivered right now. Try again in a moment."
   },
   "9RbIO2": {
     "defaultMessage": "Backups stored there"
@@ -1881,6 +1923,9 @@
   "AgUG6b": {
     "defaultMessage": "example.com"
   },
+  "AhMpgM": {
+    "defaultMessage": "The message was removed."
+  },
   "AhXh6t": {
     "defaultMessage": "More points"
   },
@@ -2042,6 +2087,9 @@
   "BjII41": {
     "defaultMessage": "Enter a number of people from 0 to {max}, or leave it empty."
   },
+  "BkboSz": {
+    "defaultMessage": "Waiting since"
+  },
   "BlSeOP": {
     "defaultMessage": "Reply all"
   },
@@ -2110,6 +2158,9 @@
   },
   "CDe77Y": {
     "defaultMessage": "Messages per day"
+  },
+  "CEsL9j": {
+    "defaultMessage": "{count, plural, one {# message waiting} other {# messages waiting}}"
   },
   "CEuWk+": {
     "defaultMessage": "Which version runs, and whether a newer one is out."
@@ -2209,6 +2260,10 @@
   },
   "Cq6SWi": {
     "defaultMessage": "Enter at least one address the alias delivers to."
+  },
+  "CrASOQ": {
+    "defaultMessage": "the message from {sender}",
+    "description": "Hidden words after a button label, for screen readers"
   },
   "CrZzZI": {
     "defaultMessage": "{count, plural, one {week} other {weeks}}",
@@ -2529,6 +2584,9 @@
   "EdXpZ0": {
     "defaultMessage": "Answer mail with an out-of-office reply"
   },
+  "EddnZF": {
+    "defaultMessage": "This message is not waiting any more: it was sent or removed meanwhile."
+  },
   "EfTs8N": {
     "defaultMessage": "{domain} now stands alone."
   },
@@ -2579,6 +2637,10 @@
   },
   "F0Xzhy": {
     "defaultMessage": "The rule “{title}” was deleted."
+  },
+  "F3d02/": {
+    "defaultMessage": "show the waiting mail",
+    "description": "Hidden words after the number of waiting messages, for screen readers"
   },
   "F3lOni": {
     "defaultMessage": "This mailbox has as many connected programs as it may have. Remove one on your mailbox's page first."
@@ -3064,6 +3126,9 @@
   "IADl21": {
     "defaultMessage": "{count, plural, one {# forwarding address} other {# forwarding addresses}}"
   },
+  "IAF9DI": {
+    "defaultMessage": "Nothing is waiting"
+  },
   "IAFDKH": {
     "defaultMessage": "Update now"
   },
@@ -3454,6 +3519,9 @@
   "KcijSp": {
     "defaultMessage": "Mail from Outlook.com and Microsoft 365 can't be brought over this way yet. Export it from Outlook as a file instead, or move it with a mail program."
   },
+  "KfdZ48": {
+    "defaultMessage": "Tries"
+  },
   "KkpdQS": {
     "defaultMessage": "{count, plural, one {# contact} other {# contacts}}"
   },
@@ -3669,6 +3737,9 @@
   },
   "MNGct0": {
     "defaultMessage": "Enter the folder."
+  },
+  "MNJ5+3": {
+    "defaultMessage": "Remove this message?"
   },
   "MNJLtR": {
     "defaultMessage": "{who} changed how long backups on {target} are kept"
@@ -4034,6 +4105,9 @@
   },
   "OrO9D1": {
     "defaultMessage": "Enter a name like mail.example.com, not an IP address."
+  },
+  "Ost4Tm": {
+    "defaultMessage": "From {sender}"
   },
   "Ougm1m": {
     "defaultMessage": "For setting up mail programs"
@@ -4408,6 +4482,10 @@
   },
   "ReZqh8": {
     "defaultMessage": "Mailboxes {address} has access to"
+  },
+  "ReqIeK": {
+    "defaultMessage": "to {domain}",
+    "description": "Hidden words after a button label, for screen readers"
   },
   "RfLJpA": {
     "defaultMessage": "Each time can only be there once."
@@ -4850,6 +4928,9 @@
   "UEYG/c": {
     "defaultMessage": "Their e-mail address"
   },
+  "UFW9lx": {
+    "defaultMessage": "The message from {sender} to {recipients} is not sent and is deleted from this server. This can’t be undone."
+  },
   "UFqxW4": {
     "defaultMessage": "{address} is listed twice."
   },
@@ -5204,6 +5285,9 @@
   "WUV28A": {
     "defaultMessage": "Saving…"
   },
+  "WUpPCD": {
+    "defaultMessage": "Removing…"
+  },
   "WWe6OS": {
     "defaultMessage": "\"{name}\" is not a valid name; enter one like mail.example.com."
   },
@@ -5530,6 +5614,9 @@
   },
   "YfgN3J": {
     "defaultMessage": "Sent a test message to {sent_to}. The answer appears here."
+  },
+  "YfkdLY": {
+    "defaultMessage": "{count, plural, one {# message is being sent again now.} other {# messages are being sent again now.}}"
   },
   "YiH05M": {
     "defaultMessage": "Turning off"
@@ -5924,6 +6011,9 @@
   "bcUuID": {
     "defaultMessage": "Your calendar"
   },
+  "bg+6bm": {
+    "defaultMessage": "Where it should go"
+  },
   "bg2ni1": {
     "defaultMessage": "The password is made here; leave it empty."
   },
@@ -6220,6 +6310,9 @@
   "dRXknA": {
     "defaultMessage": "The settings below are those of {mailbox}. Changes apply to all mail it receives, and you are shown as the person who set the out-of-office reply and forwarding."
   },
+  "dSp7PZ": {
+    "defaultMessage": "{who} tried again to send a waiting message from {target}"
+  },
   "dW54ts": {
     "defaultMessage": "Making a new key"
   },
@@ -6372,6 +6465,9 @@
   },
   "eeo85c": {
     "defaultMessage": "Its filters were written in a mail program. Saving here replaces them: they stop sorting, answering or forwarding the person's mail, and only what is set here is used."
+  },
+  "efu8c+": {
+    "defaultMessage": "Show waiting mail"
   },
   "ekf96V": {
     "defaultMessage": "Signature key"
@@ -6576,6 +6672,9 @@
   },
   "g9pEhE": {
     "defaultMessage": "Due"
+  },
+  "gAT2lD": {
+    "defaultMessage": "{who} removed a waiting message from {target}"
   },
   "gCyN+1": {
     "defaultMessage": "Couldn't load connected programs"
@@ -7040,6 +7139,9 @@
   "it2jKW": {
     "defaultMessage": "Lets calendar programs find the server"
   },
+  "itANqL": {
+    "defaultMessage": "Outgoing mail"
+  },
   "iu/ZUZ": {
     "defaultMessage": "This backup was made before the mailbox existed."
   },
@@ -7100,6 +7202,9 @@
   },
   "jDiUbh": {
     "defaultMessage": "Give the token a name so you can recognise it later."
+  },
+  "jF35go": {
+    "defaultMessage": "It is being sent right now."
   },
   "jIbTyp": {
     "defaultMessage": "E-mail is not enabled for \"{domain}\"."
@@ -7224,6 +7329,9 @@
   },
   "k2veDA": {
     "defaultMessage": "Write"
+  },
+  "k3hXEs": {
+    "defaultMessage": "Next try"
   },
   "k47+dI": {
     "defaultMessage": "The entry that lists who may send for this name is too long for receivers to follow once this server is added ({count} look-ups, at most {max} are allowed). At your DNS provider, remove some include: parts and add {mechanism}."
@@ -7355,6 +7463,9 @@
   },
   "ku+mDU": {
     "defaultMessage": "State"
+  },
+  "kvqZns": {
+    "defaultMessage": "Try all again now"
   },
   "kw5hAh": {
     "defaultMessage": "Your mailbox is shared with"
@@ -7521,6 +7632,9 @@
   },
   "lvAGIK": {
     "defaultMessage": "Cancelled."
+  },
+  "lz8HKA": {
+    "defaultMessage": "Loading the mail waiting to be sent…"
   },
   "m/isVg": {
     "defaultMessage": "Shared with a forwarding address you are in"
@@ -8027,6 +8141,9 @@
   "p8e+04": {
     "defaultMessage": "Mail sent to"
   },
+  "p9ychw": {
+    "defaultMessage": "{who} tried again to send a waiting message"
+  },
   "pAz+cX": {
     "defaultMessage": "The server’s DANE records did not fit"
   },
@@ -8053,6 +8170,9 @@
   },
   "pKj653": {
     "defaultMessage": "(flagged)"
+  },
+  "pMRIW1": {
+    "defaultMessage": "Once the receiving side has fixed a problem, try all its mail again at once."
   },
   "pNu4Az": {
     "defaultMessage": "Save reply"
@@ -8235,6 +8355,9 @@
   },
   "qFNvPW": {
     "defaultMessage": "Reported as “{result}”"
+  },
+  "qJ3KzY": {
+    "defaultMessage": "{count, plural, one {# message, the oldest first.} other {# messages, the oldest first.}}"
   },
   "qJO7yG": {
     "defaultMessage": "Delete app password"
@@ -8889,6 +9012,9 @@
   "uX9Mu9": {
     "defaultMessage": "{target} changed how mail programs sign in to it"
   },
+  "uXdeh6": {
+    "defaultMessage": "Not tried yet."
+  },
   "uY3ZaN": {
     "defaultMessage": "Receivers have no instructions for mail that fails the checks. The suggested value only asks them to report and changes nothing about delivery. Add it at your DNS provider."
   },
@@ -9032,6 +9158,9 @@
   },
   "vVeeuK": {
     "defaultMessage": "{who} changed their password"
+  },
+  "vW6ctW": {
+    "defaultMessage": "To {recipients}"
   },
   "vWkEbF": {
     "defaultMessage": "Save booking rules"
@@ -9185,6 +9314,9 @@
   },
   "wlWpDz": {
     "defaultMessage": "Calendars and contacts"
+  },
+  "woeAua": {
+    "defaultMessage": "All mail was delivered to the other servers."
   },
   "wp0V7Q": {
     "defaultMessage": "{who} changed the limits of a mailbox"

@@ -42,6 +42,7 @@ describe('the overview column', () => {
       ['Overview', '#/'],
       ['Domains', '#/domains'],
       ['Organisations', '#/organisations'],
+      ['Outgoing mail', '#/queue'],
     ])
   })
 

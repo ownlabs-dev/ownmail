@@ -195,9 +195,11 @@ func (q *Queue) Enqueue(ctx context.Context, r io.Reader, sender, storageID stri
 		}
 		m.Rcpts = append(m.Rcpts, storage.QueuedRcpt{Address: a, Domain: strings.ToLower(d)})
 	}
-	if _, err := q.opts.Store.Enqueue(ctx, r, m); err != nil {
+	id, err := q.opts.Store.Enqueue(ctx, r, m)
+	if err != nil {
 		return err
 	}
+	q.log.Info("mail queue: queued", "queue_id", id, "domains", rcptDomains(m.Rcpts), "recipients", len(m.Rcpts))
 	q.Kick()
 	return nil
 }
@@ -372,7 +374,7 @@ func (q *Queue) work(key groupKey, m storage.QueuedMessage, rcpts []storage.Queu
 	}
 	claimed, err := q.opts.Store.QueueClaim(context.Background(), ids, q.now(), q.now().Add(claimLease))
 	if err != nil {
-		q.log.Error("mail queue: claim", "err", err)
+		q.log.Error("mail queue: claim", "queue_id", m.ID, "domain", key.domain, "err", err)
 		return
 	}
 	rcpts = slices.DeleteFunc(rcpts, func(r storage.QueuedRcpt) bool { return !slices.Contains(claimed, r.ID) })
@@ -388,7 +390,9 @@ func (q *Queue) work(key groupKey, m storage.QueuedMessage, rcpts []storage.Queu
 	now := q.now()
 	deadline := m.Created.Add(q.opts.GiveUp)
 	var failed []Failure
-	ok := 0
+	ok, deferred := 0, 0
+	var lastDiag string
+	var nextTry time.Time
 	for i := range rcpts {
 		r := &rcpts[i]
 		res := results[i]
@@ -416,23 +420,29 @@ func (q *Queue) work(key groupKey, m storage.QueuedMessage, rcpts []storage.Queu
 				next = deadline
 			}
 			r.NextTry = next
+			deferred++
+			lastDiag, nextTry = res.diag, next
 		}
+	}
+	if deferred > 0 {
+		q.log.Info("mail queue: deferred", "queue_id", m.ID, "domain", key.domain, "recipients", deferred,
+			"next_try", nextTry.UTC().Format(time.RFC3339), "err", truncate(lastDiag, 200))
 	}
 	q.opts.Store.CountTraffic(storage.TrafficSent, ok)
 	if ok > 0 {
-		q.log.Info("mail queue: delivered", "domain", key.domain, "recipients", ok)
+		q.log.Info("mail queue: delivered", "queue_id", m.ID, "domain", key.domain, "recipients", ok)
 	}
 	// Save the outcome before bouncing: a crash in between may lose a
 	// bounce, but can never send the same one again and again.
 	if err := q.opts.Store.QueueUpdate(context.Background(), rcpts); err != nil {
-		q.log.Error("mail queue: update", "err", err)
+		q.log.Error("mail queue: update", "queue_id", m.ID, "domain", key.domain, "err", err)
 		return
 	}
 	if len(failed) > 0 {
 		q.bounce(context.Background(), m, failed)
 	}
 	if _, err := q.opts.Store.QueueRemoveIfDone(context.Background(), m.ID); err != nil {
-		q.log.Error("mail queue: remove", "err", err)
+		q.log.Error("mail queue: remove", "queue_id", m.ID, "err", err)
 	}
 }
 
@@ -482,7 +492,7 @@ func (q *Queue) deliverDomain(ctx context.Context, m storage.QueuedMessage, doma
 			// one may do better. Only if the last one refused for good is
 			// the message bounced.
 			last = classify(err)
-			q.log.Info("mail queue: host failed", "host", host, "addr", ip.String(), "err", truncate(last.diag, 200))
+			q.log.Info("mail queue: host failed", "queue_id", m.ID, "domain", domain, "host", host, "addr", ip.String(), "err", truncate(last.diag, 200))
 		}
 	}
 	if private == len(hosts) {

@@ -65,6 +65,7 @@ func Handler(svc *control.Service, version string) http.Handler {
 	srv := newServer(version)
 	addMailTools(srv, svc)
 	addMailTrafficTools(srv, svc)
+	addMailQueueTools(srv, svc)
 	addTLSReportTools(srv, svc)
 	addDeliverabilityTools(srv, svc)
 	addMailAccountTools(srv, svc)

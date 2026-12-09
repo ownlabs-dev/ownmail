@@ -218,6 +218,7 @@ describe('needs attention', () => {
       ['certificate', 'warning', 'The certificate of mail.example.com runs out in 5 days.'],
       ['queue', 'warning', '51 messages are waiting to be sent.'],
     ])
+    expect(soon[1].action.href).toBe('#/queue')
     const gone = attention({ now: NOW, status: status({ certificate_expires: '2026-11-01T00:00:00Z', queue_length: 50 }), firstSteps: false })
     expect(gone.map((item) => [item.id, item.severity])).toEqual([['certificate', 'stops']])
   })

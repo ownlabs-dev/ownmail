@@ -35,7 +35,7 @@ func (q *Queue) bounce(ctx context.Context, m storage.QueuedMessage, failed []Fa
 		header = readHeader(f)
 		f.Close()
 	}
-	q.Bounce(ctx, m.Sender, m.StorageID, header, failed)
+	q.Bounce(withQueueID(ctx, m.ID), m.Sender, m.StorageID, header, failed)
 }
 
 // Bounce delivers a delivery status notification about failed recipients
@@ -58,7 +58,7 @@ func (q *Queue) Bounce(ctx context.Context, sender, storageID string, originalHe
 		q.opts.Event(config.Event{Kind: config.EventBounced, StorageID: storageID, Address: sender, Detail: detail})
 	}
 	q.opts.Store.CountTraffic(storage.TrafficBounced, len(failed))
-	q.log.Info("mail queue: bounced", "recipients", len(failed), "status", failed[0].Status)
+	q.log.Info("mail queue: bounced", queueIDAttr(ctx), "domains", failureDomains(failed), "recipients", len(failed), "status", failed[0].Status)
 	if sender == "" {
 		return // no bounce for bounces
 	}
