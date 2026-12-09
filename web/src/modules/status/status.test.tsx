@@ -259,12 +259,72 @@ describe('reachable from outside', () => {
     expect(text).toContain('could not confirm that it reached this server at https://mail.example.com')
   })
 
+  it('says port 25 is not needed when mail arrives through a relay, without advice', async () => {
+    const { html, text } = await page({
+      service: running,
+      health: healthy,
+      reach: {
+        ...reachResult([
+          { port: 25, family: 'ipv4', state: 'closed', not_needed: true },
+          { port: 25, family: 'ipv6', state: 'filtered', not_needed: true },
+          { port: 993, family: 'ipv4', state: 'open' },
+        ]),
+        incoming_relay: { backup: false, names: ['Inbound'] },
+      },
+    })
+    expect(text).toContain('Other mail servers and mail programs can reach every port.')
+    expect(text).toContain('port 25 IPv4: Not needed IPv6: Not needed')
+    expect(text.split('Not needed: mail from other servers arrives through the relay Inbound.').length).toBe(2)
+    expect(text).not.toContain('Open the port')
+    expect(text).not.toContain('A firewall drops')
+    expect(html).not.toMatch(/data-tone="warning"[^>]*>IPv/)
+  })
+
+  it('still asks for port 25 with a backup MX, and says it keeps mail', async () => {
+    const { text } = await page({
+      service: running,
+      health: healthy,
+      reach: { ...reachResult([{ port: 25, family: 'ipv4', state: 'filtered' }]), incoming_relay: { backup: true, names: ['Backup'] } },
+    })
+    expect(text).toContain('1 port can’t be reached properly from outside.')
+    expect(text).toContain('A firewall drops the connections')
+    expect(text).toContain('Until then, the backup relay Backup keeps mail for your domains.')
+  })
+
+  it('names several relays as a list', async () => {
+    const { text } = await page({
+      service: running,
+      health: healthy,
+      reach: { ...reachResult([{ port: 25, family: 'ipv4', state: 'closed', not_needed: true }]), incoming_relay: { backup: false, names: ['A', 'B'] } },
+    })
+    expect(text).toContain('Not needed: mail from other servers arrives through the relays A and B.')
+  })
+
   it('says it in German', async () => {
     setCurrentIntl('de', toMessages(de as Catalog))
     try {
       const { text } = await page({ service: running, health: healthy, reach: reachResult([{ port: 25, family: 'ipv4', state: 'closed' }]) })
       expect(text).toContain('Von außen erreichbar')
       expect(text).toContain('IPv4: Abgewiesen')
+      const relay = await page({
+        service: running,
+        health: healthy,
+        reach: { ...reachResult([{ port: 25, family: 'ipv4', state: 'closed', not_needed: true }]), incoming_relay: { backup: false, names: ['Inbound'] } },
+      })
+      expect(relay.text).toContain('IPv4: Nicht nötig')
+      expect(relay.text).toContain('Nicht nötig: Mail von anderen Servern kommt über den weiterleitenden Server Inbound an.')
+      const two = await page({
+        service: running,
+        health: healthy,
+        reach: { ...reachResult([{ port: 25, family: 'ipv4', state: 'closed', not_needed: true }]), incoming_relay: { backup: false, names: ['A', 'B'] } },
+      })
+      expect(two.text).toContain('kommt über die weiterleitenden Server A und B an.')
+      const backup = await page({
+        service: running,
+        health: healthy,
+        reach: { ...reachResult([{ port: 25, family: 'ipv4', state: 'filtered' }]), incoming_relay: { backup: true, names: ['Ersatz'] } },
+      })
+      expect(backup.text).toContain('Bis dahin behält der Ersatzserver Ersatz die Mails für deine Domains.')
     } finally {
       setCurrentIntl('en', {})
     }

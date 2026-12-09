@@ -497,6 +497,9 @@
   "1DLskH": {
     "defaultMessage": "Searching the archive…"
   },
+  "1E0uiY": {
+    "defaultMessage": "{count, plural, one {Not needed: mail from other servers arrives through the relay {names}.} other {Not needed: mail from other servers arrives through the relays {names}.}}"
+  },
   "1FdU72": {
     "defaultMessage": "The ports were checked a moment ago; wait a little before checking again."
   },
@@ -1554,6 +1557,9 @@
   },
   "80yJGv": {
     "defaultMessage": "The name for mail programs, encrypted delivery, the delivery check, the server for outgoing mail, connected programs, the archive and the organisation of {domain}."
+  },
+  "81OmRV": {
+    "defaultMessage": "Not needed"
   },
   "83iNhN": {
     "defaultMessage": "Delete the forwarding of {value}?"
@@ -7709,6 +7715,9 @@
   },
   "kWI6zX": {
     "defaultMessage": "Shared"
+  },
+  "kWs3KA": {
+    "defaultMessage": "{count, plural, one {Until then, the backup relay {names} keeps mail for your domains.} other {Until then, the backup relays {names} keep mail for your domains.}}"
   },
   "kY6il5": {
     "defaultMessage": "Not set up yet: no checking service is set."

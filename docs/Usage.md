@@ -1634,6 +1634,15 @@ refuses it), **No answer** (a firewall drops it) or **Doesn't fit**
 sentence about what to check: the firewall, the port forwarding or the
 hosting provider.
 
+When mail from other servers arrives through a relay
+([Receiving through a relay](#receiving-through-a-relay)), nothing
+connects to port 25 of this server, so a refused or unanswered port 25 is
+shown as **Not needed**, with the relay's name and nothing to check. With a
+relay that is only a backup, this server stays the first stop for mail and
+port 25 is still needed; the sentence then adds that the backup keeps mail
+until the port can be reached. The result always follows the current relay
+setting, also for a check made before it changed.
+
 The check runs only when an administrator who manages the whole server
 presses **Check from outside**, and only when a checking service is set
 under **Settings → Sending → Checking service for the ports** (an

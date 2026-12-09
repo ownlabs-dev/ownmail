@@ -1,5 +1,5 @@
-import { t } from '../../shared/i18n/index.ts'
-import { listenerName, type ReachPort, type ReachResult } from './api.ts'
+import { currentIntl, t } from '../../shared/i18n/index.ts'
+import { listenerName, type ReachPort, type ReachRelay, type ReachResult } from './api.ts'
 
 // The ports in the order they are shown, with what each is for.
 export const REACH_PORTS = [25, 465, 587, 993, 4190, 443] as const
@@ -27,6 +27,7 @@ export const familyName = (family: string) => (family === 'ipv6' ? 'IPv6' : 'IPv
 export type ReachBadge = { tone: 'positive' | 'warning' | 'neutral'; label: string }
 
 export function reachBadge(check: ReachPort): ReachBadge {
+  if (check.not_needed) return { tone: 'neutral', label: t({ defaultMessage: 'Not needed' }) }
   switch (check.state) {
     case 'open':
       return { tone: 'positive', label: t({ defaultMessage: 'Reachable' }) }
@@ -43,16 +44,29 @@ export function reachBadge(check: ReachPort): ReachBadge {
 }
 
 // What to check for a port in this state, as a whole sentence; '' when there is nothing to do.
-export function reachHint(check: ReachPort, host: string): string {
+export function reachHint(check: ReachPort, host: string, relay: ReachRelay = null): string {
   const family = familyName(check.family)
+  const count = relay?.names.length ?? 0
+  const names = currentIntl().formatList(relay?.names ?? [])
+  if (check.not_needed) {
+    return t(
+      { defaultMessage: '{count, plural, one {Not needed: mail from other servers arrives through the relay {names}.} other {Not needed: mail from other servers arrives through the relays {names}.}}' },
+      { count, names },
+    )
+  }
+  // With a backup MX, mail waits there while this port can't be reached; it is still needed.
+  const backup =
+    check.port === 25 && relay?.backup && count > 0
+      ? ' ' + t({ defaultMessage: '{count, plural, one {Until then, the backup relay {names} keeps mail for your domains.} other {Until then, the backup relays {names} keep mail for your domains.}}' }, { count, names })
+      : ''
   switch (check.state) {
     case 'closed':
       return check.port === 25
-        ? t({ defaultMessage: 'Other mail servers are refused over {family}, so mail to your domains does not arrive. Open the port in the server’s firewall and, with Docker, check that it is passed on to OwnMail.' }, { family })
+        ? t({ defaultMessage: 'Other mail servers are refused over {family}, so mail to your domains does not arrive. Open the port in the server’s firewall and, with Docker, check that it is passed on to OwnMail.' }, { family }) + backup
         : t({ defaultMessage: 'Connections over {family} are refused. Open the port in the server’s firewall and, with Docker, check that it is passed on to OwnMail.' }, { family })
     case 'filtered':
       return check.port === 25
-        ? t({ defaultMessage: 'Other mail servers get no answer over {family}, so mail to your domains does not arrive. A firewall drops the connections: check the server’s firewall and the one at your hosting provider. Some providers block incoming mail on this port; ask yours.' }, { family })
+        ? t({ defaultMessage: 'Other mail servers get no answer over {family}, so mail to your domains does not arrive. A firewall drops the connections: check the server’s firewall and the one at your hosting provider. Some providers block incoming mail on this port; ask yours.' }, { family }) + backup
         : t({ defaultMessage: 'Connections over {family} get no answer. A firewall drops them: check the server’s firewall and the one at your hosting provider.' }, { family })
     case 'untested':
       return t({ defaultMessage: 'The checking service cannot reach {family} addresses itself, so this was not checked.' }, { family })
