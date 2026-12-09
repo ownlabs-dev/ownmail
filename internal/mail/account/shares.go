@@ -85,7 +85,7 @@ type groupShareView struct {
 // organisation (not a catch-all).
 func (h *Handler) groupOfOrganisation(dir *directory.Directory, s *session, addr string) bool {
 	g, ok := dir.Group(addr)
-	if !ok || strings.HasPrefix(g.Address, "*@") {
+	if !ok || g.Address != addr || strings.HasPrefix(g.Address, "*@") {
 		return false
 	}
 	_, d, _ := strings.Cut(g.Address, "@")

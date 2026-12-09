@@ -28,6 +28,8 @@ export type MailDomain = {
   archive?: MailDomainArchive
   // The server adds each mailbox's signature to mail to outside addresses. Older servers don't send it (off).
   add_signature?: boolean
+  // Mail to name+tag@ reaches name@ when that whole address isn't set up. Older servers don't send it (on).
+  plus_addressing?: boolean
 }
 
 export type MailDomainArchive = { years: number; hold: boolean }

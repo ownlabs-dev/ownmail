@@ -927,6 +927,9 @@
   "4EOfn2": {
     "defaultMessage": "This record sends calendar and contacts programs elsewhere on the server. At your DNS provider, change it to the value shown here."
   },
+  "4EbXUM": {
+    "defaultMessage": "Mail to addresses with a tag is now refused."
+  },
   "4F/zl+": {
     "defaultMessage": "Choose a note from the list or write a new one."
   },
@@ -3134,6 +3137,9 @@
   "IZFEUg": {
     "defaultMessage": "Ready"
   },
+  "IbWuQ9": {
+    "defaultMessage": "{who} changed whether a domain takes addresses with a tag"
+  },
   "IbtIah": {
     "defaultMessage": "This contact can only be changed in a contacts program."
   },
@@ -5249,6 +5255,9 @@
   "WwWP6y": {
     "defaultMessage": "This mailbox isn't available to you any more."
   },
+  "Wwr7XZ": {
+    "defaultMessage": "Take addresses with a tag"
+  },
   "WxgpQ9": {
     "defaultMessage": "The name can’t contain “/”."
   },
@@ -5888,6 +5897,10 @@
   "bB4ZAK": {
     "defaultMessage": "{days, plural, one {The certificate of {host} runs out tomorrow.} other {The certificate of {host} runs out in # days.}}"
   },
+  "bELzt3": {
+    "defaultMessage": "Mail to {tagged} reaches {plain}, so people can sort their mail or see who passed their address on. This works for forwarding addresses and groups too. When off, such mail is refused, unless the whole address is set up or the domain takes mail to all other addresses.",
+    "description": "tagged is an example address like name+anything@example.com, plain the same without the tag"
+  },
   "bGJytm": {
     "defaultMessage": "Forward its mail"
   },
@@ -6285,6 +6298,9 @@
   "e+Qztt": {
     "defaultMessage": "Mail service"
   },
+  "e+amWf": {
+    "defaultMessage": "Addresses with a tag"
+  },
   "e2G7bN": {
     "defaultMessage": "Set one in the settings, like mail.example.com."
   },
@@ -6446,6 +6462,9 @@
   },
   "fQkvvR": {
     "defaultMessage": "The text is too long. Keep it under 8,000 characters."
+  },
+  "fS3uOh": {
+    "defaultMessage": "{who} changed whether {target} takes addresses with a tag"
   },
   "fTHhSB": {
     "defaultMessage": "New password"
@@ -8344,6 +8363,9 @@
   },
   "r80fiF": {
     "defaultMessage": "Equipment"
+  },
+  "r8sia2": {
+    "defaultMessage": "Mail to addresses with a tag now arrives."
   },
   "r9XU3o": {
     "defaultMessage": "This is the newest version."

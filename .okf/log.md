@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-09
+* **Update**: addresses with a tag (#178) — `name+tag@` reaches `name@` (mailboxes, aliases, groups) when the whole address is not configured, before the catch-all (`directory.recipient`); a mailbox may send from its addresses with a tag; Sieve offers `subaddress` (`:user`, `:detail`, also in ManageSieve's capabilities); per domain `NoPlusAddressing` (store `no_plus_addressing`, default on) — [Domains, mailboxes, forwarding addresses](/concepts/domains-and-mailboxes.md).
+
 ## 2026-12-08
 * **Update**: attachments without a virus scanner (#40, continued) — the attachment rules now also apply to mail our mailboxes send (submission pipeline, also between mailboxes), look into archives in archives (zip, gzip, bzip2, tar; 3 deep, 50 MB unpacked per message), refuse disk images, shortcuts and help files by content, HTML smuggling, SVG with scripts, PDF `/Launch`, Office links through `mhtml:`/`ms-…:`, encrypted archives holding an archive, and a longer list of names; suspicious attachments add points; optional lists of known malware by checksum over DNS (Team Cymru, Spamhaus HBL with the DQS key; setting `mail_malware_lists`, off by default) — [Mail service](/subsystems/mail-service.md), [Own mail server in Go](/decisions/own-mail-server-in-go.md).
 * **New**: anonymous error reports (opt-in at setup and in the settings, `-error-reports=false`, allowlisted fields, crashes, HTTP panics and Error log records, release builds only) — [Error reports](/decisions/error-reports.md).
