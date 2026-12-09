@@ -61,6 +61,29 @@ func TestRetryNow(t *testing.T) {
 	}
 }
 
+// TestRetryNowDomainDown: trying again connects even when the domain's
+// servers were remembered as unreachable.
+func TestRetryNowDomainDown(t *testing.T) {
+	e := newEnv(t, mailtest.SinkPlain)
+	e.sink.SetRcpt(func(string) error {
+		return &smtp.SMTPError{Code: 451, EnhancedCode: smtp.EnhancedCode{4, 7, 1}, Message: "try later"}
+	})
+	e.enqueue("alice@example.org", "bob@remote.test")
+	e.q.Flush()
+	id := e.list()[0].ID
+	e.q.setDomainDown("remote.test", true)
+	if n, err := e.q.RetryNow(context.Background(), id, ""); err != nil || n != 1 {
+		t.Fatalf("retry %d %v", n, err)
+	}
+	if _, down := e.q.domainDown("remote.test"); down {
+		t.Fatal("domain still marked as unreachable")
+	}
+	e.q.Flush()
+	if a := e.list()[0].Rcpts[0].Attempts; a != 2 {
+		t.Fatalf("%d attempts, want 2 (put off instead of tried)", a)
+	}
+}
+
 // TestRemove: a removed message is gone with its file; its sender is told
 // only when asked for, about the recipients still waiting.
 func TestRemove(t *testing.T) {

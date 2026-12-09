@@ -16,6 +16,7 @@ func (s *Server) mailRulesRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/mail/mailboxes/{id}/may-use-ai", s.setMailboxMayUseAI)
 	mux.HandleFunc("PUT /api/mail/domains/{domain}/may-use-ai", s.setMailDomainMayUseAI)
 	mux.HandleFunc("PUT /api/mail/domains/{domain}/signature", s.setMailDomainSignature)
+	mux.HandleFunc("PUT /api/mail/domains/{domain}/plus-addressing", s.setMailDomainPlusAddressing)
 }
 
 func (s *Server) getMailboxRules(w http.ResponseWriter, r *http.Request) {
@@ -129,5 +130,22 @@ func (s *Server) setMailDomainSignature(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	v, err := s.Control.SetMailDomainAddSignature(r.Context(), actorOf(r), r.PathValue("domain"), *body.Add)
+	answer(w, http.StatusOK, v, err)
+}
+
+// setMailDomainPlusAddressing sets whether mail to "name+tag@" of the
+// domain goes where "name@" goes.
+func (s *Server) setMailDomainPlusAddressing(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		On *bool `json:"on"`
+	}
+	if !decodeJSON(w, r, &body, `{"on": true}`) {
+		return
+	}
+	if body.On == nil {
+		writeError(w, http.StatusBadRequest, `say whether tagged addresses are taken: {"on": true}`)
+		return
+	}
+	v, err := s.Control.SetMailDomainPlusAddressing(r.Context(), actorOf(r), r.PathValue("domain"), *body.On)
 	answer(w, http.StatusOK, v, err)
 }

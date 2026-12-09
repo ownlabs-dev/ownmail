@@ -36,6 +36,9 @@ sources:
   - id: greylist-go
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/storage/greylist.go
     title: internal/mail/storage/greylist.go
+  - id: queue-go
+    resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/queue/queue.go
+    title: internal/mail/queue/queue.go
   - id: forward-go
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/deliver/forward.go
     title: internal/mail/deliver/forward.go
@@ -57,6 +60,9 @@ sources:
   - id: malware-go
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/filter/malware.go
     title: internal/mail/filter/malware.go
+  - id: filter-client
+    resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/filter/client.go
+    title: internal/mail/filter/client.go
 ---
 
 # Boundary
@@ -81,8 +87,8 @@ the only way the control plane changes it.[^serve-go] [^commit-move]
 
 | Area | Summary |
 |------|---------|
-| Receiving | SMTP 25; SPF/DKIM/DMARC with `Authentication-Results`, DNS blocklists, content score → Junk, a spam filter that learns from moves into and out of Junk (per mailbox, else the server), a 30-day record of refused and Junk mail without content (`storage.RecordFiltered`, table `filtered`, #157), dangerous attachments refused (`filter.ScanAttachments`, #40: by name and by content, also in zip, gzip, bzip2 and tar archives up to 3 deep; programs, old Office files with macros, disk images, shortcuts, help files, HTML smuggling, SVG with scripts, PDF `/Launch`, Office links through `mhtml:`/`ms-…:`; suspicious ones such as zip files with a password only add points), optional lists of known malware looked up by checksum over DNS (`filter.KnownMalware`: Team Cymru, Spamhaus HBL; `config.Filter.MalwareLists`, off by default), optional greylisting |
-| Sending | submission 587/465; sender must be an own address or alias; the mailbox's signature added to mail to outside addresses when its domain asks for it (`AddSignature`, #163); the same attachment rules and lists of known malware as for receiving (`transaction.checkAttachments`, refusals only, also between our mailboxes); DKIM; on-disk queue with retries and bounces, listed, retried and removed by administrators over the admin socket with the queue id in every log line ([The outgoing queue](/concepts/outgoing-queue.md), #176); per-mailbox limits; IPv4 only unless `-ipv6-outbound`; optionally all mail to other servers through one relay (`config.Relay`, #19: TLS with a checked certificate, port 465 from the start or STARTTLS required, PLAIN sign-in; its failures are temporary) |
+| Receiving | SMTP 25; SPF/DKIM/DMARC with `Authentication-Results`, DNS blocklists for IPv4 and IPv6 clients (`filter.Blocklists`, nibble-reversed names for IPv6, RFC 5782), content score → Junk (also points for no reverse DNS, a reverse DNS name that does not resolve back, a HELO name that is not a full domain name, and an outside client greeting with our host name or a mail domain: `filter.ReverseDNS`, `filter.HeloScore`; never refusals), a spam filter that learns from moves into and out of Junk (per mailbox, else the server), a 30-day record of refused and Junk mail without content (`storage.RecordFiltered`, table `filtered`, #157), dangerous attachments refused (`filter.ScanAttachments`, #40: by name and by content, also in zip, gzip, bzip2 and tar archives up to 3 deep; programs, old Office files with macros, disk images, shortcuts, help files, HTML smuggling, SVG with scripts, PDF `/Launch`, Office links through `mhtml:`/`ms-…:`; suspicious ones such as zip files with a password only add points), optional lists of known malware looked up by checksum over DNS (`filter.KnownMalware`: Team Cymru, Spamhaus HBL; `config.Filter.MalwareLists`, off by default), optional greylisting |
+| Sending | submission 587/465; sender must be an own address or alias; the mailbox's signature added to mail to outside addresses when its domain asks for it (`AddSignature`, #163); the same attachment rules and lists of known malware as for receiving (`transaction.checkAttachments`, refusals only, also between our mailboxes); DKIM; on-disk queue with retries and bounces (one DSN per message for the failures of a round, `Arrival-Date` the time it was queued, #177); at most 2 deliveries per recipient domain at once, and a domain none of whose servers could be connected to is remembered for 5 minutes, other mail to it put off without connecting and without counting an attempt (`queue/domains.go`, in memory); `BODY=8BITMIME` when offered (go-smtp), no conversion; listed, retried and removed by administrators over the admin socket with the queue id in every log line ([The outgoing queue](/concepts/outgoing-queue.md), #176); per-mailbox limits; IPv4 only unless `-ipv6-outbound`; optionally all mail to other servers through one relay (`config.Relay`, #19: TLS with a checked certificate, port 465 from the start or STARTTLS required, PLAIN sign-in; its failures are temporary) |
 | Reading | IMAP 993 with shared folders at `Shared/<address>` and per-reader read state |
 | Filters | own Sieve interpreter and ManageSieve (4190), out-of-office, forwarding with SRS; see [Own Sieve interpreter](/decisions/own-sieve-interpreter.md) |
 | Sharing | personal, shared and resource mailboxes; rights read, write, manage, send-as, send-on-behalf; distribution groups |
@@ -133,6 +139,25 @@ the only way the control plane changes it.[^serve-go] [^commit-move]
   DKIM and DMARC pass on the signed field below, while mail programs show
   the top one. For the same reason the signer oversigns `From`,
   `Reply-To`, `Subject` and `Sender` (RFC 6376 8.15).[^smtpd-session] [^dkim-go]
+* Never `250` for mail kept nowhere (#175): a full mailbox anywhere
+  behind the recipients (also one alias or group member) makes the whole
+  message wait with `452 4.2.2`, checked at `RCPT` and again at `DATA`
+  before anything is stored; junk that no local mailbox would get (only
+  outside targets, or a moderated group) is refused with `550 5.7.1`,
+  since junk is neither forwarded nor held; letting a held message
+  through stores it everywhere first and only then removes it, so a full
+  mailbox leaves it waiting and the moderator is told
+  (`smtpd.ErrHeldMailboxFull`). The trade-off of the temporary answer
+  (other mailboxes may get a second copy on the retry when one fills up
+  between the check and storing) is the one already taken for local
+  errors.[^smtpd-session]
+* Loops: more than 100 `Received` fields are refused with `554 5.4.6`
+  (RFC 5321 6.3). Alias forwards carry `Delivered-To` and the alias's
+  `X-Ownmail-Loop` mark like Sieve redirects (`deliver.ForwardHeader`,
+  the frozen HMAC label `"ownpanel loop\x00"`), and a message with that
+  mark, that `Delivered-To` or 5 marks is not forwarded again
+  (`deliver.ForwardLoop`, also reading `X-Ownpanel-Loop`); with nowhere
+  else to go it gets `554 5.4.6`.[^smtpd-session]
 * Every write that changes messages or folders raises the mailbox's
   change counter once and stamps the rows (`mailstate.go`); paths that
   change mail record what they changed in `changes` (`changedMsgs`,

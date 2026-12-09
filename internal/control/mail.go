@@ -147,6 +147,9 @@ type MailDomain struct {
 	// AddSignature: the mailbox's signature is added to mail sent from
 	// the domain's mailboxes to outside addresses, also from mail programs.
 	AddSignature bool `json:"add_signature"`
+	// PlusAddressing: mail to "name+tag@" of the domain goes where
+	// "name@" goes (on by default; #178).
+	PlusAddressing bool `json:"plus_addressing"`
 }
 
 func (s *Service) mailDomainView(ctx context.Context, d store.MailDomain) (MailDomain, error) {
@@ -154,8 +157,9 @@ func (s *Service) mailDomainView(ctx context.Context, d store.MailDomain) (MailD
 		Domain: d.Domain, Active: d.Active, ActivatedAt: d.ActivatedAt, CheckedAt: d.CheckedAt,
 		Problem: d.CheckError, Mailboxes: d.Mailboxes, Aliases: d.Aliases, CreatedAt: d.CreatedAt,
 		MayUseAI: !d.NoMCP, ClientHost: s.clientHostView(d), MTASTS: mtaSTSMode(d),
-		Archive:      MailDomainArchive{Years: d.ArchiveYears, Hold: d.ArchiveHold},
-		AddSignature: d.AddSignature,
+		Archive:        MailDomainArchive{Years: d.ArchiveYears, Hold: d.ArchiveHold},
+		AddSignature:   d.AddSignature,
+		PlusAddressing: !d.NoPlusAddressing,
 	}
 	if d.Active {
 		v.Problem = ""

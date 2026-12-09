@@ -68,11 +68,14 @@ with an SRS sender, delivery reports with the null sender).
 
 A delivery attempt claims its recipients (their next try moves 30 minutes
 ahead). Trying again skips (message, domain) groups being delivered right
-now; removing refuses with 409 (`queue_busy`) while any of the message's
-deliveries runs, so a message is never removed under a delivery that
-might still send it. Removing with a bounce sends the sender a delivery
-status notification for the pending recipients (status 5.0.0, the last
-answer in the diagnostic), through the same `Queue.Bounce` as a failure.
+now, and forgets that the domain's servers could not be reached
+(`queue/domains.go`), so the try really connects; removing refuses with
+409 (`queue_busy`) while any of the message's deliveries runs, so a
+message is never removed under a delivery that might still send it.
+Removing with a bounce sends the sender a delivery status notification
+for the pending recipients (status 5.0.0, the last answer in the
+diagnostic, `Arrival-Date` the time it was queued), the same way as a
+failure.
 
 ## Logging
 

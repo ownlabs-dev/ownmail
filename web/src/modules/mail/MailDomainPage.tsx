@@ -26,6 +26,7 @@ import {
   type MoreAction,
 } from '../../shared/ui/index.ts'
 import { AIAccessSection } from './AIAccessSection.tsx'
+import { DomainPlusAddressingSection } from './DomainPlusAddressingSection.tsx'
 import { DomainSignatureSection } from './DomainSignatureSection.tsx'
 import { ArchiveSection } from './ArchiveSection.tsx'
 import { DeliverabilitySection } from './DeliverabilitySection.tsx'
@@ -561,6 +562,7 @@ export function MailDomainPage({ domain, tab }: { domain: string; tab: DomainTab
           <ClientHostSection mail={mail} mailHost={status.status === 'success' ? status.data.mail_host : ''} />
           <EncryptedDeliverySection mail={mail} />
           <DeliverabilitySection mail={mail} />
+          <DomainPlusAddressingSection mail={mail} />
           <DomainSignatureSection mail={mail} />
           <AIAccessSection mail={mail} />
           <ArchiveSection mail={mail} />

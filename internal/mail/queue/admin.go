@@ -70,6 +70,10 @@ func (q *Queue) RetryNow(ctx context.Context, id, domain string) (int, error) {
 		if q.inflightFor(id, r.Domain) {
 			continue
 		}
+		// The administrator asks for a real try (the receiving side may
+		// have fixed something): forget that the domain's servers could
+		// not be reached, or the try would be put off without connecting.
+		q.setDomainDown(r.Domain, false)
 		c, err := q.opts.Store.QueueRetryAt(ctx, id, r.Domain, now)
 		if err != nil {
 			return n, err
@@ -117,7 +121,7 @@ func (q *Queue) Remove(ctx context.Context, id string, bounce bool) error {
 		}
 		failed = append(failed, Failure{Recipient: r.Address, Status: "5.0.0", Diagnostic: diag})
 	}
-	q.Bounce(withQueueID(ctx, id), m.Sender, m.StorageID, header, failed)
+	q.sendBounce(withQueueID(ctx, id), m.Sender, m.StorageID, header, m.Created, failed)
 	return nil
 }
 

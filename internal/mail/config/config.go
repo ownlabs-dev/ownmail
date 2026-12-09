@@ -204,6 +204,10 @@ type Domain struct {
 	// sent from the domain to outside addresses, unless it holds it
 	// already (#163).
 	AddSignature bool `json:"add_signature,omitempty"`
+	// NoPlusAddressing: mail to "name+tag@" is not taken for "name@" (the
+	// directory resolves only exact addresses and the catch-all); taken by
+	// default.
+	NoPlusAddressing bool `json:"no_plus_addressing,omitempty"`
 }
 
 // MaxArchiveYears is the longest a domain keeps its archive.

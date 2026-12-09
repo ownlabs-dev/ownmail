@@ -14,7 +14,7 @@ func TestDSNInTheSendersLanguage(t *testing.T) {
 	if err := dsnTexts.Check(); err != nil {
 		t.Fatal(err)
 	}
-	msg := string(BuildDSN(lang.German, "mail.example.net", "alice@example.org", time.Now(), nil,
+	msg := string(BuildDSN(lang.German, "mail.example.net", "alice@example.org", time.Now(), time.Now(), nil,
 		[]Failure{{Recipient: "bob@example.com", Status: "5.1.1", Diagnostic: "550 no such user"}}))
 	for _, want := range []string{
 		"From: Mail-Zustelldienst <MAILER-DAEMON@mail.example.net>\r\n",

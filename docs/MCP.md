@@ -201,6 +201,7 @@ if the person wrote their filters in a mail program, the call fails until
 | `check_mail_domain` | look at the MX record now and activate the domain if it points here |
 | `activate_mail_domain` | receive mail before the MX record points here (gateways, split DNS) |
 | `delete_mail_domain` | delete a domain with every mailbox and all mail |
+| `set_mail_domain_plus_addressing` | whether mail to `name+tag@` reaches `name@`, see [Usage.md](Usage.md#addresses-with-a-tag) |
 
 **Mailboxes**
 

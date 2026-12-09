@@ -1308,6 +1308,8 @@ settings for the account: server = the mail server name (for example
 address, password = the mailbox password or an app password. Other programs
 and phones that speak ManageSieve take the same settings.
 
+- Scripts can test the tag of an address (`:user` and `:detail` with
+  `require "subaddress"`, see [Addresses with a tag](#addresses-with-a-tag)).
 - A mailbox keeps up to 10 filter scripts of at most 64 KB each; **one** of
   them is active at a time. The filters set through the account API or by
   an administrator are the script called `ownmail`.
@@ -1350,6 +1352,35 @@ postmaster address may be outside (at another provider): then that mail is
 forwarded to it like a forwarding address. Without one, that mail is held
 back and [Server status](#server-status) warns.
 
+### Addresses with a tag
+
+Anyone can add a tag to an address after a `+`: mail to
+`anna+shop@example.com` reaches `anna@example.com`. People use it to sort
+mail with filters or to see who passed their address on. It works for
+mailboxes, forwarding addresses and distribution groups alike
+(`team+x@` goes where `team@` goes, under the group's rules for who may
+write to it).
+
+- An address set up with the whole name, tag included (a mailbox or
+  forwarding address `anna+shop@`), wins. Otherwise the address without the
+  tag; only when that does not exist either does **All other addresses**
+  take the mail, if the domain has it.
+- The tag stays on the message's recipient, so filters can look at it: in a
+  filter script, `envelope :detail "to" "shop"` with
+  `require ["envelope", "subaddress"]` (see
+  [Filters with a mail program](#filters-with-a-mail-program-managesieve)).
+- A mailbox may send from its own addresses with a tag (`anna+shop@`, and a
+  forwarding address that delivers to it, with a tag), not from anyone
+  else's.
+- Only `+` separates the tag; the first `+` counts (`anna+a+b@` has the tag
+  `a+b`).
+- It is on for every domain. To refuse such mail, turn off **Take addresses
+  with a tag** under **Addresses with a tag** in the domain's **Settings**.
+  Changes are recorded in the activity log
+  (`mail.domain.plus-addressing`). API:
+  `PUT /api/mail/domains/{domain}/plus-addressing` with `{"on": false}`;
+  MCP: `set_mail_domain_plus_addressing`.
+
 ### Distribution groups
 
 A forwarding address that delivers to several mailboxes is a distribution
@@ -1381,10 +1412,13 @@ it being refused.
 - Under **Waiting for you** on their account page, moderators read the
   text and **Let through** (it goes to everyone the address delivers to
   then, as if it had just arrived) or **Discard** it. What one moderator
-  decides counts for all.
+  decides counts for all. When a mailbox the address delivers to is full,
+  letting it through says so and the message keeps waiting; let it
+  through again once there is room.
 - Mail nobody decides on is removed after 7 days. At most 100 messages
   wait per address, and 10 from one sender; beyond that, more mail is
-  dropped without a word. Mail judged as spam does not wait.
+  dropped without a word. Mail judged as spam does not wait: when nobody
+  else would get it, it is refused, so its sender is told.
 - Mail from mailboxes of this server that the address does not take is
   still refused, so the person sees it at once.
 - Waiting mail is kept in the mail data and is part of backups.
@@ -1476,7 +1510,10 @@ in the list of its domain, on its page and in the sidebar.
 
 When a mailbox is full, mail to it is refused with a temporary error:
 the sending server tries again for a while and then returns the message to
-its sender. Calendars and contacts cannot save new entries either.
+its sender. This also holds when the mailbox is one of several the
+message goes to, for example behind a forwarding address or group: then
+the whole message waits, so nobody's copy is lost. Calendars and contacts
+cannot save new entries either.
 
 ### Blocked from sending
 
@@ -1692,10 +1729,16 @@ Server status then shows the relay instead of the port 25 check.
   large public DNS resolvers with a refusal; Server status shows it when
   that happens. With a free Spamhaus key, enter
   `<key>.zen.dq.spamhaus.net`: the key is stored encrypted and only shown
-  masked.
+  masked. Senders connecting over IPv6 are looked up too (lists that only
+  know IPv4 addresses simply find nothing).
 - **Points for Junk** (1–50, default 5): every sign of spam adds points
-  (failed sender checks, suspicious content). Mail with at least this many
+  (failed sender checks, suspicious content, a sending server without a
+  proper name: one that greets with a made-up name or with this server's
+  own name, or whose address has no name pointing back to it). Mail with at least this many
   points goes to the Junk folder and is not forwarded to outside addresses.
+  When no mailbox of this server would get it (an address that only
+  forwards elsewhere, or a group whose mail waits for moderators), it is
+  refused instead, so its sender learns it did not arrive.
 
 **Learning from Junk.** Every time someone moves a message into Junk (in
 the webmail with **Junk**, or in any mail program), OwnMail learns it as
@@ -1977,7 +2020,7 @@ with its `params`, read one after the other.
 | Settings | `GET`/`PUT /api/settings` (`mail_host`, `postmaster_address`, `server_ips`, `acme_email`, `mail_blocklists`, `mail_blocklists_default`, `mail_junk_score`, `mail_greylisting`, `mail_check_service` (`""` for the default); values set by flag are locked) |
 | Status | `GET /api/mail/status`, `GET /api/mail/traffic?range=24h\|7d` (hourly counts: `totals` and `series`), `GET /api/mail/health`, `GET /api/mail/readiness?host=`, `POST /api/mail/checks/outbound`, `GET /api/activity` |
 | Reverse proxy | `GET /api/mail/proxy-certificate?domain=<name>` (no sign-in): 200 when `<name>` is `autoconfig.` or `autodiscover.` of an active domain, else 404; Caddy's `on_demand_tls ask` (see [Docker.md](Docker.md#settings-for-mail-programs)) |
-| Domains | `GET`/`POST /api/mail/domains`, `GET`/`DELETE /api/mail/domains/{domain}` (delete with `{"confirm": "<domain>"}`), `POST …/check`, `POST …/activate`, `GET …/records`, `PUT …/mta-sts` (`{"mode": "enforce"}`), `GET …/tls-reports`, `GET`/`POST …/deliverability`, `PUT …/organisation`, `PUT …/may-use-ai`, `PUT …/signature` (`{"add": true}`), `PUT …/archive` (`{"years": 10, "hold": false}`), `GET …/archive?q=&after=&before=&cursor=`, `GET …/archive/messages/{id}`, `GET …/archive/export?q=&after=&before=`, `PUT …/client-host` (`{"name": "mail.example.com", "record": "cname"}` or `"address"`; `{"name": ""}` removes it) |
+| Domains | `GET`/`POST /api/mail/domains`, `GET`/`DELETE /api/mail/domains/{domain}` (delete with `{"confirm": "<domain>"}`), `POST …/check`, `POST …/activate`, `GET …/records`, `PUT …/mta-sts` (`{"mode": "enforce"}`), `GET …/tls-reports`, `GET`/`POST …/deliverability`, `PUT …/organisation`, `PUT …/may-use-ai`, `PUT …/signature` (`{"add": true}`), `PUT …/plus-addressing` (`{"on": false}`), `PUT …/archive` (`{"years": 10, "hold": false}`), `GET …/archive?q=&after=&before=&cursor=`, `GET …/archive/messages/{id}`, `GET …/archive/export?q=&after=&before=`, `PUT …/client-host` (`{"name": "mail.example.com", "record": "cname"}` or `"address"`; `{"name": ""}` removes it) |
 | Mailboxes | `GET`/`POST /api/mail/domains/{domain}/mailboxes`, `GET /api/mail/mailboxes`, `GET`/`PATCH`/`DELETE /api/mail/mailboxes/{id}`, `POST …/password`, `PUT …/kind`, `PUT …/keep-sent-copy`, `PUT …/booking`, `PUT …/grants`, `DELETE …/grants/{grantee}`, `GET`/`POST …/app-passwords`, `DELETE …/app-passwords/{app}`, `POST …/unblock`, `POST …/two-factor/off`, `GET …/rules`, `PUT …/out-of-office`, `PUT …/forwarding`, `PUT …/may-forward`, `PUT …/may-use-ai`, `GET …/apple-profile`, `GET /api/mail/mailbox-kinds` |
 | Forwarding | `GET`/`POST /api/mail/domains/{domain}/aliases`, `GET /api/mail/aliases`, `GET`/`PUT`/`DELETE /api/mail/aliases/{id}` |
 | Organisations | `GET`/`POST /api/mail/organisations`, `PATCH`/`DELETE /api/mail/organisations/{id}` |

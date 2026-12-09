@@ -677,12 +677,16 @@ func (r *runner) test(sc *scope, t test) (bool, error) {
 				default:
 					continue
 				}
-				values = append(values, addressPart(a, t.part))
+				if v, ok := addressPart(a, t.part); ok {
+					values = append(values, v)
+				}
 				continue
 			}
 			for _, v := range r.env.Message.Header(h) {
 				for _, a := range parseAddresses(v) {
-					values = append(values, addressPart(a, t.part))
+					if v, ok := addressPart(a, t.part); ok {
+						values = append(values, v)
+					}
 				}
 			}
 		}
@@ -800,20 +804,29 @@ func parseAddresses(v string) []string {
 	return out
 }
 
-func addressPart(a, part string) string {
+// addressPart returns one part of address a; ok is false for :detail of
+// an address without a tag, which RFC 5233 leaves out of the comparison
+// (an empty tag, "alice+@", is there and empty).
+func addressPart(a, part string) (string, bool) {
+	local, domain := a, ""
+	if i := strings.LastIndexByte(a, '@'); i >= 0 {
+		local, domain = a[:i], a[i+1:]
+	}
 	switch part {
 	case "localpart":
-		if i := strings.LastIndexByte(a, '@'); i >= 0 {
-			return a[:i]
-		}
-		return a
+		return local, true
 	case "domain":
-		if i := strings.LastIndexByte(a, '@'); i >= 0 {
-			return a[i+1:]
+		return domain, true
+	case "user", "detail":
+		// The same separator the mail service delivers by
+		// (directory.SubaddressSeparator).
+		user, detail, ok := strings.Cut(local, "+")
+		if part == "user" {
+			return user, true
 		}
-		return ""
+		return detail, ok
 	}
-	return a
+	return a, true
 }
 
 // Dates (RFC 5260).
