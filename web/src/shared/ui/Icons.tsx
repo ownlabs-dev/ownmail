@@ -78,6 +78,14 @@ export function MailIcon() {
   )
 }
 
+export function SendIcon() {
+  return (
+    <svg {...common}>
+      <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" />
+    </svg>
+  )
+}
+
 export function AppsIcon() {
   return (
     <svg {...common}>

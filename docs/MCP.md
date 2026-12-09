@@ -182,6 +182,7 @@ if the person wrote their filters in a mail program, the call fails until
 | Tool | What |
 |------|------|
 | `get_mail_status` | whether the mail service runs and is up to date, ports, certificate, queue, settings for mail programs |
+| `list_mail_queue` | the mail waiting to be sent: sender, recipients, when queued, attempts, next try and the last answer of the receiving server, never the content; administrators of some domains see what their domains send. Trying again and removing are done in the web interface or the API |
 | `get_mail_traffic` | how much mail was received, sent, turned away, put in junk and bounced in the last 24 hours or 7 days, totals and per hour; only counts |
 | `get_mail_health` | what decides whether mail from this server is accepted elsewhere (name, SPF, reverse name, port 25, certificate, ports, postmaster, blocklists, the server's addresses on blocklists) |
 | `get_settings`, `update_settings` | the mail server's name, public addresses, postmaster address, certificate notices, blocklists, junk score, greylisting, the checking service for test messages |

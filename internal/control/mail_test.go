@@ -68,6 +68,12 @@ type fakeMail struct {
 	rulesByID map[string]*config.MailRules
 	// tlsReports are the TLS reports received.
 	tlsReports []config.TLSReport
+	// queue is what waits to be sent; retries and removes what was asked
+	// for (mailqueue_test.go).
+	queue     []config.QueuedMessage
+	queueBusy bool
+	retries   []config.QueueRetry
+	removes   []config.QueueRemove
 }
 
 func (f *fakeMail) TLSReports(_ context.Context, since time.Time) ([]config.TLSReport, error) {

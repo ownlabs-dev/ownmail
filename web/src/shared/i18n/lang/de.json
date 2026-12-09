@@ -38,6 +38,9 @@
   "+F6HPP": {
     "defaultMessage": "Gib eine Zahl von Tagen zwischen {min} und {max} ein."
   },
+  "+GoV+b": {
+    "defaultMessage": "{who} hat alle wartenden Mails an {target} noch einmal gesendet"
+  },
   "+JnDwj": {
     "defaultMessage": "Gesendet {when} von {sender} an {to}; beantwortet {answered}."
   },
@@ -56,11 +59,17 @@
   "+P0R5W": {
     "defaultMessage": "Gib den ganzen Pfad ein, beginnend mit /, etwa /mnt/backup."
   },
+  "+RhcXB": {
+    "defaultMessage": "{who} hat wartende Mails noch einmal gesendet"
+  },
   "+TeJ64": {
     "defaultMessage": "Was diese Seite einrichtet, so wie der Mailserver es ausführt. Mailprogramme, die Filter verwalten, zeigen es unter dem Namen „{active_script}“."
   },
   "+V9Yjk": {
     "defaultMessage": "Die Nachricht ist nicht mehr da."
+  },
+  "+VTIlg": {
+    "defaultMessage": "Die wartenden Mails konnten nicht geladen werden"
   },
   "+Wt//T": {
     "defaultMessage": "Amazon S3, Hetzner Object Storage, Backblaze B2, MinIO und andere, die genauso funktionieren."
@@ -115,6 +124,9 @@
   },
   "+nWPK0": {
     "defaultMessage": "{who} hat die Organisation {target} angelegt"
+  },
+  "+oGq87": {
+    "defaultMessage": "diesem Mailserver (eine Zustellmeldung)"
   },
   "+p0FQc": {
     "defaultMessage": "Sendeschlüssel löschen"
@@ -190,6 +202,9 @@
   },
   "/KBNZB": {
     "defaultMessage": "Listen bekannter Spam-Absender"
+  },
+  "/KW36z": {
+    "defaultMessage": "{who} hat eine wartende Nachricht entfernt"
   },
   "/M6Kw4": {
     "defaultMessage": "Gib das Passwort des anderen Mailkontos ein."
@@ -275,6 +290,9 @@
   },
   "0+LeKF": {
     "defaultMessage": "Verbundene Programme"
+  },
+  "0/TTbY": {
+    "defaultMessage": "Jetzt noch mal versuchen"
   },
   "02+U3v": {
     "defaultMessage": "Bucket {where} bei {host}"
@@ -647,6 +665,9 @@
   "2KjZEm": {
     "defaultMessage": "{who} hat den Sicherungsort {target} entfernt"
   },
+  "2Lai+e": {
+    "defaultMessage": "Dieser Mailserver kann nicht auflisten, was auf den Versand wartet."
+  },
   "2LhxfA": {
     "defaultMessage": "Wird vorbereitet…"
   },
@@ -801,6 +822,9 @@
   },
   "3OOjpj": {
     "defaultMessage": "Anhänge werden hinzugefügt …"
+  },
+  "3Q9Gcu": {
+    "defaultMessage": "Mails, die noch nicht zugestellt werden konnten. Sie werden bis zu 5 Tage lang von selbst erneut versucht; danach bekommt der Absender eine Nachricht, dass sie nicht zugestellt wurden. Der Inhalt der Nachrichten wird hier nie gezeigt."
   },
   "3Ret8M": {
     "defaultMessage": "Probleme"
@@ -1067,6 +1091,9 @@
   "51jO/Y": {
     "defaultMessage": "Gib mindestens eine Adresse oder Domain an, die an die Adresse schreiben darf."
   },
+  "54aOvO": {
+    "defaultMessage": "Die Nachricht wurde entfernt, und ihr Absender wurde benachrichtigt."
+  },
   "552adR": {
     "defaultMessage": "{who} hat sich die gefilterten Mails von {target} angesehen"
   },
@@ -1174,6 +1201,9 @@
   },
   "5tmEIl": {
     "defaultMessage": "Du bekommst keine Mails zu Problemen mehr."
+  },
+  "5tzYko": {
+    "defaultMessage": "Nachricht entfernen"
   },
   "5zZZ90": {
     "defaultMessage": "Adressbuch"
@@ -1330,6 +1360,9 @@
   },
   "70hc/i": {
     "defaultMessage": "Domains verschiedener Eigentümer"
+  },
+  "714qZs": {
+    "defaultMessage": "Die ältesten {shown, number} von {total, number}."
   },
   "72VXWL": {
     "defaultMessage": "Gib den Benutzernamen ein."
@@ -1510,6 +1543,9 @@
     "defaultMessage": "Ein Fehler wurde ins Protokoll geschrieben",
     "description": "Kind of an error report"
   },
+  "8NUn5X": {
+    "defaultMessage": "Dem Absender mitteilen, dass sie nicht zugestellt wurde"
+  },
   "8P8OoQ": {
     "defaultMessage": "iPhone, iPad oder Mac"
   },
@@ -1646,6 +1682,9 @@
     "defaultMessage": "Mails",
     "description": "Part of a backup, inside a sentence"
   },
+  "9Nzv92": {
+    "defaultMessage": "Letzte Antwort: {answer}"
+  },
   "9PGbAh": {
     "defaultMessage": "Ergebnisse der Prüfung"
   },
@@ -1657,6 +1696,9 @@
   },
   "9QJlYM": {
     "defaultMessage": "Ein persönliches Postfach oder eine Weiterleitungsadresse derselben Organisation. Alle melden sich mit ihrer eigenen Anmeldung an. Bei einer Weiterleitungsadresse bekommen alle Zugriff, an die sie zustellt, auch wer später dazukommt."
+  },
+  "9RTZGk": {
+    "defaultMessage": "Diese Nachricht wird gerade zugestellt. Versuch es gleich noch einmal."
   },
   "9RbIO2": {
     "defaultMessage": "Dort gespeicherte Sicherungen"
@@ -1882,6 +1924,9 @@
   "AgUG6b": {
     "defaultMessage": "example.com"
   },
+  "AhMpgM": {
+    "defaultMessage": "Die Nachricht wurde entfernt."
+  },
   "AhXh6t": {
     "defaultMessage": "Mehr Punkte"
   },
@@ -2042,6 +2087,9 @@
   "BjII41": {
     "defaultMessage": "Gib eine Anzahl Personen von 0 bis {max} ein, oder lass das Feld leer."
   },
+  "BkboSz": {
+    "defaultMessage": "Wartet seit"
+  },
   "BlSeOP": {
     "defaultMessage": "Allen antworten"
   },
@@ -2110,6 +2158,9 @@
   },
   "CDe77Y": {
     "defaultMessage": "Nachrichten pro Tag"
+  },
+  "CEsL9j": {
+    "defaultMessage": "{count, plural, one {# Nachricht wartet} other {# Nachrichten warten}}"
   },
   "CEuWk+": {
     "defaultMessage": "Welche Version läuft und ob es eine neuere gibt."
@@ -2208,6 +2259,9 @@
   },
   "Cq6SWi": {
     "defaultMessage": "Gib mindestens eine Adresse ein, an die die Weiterleitungsadresse zustellt."
+  },
+  "CrASOQ": {
+    "defaultMessage": "die Nachricht von {sender}"
   },
   "CrZzZI": {
     "defaultMessage": "{count, plural, one {Woche} other {Wochen}}",
@@ -2526,6 +2580,9 @@
   "EdXpZ0": {
     "defaultMessage": "Mails mit einer Abwesenheitsnotiz beantworten"
   },
+  "EddnZF": {
+    "defaultMessage": "Diese Nachricht wartet nicht mehr: Sie wurde inzwischen gesendet oder entfernt."
+  },
   "EfTs8N": {
     "defaultMessage": "{domain} steht jetzt für sich."
   },
@@ -2576,6 +2633,9 @@
   },
   "F0Xzhy": {
     "defaultMessage": "Die Regel „{title}“ wurde gelöscht."
+  },
+  "F3d02/": {
+    "defaultMessage": "wartende Mails zeigen"
   },
   "F3lOni": {
     "defaultMessage": "Dieses Postfach hat so viele verbundene Programme, wie es haben darf. Entferne zuerst eines auf der Seite deines Postfachs."
@@ -3059,6 +3119,9 @@
   "IADl21": {
     "defaultMessage": "{count, plural, one {# Weiterleitungsadresse} other {# Weiterleitungsadressen}}"
   },
+  "IAF9DI": {
+    "defaultMessage": "Nichts wartet"
+  },
   "IAFDKH": {
     "defaultMessage": "Jetzt aktualisieren"
   },
@@ -3452,6 +3515,9 @@
   "KcijSp": {
     "defaultMessage": "Mails von Outlook.com und Microsoft 365 lassen sich auf diesem Weg noch nicht übernehmen. Exportiere sie stattdessen in Outlook als Datei, oder verschiebe sie mit einem Mailprogramm."
   },
+  "KfdZ48": {
+    "defaultMessage": "Versuche"
+  },
   "KkpdQS": {
     "defaultMessage": "{count, plural, one {# Kontakt} other {# Kontakte}}"
   },
@@ -3667,6 +3733,9 @@
   },
   "MNGct0": {
     "defaultMessage": "Gib den Ordner ein."
+  },
+  "MNJ5+3": {
+    "defaultMessage": "Diese Nachricht entfernen?"
   },
   "MNJLtR": {
     "defaultMessage": "{who} hat geändert, wie lange Sicherungen bei {target} aufbewahrt werden"
@@ -4029,6 +4098,9 @@
   },
   "OrO9D1": {
     "defaultMessage": "Gib einen Namen wie mail.example.com ein, keine IP-Adresse."
+  },
+  "Ost4Tm": {
+    "defaultMessage": "Von {sender}"
   },
   "Ougm1m": {
     "defaultMessage": "Zum Einrichten von Mailprogrammen"
@@ -4403,6 +4475,9 @@
   },
   "ReZqh8": {
     "defaultMessage": "Postfächer, auf die {address} Zugriff hat"
+  },
+  "ReqIeK": {
+    "defaultMessage": "an {domain}"
   },
   "RfLJpA": {
     "defaultMessage": "Jede Uhrzeit darf nur einmal vorkommen."
@@ -4845,6 +4920,9 @@
   "UEYG/c": {
     "defaultMessage": "Ihre E-Mail-Adresse"
   },
+  "UFW9lx": {
+    "defaultMessage": "Die Nachricht von {sender} an {recipients} wird nicht gesendet und auf diesem Server gelöscht. Das lässt sich nicht rückgängig machen."
+  },
   "UFqxW4": {
     "defaultMessage": "{address} steht zweimal da."
   },
@@ -5202,6 +5280,9 @@
   "WUV28A": {
     "defaultMessage": "Wird gespeichert …"
   },
+  "WUpPCD": {
+    "defaultMessage": "Wird entfernt…"
+  },
   "WWe6OS": {
     "defaultMessage": "„{name}“ ist kein gültiger Name; gib einen wie mail.example.com ein."
   },
@@ -5530,6 +5611,9 @@
   },
   "YfgN3J": {
     "defaultMessage": "Testnachricht an {sent_to} gesendet. Die Antwort erscheint hier."
+  },
+  "YfkdLY": {
+    "defaultMessage": "{count, plural, one {# Nachricht wird jetzt noch einmal gesendet.} other {# Nachrichten werden jetzt noch einmal gesendet.}}"
   },
   "YiH05M": {
     "defaultMessage": "Wird ausgeschaltet"
@@ -5927,6 +6011,9 @@
   "bcUuID": {
     "defaultMessage": "Dein Kalender"
   },
+  "bg+6bm": {
+    "defaultMessage": "Wohin sie gehen soll"
+  },
   "bg2ni1": {
     "defaultMessage": "Das Passwort wird hier erzeugt; lass das Feld leer."
   },
@@ -6223,6 +6310,9 @@
   "dRXknA": {
     "defaultMessage": "Die Einstellungen unten gehören zu {mailbox}. Änderungen gelten für alle Mails, die es bekommt, und du wirst als die Person angezeigt, die Abwesenheitsnotiz und Weiterleitung eingestellt hat."
   },
+  "dSp7PZ": {
+    "defaultMessage": "{who} hat eine wartende Nachricht von {target} noch einmal gesendet"
+  },
   "dW54ts": {
     "defaultMessage": "Neuer Schlüssel wird erzeugt"
   },
@@ -6378,6 +6468,9 @@
   },
   "eeo85c": {
     "defaultMessage": "Seine Filter wurden in einem Mailprogramm geschrieben. Speichern ersetzt sie hier: Sie sortieren, beantworten und leiten die Mails der Person nicht mehr weiter, und es gilt nur, was hier eingestellt ist."
+  },
+  "efu8c+": {
+    "defaultMessage": "Wartende Mails zeigen"
   },
   "ekf96V": {
     "defaultMessage": "Signaturschlüssel"
@@ -6588,6 +6681,9 @@
   },
   "g9pEhE": {
     "defaultMessage": "Fällig"
+  },
+  "gAT2lD": {
+    "defaultMessage": "{who} hat eine wartende Nachricht von {target} entfernt"
   },
   "gCyN+1": {
     "defaultMessage": "Verbundene Programme konnten nicht geladen werden"
@@ -7048,6 +7144,9 @@
   "it2jKW": {
     "defaultMessage": "Lässt Kalenderprogramme den Server finden"
   },
+  "itANqL": {
+    "defaultMessage": "Ausgehende Mails"
+  },
   "iu/ZUZ": {
     "defaultMessage": "Diese Sicherung wurde gemacht, bevor es das Postfach gab."
   },
@@ -7108,6 +7207,9 @@
   },
   "jDiUbh": {
     "defaultMessage": "Gib dem Token einen Namen, damit du es später wiedererkennst."
+  },
+  "jF35go": {
+    "defaultMessage": "Sie wird gerade gesendet."
   },
   "jIbTyp": {
     "defaultMessage": "Für „{domain}“ ist E-Mail nicht eingeschaltet."
@@ -7231,6 +7333,9 @@
   },
   "k2veDA": {
     "defaultMessage": "Schreiben"
+  },
+  "k3hXEs": {
+    "defaultMessage": "Nächster Versuch"
   },
   "k47+dI": {
     "defaultMessage": "Der Eintrag, der festlegt, wer für diesen Namen senden darf, ist zu lang, als dass Empfänger ihm folgen, sobald dieser Server dazukommt ({count} Abfragen, höchstens {max} sind erlaubt). Entferne bei deinem DNS-Anbieter einige include:-Teile und füge {mechanism} hinzu."
@@ -7362,6 +7467,9 @@
   },
   "ku+mDU": {
     "defaultMessage": "Zustand"
+  },
+  "kvqZns": {
+    "defaultMessage": "Alle jetzt noch mal versuchen"
   },
   "kw5hAh": {
     "defaultMessage": "Dein Postfach ist geteilt mit"
@@ -7527,6 +7635,9 @@
   },
   "lvAGIK": {
     "defaultMessage": "Abgesagt."
+  },
+  "lz8HKA": {
+    "defaultMessage": "Wartende Mails werden geladen…"
   },
   "m/isVg": {
     "defaultMessage": "Mit einer Weiterleitungsadresse geteilt, zu der du gehörst"
@@ -8033,6 +8144,9 @@
   "p8e+04": {
     "defaultMessage": "Mails an"
   },
+  "p9ychw": {
+    "defaultMessage": "{who} hat eine wartende Nachricht noch einmal gesendet"
+  },
   "pAz+cX": {
     "defaultMessage": "Die DANE-Einträge des Servers passten nicht"
   },
@@ -8059,6 +8173,9 @@
   },
   "pKj653": {
     "defaultMessage": "(markiert)"
+  },
+  "pMRIW1": {
+    "defaultMessage": "Hat die Gegenseite ein Problem behoben, versuch alle Mails dorthin auf einmal noch mal."
   },
   "pNu4Az": {
     "defaultMessage": "Antwort speichern"
@@ -8241,6 +8358,9 @@
   },
   "qFNvPW": {
     "defaultMessage": "Gemeldet als „{result}“"
+  },
+  "qJ3KzY": {
+    "defaultMessage": "{count, plural, one {# Nachricht, die älteste zuerst.} other {# Nachrichten, die älteste zuerst.}}"
   },
   "qJO7yG": {
     "defaultMessage": "App-Passwort löschen"
@@ -8896,6 +9016,9 @@
   "uX9Mu9": {
     "defaultMessage": "{target} hat geändert, wie sich Mailprogramme dort anmelden"
   },
+  "uXdeh6": {
+    "defaultMessage": "Noch nicht versucht."
+  },
   "uY3ZaN": {
     "defaultMessage": "Empfänger haben keine Anweisungen für Mails, die die Prüfungen nicht bestehen. Der vorgeschlagene Wert bittet sie nur um Berichte und ändert nichts an der Zustellung. Trag ihn bei deinem DNS-Anbieter ein."
   },
@@ -9039,6 +9162,9 @@
   },
   "vVeeuK": {
     "defaultMessage": "{who} hat das eigene Passwort geändert"
+  },
+  "vW6ctW": {
+    "defaultMessage": "An {recipients}"
   },
   "vWkEbF": {
     "defaultMessage": "Buchungsregeln speichern"
@@ -9190,6 +9316,9 @@
   },
   "wlWpDz": {
     "defaultMessage": "Kalender und Kontakte"
+  },
+  "woeAua": {
+    "defaultMessage": "Alle Mails wurden an die anderen Server zugestellt."
   },
   "wp0V7Q": {
     "defaultMessage": "{who} hat die Grenzen eines Postfachs geändert"

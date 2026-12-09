@@ -17,6 +17,7 @@ export {
   KeyIcon,
   ListIcon,
   MailIcon,
+  SendIcon,
   MenuIcon,
   OverviewIcon,
   PanelCollapseIcon,

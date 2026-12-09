@@ -9,6 +9,9 @@ export const AREA = {
   get organisations() {
     return t({ defaultMessage: 'Organisations' })
   },
+  get queue() {
+    return t({ defaultMessage: 'Outgoing mail' })
+  },
   get status() {
     return t({ defaultMessage: 'Server status' })
   },

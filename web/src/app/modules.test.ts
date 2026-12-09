@@ -30,7 +30,7 @@ describe('modulesFor', () => {
   it('leaves the pages about the server itself out for an administrator of some domains', () => {
     const ids = (all: boolean) => modulesFor(modules, { all_domains: all }).map((module) => module.id)
     expect(ids(true)).toEqual(modules.map((module) => module.id))
-    expect(ids(false)).toEqual(['domains', 'organisations', 'tokens'])
+    expect(ids(false)).toEqual(['domains', 'organisations', 'queue', 'tokens'])
   })
 })
 

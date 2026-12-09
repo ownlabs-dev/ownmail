@@ -52,7 +52,7 @@ func (q *Queue) deliverRelay(ctx context.Context, r config.Relay, m storage.Queu
 	}
 	c, err := q.connectRelay(ctx, r)
 	if err != nil {
-		q.log.Warn("mail queue: relay failed", "relay", r.Host, "err", truncate(err.Error(), 200))
+		q.log.Warn("mail queue: relay failed", "queue_id", m.ID, "relay", r.Host, "err", truncate(err.Error(), 200))
 		return fail(err)
 	}
 	defer c.Close()

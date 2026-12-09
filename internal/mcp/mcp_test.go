@@ -283,7 +283,7 @@ var wantTools = []string{
 	"create_mailbox", "delete_mail_alias", "delete_mail_domain", "delete_mail_organisation", "delete_mailbox", "enable_mail_domain",
 	"get_deliverability_check", "get_mail_health", "get_mail_records", "get_mail_status", "get_mail_traffic", "get_mailbox", "get_mailbox_restore", "get_mailbox_rules", "get_mailbox_setup",
 	"get_settings", "get_tls_reports", "get_update_status", "list_activity", "list_backup_runs", "list_backup_snapshots", "list_mail_aliases", "list_mail_domains", "list_mail_imports",
-	"list_mail_organisations", "list_mailbox_app_passwords", "list_mailbox_backups", "list_mailboxes", "remove_mailbox_access",
+	"list_mail_organisations", "list_mail_queue", "list_mailbox_app_passwords", "list_mailbox_backups", "list_mailboxes", "remove_mailbox_access",
 	"revoke_mailbox_app_password",
 	"run_backup_now", "set_mail_alias", "set_mail_domain_ai_access", "set_mail_domain_client_host",
 	"set_mail_domain_organisation", "set_mail_domain_plus_addressing", "set_mail_domain_signature", "set_mail_organisation", "set_mailbox_access", "set_mailbox_ai_access", "set_mailbox_display_name",

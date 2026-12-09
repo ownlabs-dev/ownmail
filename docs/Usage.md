@@ -88,6 +88,8 @@ setting alone. Bounces to senders on other servers stay English.
   script) with a key that only sends (see
   [Sending from your own programs](#sending-from-your-own-programs)).
 - **Server status:** what stands between your server and good delivery.
+- **Outgoing mail:** what waits to be sent to other servers and what they
+  answered, to try again or remove (see [Outgoing mail](#outgoing-mail)).
 - **Mails to administrators** when the certificate is about to expire,
   the disk is nearly full, backups fail, a mailbox is stopped from sending
   or a domain's DNS records are wrong (see
@@ -1544,6 +1546,42 @@ other mail servers see it:
   [Checking delivery](#checking-delivery)),
 - mail programs, calendars and contacts can connect to the mail server
   name securely.
+
+### Outgoing mail
+
+Mail to other servers that could not be delivered yet waits in a queue and
+is tried again by itself (after 5, 15 and 30 minutes, 1 and 2 hours, then
+every 4 hours) for up to 5 days; then the sender gets a notice that it was
+not delivered. **Outgoing mail** (in the sidebar, also linked from the
+start page when many messages wait and from the number on Server status)
+lists what waits: from whom, to whom, since when, how often it was tried,
+the next try and what the receiving server answered last. Never the
+content. Above the list, the domains the mail should go to, each with the
+number of messages.
+
+- **Try again now** sends one message at once; **Try all again now** next
+  to a domain sends all its waiting mail, for example after the receiving
+  side fixed a problem.
+- **Remove** takes a message out of the queue; it is not sent. Choose
+  whether the sender gets a notice that it was not delivered (on by
+  default).
+
+Administrators of the whole server see every message; administrators of
+some domains see the messages sent from their domains, with the full
+recipient addresses (forwarded mail and the server's own delivery
+reports only show to administrators of the whole server). Access tokens
+may read the list; trying again and removing need a password sign-in or
+a token with write access, and are recorded in the activity log.
+
+Every log line about a message names its queue id (`queue_id`) and the
+recipient's domain (`domain`), from `mail queue: queued` through
+`deferred`, `delivered`, `bounced`, `retry now` and `removed`, so one
+message can be followed with `grep <queue id>`.
+
+API: `GET /api/mail/queue`, `POST /api/mail/queue/{id}/retry`,
+`POST /api/mail/queue/retry-domain` with `{"domain": "…"}`,
+`POST /api/mail/queue/{id}/remove` with `{"bounce": true|false}`. MCP:
+`list_mail_queue` (reading only).
 
 ### Mails to administrators
 

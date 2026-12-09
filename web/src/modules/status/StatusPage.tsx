@@ -3,6 +3,7 @@ import { errorMessage } from '../../shared/api/index.ts'
 import { AREA } from '../../shared/areas/index.ts'
 import { formatDate } from '../../shared/format/index.ts'
 import { usePageTitle } from '../../shared/hooks/index.ts'
+import { hrefFor } from '../../shared/routing/index.ts'
 import { useQuery } from '../../shared/query/index.ts'
 import { MailHealthList, settingsQuery } from '../../shared/settings/index.ts'
 import { ErrorState, LoadingState, PageHeader, Section, StatusBadge } from '../../shared/ui/index.ts'
@@ -47,7 +48,10 @@ function ServiceSection() {
         </div>
         <div className="status-tile">
           <span className="status-tile-label">{t({ defaultMessage: 'Waiting to be sent' })}</span>
-          <span className="status-tile-value">{data.queue_length.toLocaleString(currentIntl().locale)}</span>
+          <a className="status-tile-value" href={hrefFor('queue')}>
+            {data.queue_length.toLocaleString(currentIntl().locale)}
+            <span className="visually-hidden"> {t({ defaultMessage: 'show the waiting mail', description: 'Hidden words after the number of waiting messages, for screen readers' })}</span>
+          </a>
         </div>
         <div className="status-tile">
           <span className="status-tile-label">{t({ defaultMessage: 'Certificate valid until' })}</span>
