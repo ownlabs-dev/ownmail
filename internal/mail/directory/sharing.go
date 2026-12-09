@@ -214,6 +214,9 @@ const (
 // alone, or exactly the address of a mailbox it has the send-on-behalf
 // right on.
 func (d *Directory) SendMode(m *config.Mailbox, addr string) (SendMode, *config.Mailbox) {
+	// A tagged address ("bob+news@") counts as the address without the
+	// tag (recipient).
+	addr = d.recipient(addr)
 	if d.MaySendAs(m, addr) {
 		return SendOwn, m
 	}
@@ -246,9 +249,13 @@ func (d *Directory) SendMode(m *config.Mailbox, addr string) (SendMode, *config.
 	return SendDenied, nil
 }
 
-// Group returns the alias with address addr (normalized), if there is one.
+// Group returns the alias mail to addr (normalized) reaches by its
+// address, if there is one: the alias with that address, or for a tagged
+// address ("team+x@") the alias without the tag, so its sender policy and
+// moderators hold for every tag. Compare g.Address where only the exact
+// address counts.
 func (d *Directory) Group(addr string) (*config.Alias, bool) {
-	a, ok := d.groups[addr]
+	a, ok := d.groups[d.recipient(addr)]
 	return a, ok
 }
 

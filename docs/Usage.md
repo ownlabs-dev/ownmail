@@ -1306,6 +1306,8 @@ settings for the account: server = the mail server name (for example
 address, password = the mailbox password or an app password. Other programs
 and phones that speak ManageSieve take the same settings.
 
+- Scripts can test the tag of an address (`:user` and `:detail` with
+  `require "subaddress"`, see [Addresses with a tag](#addresses-with-a-tag)).
 - A mailbox keeps up to 10 filter scripts of at most 64 KB each; **one** of
   them is active at a time. The filters set through the account API or by
   an administrator are the script called `ownmail`.
@@ -1347,6 +1349,35 @@ first mailbox, else to the **postmaster address** from the settings. The
 postmaster address may be outside (at another provider): then that mail is
 forwarded to it like a forwarding address. Without one, that mail is held
 back and [Server status](#server-status) warns.
+
+### Addresses with a tag
+
+Anyone can add a tag to an address after a `+`: mail to
+`anna+shop@example.com` reaches `anna@example.com`. People use it to sort
+mail with filters or to see who passed their address on. It works for
+mailboxes, forwarding addresses and distribution groups alike
+(`team+x@` goes where `team@` goes, under the group's rules for who may
+write to it).
+
+- An address set up with the whole name, tag included (a mailbox or
+  forwarding address `anna+shop@`), wins. Otherwise the address without the
+  tag; only when that does not exist either does **All other addresses**
+  take the mail, if the domain has it.
+- The tag stays on the message's recipient, so filters can look at it: in a
+  filter script, `envelope :detail "to" "shop"` with
+  `require ["envelope", "subaddress"]` (see
+  [Filters with a mail program](#filters-with-a-mail-program-managesieve)).
+- A mailbox may send from its own addresses with a tag (`anna+shop@`, and a
+  forwarding address that delivers to it, with a tag), not from anyone
+  else's.
+- Only `+` separates the tag; the first `+` counts (`anna+a+b@` has the tag
+  `a+b`).
+- It is on for every domain. To refuse such mail, turn off **Take addresses
+  with a tag** under **Addresses with a tag** in the domain's **Settings**.
+  Changes are recorded in the activity log
+  (`mail.domain.plus-addressing`). API:
+  `PUT /api/mail/domains/{domain}/plus-addressing` with `{"on": false}`;
+  MCP: `set_mail_domain_plus_addressing`.
 
 ### Distribution groups
 
@@ -1951,7 +1982,7 @@ with its `params`, read one after the other.
 | Settings | `GET`/`PUT /api/settings` (`mail_host`, `postmaster_address`, `server_ips`, `acme_email`, `mail_blocklists`, `mail_blocklists_default`, `mail_junk_score`, `mail_greylisting`, `mail_check_service` (`""` for the default); values set by flag are locked) |
 | Status | `GET /api/mail/status`, `GET /api/mail/traffic?range=24h\|7d` (hourly counts: `totals` and `series`), `GET /api/mail/health`, `GET /api/mail/readiness?host=`, `POST /api/mail/checks/outbound`, `GET /api/activity` |
 | Reverse proxy | `GET /api/mail/proxy-certificate?domain=<name>` (no sign-in): 200 when `<name>` is `autoconfig.` or `autodiscover.` of an active domain, else 404; Caddy's `on_demand_tls ask` (see [Docker.md](Docker.md#settings-for-mail-programs)) |
-| Domains | `GET`/`POST /api/mail/domains`, `GET`/`DELETE /api/mail/domains/{domain}` (delete with `{"confirm": "<domain>"}`), `POST …/check`, `POST …/activate`, `GET …/records`, `PUT …/mta-sts` (`{"mode": "enforce"}`), `GET …/tls-reports`, `GET`/`POST …/deliverability`, `PUT …/organisation`, `PUT …/may-use-ai`, `PUT …/signature` (`{"add": true}`), `PUT …/archive` (`{"years": 10, "hold": false}`), `GET …/archive?q=&after=&before=&cursor=`, `GET …/archive/messages/{id}`, `GET …/archive/export?q=&after=&before=`, `PUT …/client-host` (`{"name": "mail.example.com", "record": "cname"}` or `"address"`; `{"name": ""}` removes it) |
+| Domains | `GET`/`POST /api/mail/domains`, `GET`/`DELETE /api/mail/domains/{domain}` (delete with `{"confirm": "<domain>"}`), `POST …/check`, `POST …/activate`, `GET …/records`, `PUT …/mta-sts` (`{"mode": "enforce"}`), `GET …/tls-reports`, `GET`/`POST …/deliverability`, `PUT …/organisation`, `PUT …/may-use-ai`, `PUT …/signature` (`{"add": true}`), `PUT …/plus-addressing` (`{"on": false}`), `PUT …/archive` (`{"years": 10, "hold": false}`), `GET …/archive?q=&after=&before=&cursor=`, `GET …/archive/messages/{id}`, `GET …/archive/export?q=&after=&before=`, `PUT …/client-host` (`{"name": "mail.example.com", "record": "cname"}` or `"address"`; `{"name": ""}` removes it) |
 | Mailboxes | `GET`/`POST /api/mail/domains/{domain}/mailboxes`, `GET /api/mail/mailboxes`, `GET`/`PATCH`/`DELETE /api/mail/mailboxes/{id}`, `POST …/password`, `PUT …/kind`, `PUT …/keep-sent-copy`, `PUT …/booking`, `PUT …/grants`, `DELETE …/grants/{grantee}`, `GET`/`POST …/app-passwords`, `DELETE …/app-passwords/{app}`, `POST …/unblock`, `POST …/two-factor/off`, `GET …/rules`, `PUT …/out-of-office`, `PUT …/forwarding`, `PUT …/may-forward`, `PUT …/may-use-ai`, `GET …/apple-profile`, `GET /api/mail/mailbox-kinds` |
 | Forwarding | `GET`/`POST /api/mail/domains/{domain}/aliases`, `GET /api/mail/aliases`, `GET`/`PUT`/`DELETE /api/mail/aliases/{id}` |
 | Organisations | `GET`/`POST /api/mail/organisations`, `PATCH`/`DELETE /api/mail/organisations/{id}` |

@@ -926,6 +926,9 @@
   "4EOfn2": {
     "defaultMessage": "Dieser Eintrag schickt Kalender- und Kontaktprogramme an eine andere Stelle des Servers. Ändere ihn bei deinem DNS-Anbieter auf den hier gezeigten Wert."
   },
+  "4EbXUM": {
+    "defaultMessage": "Mail an Adressen mit Zusatz wird jetzt abgelehnt."
+  },
   "4F/zl+": {
     "defaultMessage": "Wähl eine Notiz aus der Liste oder schreib eine neue."
   },
@@ -3126,6 +3129,9 @@
   "IZFEUg": {
     "defaultMessage": "Bereit"
   },
+  "IbWuQ9": {
+    "defaultMessage": "{who} hat geändert, ob eine Domain Adressen mit Zusatz annimmt"
+  },
   "IbtIah": {
     "defaultMessage": "Dieser Kontakt lässt sich nur in einem Kontakte-Programm ändern."
   },
@@ -5241,6 +5247,9 @@
   "WwWP6y": {
     "defaultMessage": "Dieses Postfach steht dir nicht mehr zur Verfügung."
   },
+  "Wwr7XZ": {
+    "defaultMessage": "Adressen mit Zusatz annehmen"
+  },
   "WxgpQ9": {
     "defaultMessage": "Der Name darf kein „/“ enthalten."
   },
@@ -5879,6 +5888,9 @@
   "bB4ZAK": {
     "defaultMessage": "{days, plural, one {Das Zertifikat von {host} läuft morgen ab.} other {Das Zertifikat von {host} läuft in # Tagen ab.}}"
   },
+  "bELzt3": {
+    "defaultMessage": "Mail an {tagged} kommt bei {plain} an. So kann man Mail sortieren oder sehen, wer die eigene Adresse weitergegeben hat. Das gilt auch für Weiterleitungsadressen und Gruppen. Ausgeschaltet wird solche Mail abgelehnt, außer die ganze Adresse ist eingerichtet oder die Domain nimmt Mail an alle anderen Adressen an."
+  },
   "bGJytm": {
     "defaultMessage": "Seine Mails weiterleiten"
   },
@@ -6276,6 +6288,9 @@
   "e+Qztt": {
     "defaultMessage": "Maildienst"
   },
+  "e+amWf": {
+    "defaultMessage": "Adressen mit Zusatz"
+  },
   "e2G7bN": {
     "defaultMessage": "Setze einen in den Einstellungen, etwa mail.example.com."
   },
@@ -6437,6 +6452,9 @@
   },
   "fQkvvR": {
     "defaultMessage": "Der Text ist zu lang. Bleib unter 8.000 Zeichen."
+  },
+  "fS3uOh": {
+    "defaultMessage": "{who} hat geändert, ob {target} Adressen mit Zusatz annimmt"
   },
   "fTHhSB": {
     "defaultMessage": "Neues Passwort"
@@ -8332,6 +8350,9 @@
   },
   "r80fiF": {
     "defaultMessage": "Ausstattung"
+  },
+  "r8sia2": {
+    "defaultMessage": "Mail an Adressen mit Zusatz kommt jetzt an."
   },
   "r9XU3o": {
     "defaultMessage": "Das ist die neueste Version."

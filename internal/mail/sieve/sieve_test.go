@@ -163,6 +163,50 @@ func TestHeaderMatching(t *testing.T) {
 	}
 }
 
+// The subaddress extension (RFC 5233): :user is the local part up to the
+// first "+", :detail what follows it; an address without a tag has no
+// detail, so :detail never matches it, not even with "*".
+func TestSubaddress(t *testing.T) {
+	m := testMsg()
+	m.h["to"] = []string{"Bob <bob+news@example.com>, carol@example.com, dave+@example.com"}
+	env := &Env{Message: m, EnvelopeTo: "alice+shop+eu@example.com", EnvelopeFrom: "x@example.org"}
+	cases := []struct {
+		test string
+		want bool
+	}{
+		{`envelope :user :is "to" "alice"`, true},
+		{`envelope :detail :is "to" "shop+eu"`, true},
+		{`envelope :detail :matches "to" "shop*"`, true},
+		{`envelope :localpart :is "to" "alice+shop+eu"`, true},
+		{`envelope :detail :matches "from" "*"`, false}, // no tag
+		{`envelope :user :is "from" "x"`, true},
+		{`address :detail :is "to" "news"`, true},
+		{`address :user :is "to" "bob"`, true},
+		{`address :user :is "to" "carol"`, true},
+		{`address :detail :is "to" ""`, true}, // dave+@: empty, but there
+		{`address :detail :is "to" "carol"`, false},
+		{`address :detail :is "from" ""`, false},
+	}
+	for _, c := range cases {
+		if got := matches(t, `, "envelope", "subaddress"`, c.test, env); got != c.want {
+			t.Errorf("%s: got %v, want %v", c.test, got, c.want)
+		}
+	}
+	for _, src := range []string{
+		`if address :user "to" "bob" { stop; }`,                                 // not required
+		`require "subaddress"; if address :user :detail "to" "bob" { stop; }`,   // two parts
+		`require "subaddress"; if address :domain :detail "to" "bob" { stop; }`, // two parts
+		`require "subaddress"; if header :detail "to" "bob" { stop; }`,          // not an address test
+	} {
+		if _, err := Compile(src); err == nil {
+			t.Errorf("compiled: %q", src)
+		}
+	}
+	if !slices.Contains(Extensions, "subaddress") {
+		t.Error("subaddress not offered")
+	}
+}
+
 func TestNumericComparator(t *testing.T) {
 	m := testMsg()
 	m.h["x-n"] = []string{"10", "abc"}

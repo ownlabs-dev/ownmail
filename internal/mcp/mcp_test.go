@@ -286,7 +286,7 @@ var wantTools = []string{
 	"list_mail_organisations", "list_mailbox_app_passwords", "list_mailbox_backups", "list_mailboxes", "remove_mailbox_access",
 	"revoke_mailbox_app_password",
 	"run_backup_now", "set_mail_alias", "set_mail_domain_ai_access", "set_mail_domain_client_host",
-	"set_mail_domain_organisation", "set_mail_domain_signature", "set_mail_organisation", "set_mailbox_access", "set_mailbox_ai_access", "set_mailbox_display_name",
+	"set_mail_domain_organisation", "set_mail_domain_plus_addressing", "set_mail_domain_signature", "set_mail_organisation", "set_mailbox_access", "set_mailbox_ai_access", "set_mailbox_display_name",
 	"set_mailbox_forwarding", "set_mailbox_kind", "set_mailbox_limits", "set_mailbox_may_forward", "set_mailbox_out_of_office",
 	"set_resource_booking", "unblock_mailbox", "update_settings",
 }

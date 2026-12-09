@@ -22,6 +22,11 @@ type mailDomainSignatureInput struct {
 	Add    bool   `json:"add" jsonschema:"true adds each mailbox's own signature to mail sent to outside addresses, also from mail programs; false leaves mail as the program sent it (the default)"`
 }
 
+type mailDomainPlusAddressingInput struct {
+	Domain string `json:"domain" jsonschema:"the mail domain, e.g. example.com"`
+	On     bool   `json:"on" jsonschema:"true lets mail to name+anything@ reach name@ (the default); false refuses such mail unless the domain takes all mail or the whole address is set up"`
+}
+
 type mailboxAIAccessInput struct {
 	ID      string `json:"id" jsonschema:"mailbox id from list_mailboxes"`
 	Allowed bool   `json:"allowed" jsonschema:"true lets the mailbox be used from AI programs (the default); false turns it off"`
@@ -50,6 +55,20 @@ func addMailAIAccessTools(s *sdk.Server, svc *control.Service) {
 		Annotations: annotations("Add signatures to a mail domain's mail", false, false, true),
 	}, func(ctx context.Context, c call, in mailDomainSignatureInput) (mailDomainOutput, error) {
 		d, err := svc.SetMailDomainAddSignature(ctx, c.actor, in.Domain, in.Add)
+		return mailDomainOutput{mailDomainInfoOf(d)}, err
+	})
+
+	add(s, &sdk.Tool{
+		Name:  "set_mail_domain_plus_addressing",
+		Title: "Tagged addresses for a mail domain",
+		Description: "Turn on or off that mail to name+anything@domain (a tag people add to sort mail or to see who passed their " +
+			"address on) reaches name@domain, for mailboxes, forwarding addresses and groups alike, and that a mailbox may send " +
+			"from its addresses with a tag. An address set up with the whole name+tag wins. On by default; when off, such mail is " +
+			"refused unless the domain takes all mail. Only call it with on false when the user asked for it. Safe to repeat. " +
+			"Returns the mail domain.",
+		Annotations: annotations("Tagged addresses for a mail domain", false, false, true),
+	}, func(ctx context.Context, c call, in mailDomainPlusAddressingInput) (mailDomainOutput, error) {
+		d, err := svc.SetMailDomainPlusAddressing(ctx, c.actor, in.Domain, in.On)
 		return mailDomainOutput{mailDomainInfoOf(d)}, err
 	})
 

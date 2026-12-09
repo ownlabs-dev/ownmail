@@ -430,6 +430,12 @@ func TestSenderRules(t *testing.T) {
 		{"sales@example.org", alice, 550},
 		{bob, bob, 550},
 		{"", alice, 550},
+		// Her addresses with a tag (#178), not someone else's.
+		{"alice+news@example.org", "Alice <alice+news@example.org>", 0},
+		{alice, "team+x@example.org", 0},
+		{"bob+x@example.org", alice, 550},
+		{alice, "bob+x@example.org", 550},
+		{"random+x@example.org", alice, 550},
 		// Header From not hers.
 		{alice, bob, 550},
 		{alice, "alice@example.org, bob@example.org", 550},
@@ -445,7 +451,7 @@ func TestSenderRules(t *testing.T) {
 		}
 		c.Reset()
 	}
-	if n := len(e.inbox(idBob)); n != 6 {
+	if n := len(e.inbox(idBob)); n != 8 {
 		t.Fatalf("bob has %d messages", n)
 	}
 
