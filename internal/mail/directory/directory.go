@@ -143,7 +143,7 @@ func (d *Directory) SenderDomain(storageID, sender string) string {
 		}
 	}
 	if _, dom, ok := config.SplitAddress(sender); ok {
-		dom = strings.ToLower(dom)
+		dom = config.ASCIIDomain(dom) // domains are kept as A-labels (#179)
 		if _, ok := d.domains[dom]; ok {
 			return dom
 		}
