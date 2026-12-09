@@ -317,11 +317,15 @@ organisation, at most 20): on port 25, a restricted group with moderators
 takes every recipient at RCPT and decides at DATA. A sender it takes, and
 who passes SPF or DKIM for exactly its domain, goes through; anyone else is
 held (`storage.Hold`: `held/` in the mail data and the table `held`) with
-what delivery needs from the checks, unless the message is junk. Nobody
+what delivery needs from the checks. Junk is never held: when nothing
+else gets it, it is refused with `550 5.7.1`. Nobody
 tells the sender. Moderators get an inbox note at most hourly per group and
-decide at `/account/api/moderation`; letting through takes the message out
-first (so it is delivered once) and delivers it to the group as it is then,
-forwarding outside with the sender rewritten as for any alias. Held mail
+decide at `/account/api/moderation`; letting through (one at a time, so it
+is delivered once) delivers it to the group as it is then, forwarding
+outside with the sender rewritten and marked as for any alias, and only
+then takes it out of what waits. A mailbox without room answers
+`409 held_mailbox_full` and the message keeps waiting; a group that no
+longer delivers anywhere answers `409 held_group_gone`. Held mail
 expires after 7 days; 100 per group and 10 per sender at most. Submission
 still refuses senders a group does not take.
 

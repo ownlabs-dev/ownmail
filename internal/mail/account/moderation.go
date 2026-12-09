@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/ownlabs-dev/ownmail/internal/mail/msgtext"
+	"github.com/ownlabs-dev/ownmail/internal/mail/smtpd"
 	"github.com/ownlabs-dev/ownmail/internal/mail/storage"
 )
 
@@ -79,6 +80,14 @@ func (h *Handler) releaseHeld(w http.ResponseWriter, r *http.Request, s *session
 	err := h.opts.Backend.ReleaseHeld(r.Context(), held.ID)
 	if errors.Is(err, storage.ErrNotHeld) {
 		writeCoded(w, http.StatusNotFound, "held_gone", "This message no longer waits: someone decided on it already, or it was removed.")
+		return
+	}
+	if errors.Is(err, smtpd.ErrHeldMailboxFull) {
+		writeCoded(w, http.StatusConflict, "held_mailbox_full", "A mailbox this address delivers to is full. The message keeps waiting: let it through again once there is room.")
+		return
+	}
+	if errors.Is(err, smtpd.ErrGroupGone) {
+		writeCoded(w, http.StatusConflict, "held_group_gone", "This address no longer delivers to anyone. The message keeps waiting until you discard it.")
 		return
 	}
 	if err != nil {

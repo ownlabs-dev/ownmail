@@ -8,7 +8,6 @@ package filter
 
 import (
 	"context"
-	"fmt"
 	"log/slog"
 	"net"
 	"net/netip"
@@ -66,6 +65,9 @@ const (
 	PointsNoDate      = 1.0
 	PointsBadFrom     = 2.5 // missing, unreadable or several From fields
 	PointsNoPTR       = 1.5
+	PointsPTRMismatch = 1.0 // the reverse DNS name does not resolve back to the client
+	PointsBadHelo     = 1.0 // HELO name neither a full domain name nor an address literal
+	PointsOwnHelo     = 2.0 // an outside client greets with our host name or one of our domains
 	PointsSpoofedName = 3.0 // display name with an address of the recipient's domain
 	PointsSPFSoftFail = 1.0
 	PointsSPFFail     = 2.5
@@ -132,21 +134,6 @@ func Checkable(ip netip.Addr) bool {
 	return ip.IsValid() && !ip.IsLoopback() && !ip.IsPrivate() && !ip.IsLinkLocalUnicast() && !ip.IsUnspecified()
 }
 
-// PTR tells whether ip has a reverse DNS name. known is false when the
-// lookup failed for another reason than the name not existing.
-func (f *Filter) PTR(ctx context.Context, ip netip.Addr) (has, known bool) {
-	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
-	names, err := f.opts.Resolver.LookupAddr(ctx, ip.Unmap().String())
-	if err != nil {
-		if de, ok := err.(*net.DNSError); ok && de.IsNotFound {
-			return false, true
-		}
-		return false, false
-	}
-	return len(names) > 0, true
-}
-
 // BlocklistResult is what the blocklists say about an address.
 type BlocklistResult struct {
 	// Refuse is the zone of a listing that refuses mail ("" if none),
@@ -164,18 +151,18 @@ func isSpamhaus(zone string) bool {
 	return strings.HasSuffix(zone, "spamhaus.org") || strings.HasSuffix(zone, "spamhaus.net")
 }
 
-// Blocklists looks ip up in the zones (IPv4 only; IPv6 addresses are not
-// looked up). Answers in 127.255.255.0/24 mean the list refused the query
+// Blocklists looks ip up in the zones: reversed octets for IPv4, reversed
+// nibbles for IPv6 (RFC 5782 §2.4). Every zone is asked about IPv6
+// addresses too; one that lists none simply finds nothing. Answers in 127.255.255.0/24 mean the list refused the query
 // (typical through public resolvers): that is a lookup error, recorded as
 // an event at most once a day per zone.
 func (f *Filter) Blocklists(ctx context.Context, ip netip.Addr, zones []string) BlocklistResult {
 	var res BlocklistResult
 	ip = ip.Unmap()
-	if !ip.Is4() || len(zones) == 0 {
+	if !ip.IsValid() || len(zones) == 0 {
 		return res
 	}
-	b := ip.As4()
-	rev := fmt.Sprintf("%d.%d.%d.%d", b[3], b[2], b[1], b[0])
+	rev := reverseName(ip.WithZone(""))
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 	answers := make([][]net.IPAddr, len(zones))

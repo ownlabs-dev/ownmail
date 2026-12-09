@@ -112,8 +112,10 @@ personal mailboxes only; rights add up with a person's own grant). Making
 the mailbox personal drops them. Aliases can have moderators (#154,
 `mail_aliases.moderators`, pushed with any policy but anyone): mail from
 outside that the policy refuses waits for them in the mail service
-(`held/`, table `held`, 7 days, 100 per group, 10 per sender, junk never)
-instead of being refused, and the sender is never told. `mailbox_app_passwords` keep a MAC, never the
+(`held/`, table `held`, 7 days, 100 per group, 10 per sender; junk is
+never held and is refused when nothing else gets it) instead of being
+refused, and the sender is never told. Letting one through keeps it
+waiting when a member's mailbox is full (#175). `mailbox_app_passwords` keep a MAC, never the
 password. See [Mailbox self-service](/concepts/mailbox-self-service.md).[^repos-go]
 
 [^repos-go]: internal/store/repos.go
