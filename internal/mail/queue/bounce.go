@@ -35,7 +35,7 @@ func (q *Queue) bounce(ctx context.Context, m storage.QueuedMessage, failed []Fa
 		header = readHeader(f)
 		f.Close()
 	}
-	q.Bounce(ctx, m.Sender, m.StorageID, header, failed)
+	q.sendBounce(ctx, m.Sender, m.StorageID, header, m.Created, failed)
 }
 
 // Bounce delivers a delivery status notification about failed recipients
@@ -43,8 +43,16 @@ func (q *Queue) bounce(ctx context.Context, m storage.QueuedMessage, failed []Fa
 // Without a local mailbox, the notification is queued to the address
 // Options.ReturnTo gives for the sender (forwarded mail). Nothing is sent
 // for the null sender.
-// originalHeader is the header of the failed message (may be nil).
+// originalHeader is the header of the failed message (may be nil). The
+// message is taken to have arrived now (the over-quota bounce at
+// submission); bounces of queued messages give their arrival time.
 func (q *Queue) Bounce(ctx context.Context, sender, storageID string, originalHeader []byte, failed []Failure) {
+	q.sendBounce(ctx, sender, storageID, originalHeader, q.now(), failed)
+}
+
+// sendBounce is Bounce for a message that arrived at arrived (the
+// Arrival-Date of the notification).
+func (q *Queue) sendBounce(ctx context.Context, sender, storageID string, originalHeader []byte, arrived time.Time, failed []Failure) {
 	if len(failed) == 0 {
 		return
 	}
@@ -74,7 +82,7 @@ func (q *Queue) Bounce(ctx context.Context, sender, storageID string, originalHe
 			return
 		}
 		// The original sender is elsewhere: no language is known for them.
-		msg := BuildDSN(lang.English, dir.Hostname(), orig, q.now(), originalHeader, failed)
+		msg := BuildDSN(lang.English, dir.Hostname(), orig, q.now(), arrived, originalHeader, failed)
 		if err := q.Enqueue(ctx, bytes.NewReader(msg), "", "", []string{orig}); err != nil {
 			q.log.Error("mail queue: enqueue bounce", "err", err)
 		}
@@ -88,7 +96,7 @@ func (q *Queue) Bounce(ctx context.Context, sender, storageID string, originalHe
 	if err != nil {
 		q.log.Warn("mail queue: language of a mailbox", "storage_id", storageID, "err", err)
 	}
-	msg := BuildDSN(lang.Of(language), dir.Hostname(), sender, q.now(), originalHeader, failed)
+	msg := BuildDSN(lang.Of(language), dir.Hostname(), sender, q.now(), arrived, originalHeader, failed)
 	_, err = q.opts.Store.Append(ctx, storageID, storage.Inbox, bytes.NewReader(msg), storage.AppendOptions{})
 	if err != nil {
 		q.log.Error("mail queue: store bounce", "storage_id", storageID, "err", err)
@@ -128,7 +136,9 @@ var dsnTexts = lang.Catalog{
 // BuildDSN builds a delivery status notification (RFC 3464, a
 // multipart/report) from MAILER-DAEMON@hostname to sender, with a
 // Return-Path of the null sender, ready to be stored; its words are in t.
-func BuildDSN(t lang.Tag, hostname, sender string, now time.Time, originalHeader []byte, failed []Failure) []byte {
+// now is its Date, arrived the time the failed message reached this
+// server (its Arrival-Date, RFC 3464 §2.2.5).
+func BuildDSN(t lang.Tag, hostname, sender string, now, arrived time.Time, originalHeader []byte, failed []Failure) []byte {
 	rnd := make([]byte, 12)
 	rand.Read(rnd)
 	boundary := "dsn-" + hex.EncodeToString(rnd)
@@ -159,7 +169,7 @@ func BuildDSN(t lang.Tag, hostname, sender string, now time.Time, originalHeader
 	w("--%s\r\n", boundary)
 	w("Content-Type: message/delivery-status\r\n\r\n")
 	w("Reporting-MTA: dns; %s\r\n", hostname)
-	w("Arrival-Date: %s\r\n", now.Format(time.RFC1123Z))
+	w("Arrival-Date: %s\r\n", arrived.Format(time.RFC1123Z))
 	for _, f := range failed {
 		w("\r\n")
 		w("Final-Recipient: rfc822; %s\r\n", f.Recipient)

@@ -121,6 +121,16 @@ type Queue struct {
 
 	mu       sync.Mutex
 	inflight map[groupKey]bool
+	// busy counts running deliveries per recipient domain, down holds
+	// until when a domain's servers are taken to be unreachable
+	// (domains.go).
+	busy map[string]int
+	down map[string]time.Time
+	// running counts running deliveries per message; failures collects
+	// their failed recipients until the last one ends and sends a single
+	// bounce for all of them.
+	running  map[string]int
+	failures map[string][]Failure
 	stopping bool
 	started  bool
 	wg       sync.WaitGroup // workers
@@ -174,6 +184,10 @@ func New(opts Options) *Queue {
 		kick:     make(chan struct{}, 1),
 		sem:      make(chan struct{}, opts.Workers),
 		inflight: map[groupKey]bool{},
+		busy:     map[string]int{},
+		down:     map[string]time.Time{},
+		running:  map[string]int{},
+		failures: map[string][]Failure{},
 		stop:     make(chan struct{}),
 		loopDone: make(chan struct{}),
 		workCtx:  ctx, cancelWork: cancel,
@@ -258,8 +272,10 @@ func (q *Queue) loop() {
 }
 
 // dispatch starts a worker for every due (message, domain) that is not
-// being delivered, as long as workers are free. It returns how many it
-// started.
+// being delivered, as long as workers are free and the domain has fewer
+// than domainParallel deliveries running. The groups of one message are
+// taken in one go, so their failures end up in one bounce (finish). It
+// returns how many it started.
 func (q *Queue) dispatch() int {
 	msgs, err := q.opts.Store.QueueDue(context.Background(), q.now(), dueBatch)
 	if err != nil {
@@ -276,24 +292,35 @@ func (q *Queue) dispatch() int {
 			}
 			groups[r.Domain] = append(groups[r.Domain], r)
 		}
+		var start []string
+		full := false
+		q.mu.Lock()
 		for _, d := range order {
 			key := groupKey{m.ID, d}
-			q.mu.Lock()
-			if q.stopping || q.inflight[key] {
-				q.mu.Unlock()
+			if q.stopping || q.inflight[key] || q.busy[d] >= domainParallel {
 				continue
 			}
 			select {
 			case q.sem <- struct{}{}:
 			default:
-				q.mu.Unlock()
-				return started // all workers busy; a finishing one kicks
+				full = true
+			}
+			if full {
+				break
 			}
 			q.inflight[key] = true
+			q.busy[d]++
+			q.running[m.ID]++
 			q.wg.Add(1)
-			q.mu.Unlock()
+			start = append(start, d)
+		}
+		q.mu.Unlock()
+		for _, d := range start {
 			started++
-			go q.work(key, m, groups[d])
+			go q.work(groupKey{m.ID, d}, m, groups[d])
+		}
+		if full {
+			return started // all workers busy; a finishing one kicks
 		}
 	}
 	return started
@@ -343,6 +370,9 @@ const (
 	delivered outcome = iota
 	temporary
 	permanent
+	// deferred: not tried, the domain's servers could not be reached a
+	// moment ago (domains.go); due again at until.
+	deferred
 )
 
 type result struct {
@@ -351,17 +381,23 @@ type result struct {
 	// of the receiving server or what went wrong, for bounces and logs.
 	status string
 	diag   string
+	until  time.Time
 }
 
 func (q *Queue) work(key groupKey, m storage.QueuedMessage, rcpts []storage.QueuedRcpt) {
+	var failed []Failure
 	defer func() {
-		q.mu.Lock()
-		delete(q.inflight, key)
-		q.mu.Unlock()
+		q.finish(key, m, failed)
 		<-q.sem
 		q.wg.Done()
 		q.Kick()
 	}()
+	failed = q.attempt(key, m, rcpts)
+}
+
+// attempt delivers m to rcpts at key.domain once, saves the outcome and
+// returns the recipients that failed for good.
+func (q *Queue) attempt(key groupKey, m storage.QueuedMessage, rcpts []storage.QueuedRcpt) []Failure {
 	ctx := q.workCtx
 	// Claim the recipients first: the list may be stale (another attempt
 	// finished after it was read), and a recipient must never be
@@ -373,11 +409,11 @@ func (q *Queue) work(key groupKey, m storage.QueuedMessage, rcpts []storage.Queu
 	claimed, err := q.opts.Store.QueueClaim(context.Background(), ids, q.now(), q.now().Add(claimLease))
 	if err != nil {
 		q.log.Error("mail queue: claim", "err", err)
-		return
+		return nil
 	}
 	rcpts = slices.DeleteFunc(rcpts, func(r storage.QueuedRcpt) bool { return !slices.Contains(claimed, r.ID) })
 	if len(rcpts) == 0 {
-		return
+		return nil
 	}
 	results := q.deliverDomain(ctx, m, key.domain, rcpts)
 	// Shutting down: a recipient the attempt did not finish for is given
@@ -394,6 +430,24 @@ func (q *Queue) work(key groupKey, m storage.QueuedMessage, rcpts []storage.Queu
 		res := results[i]
 		if stopped && res.outcome == temporary {
 			continue // the row as claimed from: due again
+		}
+		if res.outcome == deferred {
+			// Not an attempt: attempts and the last error stay.
+			if !now.Before(deadline) {
+				diag := r.LastError
+				if diag == "" {
+					diag = res.diag
+				}
+				r.State = storage.RcptFailed
+				failed = append(failed, Failure{Recipient: r.Address, Status: "4.4.7",
+					Diagnostic: "gave up after " + humanDur(q.opts.GiveUp) + ": " + diag})
+				continue
+			}
+			r.NextTry = res.until
+			if r.NextTry.After(deadline) {
+				r.NextTry = deadline
+			}
+			continue
 		}
 		r.Attempts++
 		r.LastError = truncate(res.diag, 500)
@@ -426,10 +480,41 @@ func (q *Queue) work(key groupKey, m storage.QueuedMessage, rcpts []storage.Queu
 	// bounce, but can never send the same one again and again.
 	if err := q.opts.Store.QueueUpdate(context.Background(), rcpts); err != nil {
 		q.log.Error("mail queue: update", "err", err)
+		return nil
+	}
+	return failed
+}
+
+// finish ends the delivery key of m. The last running delivery of m sends
+// one bounce for the failures of all of them (those of this round: the
+// groups of a message start together) and removes m when it is done.
+// The outcome is saved before (attempt), so a crash in between may lose a
+// bounce, but never sends one twice.
+func (q *Queue) finish(key groupKey, m storage.QueuedMessage, failed []Failure) {
+	q.mu.Lock()
+	delete(q.inflight, key)
+	if q.busy[key.domain] <= 1 {
+		delete(q.busy, key.domain)
+	} else {
+		q.busy[key.domain]--
+	}
+	all := append(q.failures[key.id], failed...)
+	last := q.running[key.id] <= 1
+	if last {
+		delete(q.running, key.id)
+		delete(q.failures, key.id)
+	} else {
+		q.running[key.id]--
+		if len(all) > 0 {
+			q.failures[key.id] = all
+		}
+	}
+	q.mu.Unlock()
+	if !last {
 		return
 	}
-	if len(failed) > 0 {
-		q.bounce(context.Background(), m, failed)
+	if len(all) > 0 {
+		q.bounce(context.Background(), m, all)
 	}
 	if _, err := q.opts.Store.QueueRemoveIfDone(context.Background(), m.ID); err != nil {
 		q.log.Error("mail queue: remove", "err", err)
@@ -454,12 +539,17 @@ func (q *Queue) deliverDomain(ctx context.Context, m storage.QueuedMessage, doma
 	if relay := q.opts.Directory().Config().Relay; relay != nil {
 		return q.deliverRelay(ctx, *relay, m, rcpts)
 	}
+	if until, down := q.domainDown(domain); down {
+		return all(result{outcome: deferred, until: until, status: "4.4.1",
+			diag: "no mail server of " + domain + " could be reached"})
+	}
 	hosts, res := q.mxHosts(ctx, domain)
 	if res != nil {
 		return all(*res)
 	}
 	last := result{outcome: temporary, status: "4.4.4", diag: "no mail server of " + domain + " could be reached"}
 	private := 0
+	tried, unreachable := 0, 0
 	for _, host := range hosts {
 		ips, err := q.addresses(ctx, host)
 		if errors.Is(err, errNotPublic) {
@@ -476,7 +566,12 @@ func (q *Queue) deliverDomain(ctx context.Context, m storage.QueuedMessage, doma
 			}
 			results, err := q.tryAddr(ctx, host, ip, m, rcpts)
 			if err == nil {
+				q.setDomainDown(domain, false)
 				return results
+			}
+			tried++
+			if _, ok := errors.AsType[*errDial](err); ok {
+				unreachable++
 			}
 			// The host refused or failed before the transaction: the next
 			// one may do better. Only if the last one refused for good is
@@ -488,6 +583,10 @@ func (q *Queue) deliverDomain(ctx context.Context, m storage.QueuedMessage, doma
 	if private == len(hosts) {
 		return all(result{outcome: permanent, status: "5.4.4",
 			diag: "the mail servers of " + domain + " have only private or local addresses"})
+	}
+	if tried > 0 && unreachable == tried && ctx.Err() == nil {
+		q.setDomainDown(domain, true)
+		q.log.Info("mail queue: mail servers unreachable, holding mail for a while", "domain", domain, "for", domainDownFor.String())
 	}
 	return all(last)
 }

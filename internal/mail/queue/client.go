@@ -48,6 +48,9 @@ func (q *Queue) tryAddr(ctx context.Context, host string, ip net.IP, m storage.Q
 // everything after it is in the results.
 func (q *Queue) transact(c *smtp.Client, m storage.QueuedMessage, rcpts []storage.QueuedRcpt) ([]result, error) {
 	results := make([]result, len(rcpts))
+	// go-smtp adds BODY=8BITMIME whenever the server offers 8BITMIME (RFC
+	// 6152 allows it for 7-bit messages too). Messages are never converted
+	// for servers without it: that would break the DKIM signature.
 	if err := c.Mail(m.Sender, &smtp.MailOptions{Size: m.Size}); err != nil {
 		var se *smtp.SMTPError
 		if errors.As(err, &se) && se.Code >= 500 {
@@ -115,7 +118,7 @@ func (q *Queue) connect(ctx context.Context, host string, ip net.IP, useTLS bool
 	}
 	conn, err := q.opts.Dial(ctx, network, net.JoinHostPort(ip.String(), q.opts.Port))
 	if err != nil {
-		return nil, err
+		return nil, &errDial{err}
 	}
 	context.AfterFunc(ctx, func() { conn.Close() })
 	ok := false

@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-09
+* **Update**: outgoing queue (#177, #179 items 3 and 8) — bounces carry the message's arrival time as `Arrival-Date` and the failures of one round (all recipient domains of a message start together) go into one DSN (`Queue.finish`); at most 2 deliveries per recipient domain at once; a domain whose servers all failed to connect is remembered for 5 minutes and other due mail to it is put off without connecting (outcome `deferred`, not an attempt, the 5 days still count); `BODY=8BITMIME` is sent by go-smtp whenever offered, pinned by a test — [Mail service](/subsystems/mail-service.md).
+
 ## 2026-12-08
 * **Update**: attachments without a virus scanner (#40, continued) — the attachment rules now also apply to mail our mailboxes send (submission pipeline, also between mailboxes), look into archives in archives (zip, gzip, bzip2, tar; 3 deep, 50 MB unpacked per message), refuse disk images, shortcuts and help files by content, HTML smuggling, SVG with scripts, PDF `/Launch`, Office links through `mhtml:`/`ms-…:`, encrypted archives holding an archive, and a longer list of names; suspicious attachments add points; optional lists of known malware by checksum over DNS (Team Cymru, Spamhaus HBL with the DQS key; setting `mail_malware_lists`, off by default) — [Mail service](/subsystems/mail-service.md), [Own mail server in Go](/decisions/own-mail-server-in-go.md).
 * **New**: anonymous error reports (opt-in at setup and in the settings, `-error-reports=false`, allowlisted fields, crashes, HTTP panics and Error log records, release builds only) — [Error reports](/decisions/error-reports.md).

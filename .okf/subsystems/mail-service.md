@@ -4,7 +4,7 @@ title: Mail service and groupware
 description: OwnMail's own mail server for receiving, sending, filtering and sharing mail plus calendars, contacts, scheduling and MCP per mailbox, configured by the control plane over the admin socket.
 resource: https://github.com/ownlabs-dev/ownmail/tree/main/internal/mail
 tags: [mail, groupware, caldav, sieve, mcp, scheduling]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-09T12:00:00Z }
 sources:
   - id: config-api
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/config/api.go
@@ -36,6 +36,9 @@ sources:
   - id: greylist-go
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/storage/greylist.go
     title: internal/mail/storage/greylist.go
+  - id: queue-go
+    resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/queue/queue.go
+    title: internal/mail/queue/queue.go
   - id: forward-go
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/deliver/forward.go
     title: internal/mail/deliver/forward.go
@@ -82,7 +85,7 @@ the only way the control plane changes it.[^serve-go] [^commit-move]
 | Area | Summary |
 |------|---------|
 | Receiving | SMTP 25; SPF/DKIM/DMARC with `Authentication-Results`, DNS blocklists, content score → Junk, a spam filter that learns from moves into and out of Junk (per mailbox, else the server), a 30-day record of refused and Junk mail without content (`storage.RecordFiltered`, table `filtered`, #157), dangerous attachments refused (`filter.ScanAttachments`, #40: by name and by content, also in zip, gzip, bzip2 and tar archives up to 3 deep; programs, old Office files with macros, disk images, shortcuts, help files, HTML smuggling, SVG with scripts, PDF `/Launch`, Office links through `mhtml:`/`ms-…:`; suspicious ones such as zip files with a password only add points), optional lists of known malware looked up by checksum over DNS (`filter.KnownMalware`: Team Cymru, Spamhaus HBL; `config.Filter.MalwareLists`, off by default), optional greylisting |
-| Sending | submission 587/465; sender must be an own address or alias; the mailbox's signature added to mail to outside addresses when its domain asks for it (`AddSignature`, #163); the same attachment rules and lists of known malware as for receiving (`transaction.checkAttachments`, refusals only, also between our mailboxes); DKIM; on-disk queue with retries and bounces; per-mailbox limits; IPv4 only unless `-ipv6-outbound`; optionally all mail to other servers through one relay (`config.Relay`, #19: TLS with a checked certificate, port 465 from the start or STARTTLS required, PLAIN sign-in; its failures are temporary) |
+| Sending | submission 587/465; sender must be an own address or alias; the mailbox's signature added to mail to outside addresses when its domain asks for it (`AddSignature`, #163); the same attachment rules and lists of known malware as for receiving (`transaction.checkAttachments`, refusals only, also between our mailboxes); DKIM; on-disk queue with retries and bounces (one DSN per message for the failures of a round, `Arrival-Date` the time it was queued, #177); at most 2 deliveries per recipient domain at once, and a domain none of whose servers could be connected to is remembered for 5 minutes, other mail to it put off without connecting and without counting an attempt (`queue/domains.go`, in memory); `BODY=8BITMIME` when offered (go-smtp), no conversion; per-mailbox limits; IPv4 only unless `-ipv6-outbound`; optionally all mail to other servers through one relay (`config.Relay`, #19: TLS with a checked certificate, port 465 from the start or STARTTLS required, PLAIN sign-in; its failures are temporary) |
 | Reading | IMAP 993 with shared folders at `Shared/<address>` and per-reader read state |
 | Filters | own Sieve interpreter and ManageSieve (4190), out-of-office, forwarding with SRS; see [Own Sieve interpreter](/decisions/own-sieve-interpreter.md) |
 | Sharing | personal, shared and resource mailboxes; rights read, write, manage, send-as, send-on-behalf; distribution groups |

@@ -368,11 +368,12 @@ func TestNullMXAndUnknownDomain(t *testing.T) {
 	if e.dial.Load() != 0 {
 		t.Fatal("dialed")
 	}
+	// Both domains fail in the same round: one bounce for both.
 	in := e.inbox()
-	if len(in) != 2 {
+	if len(in) != 1 {
 		t.Fatalf("bounces %d", len(in))
 	}
-	all := in[0] + in[1]
+	all := in[0]
 	if !strings.Contains(all, "Status: 5.1.10") || !strings.Contains(all, "null MX") || !strings.Contains(all, "Status: 5.1.2") {
 		t.Fatalf("bounces:\n%s", all)
 	}
@@ -422,6 +423,14 @@ func TestGiveUpAfterFiveDays(t *testing.T) {
 	in := e.inbox()
 	if len(in) != 1 || !strings.Contains(in[0], "Status: 4.4.7") || !strings.Contains(in[0], "gave up after 5 days") {
 		t.Fatalf("bounce %v", in)
+	}
+	// The Arrival-Date is when the message was queued, not the bounce's
+	// Date five days later (#177).
+	if want := "Arrival-Date: " + start.Format(time.RFC1123Z) + "\r\n"; !strings.Contains(in[0], want) {
+		t.Fatalf("bounce lacks %q:\n%s", want, in[0])
+	}
+	if want := "Date: " + e.clock.Now().Format(time.RFC1123Z) + "\r\n"; !strings.Contains(in[0], want) {
+		t.Fatalf("bounce lacks %q:\n%s", want, in[0])
 	}
 }
 
@@ -591,10 +600,10 @@ func TestPrivateMXRefused(t *testing.T) {
 		t.Fatal("still queued")
 	}
 	in := e.inbox()
-	if len(in) != 2 {
+	if len(in) != 1 {
 		t.Fatalf("bounces %d", len(in))
 	}
-	all := in[0] + in[1]
+	all := in[0]
 	for _, want := range []string{"Status: 5.4.4", "x@private.test", "y@implicit.test", "only private or local addresses"} {
 		if !strings.Contains(all, want) {
 			t.Fatalf("bounces lack %q:\n%s", want, all)
