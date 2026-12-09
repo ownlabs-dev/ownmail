@@ -115,6 +115,9 @@ type Config struct {
 	// ErrorReportsOff turns error reports off for good
 	// (-error-reports=false).
 	ErrorReportsOff bool
+	// ReachCheckOff turns checking the ports from outside off for good
+	// (-reach-check=false).
+	ReachCheckOff bool
 }
 
 // Service owns every operation of OwnMail.
@@ -173,6 +176,8 @@ type Service struct {
 	// Deliverability check (deliverability.go).
 	checks      deliverabilityState
 	listedCache listedCache
+	// The check from outside (reach.go).
+	reach reachState
 	// The authorization server for programs (oauth.go).
 	oauthSt oauthState
 	// importRate limits imports per admin (mailtransfer.go).
@@ -202,6 +207,7 @@ type options struct {
 	UpdatesDir              string
 	UpdateCheckOff          bool
 	ErrorReportsOff         bool
+	ReachCheckOff           bool
 }
 
 // New returns a Service and loads the settings.
@@ -222,7 +228,7 @@ func New(ctx context.Context, cfg Config) (*Service, error) {
 		now:     cfg.Now,
 		opts: options{TLSMode: cfg.TLSMode, TLSCertFile: cfg.TLSCertFile, TLSKeyFile: cfg.TLSKeyFile,
 			ACMEEmail: cfg.ACMEEmail, ACMEDirectory: cfg.ACMEDirectory, UpdatesDir: cfg.UpdatesDir, UpdateCheckOff: cfg.UpdateCheckOff,
-			ErrorReportsOff: cfg.ErrorReportsOff},
+			ErrorReportsOff: cfg.ErrorReportsOff, ReachCheckOff: cfg.ReachCheckOff},
 		resolver:       cfg.Resolver,
 		mx:             cfg.MXResolver,
 		serverIPs:      slices.Clone(cfg.ServerIPs),

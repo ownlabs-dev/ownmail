@@ -25,6 +25,8 @@ export function settingsFixture(overrides: Partial<ServerSettings> = {}): Server
     mail_relay: null,
     mail_check_service: 'check-auth@verifier.port25.com',
     mail_check_service_default: true,
+    reach_check_url: '',
+    reach_check_off: false,
     ...overrides,
   }
 }

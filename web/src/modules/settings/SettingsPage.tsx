@@ -184,6 +184,77 @@ function PostmasterForm({ settings, onSaved, onDone }: RowFormProps) {
   )
 }
 
+// The checking service that connects to the mail ports from outside when an admin asks on the status page.
+function validReachURL(value: string): string | null {
+  if (value === '') return null
+  let url: URL
+  try {
+    url = new URL(value)
+  } catch {
+    return t({ defaultMessage: 'Enter an address starting with https://' })
+  }
+  const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '[::1]'
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && local)) return t({ defaultMessage: 'Enter an address starting with https://' })
+  if (url.username || url.password || url.search || url.hash) return t({ defaultMessage: 'Enter only the address of the checking service.' })
+  return null
+}
+
+function ReachServiceForm({ settings, onSaved, onDone }: RowFormProps) {
+  const [draft, setDraft] = useState(settings.reach_check_url)
+  const [error, setError] = useState<string | null>(null)
+  const saveService = useMutation({ mutationFn: saveSettings })
+
+  async function save() {
+    const address = draft.trim()
+    const problem = validReachURL(address)
+    if (problem) {
+      setError(problem)
+      return
+    }
+    try {
+      const result = await saveService.mutateAsync({ reach_check_url: address })
+      onSaved(result.settings)
+      announceSaved(
+        result,
+        result.settings.reach_check_url
+          ? t({ defaultMessage: 'The ports can be checked from outside on the status page.' })
+          : t({ defaultMessage: 'No checking service is set; the ports are not checked from outside.' }),
+      )
+      onDone()
+    } catch (caught) {
+      setError(errorMessage(caught))
+    }
+  }
+
+  return (
+    <form className="form setting-form" onSubmit={(event: FormEvent) => event.preventDefault()} onKeyDown={cancelOnEscape(onDone)} noValidate>
+      <Field invalid={error ? true : undefined}>
+        <FieldLabel className="visually-hidden">{t({ defaultMessage: 'Checking service for the ports' })}</FieldLabel>
+        <Input
+          type="url"
+          value={draft}
+          placeholder={t({ defaultMessage: 'https://check.example.org' })}
+          autoFocus
+          onValueChange={(value) => {
+            setDraft(value)
+            setError(null)
+          }}
+        />
+        <FieldDescription>
+          {t({ defaultMessage: 'A machine elsewhere that runs OwnMail’s checking service. Leave it empty to not check from outside.' })}
+        </FieldDescription>
+        {error ? <FieldError match>{error}</FieldError> : null}
+      </Field>
+      <div className="form-actions">
+        <Button onClick={onDone}>{t({ defaultMessage: 'Cancel' })}</Button>
+        <Button type="submit" data-variant="solid" pendingAnnouncement={t({ defaultMessage: 'Saving' })} onClick={save}>
+          {t({ defaultMessage: 'Save service' })}
+        </Button>
+      </div>
+    </form>
+  )
+}
+
 // Where test messages of the deliverability check go: a service that answers each one automatically.
 function CheckServiceForm({ settings, onSaved, onDone }: RowFormProps) {
   const [draft, setDraft] = useState(settings.mail_check_service_default ? '' : settings.mail_check_service)
@@ -689,6 +760,20 @@ function SettingsForms({ settings, onSaved }: FormProps) {
               {settings.mail_check_service}
               {settings.mail_check_service_default ? ' ' + t({ defaultMessage: '(built in)' }) : ''}
             </span>
+          </SettingRow>
+          <SettingRow
+            label={t({ defaultMessage: 'Checking service for the ports' })}
+            description={t({ defaultMessage: 'Server status can ask it to connect to the mail ports from outside. It gets only the name of this server, when you start the check.' })}
+            locked={settings.reach_check_off}
+            form={(onDone) => <ReachServiceForm settings={settings} onSaved={onSaved} onDone={onDone} />}
+          >
+            {settings.reach_check_off ? (
+              <span>{t({ defaultMessage: 'Turned off on this server' })}</span>
+            ) : settings.reach_check_url ? (
+              <code>{settings.reach_check_url}</code>
+            ) : (
+              <span>{t({ defaultMessage: 'Not set' })}</span>
+            )}
           </SettingRow>
         </ul>
       </Section>

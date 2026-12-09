@@ -26,6 +26,7 @@ var mailWebPaths = append(append([]string{"/account/api/", "/dav", "/dav/", "/.w
 //	/account/api/, /dav, /mcp, /jmap/, the mail service's web handler
 //	/send/
 //	/.well-known/acme-challenge/...   the mail host's certificate (HTTP-01)
+//	/.well-known/ownmail-probe/...    the token of a running check from outside
 //	autoconfig and autodiscover paths settings for mail programs
 //	/admin, /admin/...                the administration (web interface)
 //	everything else                   mailbox users' own area (web interface)
@@ -43,7 +44,7 @@ func handler(apiSrv *api.Server, svc *control.Service, mailWeb, ui http.Handler)
 		mux.Handle(p, mw)
 	}
 	mux.Handle("/", ui)
-	return svc.MailChallengeHandler(apiSrv.MailSetupHandler(mux))
+	return svc.ReachTokenHandler(svc.MailChallengeHandler(apiSrv.MailSetupHandler(mux)))
 }
 
 // forwardedFor hands requests to the mail service's web handler with

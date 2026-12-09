@@ -12,6 +12,8 @@ func (s *Server) mailRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/mail/checks/outbound", s.mailOutbound)
 	mux.HandleFunc("GET /api/mail/health", s.mailHealth)
 	mux.HandleFunc("GET /api/mail/readiness", s.mailReadiness)
+	mux.HandleFunc("GET /api/mail/reach", s.mailReach)
+	mux.HandleFunc("POST /api/mail/reach", s.startMailReach)
 	mux.HandleFunc("GET /api/mail/domains", s.listMailDomains)
 	mux.HandleFunc("POST /api/mail/domains", s.enableMailDomain)
 	mux.HandleFunc("GET /api/mail/domains/{domain}", s.getMailDomain)
@@ -85,6 +87,20 @@ func (s *Server) mailHealth(w http.ResponseWriter, r *http.Request) {
 func (s *Server) mailReadiness(w http.ResponseWriter, r *http.Request) {
 	v, err := s.Control.MailReadiness(r.Context(), actorOf(r), r.URL.Query().Get("host"))
 	answer(w, http.StatusOK, v, err)
+}
+
+// mailReach is the check from outside: whether it can run and its last
+// result.
+func (s *Server) mailReach(w http.ResponseWriter, r *http.Request) {
+	v, err := s.Control.ReachCheck(r.Context(), actorOf(r))
+	answer(w, http.StatusOK, v, err)
+}
+
+// startMailReach asks the checking service to connect to the mail ports;
+// the result is read with GET.
+func (s *Server) startMailReach(w http.ResponseWriter, r *http.Request) {
+	v, err := s.Control.StartReachCheck(r.Context(), actorOf(r))
+	answer(w, http.StatusAccepted, v, err)
 }
 
 func (s *Server) mailRecords(w http.ResponseWriter, r *http.Request) {

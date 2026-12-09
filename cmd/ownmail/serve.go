@@ -55,7 +55,7 @@ type serveFlags struct {
 	smtp, submission, submissions, imaps, managesieve string
 	updatesDir                                        string
 	ipv6Outbound, allowPrivateMX, insecureHTTP        bool
-	updateCheck, errorReports                         bool
+	updateCheck, errorReports, reachCheck             bool
 	syncEvery                                         time.Duration
 }
 
@@ -82,6 +82,7 @@ func serveFlagSet(f *serveFlags) *flag.FlagSet {
 	fs.StringVar(&f.updatesDir, "updates-dir", "", "volume shared with the update container (ownmail updater), which then updates OwnMail when an admin asks; \"\" for none")
 	fs.BoolVar(&f.updateCheck, "update-check", true, "look for new versions every 6 hours (asks the release list; nothing about this server is sent); false turns it off for good")
 	fs.BoolVar(&f.errorReports, "error-reports", true, "offer to send anonymous error reports (only when chosen in the setup or the settings); false turns them off for good")
+	fs.BoolVar(&f.reachCheck, "reach-check", true, "offer to check from outside whether the mail ports can be reached (only when an admin asks, and only with a checking service set in the settings); false turns it off for good")
 	fs.DurationVar(&f.syncEvery, "sync-every", syncPeriod, "how often the mail service is checked against the stored state")
 	return fs
 }
@@ -229,6 +230,7 @@ func runServe(args []string) error {
 		UpdateCheckOff:  !f.updateCheck,
 		ErrorReports:    reporter,
 		ErrorReportsOff: !f.errorReports,
+		ReachCheckOff:   !f.reachCheck,
 	})
 	if err != nil {
 		stop()

@@ -407,7 +407,7 @@ func TestSettingsRoutes(t *testing.T) {
 	wantStatus(t, rec, 200, "")
 	wantKeys(t, rec.Body.Bytes(), "mail_host", "mail_host_locked", "postmaster_address", "server_ips", "server_ips_locked", "detected_ips",
 		"acme_email", "acme_email_locked", "tls_mode", "mail_blocklists", "mail_blocklists_default", "mail_junk_score", "mail_greylisting", "mail_relay", "mail_check_service", "mail_check_service_default",
-		"mail_malware_lists", "mail_malware_spamhaus_key")
+		"mail_malware_lists", "mail_malware_spamhaus_key", "reach_check_url", "reach_check_off")
 	rec = e.as("PUT", "/api/settings", `{"mail_host":"Mail.Example.net","server_ips":["203.0.113.5"],"mail_greylisting":true}`)
 	wantStatus(t, rec, 200, "")
 	s := decode[control.Settings](t, rec)

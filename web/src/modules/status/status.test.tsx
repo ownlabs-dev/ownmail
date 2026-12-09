@@ -8,7 +8,7 @@ import { createTestQueryClient, withQuery } from '../../shared/query/testing.tsx
 import { mailHealthKey, settingsKey, type MailHealth } from '../../shared/settings/index.ts'
 import { settingsFixture } from '../../shared/settings/testing.ts'
 import { buttonsOf, textOf } from '../../shared/testing.ts'
-import { listenerName, serviceStatusKey, type ServiceStatus } from './api.ts'
+import { listenerName, reachKey, serviceStatusKey, type ReachCheck, type ServiceStatus } from './api.ts'
 import { StatusPage } from './StatusPage.tsx'
 
 const request = vi.hoisted(() => vi.fn())
@@ -45,13 +45,13 @@ const healthy: MailHealth = {
   ],
 }
 
-type Answers = { service?: ServiceStatus | Error; health?: MailHealth | Error; settings?: boolean }
+type Answers = { service?: ServiceStatus | Error; health?: MailHealth | Error; reach?: ReachCheck | Error; settings?: boolean }
 
 // Fills in what the server answered (or leaves it pending), then renders the page as it shows.
-async function page({ service, health, settings: withSettings = true }: Answers = {}) {
+async function page({ service, health, reach, settings: withSettings = true }: Answers = {}) {
   const client: QueryClient = createTestQueryClient()
   if (withSettings) client.setQueryData(settingsKey, settings)
-  for (const [key, answer] of [[serviceStatusKey, service], [healthKey, health]] as const) {
+  for (const [key, answer] of [[serviceStatusKey, service], [healthKey, health], [reachKey, reach]] as const) {
     if (answer instanceof Error) {
       await client.prefetchQuery({ queryKey: key, queryFn: () => Promise.reject(answer) })
       // Shown as it is after the failed load, instead of loading again for the first render.
@@ -140,7 +140,7 @@ describe('the server status page', () => {
     const { html, text } = await page({ settings: false })
     expect(text).toContain('Asking the mail service…')
     expect(text).toContain('Loading…')
-    expect(html.match(/role="status"/g)).toHaveLength(2)
+    expect(html.match(/role="status"/g)).toHaveLength(3)
     expect(text).not.toContain('Running')
   })
 
@@ -169,6 +169,105 @@ describe('the server status page', () => {
     const { text } = await page({ service: running, health: new ApiError(500, 'lookup failed') })
     expect(text).toContain("Couldn't check the mail server.")
     expect(text).toContain('lookup failed')
+  })
+})
+
+const reachResult = (checks: ReachCheck['result'] extends infer R ? (R extends { checks: infer C } ? C : never) : never, error?: string): ReachCheck => ({
+  available: true,
+  configured: true,
+  service: 'check.example.org',
+  running: false,
+  result: { host: 'mail.example.com', finished: '2026-12-09T10:00:00Z', error, checks },
+})
+
+describe('reachable from outside', () => {
+  it('says when no checking service is set, and links to the settings', async () => {
+    const { html, text } = await page({ service: running, health: healthy, reach: { available: true, configured: false, running: false, result: null } })
+    expect(html).toMatch(/<h2 id="[^"]+">Reachable from outside<\/h2>/)
+    expect(text).toContain('Not set up yet: no checking service is set.')
+    expect(html).toContain('href="#/settings"')
+    expect(buttonsOf(html)).not.toContain('Check from outside')
+  })
+
+  it('says when the check is turned off for good', async () => {
+    const { html, text } = await page({ service: running, health: healthy, reach: { available: false, configured: false, running: false, result: null } })
+    expect(text).toContain('Checking from outside is turned off on this server.')
+    expect(buttonsOf(html)).not.toContain('Check from outside')
+    expect(html).not.toContain('href="#/settings"')
+  })
+
+  it('offers the check and says what is sent before the first one', async () => {
+    const { html, text } = await page({ service: running, health: healthy, reach: { available: true, configured: true, service: 'check.example.org', running: false, result: null } })
+    expect(buttonsOf(html)).toContain('Check from outside')
+    expect(text).toContain('The checking service check.example.org gets the name of this server')
+  })
+
+  it('shows that a check runs', async () => {
+    const { html, text } = await page({ service: running, health: healthy, reach: { available: true, configured: true, running: true, result: null } })
+    expect(text).toContain('Checking from outside… This takes up to a minute.')
+    expect(html).toMatch(/<button[^>]*disabled[^>]*>Check from outside/)
+  })
+
+  it('shows each state of each port with what to check', async () => {
+    const { html, text } = await page({
+      service: running,
+      health: healthy,
+      reach: reachResult([
+        { port: 25, family: 'ipv4', state: 'open', certificate: 'fits' },
+        { port: 25, family: 'ipv6', state: 'filtered' },
+        { port: 465, family: 'ipv4', state: 'mismatch', problem: 'certificate', certificate: 'wrong' },
+        { port: 465, family: 'ipv6', state: 'no_address' },
+        { port: 587, family: 'ipv4', state: 'closed' },
+        { port: 993, family: 'ipv4', state: 'mismatch', problem: 'greeting_name' },
+        { port: 4190, family: 'ipv4', state: 'untested' },
+        { port: 443, family: 'ipv4', state: 'mismatch', problem: 'other_program' },
+      ]),
+    })
+    expect(text).toContain('5 ports can’t be reached properly from outside.')
+    expect(text).toContain('Receiving mail from other servers port 25 IPv4: Reachable IPv6: No answer')
+    expect(text).toContain('Other mail servers get no answer over IPv6, so mail to your domains does not arrive.')
+    expect(text).toContain("port 465 IPv4: Doesn't fit")
+    expect(text).toContain('the certificate does not fit mail.example.com')
+    expect(text).toContain('Connections over IPv4 are refused. Open the port in the server’s firewall')
+    expect(text).toContain('a mail server answers with another name than mail.example.com')
+    expect(text).toContain('IPv4: Not checked')
+    expect(text).toContain('cannot reach IPv4 addresses itself')
+    expect(text).toContain('Administration and setting up mail programs port 443')
+    expect(text).toContain('another program answers on this port')
+    expect(text).not.toContain('IPv6: No address')
+    expect(text).toContain('Checked Dec 9, 2026')
+    expect(text).toContain('for mail.example.com by check.example.org.')
+    expect(buttonsOf(html)).toContain('Check again')
+  })
+
+  it('says when every port is reachable', async () => {
+    const { text } = await page({
+      service: running,
+      health: healthy,
+      reach: reachResult([
+        { port: 25, family: 'ipv4', state: 'open' },
+        { port: 25, family: 'ipv6', state: 'no_address' },
+      ]),
+    })
+    expect(text).toContain('Other mail servers and mail programs can reach every port.')
+    expect(text).toContain('mail.example.com has no IPv6 address, so nothing was checked over IPv6.')
+  })
+
+  it('says why a check could not be made', async () => {
+    const { text } = await page({ service: running, health: healthy, reach: reachResult([], 'token_refused') })
+    expect(text).toContain("Couldn't check")
+    expect(text).toContain('could not confirm that it reached this server at https://mail.example.com')
+  })
+
+  it('says it in German', async () => {
+    setCurrentIntl('de', toMessages(de as Catalog))
+    try {
+      const { text } = await page({ service: running, health: healthy, reach: reachResult([{ port: 25, family: 'ipv4', state: 'closed' }]) })
+      expect(text).toContain('Von außen erreichbar')
+      expect(text).toContain('IPv4: Abgewiesen')
+    } finally {
+      setCurrentIntl('en', {})
+    }
   })
 })
 

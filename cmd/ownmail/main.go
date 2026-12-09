@@ -9,6 +9,7 @@
 //	ownmail backup -out FILE              write an archive of the data directory
 //	ownmail backup-target <command>       back up to a target (S3, SFTP, a directory)
 //	ownmail restore -snapshot <id>        restore a whole server from a target
+//	ownmail probe                         check other mail servers' ports from outside
 package main
 
 import (
@@ -36,11 +37,13 @@ const usage = `usage:
                                               back up to a target (S3, SFTP, a local directory)
   ownmail restore [-data DIR] -target FILE -list | -snapshot <id|latest> [flags]
                                               restore a whole server from a target
+  ownmail probe [flags]                       the checking service other OwnMail servers ask whether their
+                                              mail ports can be reached from outside
 
 Run "ownmail <command> -h" for the flags of a command. Every flag of serve
 can also be set in the environment as OWNMAIL_<NAME>, and -data of every
 command as OWNMAIL_DATA (for example OWNMAIL_DATA=/data); a flag on the
-command line wins. A backup target's settings can be given as
+command line wins (those of probe as OWNMAIL_PROBE_<NAME>). A backup target's settings can be given as
 OWNMAIL_BACKUP_<SETTING> variables, its recovery key as
 OWNMAIL_BACKUP_RECOVERY_KEY.
 `
@@ -76,6 +79,8 @@ func run(args []string, stdout, stderr io.Writer) error {
 		return runRestore(args[1:], os.Stdin, stdout, stderr)
 	case "updater":
 		return runUpdater(args[1:])
+	case "probe":
+		return runProbe(args[1:])
 	case "help", "-h", "-help", "--help":
 		fmt.Fprint(stdout, usage)
 		return nil

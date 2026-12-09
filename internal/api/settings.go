@@ -84,6 +84,7 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 		MailRelay *control.RelayInput `json:"mail_relay"`
 		// mail_check_service: the checking service; "" for the default.
 		MailCheckService *string `json:"mail_check_service"`
+		ReachCheckURL    *string `json:"reach_check_url"`
 	}
 	example := `{"mail_host": "mail.example.com", "postmaster_address": "you@example.com", "server_ips": ["203.0.113.5"], "acme_email": "you@example.com"}`
 	if !decodeJSON(w, r, &body, example) {
@@ -91,7 +92,7 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	u := control.SettingsUpdate{MailHost: body.MailHost, PostmasterAddress: body.PostmasterAddress, ACMEEmail: body.ACMEEmail,
 		MailBlocklistsDefault: body.MailBlocklistsDefault, MailJunkScore: body.MailJunkScore, MailGreylisting: body.MailGreylisting,
-		MailRelay: body.MailRelay, MailCheckService: body.MailCheckService, MailMalwareLists: body.MailMalwareLists}
+		MailRelay: body.MailRelay, MailCheckService: body.MailCheckService, ReachCheckURL: body.ReachCheckURL, MailMalwareLists: body.MailMalwareLists}
 	var ok bool
 	if u.MailBlocklists, ok = stringList(body.MailBlocklists); !ok {
 		writeError(w, http.StatusBadRequest, `the blocklists must be a list of names like ["zen.spamhaus.org"]`)

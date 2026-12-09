@@ -41,6 +41,9 @@
   "+GoV+b": {
     "defaultMessage": "{who} hat alle wartenden Mails an {target} noch einmal gesendet"
   },
+  "+I+Ihp": {
+    "defaultMessage": "Die Prüfung von außen ist auf diesem Server ausgeschaltet."
+  },
   "+JnDwj": {
     "defaultMessage": "Gesendet {when} von {sender} an {to}; beantwortet {answered}."
   },
@@ -103,6 +106,9 @@
   },
   "+htCfG": {
     "defaultMessage": "Nur lesen"
+  },
+  "+iGmZ3": {
+    "defaultMessage": "Keine Adresse"
   },
   "+iYu2O": {
     "defaultMessage": "Der Server hat die Verbindung und die Anmeldung angenommen."
@@ -482,6 +488,9 @@
   "1DLskH": {
     "defaultMessage": "Archiv wird durchsucht…"
   },
+  "1FdU72": {
+    "defaultMessage": "Die Ports wurden gerade erst geprüft; warte kurz, bevor du sie noch einmal prüfst."
+  },
   "1FrIUP": {
     "defaultMessage": "„{rule}“ ändern"
   },
@@ -784,6 +793,9 @@
   "39zfQs": {
     "defaultMessage": "Importe nach {address}"
   },
+  "3AME2y": {
+    "defaultMessage": "Andere Mailserver werden über {family} abgewiesen, deshalb kommt keine Mail für deine Domains an. Öffne den Port in der Firewall des Servers und prüfe bei Docker, ob er an OwnMail weitergeleitet wird."
+  },
   "3AjdQG": {
     "defaultMessage": "Weglassen"
   },
@@ -793,11 +805,17 @@
   "3ApaZ0": {
     "defaultMessage": "Nachrichten ändern, verschieben und löschen und Ordner anlegen. Schließt Lesen ein."
   },
+  "3DFco+": {
+    "defaultMessage": "Verbindungen über {family} werden abgewiesen. Öffne den Port in der Firewall des Servers und prüfe bei Docker, ob er an OwnMail weitergeleitet wird."
+  },
   "3E1Aku": {
     "defaultMessage": "Diese Notiz löschen?"
   },
   "3EnruA": {
     "defaultMessage": "Postleitzahl"
+  },
+  "3EvYir": {
+    "defaultMessage": "{count, plural, one {# Port ist von außen nicht richtig erreichbar.} other {# Ports sind von außen nicht richtig erreichbar.}}"
   },
   "3FvqSc": {
     "defaultMessage": "Viele Mailserver weisen Mails ohne ihn ab. Bitte deinen Hosting-Anbieter, den Rückwärtsnamen (oft Reverse DNS genannt) von {addresses} auf {name} zu setzen."
@@ -1226,6 +1244,9 @@
   "64mkM6": {
     "defaultMessage": "Weniger Punkte"
   },
+  "65ue7E": {
+    "defaultMessage": "Von außen erreichbar"
+  },
   "69QZz8": {
     "defaultMessage": "Ein verbundenes Programm wurde von einem Postfach entfernt"
   },
@@ -1343,6 +1364,9 @@
   "6tNffA": {
     "defaultMessage": "Speicher {size}"
   },
+  "6uvcJK": {
+    "defaultMessage": "Von außen erreichte Ports"
+  },
   "6y2VIZ": {
     "defaultMessage": "Spam"
   },
@@ -1426,6 +1450,9 @@
   },
   "7cgXQS": {
     "defaultMessage": "Eine Sicherung an {target} ist beendet"
+  },
+  "7dCTXF": {
+    "defaultMessage": "Der Prüfdienst wurde zu oft gefragt. Versuch es in einer Stunde noch einmal."
   },
   "7ddeZg": {
     "defaultMessage": "Leg eins an, etwa info@{domain}."
@@ -1803,6 +1830,9 @@
   "9wVBmB": {
     "defaultMessage": "Das Passwort von {target} wurde geändert"
   },
+  "9yNz21": {
+    "defaultMessage": "Gib eine Adresse ein, die mit https:// beginnt"
+  },
   "9zASa9": {
     "defaultMessage": "Letzte Sicherung fehlgeschlagen"
   },
@@ -1951,6 +1981,9 @@
   "ApsSdT": {
     "defaultMessage": "Abgesagt. Der Termin steht noch in deinem Kalender."
   },
+  "ArY0uu": {
+    "defaultMessage": "Prüfung wird gestartet"
+  },
   "AsTYkt": {
     "defaultMessage": "Unter diesem Namen steht ein anderer Signaturschlüssel. Ersetze ihn bei deinem DNS-Anbieter durch den hier gezeigten Wert."
   },
@@ -2063,6 +2096,9 @@
   "BYLRhQ": {
     "defaultMessage": "Was {email} verwaltet"
   },
+  "BZG63G": {
+    "defaultMessage": "Auf diesem Server ausgeschaltet"
+  },
   "BaIwdV": {
     "defaultMessage": "Straße"
   },
@@ -2174,6 +2210,9 @@
   "CHNGzF": {
     "defaultMessage": "Der Mailserver hat ein Postfach am Senden gehindert"
   },
+  "CHR0Td": {
+    "defaultMessage": "Der Prüfdienst hat die Anfrage nicht angenommen. Vielleicht braucht er ein Update."
+  },
   "CIQlCL": {
     "defaultMessage": "Die Adresse des Servers steht auf einer Liste: {listings}. Mails an andere Server gehen über das Relay, daher sehen Empfänger diese Adresse nicht."
   },
@@ -2244,6 +2283,9 @@
   "Ck/++7": {
     "defaultMessage": "Eingehende Mails werden mit {lists} abgeglichen."
   },
+  "CmESpO": {
+    "defaultMessage": "Von außen prüfen"
+  },
   "CnUe+j": {
     "defaultMessage": "Der Mailserver war nicht erreichbar; versuch es später noch einmal."
   },
@@ -2276,6 +2318,9 @@
   "CsObq7": {
     "defaultMessage": "Adresse suchen oder eintippen, etwa anna@example.com"
   },
+  "CsYcKi": {
+    "defaultMessage": "Geprüft {when} für {host}."
+  },
   "Ct8peD": {
     "defaultMessage": "{name} (Name vom Programm selbst angegeben)"
   },
@@ -2290,6 +2335,9 @@
   },
   "CyycAl": {
     "defaultMessage": "Wer den ganzen Server verwaltet, wählt die Domains aus, die du verwaltest. Bitte darum, dass dir eine zugewiesen wird."
+  },
+  "CzGhUg": {
+    "defaultMessage": "Erreichbar"
   },
   "D/Jwql": {
     "defaultMessage": "Niemand kann sich mehr direkt anmelden: Sein Passwort und seine App-Passwörter werden entfernt, und jedes Mailprogramm und Telefon, das angemeldet ist, wird sofort abgemeldet. Sein Kalender beantwortet dann Einladungen aus der Organisation selbst. Leg danach seine Buchungsregeln fest und wer sich um seine Buchungen kümmert."
@@ -2402,6 +2450,9 @@
   "Dkkmwm": {
     "defaultMessage": "Fett"
   },
+  "DkxcIF": {
+    "defaultMessage": "Ob andere Mailserver und Mailprogramme diesen Server aus dem Internet erreichen. Von innen sieht der Server das nicht: Eine Firewall oder eine fehlende Portweiterleitung sehen von hier aus unauffällig aus."
+  },
   "DlwtUP": {
     "defaultMessage": "Weiterleitungsadressen"
   },
@@ -2422,6 +2473,9 @@
   },
   "DqmM6/": {
     "defaultMessage": "Mailprogramme melden sich jetzt nur noch mit App-Passwörtern an."
+  },
+  "Drg60+": {
+    "defaultMessage": "Geprüft {when} für {host} von {service}."
   },
   "DrhCpI": {
     "defaultMessage": "Gib die Adresse ein, an die weitergeleitet werden soll."
@@ -2743,6 +2797,9 @@
   "FgydNe": {
     "defaultMessage": "Ansicht"
   },
+  "Fh/Gg7": {
+    "defaultMessage": "Über {family} ließ sich die Verbindung nicht verschlüsseln. Vielleicht antwortet ein anderes Programm auf diesem Port; prüfe, wohin der Port weitergeleitet wird."
+  },
   "FhUMmu": {
     "defaultMessage": "Bisheriger Signaturschlüssel für gesendete Mails"
   },
@@ -2789,6 +2846,9 @@
   "FxmiHJ": {
     "defaultMessage": "Regel ändern"
   },
+  "FyTr9F": {
+    "defaultMessage": "Die Ports lassen sich jetzt im Serverstatus von außen prüfen."
+  },
   "FyZEwe": {
     "defaultMessage": "{count, plural, one {# Verbindung} other {# Verbindungen}} zu {mx}, gemeldet von {orgs}"
   },
@@ -2820,11 +2880,17 @@
     "defaultMessage": "{count, plural, one {Sicherung} other {Sicherungen}}",
     "description": "After a number field"
   },
+  "GGpBXy": {
+    "defaultMessage": "In den Einstellungen festlegen"
+  },
   "GGrew5": {
     "defaultMessage": "Mails von Microsoft 365 und Outlook.com lassen sich auf diesem Weg noch nicht übernehmen."
   },
   "GHNFX+": {
     "defaultMessage": "Bei deinem Postfach anmelden"
+  },
+  "GLWR5I": {
+    "defaultMessage": "Der Prüfdienst {service} bekommt den Namen dieses Servers und verbindet sich mit seinen Mail-Ports. Bevor du die Prüfung startest, wird nichts gesendet."
   },
   "GLf85J": {
     "defaultMessage": "Eine Adresse pro Zeile, die, unter denen das Internet diesen Server erreicht. Hinter einem Router oder Proxy sind das nicht die Adressen, die der Server selbst sieht."
@@ -2969,6 +3035,9 @@
   },
   "H3mX5u": {
     "defaultMessage": "An jede Adresse senden, antworten und weiterleiten, auch außerhalb deiner Organisation, und deine Abwesenheitsnotiz einschalten, die jedem Absender antwortet."
+  },
+  "H58Ain": {
+    "defaultMessage": "Der Serverstatus kann ihn bitten, sich von außen mit den Mail-Ports zu verbinden. Er bekommt nur den Namen dieses Servers, und das erst, wenn du die Prüfung startest."
   },
   "HAlOn1": {
     "defaultMessage": "Name"
@@ -3488,6 +3557,9 @@
   "KSiMFw": {
     "defaultMessage": "Der Mailserver liest die Mails."
   },
+  "KUOolh": {
+    "defaultMessage": "Port {port}"
+  },
   "KUQrhG": {
     "defaultMessage": "An oder Cc"
   },
@@ -3628,6 +3700,9 @@
   },
   "LaI9e7": {
     "defaultMessage": "Andere Wiederherstellungen laufen gerade; versuch es später noch einmal."
+  },
+  "LdG90/": {
+    "defaultMessage": "Gib nur die Adresse des Prüfdienstes ein."
   },
   "LeL87a": {
     "defaultMessage": "Nach Zeitplan"
@@ -3945,6 +4020,9 @@
   "NdL2mn": {
     "defaultMessage": "{value} zu kopieren, aber nur {value2} sind im Postfach frei. Der Import hält an, wenn es voll ist; wähle einige Ordner ab oder bitte um ein größeres Postfach."
   },
+  "NdVqDN": {
+    "defaultMessage": "Andere Mailserver und Mailprogramme erreichen jeden Port."
+  },
   "NmQRMm": {
     "defaultMessage": "Speicherst du hier, wird es deine."
   },
@@ -3971,6 +4049,9 @@
   },
   "O0ipeR": {
     "defaultMessage": "Die Weiterleitung von {address} beenden?"
+  },
+  "O3FS4v": {
+    "defaultMessage": "Prüfdienst für die Ports"
   },
   "O3J0+7": {
     "defaultMessage": "{count, plural, one {# Datei wurde weggelassen: Sie konnte nicht gelesen werden oder ist keine normale Datei.} other {# Dateien wurden weggelassen: Sie konnten nicht gelesen werden oder sind keine normalen Dateien.}} Alles andere ist gesichert."
@@ -4286,6 +4367,9 @@
   "QInBAY": {
     "defaultMessage": "Wie er auf diesen Server zeigt"
   },
+  "QJ1SW1": {
+    "defaultMessage": "{host} hat keine {family}-Adresse, deshalb wurde über {family} nichts geprüft."
+  },
   "QLkzoS": {
     "defaultMessage": "Wird gespeichert"
   },
@@ -4403,6 +4487,9 @@
   },
   "RFCwI6": {
     "defaultMessage": "Wird gestartet…"
+  },
+  "RFSLQt": {
+    "defaultMessage": "https://check.example.org"
   },
   "RGky14": {
     "defaultMessage": "Von Hand einrichten"
@@ -5247,6 +5334,9 @@
   "WGUcJb": {
     "defaultMessage": "OwnMail"
   },
+  "WK5bmP": {
+    "defaultMessage": "Verwaltung und Einrichten von Mailprogrammen"
+  },
   "WLVZaM": {
     "defaultMessage": "Wenn eine Mail passt"
   },
@@ -6017,6 +6107,9 @@
   "bg2ni1": {
     "defaultMessage": "Das Passwort wird hier erzeugt; lass das Feld leer."
   },
+  "bguKaY": {
+    "defaultMessage": "Der Prüfdienst hat keine Adresse gefunden, mit der er sich verbinden kann."
+  },
   "bigz5W": {
     "defaultMessage": "Gib einen Domainnamen wie mail.example.com ein, keine IP-Adresse."
   },
@@ -6214,6 +6307,9 @@
   "cyR7Kh": {
     "defaultMessage": "Zurück"
   },
+  "cykEDY": {
+    "defaultMessage": "Der Prüfdienst hat etwas geantwortet, das dieser Server nicht versteht. Vielleicht braucht er ein Update."
+  },
   "d+H1x7": {
     "defaultMessage": "Dein neuer Sendeschlüssel"
   },
@@ -6228,6 +6324,9 @@
   },
   "d2CYAE": {
     "defaultMessage": "Die Einträge zeigen auf den Namen des Mailservers. Wer den ganzen Server verwaltet, benennt ihn zuerst."
+  },
+  "d2G3MB": {
+    "defaultMessage": "{family}: {state}"
   },
   "d3mu2q": {
     "defaultMessage": "Muss behoben werden"
@@ -6267,6 +6366,9 @@
   },
   "dF5Lxj": {
     "defaultMessage": "Gerät oder Programm"
+  },
+  "dGX50i": {
+    "defaultMessage": "Kein Prüfdienst festgelegt; die Ports werden nicht von außen geprüft."
   },
   "dHiwp4": {
     "defaultMessage": "Mails werden wiederhergestellt"
@@ -7054,6 +7156,9 @@
   "i5traS": {
     "defaultMessage": "Leitet nur innerhalb dieses Servers weiter"
   },
+  "i72Fzl": {
+    "defaultMessage": "Über {family} lässt sich die Verbindung hier nicht verschlüsseln. Vielleicht antwortet ein anderes Programm auf diesem Port; prüfe, wohin der Port weitergeleitet wird."
+  },
   "i92kJ7": {
     "defaultMessage": "Dieser Maildienst kann keine Listen von Spam-Absendern abfragen."
   },
@@ -7108,6 +7213,9 @@
   "iZdcxK": {
     "defaultMessage": "{who} hat geändert, ob die Filter von {target} Mails weiterleiten dürfen"
   },
+  "icMyWr": {
+    "defaultMessage": "Andere Mailserver bekommen über {family} keine Antwort, deshalb kommt keine Mail für deine Domains an. Eine Firewall verwirft die Verbindungen: Prüfe die Firewall des Servers und die bei deinem Hoster. Manche Hoster sperren eingehende Mail auf diesem Port; frag bei deinem nach."
+  },
   "icPdUg": {
     "defaultMessage": "E-Mail schreiben"
   },
@@ -7125,6 +7233,9 @@
   },
   "imObGL": {
     "defaultMessage": "An diesem Ort liegen Sicherungen eines anderen Servers. Um Postfächer daraus zurückzuholen, verwende ihn zum Wiederherstellen. Um diesen Server zu sichern, wähle einen anderen Ordner (oder einen anderen Bucket oder Ordner im Bucket), damit nichts durcheinandergerät."
+  },
+  "imxMkj": {
+    "defaultMessage": "Kein Prüfdienst festgelegt; leg in den Einstellungen einen fest."
   },
   "inpcY+": {
     "defaultMessage": "Lade neu, um es noch einmal zu versuchen."
@@ -7180,6 +7291,9 @@
   "j0d4iW": {
     "defaultMessage": "Ort für Sicherungen hinzufügen"
   },
+  "j4SdzB": {
+    "defaultMessage": "Ein Rechner an anderer Stelle, auf dem der Prüfdienst von OwnMail läuft. Lass das Feld leer, um nicht von außen zu prüfen."
+  },
   "j6MmPH": {
     "defaultMessage": "„{name}“ enthält keine Mails. Wähle eine .mbox-, .eml- oder .zip-Datei."
   },
@@ -7216,6 +7330,9 @@
   },
   "jJR99o": {
     "defaultMessage": "Schreib die angefangene Adresse fertig oder entferne sie."
+  },
+  "jKyhbp": {
+    "defaultMessage": "„{url}“ ist keine Adresse eines Prüfdienstes; gib eine ein, die mit https:// beginnt"
   },
   "jLSXf2": {
     "defaultMessage": "Aufgaben, die du hinzufügst, erscheinen hier."
@@ -7380,6 +7497,9 @@
   "kCDCrN": {
     "defaultMessage": "Wähle eine Sicherung. Ihre Mails werden in einen neuen Ordner zurückgelegt, mit den Ordnern, Gelesen-Markierungen und Daten von damals."
   },
+  "kCK1eg": {
+    "defaultMessage": "Über {family} antwortet ein anderes Programm auf diesem Port. Prüfe, wohin der Port weitergeleitet wird und dass kein anderes Programm ihn nutzt."
+  },
   "kFPmGR": {
     "defaultMessage": "vertrieb"
   },
@@ -7415,6 +7535,9 @@
   },
   "kWI6zX": {
     "defaultMessage": "Geteilt"
+  },
+  "kY6il5": {
+    "defaultMessage": "Noch nicht eingerichtet: Es ist kein Prüfdienst festgelegt."
   },
   "kapgIv": {
     "defaultMessage": "Der Wiederherstellungsschlüssel öffnet die Sicherungen dort nicht."
@@ -7784,6 +7907,9 @@
   "n1r5GG": {
     "defaultMessage": "{address} (privat)"
   },
+  "n2wBXl": {
+    "defaultMessage": "Über {family} meldet sich ein Mailserver mit einem anderen Namen als {host}. Vielleicht bekommt ein anderer Server diese Verbindungen; prüfe, wohin der Port weitergeleitet wird."
+  },
   "n4Ei1j": {
     "defaultMessage": "Dein Postfach kann mit höchstens {max} Personen geteilt werden."
   },
@@ -7905,6 +8031,9 @@
     "defaultMessage": "{field, select, from {Absender} to {An oder Cc} subject {Betreff} list {Mailingliste} other {{field}}} {op, select, is {ist} other {enthält}} „{value}“",
     "description": "One condition of a filter rule, after “When”"
   },
+  "nwx7vj": {
+    "defaultMessage": "Der Prüfdienst war nicht erreichbar. Prüfe seine Adresse in den Einstellungen."
+  },
   "nx/QXp": {
     "defaultMessage": "Der jetzige Schlüssel signiert weiter. Einen Eintrag, den du für den neuen Schlüssel eingetragen hast, kannst du wieder entfernen."
   },
@@ -7974,6 +8103,9 @@
   },
   "oJ4SEj": {
     "defaultMessage": "Die erste Nachricht von einem Server, der nicht zeigen kann, dass er für seine Domain senden darf, wird erst angenommen, wenn er es noch einmal versucht. Echte Mailserver machen das von selbst, solche Mails kommen also ein paar Minuten später an; viel Spam kommt nie wieder."
+  },
+  "oJYmO7": {
+    "defaultMessage": "Über {family} passt das Zertifikat nicht zu {host}, deshalb warnen Mailprogramme oder verbinden sich nicht. Prüfe das Zertifikat oder ob ein Programm vor OwnMail mit seinem eigenen antwortet."
   },
   "oJidku": {
     "defaultMessage": "Speicherst du diese Regel, ersetzt sie sie: Die Filter aus dem Mailprogramm funktionieren dann nicht mehr."
@@ -8104,6 +8236,9 @@
   },
   "oy6Bfb": {
     "defaultMessage": "{count, plural, one {# Sekunde} other {# Sekunden}}"
+  },
+  "oyMvGG": {
+    "defaultMessage": "Verbindungen über {family} bekommen keine Antwort. Eine Firewall verwirft sie: Prüfe die Firewall des Servers und die bei deinem Hoster."
   },
   "oyO1gW": {
     "defaultMessage": "Absender müssen Mails an diese Domain verschlüsselt zustellen"
@@ -8477,6 +8612,9 @@
   "r9XU3o": {
     "defaultMessage": "Das ist die neueste Version."
   },
+  "rAtGYZ": {
+    "defaultMessage": "Der Prüfdienst ist gerade ausgelastet. Versuch es gleich noch einmal."
+  },
   "rF4jLS": {
     "defaultMessage": "zu einer unbekannten Zeit"
   },
@@ -8527,6 +8665,9 @@
   },
   "rYmwVY": {
     "defaultMessage": "In deinem Kalender steht eine neuere Fassung dieses Termins."
+  },
+  "rYuii3": {
+    "defaultMessage": "Der Prüfdienst erreicht selbst keine {family}-Adressen, deshalb wurde das nicht geprüft."
   },
   "rZ8MgF": {
     "defaultMessage": "Kontakt bearbeiten"
@@ -9013,6 +9154,9 @@
   "uTSSg3": {
     "defaultMessage": "Zugangstoken"
   },
+  "uWi7uC": {
+    "defaultMessage": "Passt nicht"
+  },
   "uX9Mu9": {
     "defaultMessage": "{target} hat geändert, wie sich Mailprogramme dort anmelden"
   },
@@ -9353,6 +9497,9 @@
   "x+0CGx": {
     "defaultMessage": "Deine Nachrichten und Anhänge durchsuchen und lesen. Immer dabei."
   },
+  "x/ynbw": {
+    "defaultMessage": "{host} hat keine öffentliche Adresse, mit der sich der Prüfdienst verbinden könnte. Prüfe die A- und AAAA-Einträge."
+  },
   "x1yRJ2": {
     "defaultMessage": "Von selbst erneut versucht"
   },
@@ -9569,6 +9716,9 @@
   "yIpBhI": {
     "defaultMessage": "Übersicht des Mailservers"
   },
+  "yIvBmj": {
+    "defaultMessage": "Prüfe von außen … Das dauert bis zu einer Minute."
+  },
   "yJ1+kM": {
     "defaultMessage": "Gespeichert. Der Mailserver konnte noch nicht umschalten und versucht es im Hintergrund weiter; das erledigt sich meist innerhalb einer Minute."
   },
@@ -9643,6 +9793,9 @@
   },
   "yhdpUa": {
     "defaultMessage": "Dieser Mailserver ist schon eingerichtet. Melde dich an, um weiterzumachen."
+  },
+  "yhtpno": {
+    "defaultMessage": "Der Prüfdienst konnte nicht bestätigen, dass er diesen Server unter https://{host} erreicht hat. Prüfe, ob {host} auf diesen Server zeigt und ob Webseiten unter diesem Namen bei OwnMail ankommen."
   },
   "yj+I/L": {
     "defaultMessage": "Noch keine App-Passwörter. Lege eines für jedes Handy und jedes Mailprogramm an, damit du ein einzelnes Gerät abmelden kannst."
