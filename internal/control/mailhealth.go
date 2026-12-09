@@ -36,6 +36,7 @@ const (
 	HealthBlocklists   = "blocklists"
 	HealthListed       = "listed"
 	HealthSelfService  = "self_service"
+	HealthInbound      = "inbound"
 )
 
 // Health check states.
@@ -123,7 +124,7 @@ func (s *Service) MailHealth(ctx context.Context, a Actor) (MailHealth, error) {
 	ctx, cancel := context.WithTimeout(ctx, healthTimeout)
 	defer cancel()
 	host := s.MailHost()
-	ids := []string{HealthService, HealthMailHostDNS, HealthMailHostSPF, HealthPTR, HealthOutboundPort, HealthCertificate, HealthListeners, HealthPostmaster, HealthBlocklists, HealthListed, HealthSelfService}
+	ids := []string{HealthService, HealthMailHostDNS, HealthMailHostSPF, HealthPTR, HealthOutboundPort, HealthCertificate, HealthListeners, HealthPostmaster, HealthBlocklists, HealthListed, HealthSelfService, HealthInbound}
 	out := MailHealth{MailHost: host, Checks: make([]MailHealthCheck, len(ids))}
 
 	// The status of the mail service feeds three checks; ask once.
@@ -166,6 +167,7 @@ func (s *Service) MailHealth(ctx context.Context, a Actor) (MailHealth, error) {
 	run(8, func() MailHealthCheck { return s.healthBlocklists(s.store.Settings(ctx)) })
 	run(9, func() MailHealthCheck { return s.healthListed(ctx) })
 	run(10, func() MailHealthCheck { return s.healthSelfService(host, st) })
+	run(11, func() MailHealthCheck { return s.healthInbound(st) })
 	wg.Wait()
 	return out, nil
 }
@@ -534,6 +536,35 @@ func (s *Service) healthCertificate(st *config.Status) MailHealthCheck {
 	return c
 }
 
+// healthInbound says how mail from other servers arrives: directly on
+// port 25, or through the incoming relays (#180), naming them (Found) and
+// the port they hand mail on to, like the relay for outgoing mail does.
+func (s *Service) healthInbound(st *config.Status) MailHealthCheck {
+	relays := s.state().incomingRelays
+	if len(relays) == 0 {
+		return check("", HealthOK, say("inbound_direct", "Mail from other servers arrives directly on port 25, which must be reachable from the internet. Where it is blocked, another server can receive the mail and hand it on (Settings, receiving through a relay)."))
+	}
+	c := check("", HealthOK, text{})
+	for _, r := range relays {
+		c.Found = append(c.Found, r.Name)
+	}
+	names := strings.Join(c.Found, ", ")
+	port := ""
+	if st != nil {
+		for _, l := range st.Listeners {
+			if l.Name == "smtp-relay" && l.Listening {
+				port = l.Address
+			}
+		}
+	}
+	if port != "" {
+		c.setDetail(say("inbound_relay_port", "Mail from other servers arrives through {relays} and is handed on to {address}; incoming port 25 does not need to be reachable for that. Only the addresses set for the relays may hand on mail there.", "relays", names, "address", port))
+	} else {
+		c.setDetail(say("inbound_relay", "Mail from other servers arrives through {relays} and is handed on to port 25 of this server. If that port is blocked, start OwnMail with a port for relays (see the documentation).", "relays", names))
+	}
+	return c
+}
+
 func (s *Service) healthListeners(st *config.Status) MailHealthCheck {
 	switch {
 	case s.mail == nil:
@@ -548,6 +579,9 @@ func (s *Service) healthListeners(st *config.Status) MailHealthCheck {
 	for _, l := range st.Listeners {
 		label := l.Name + " " + l.Address
 		switch {
+		case l.Error == config.ListenerDisabled:
+			// Turned off on purpose (the port for relays is, unless chosen).
+			continue
 		case l.Error != "":
 			c.Found = append(c.Found, label+": "+l.Error)
 			bad = append(bad, fmt.Sprintf("%s (%s): %s", l.Name, l.Address, l.Error))

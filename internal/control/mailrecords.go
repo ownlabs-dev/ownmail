@@ -176,6 +176,11 @@ type mailRecordSpec struct {
 	// onlyIfFound: the row is left out when the record is not there (the
 	// record of a replaced key, once it may go).
 	onlyIfFound bool
+	// mx are the MX records wanted (want joins them); the mail host alone
+	// when empty.
+	mx []mxValue
+	// mech is the SPF mechanism that allows this server ("mx" when empty).
+	mech string
 }
 
 func (s *Service) mailRecordSpecs(ctx context.Context, md store.MailDomain, host string) ([]mailRecordSpec, error) {
@@ -186,9 +191,22 @@ func (s *Service) mailRecordSpecs(ctx context.Context, md store.MailDomain, host
 	if own := s.clientHostInUse(md); own != "" {
 		srvHost = own
 	}
+	// With incoming relays (incomingrelay.go), the MX records point to
+	// them too, or only to them; then mx no longer names this server in
+	// SPF, so it is named by name.
+	mx := s.wantedMX(host)
+	var mxWant []string
+	for _, m := range mx {
+		mxWant = append(mxWant, m.String())
+	}
+	spf := mailRecordSpec{kind: MailRecordSPF, typ: "TXT", sub: "@", want: defaultSPF}
+	if s.receivesThroughRelay(host) {
+		spf.mech = "a:" + host
+		spf.want = "v=spf1 " + spf.mech + " -all"
+	}
 	specs := []mailRecordSpec{
-		{kind: MailRecordMX, typ: "MX", sub: "@", want: "10 " + host + "."},
-		{kind: MailRecordSPF, typ: "TXT", sub: "@", want: defaultSPF},
+		{kind: MailRecordMX, typ: "MX", sub: "@", want: strings.Join(mxWant, ", "), mx: mx},
+		spf,
 	}
 	keys, err := s.store.DKIMKeys(ctx, domain)
 	if err != nil {
@@ -229,7 +247,7 @@ func (s *Service) mailRecordSpecs(ctx context.Context, md store.MailDomain, host
 	if md.Active {
 		specs = append(specs,
 			mailRecordSpec{kind: MailRecordMTASTS, typ: "CNAME", sub: mtaSTSLabel, want: host + ".", optional: true},
-			mailRecordSpec{kind: MailRecordMTASTSTXT, typ: "TXT", sub: "_mta-sts", want: mtaSTSRecord(md, host), optional: true},
+			mailRecordSpec{kind: MailRecordMTASTSTXT, typ: "TXT", sub: "_mta-sts", want: mtaSTSRecord(md, s.mxHosts(host)), optional: true},
 			mailRecordSpec{kind: MailRecordTLSRPT, typ: "TXT", sub: tlsRecordSub, want: tlsRPTRecord(host), optional: true},
 		)
 	}
@@ -333,13 +351,14 @@ func mergeSPF(existing, mech string) spfMerge {
 			return spfMerge{value: existing, conflict: say("spf_plus_all", "The entry that lists who may send for this name allows every server on the internet, so it protects nothing. At your DNS provider, change its end from +all to -all or ~all.")}
 		case name == "all" && q == '?':
 			return spfMerge{value: existing, conflict: say("spf_neutral_all", "The entry that lists who may send for this name says nothing about other servers, so it protects nothing. At your DNS provider, change its end from ?all to -all or ~all.")}
-		case name == mech:
+		case name == mech || strings.Contains(mech, ":") && (l == mech || strings.HasPrefix(l, mech+"/")):
+			// mech is "mx", "a", or "a:<mail host>" (incoming relays).
 			lookups++
 			bare := l == mech || strings.HasPrefix(l, mech+"/")
 			if bare && q == '+' {
 				has = true
 			} else if bare {
-				if mech == "a" {
+				if mech == "a" || strings.HasPrefix(mech, "a:") {
 					return spfMerge{value: existing, conflict: say("spf_forbids_server", "The entry that lists who may send for this name forbids the mail server itself ({part}). At your DNS provider, remove that part and use the value shown here.", "part", t)}
 				}
 				return spfMerge{value: existing, conflict: say("spf_forbids_mx", "The entry that lists who may send for this name forbids the domain's own mail servers ({part}). At your DNS provider, remove that part and use the value shown here.", "part", t)}
@@ -403,6 +422,15 @@ func judge(spec mailRecordSpec, host string, found []string) judgement {
 	j := judgement{want: spec.want}
 	switch spec.kind {
 	case MailRecordMX:
+		wanted := spec.mx
+		if len(wanted) == 0 {
+			wanted = []mxValue{{10, host}}
+		}
+		relayed := len(wanted) > 1 || wanted[0].host != host
+		var values []string
+		for _, m := range wanted {
+			values = append(values, m.String())
+		}
 		var targets []string
 		for _, v := range found {
 			f := strings.Fields(v)
@@ -410,25 +438,37 @@ func judge(spec mailRecordSpec, host string, found []string) judgement {
 				continue
 			}
 			h := strings.ToLower(strings.TrimSuffix(f[1], "."))
-			if h == host {
-				j.status = RecordOK
-				return j
-			}
 			if h == "" {
 				j.status, j.note = RecordDifferent, say("mx_null", "The domain says it receives no e-mail at all. At your DNS provider, replace this record with the value shown here so mail for the domain comes to this server.")
-				j.values = []string{spec.want}
+				j.values = values
 				return j
 			}
 			targets = append(targets, h)
 		}
-		if len(found) == 0 {
+		// Every wanted host must be there; others (an old relay) are
+		// left to the person, as before.
+		missing := false
+		for _, m := range wanted {
+			missing = missing || !slices.Contains(targets, m.host)
+		}
+		switch {
+		case !missing:
+			j.status = RecordOK
+			return j
+		case len(found) == 0:
 			j.status, j.note = RecordMissing, say("mx_missing", "Other servers do not know yet that this server receives the domain's mail. Add this record at your DNS provider.")
-		} else {
+		case relayed:
+			j.status, j.note = RecordDifferent, say("mx_relay", "Mail for this domain goes to {hosts} now. At your DNS provider, set the records shown here, so mail arrives through the relay set in the settings.", "hosts", strings.Join(targets, ", "))
+		default:
 			j.status, j.note = RecordDifferent, say("mx_elsewhere", "Mail for this domain goes to {hosts} now. At your DNS provider, replace those records with the value shown here to move the domain's mail to this server.", "hosts", strings.Join(targets, ", "))
 		}
-		j.values = []string{spec.want}
+		j.values = values
 	case MailRecordSPF, MailRecordHostSPF:
-		mech, missing := "mx", say("spf_missing", "Receivers cannot tell yet that this server may send for the domain, so its mail may land in spam. Add this record at your DNS provider.")
+		mech := "mx"
+		if spec.mech != "" {
+			mech = spec.mech
+		}
+		missing := say("spf_missing", "Receivers cannot tell yet that this server may send for the domain, so its mail may land in spam. Add this record at your DNS provider.")
 		if spec.kind == MailRecordHostSPF {
 			mech, missing = "a", say("host_spf_missing", "Receivers cannot tell yet that bounces and forwarded mail from this server are genuine. Add this record at your DNS provider.")
 		}

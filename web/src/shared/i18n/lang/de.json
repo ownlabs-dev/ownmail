@@ -155,6 +155,9 @@
   "+vVZ/G": {
     "defaultMessage": "Verbinden"
   },
+  "+xgp9s": {
+    "defaultMessage": "{value} ist keine Adresse und kein Netz wie 203.0.113.0/24."
+  },
   "+y/Pld": {
     "defaultMessage": "Diese Änderung ist nicht möglich."
   },
@@ -853,6 +856,9 @@
   "3Rx6Qo": {
     "defaultMessage": "Erweitert"
   },
+  "3SwfcQ": {
+    "defaultMessage": "Weiterleitende Server für eingehende Mail"
+  },
   "3TJdt/": {
     "defaultMessage": "Die wartenden Mails konnten nicht geladen werden"
   },
@@ -1124,6 +1130,9 @@
   "55STWq": {
     "defaultMessage": "Von Hand gestartet"
   },
+  "55kpI4": {
+    "defaultMessage": "Weiteren Server hinzufügen"
+  },
   "561yCs": {
     "defaultMessage": "Jedes Jahr"
   },
@@ -1189,6 +1198,9 @@
   },
   "5gRPSo": {
     "defaultMessage": "Dieses Programm ist nicht (mehr) verbunden."
+  },
+  "5iCJ6/": {
+    "defaultMessage": "Seine Servernamen für die MX-Einträge"
   },
   "5iLzyR": {
     "defaultMessage": "Die letzte, die geklappt hat, war {when}."
@@ -1527,6 +1539,9 @@
   "809zIM": {
     "defaultMessage": "Letzte Sicherung"
   },
+  "80Ye84": {
+    "defaultMessage": "{host} ist kein gültiger Servername."
+  },
   "80yJGv": {
     "defaultMessage": "Der Name für Mailprogramme, verschlüsselte Zustellung, die Zustellprüfung, der Server für ausgehende Mails, verbundene Programme, das Archiv und die Organisation von {domain}."
   },
@@ -1556,6 +1571,9 @@
   },
   "8BvRgq": {
     "defaultMessage": "Die private Hälfte des Schlüssels, dessen öffentliche Hälfte du beim Speicher hinterlegt hast. Verschlüsselt auf diesem Server gespeichert und nie wieder angezeigt."
+  },
+  "8DWp/O": {
+    "defaultMessage": "Mail von anderen Servern kommt wieder direkt an."
   },
   "8DjoVR": {
     "defaultMessage": "Leer lassen, um das gespeicherte Passwort zu behalten."
@@ -1784,6 +1802,9 @@
   "9anxhq": {
     "defaultMessage": "Beginn"
   },
+  "9bH6l9": {
+    "defaultMessage": "{value} ist zu groß: Jeder darin könnte sich als beliebiger Absender ausgeben. Nimm höchstens /{widest}."
+  },
   "9di1MR": {
     "defaultMessage": "Unter diesem Namen stehen mehrere Berichtseinträge; Absender ignorieren alle. Behalte bei deinem DNS-Anbieter nur den hier gezeigten Wert."
   },
@@ -1921,6 +1942,9 @@
   "AChbfz": {
     "defaultMessage": "{address} ist jetzt ein persönliches Postfach."
   },
+  "ADnfhb": {
+    "defaultMessage": "Mail von anderen Servern kommt direkt auf Port 25 an, der aus dem Internet erreichbar sein muss. Wo er gesperrt ist, kann ein anderer Server die Mail annehmen und weitergeben (Einstellungen, Empfang über einen weiterleitenden Server)."
+  },
   "AHBO5V": {
     "defaultMessage": "Die Domains, die du auf diesem Server verwaltest."
   },
@@ -2001,6 +2025,9 @@
   },
   "ApsSdT": {
     "defaultMessage": "Abgesagt. Der Termin steht noch in deinem Kalender."
+  },
+  "AqUD5w": {
+    "defaultMessage": "Optional. Die DNS-Einträge deiner Domains zeigen dann auf diese Namen. Lass das Feld leer, wenn der Server die Mail auf anderem Weg bekommt."
   },
   "ArY0uu": {
     "defaultMessage": "Prüfung wird gestartet"
@@ -2152,6 +2179,9 @@
   },
   "BnX7ba": {
     "defaultMessage": "Was ein Bericht enthält"
+  },
+  "BrCMGR": {
+    "defaultMessage": "Mail geht zuerst an diesen Server; der andere hält sie zurück, solange dieser nicht erreichbar ist, und gibt sie später weiter."
   },
   "BrgZpE": {
     "defaultMessage": "{folder} zuklappen"
@@ -2362,6 +2392,9 @@
   },
   "CzGhUg": {
     "defaultMessage": "Erreichbar"
+  },
+  "D+0pve": {
+    "defaultMessage": "Wo eingehende Mail diesen Server nicht direkt erreicht (manche Internetanbieter sperren das zu Hause) oder um Mail aufzuheben, während er nicht läuft, kann ein anderer Server sie annehmen und weitergeben. Nur die hier eingetragenen Adressen dürfen das."
   },
   "D/Jwql": {
     "defaultMessage": "Niemand kann sich mehr direkt anmelden: Sein Passwort und seine App-Passwörter werden entfernt, und jedes Mailprogramm und Telefon, das angemeldet ist, wird sofort abgemeldet. Sein Kalender beantwortet dann Einladungen aus der Organisation selbst. Leg danach seine Buchungsregeln fest und wer sich um seine Buchungen kümmert."
@@ -2642,6 +2675,9 @@
   "EXgtay": {
     "defaultMessage": "Seit <time>{when}</time>"
   },
+  "EXtChP": {
+    "defaultMessage": "Ein anderer Server hat schon diesen Namen."
+  },
   "EYL8Do": {
     "defaultMessage": "Die Organisation heißt jetzt {name}."
   },
@@ -2763,6 +2799,9 @@
   },
   "FKPxxP": {
     "defaultMessage": "An. Von der Person eingestellt; die Adresse ist privat."
+  },
+  "FKVXOZ": {
+    "defaultMessage": "Zwei Server heißen {name}."
   },
   "FMhPQ6": {
     "defaultMessage": "Zertifikat"
@@ -3054,6 +3093,9 @@
   "H10Kp4": {
     "defaultMessage": "{mailbox} an {recipients}"
   },
+  "H10oTX": {
+    "defaultMessage": "Über {relays}"
+  },
   "H2Sbsr": {
     "defaultMessage": "{who} hat eine Sicherung an {target} gestartet"
   },
@@ -3083,6 +3125,9 @@
   },
   "HI6qmS": {
     "defaultMessage": "{date}, ganztägig"
+  },
+  "HJpWwr": {
+    "defaultMessage": "Höchstens {max} Servernamen pro Server."
   },
   "HJsi9p": {
     "defaultMessage": "Cloud-Speicher"
@@ -3596,6 +3641,9 @@
   "KVASDE": {
     "defaultMessage": "die Sicherungen"
   },
+  "KWuCy1": {
+    "defaultMessage": "mx1.anbieter.example"
+  },
   "KXw1Cz": {
     "defaultMessage": "Gib ihn in „{name}“ als Schlüssel zum Senden ein. Kopiere ihn jetzt: Er wird nicht noch einmal angezeigt. Wenn du ihn verlierst, lösch ihn und leg einen neuen an."
   },
@@ -4050,6 +4098,9 @@
   "NdVqDN": {
     "defaultMessage": "Andere Mailserver und Mailprogramme erreichen jeden Port."
   },
+  "NgZpx6": {
+    "defaultMessage": "Mail für diese Domain geht jetzt an {hosts}. Trag bei deinem DNS-Anbieter die hier gezeigten Einträge ein, damit Mail über den in den Einstellungen eingetragenen Server ankommt."
+  },
   "NmQRMm": {
     "defaultMessage": "Speicherst du hier, wird es deine."
   },
@@ -4067,6 +4118,9 @@
   },
   "Ntd+pE": {
     "defaultMessage": "In der Verwaltung anmelden"
+  },
+  "Nul7tP": {
+    "defaultMessage": "Server {number}"
   },
   "NzGWpM": {
     "defaultMessage": "{target} hat die Zwei-Faktor-Anmeldung ausgeschaltet"
@@ -4109,6 +4163,9 @@
   },
   "OCskyl": {
     "defaultMessage": "Art der Adresse"
+  },
+  "OEEl0G": {
+    "defaultMessage": "Empfang"
   },
   "OER+nQ": {
     "defaultMessage": "Dieses Postfach ist voll: Neue Mails an dieses Postfach werden abgelehnt und gehen an den Absender zurück, bis Mails gelöscht werden oder es mehr Speicher bekommt."
@@ -4178,6 +4235,9 @@
   },
   "OeUIze": {
     "defaultMessage": "Wiederherstellungsschlüssel"
+  },
+  "Oimh/q": {
+    "defaultMessage": "Höchstens {max} Server."
   },
   "Ojwgvj": {
     "defaultMessage": "{count, plural, one {# Kontakt aktualisiert} other {# Kontakte aktualisiert}}"
@@ -4934,6 +4994,9 @@
   "TdhmJS": {
     "defaultMessage": "OwnMail ist nicht erreichbar. Prüfe deine Verbindung und versuch es noch einmal."
   },
+  "TeUa6R": {
+    "defaultMessage": "Konnte nicht prüfen, wie Mail von anderen Servern ankommt."
+  },
   "Tep46M": {
     "defaultMessage": "Ein Programm verbinden"
   },
@@ -5042,6 +5105,9 @@
   },
   "UGkJi3": {
     "defaultMessage": "{count, number} kopiert"
+  },
+  "UHHmdx": {
+    "defaultMessage": "Nur als Ersatz"
   },
   "UL/+b2": {
     "defaultMessage": "Eine Anfrage ist unerwartet fehlgeschlagen",
@@ -5699,6 +5765,9 @@
   "YXx1hk": {
     "defaultMessage": "{mailbox, select, none {Deine Mails werden} other {Mails an {mailbox} werden}} nicht mehr weitergeleitet."
   },
+  "YYDS9u": {
+    "defaultMessage": "Mail von anderen Servern wird jetzt über die weiterleitenden Server angenommen."
+  },
   "YYebP2": {
     "defaultMessage": "Verwende einen kürzeren Namen."
   },
@@ -5737,6 +5806,9 @@
   },
   "Yibeo9": {
     "defaultMessage": "Personen der Organisation sehen diese Adresse nicht, wenn sie Adressen nachschlagen. Mails kommen weiterhin an."
+  },
+  "YjWOFM": {
+    "defaultMessage": "Direkt von den sendenden Servern"
   },
   "YjjTU9": {
     "defaultMessage": "Ordner wählen"
@@ -6103,6 +6175,9 @@
   },
   "bKUgBC": {
     "defaultMessage": "Gib den Servernamen ein."
+  },
+  "bMhZgn": {
+    "defaultMessage": "Eine pro Zeile: einzelne Adressen oder Netze, die dein Anbieter nennt. Mail von diesen Adressen wird nach dem Absender beurteilt, den der Server nennt; trag also nur seine eigenen ein."
   },
   "bNuMXd": {
     "defaultMessage": "Das ist eine Entwicklungsversion; aktualisiere sie von Hand."
@@ -6589,6 +6664,9 @@
   "eaGGh/": {
     "defaultMessage": "Der Name für Mailprogramme, verschlüsselte Zustellung, die Zustellprüfung, der Server für ausgehende Mails, verbundene Programme, das Archiv, die Organisation und das Löschen von {domain}."
   },
+  "eahJ/Y": {
+    "defaultMessage": "Wie Mail von anderen Mailservern zu diesem kommt."
+  },
   "eb5prg": {
     "defaultMessage": "„{name}“ ist zu groß. Die Grenze liegt bei 20 GB."
   },
@@ -6662,6 +6740,9 @@
   "fERAag": {
     "defaultMessage": "Übersicht deiner Domains"
   },
+  "fFTTAv": {
+    "defaultMessage": "Mail von anderen Servern kommt über {relays} an."
+  },
   "fGGbQa": {
     "defaultMessage": "wartet auf ihre Mail-Einträge",
     "description": "A domain, after its name"
@@ -6683,6 +6764,9 @@
   },
   "fTHhSB": {
     "defaultMessage": "Neues Passwort"
+  },
+  "fTvKOH": {
+    "defaultMessage": "Ersatzserver meines Anbieters"
   },
   "fUqcin": {
     "defaultMessage": "Bei einem geteilten Postfach oder einem Raum oder einer Ausstattung meldet sich niemand an: Personen nutzen es mit ihrem eigenen Postfach und dessen App-Passwörtern."
@@ -7165,6 +7249,9 @@
   "hzS3aC": {
     "defaultMessage": "In den Papierkorb verschoben."
   },
+  "hzZw0B": {
+    "defaultMessage": "Mail von anderen Servern kommt über {relays} an und wird an Port 25 dieses Servers weitergegeben. Wenn dieser Port gesperrt ist, starte OwnMail mit einem Port für weiterleitende Server (siehe Dokumentation)."
+  },
   "hziisK": {
     "defaultMessage": "Neues Passwort wiederholen"
   },
@@ -7342,6 +7429,9 @@
   },
   "jD9VEU": {
     "defaultMessage": "Lässt Mailprogramme den Server zum Empfangen finden"
+  },
+  "jDfWny": {
+    "defaultMessage": "Mail von anderen Servern kommt direkt bei diesem Server an."
   },
   "jDfpNg": {
     "defaultMessage": "Mailprogramme, Kalender und Kontakte der Postfachnutzer verbinden sich mit {host}."
@@ -8579,6 +8669,9 @@
   "qi360i": {
     "defaultMessage": "Damit meldet sich die Person an."
   },
+  "qi7mYn": {
+    "defaultMessage": "Gib dem Server einen Namen, etwa den des Anbieters."
+  },
   "qj1uhz": {
     "defaultMessage": "Trennen"
   },
@@ -9473,6 +9566,9 @@
   "wej43z": {
     "defaultMessage": "Der Schlüssel hat {RECOVERY_KEY_LENGTH} Buchstaben und Ziffern (11 Fünfergruppen); dieser hat {count}."
   },
+  "wfO1w+": {
+    "defaultMessage": "Trag mindestens eine Adresse ein, von der der Server sich verbindet."
+  },
   "wfPYva": {
     "defaultMessage": "{count, plural, one {# Byte} other {# Bytes}}"
   },
@@ -9634,6 +9730,9 @@
   },
   "xcWsw2": {
     "defaultMessage": "{count, plural, one {# Tag} other {# Tage}}"
+  },
+  "xd+U+A": {
+    "defaultMessage": "Mail von anderen Servern kommt über {relays} an und wird an {address} weitergegeben; eingehender Port 25 muss dafür nicht erreichbar sein. Nur die für die weiterleitenden Server eingetragenen Adressen dürfen dort Mail abgeben."
   },
   "xdIzMd": {
     "defaultMessage": "Programme wie KI-Assistenten können die Mails dieses Postfachs mit einem App-Passwort lesen und ordnen."
@@ -9860,6 +9959,9 @@
   "z/wUXE": {
     "defaultMessage": "Empfangen"
   },
+  "z15LN9": {
+    "defaultMessage": "Adressen, von denen er sich verbindet"
+  },
   "z1BdPO": {
     "defaultMessage": "{who} hat die Mails zu Problemen ein- oder ausgeschaltet"
   },
@@ -9907,6 +10009,9 @@
   },
   "zDbrll": {
     "defaultMessage": "Mailprogramme, Kalender und Kontakte können sich noch nicht sicher mit {name} verbinden."
+  },
+  "zENkcm": {
+    "defaultMessage": "{host} ist der Name dieses Servers, nicht der des anderen."
   },
   "zEvy3F": {
     "defaultMessage": "Rückwärtsname des Servers"

@@ -52,7 +52,7 @@ type serveFlags struct {
 	data, listen, hostname                            string
 	tls, tlsCert, tlsKey, acmeEmail, acmeDirectory    string
 	trustedProxies, serverIP                          string
-	smtp, submission, submissions, imaps, managesieve string
+	smtp, smtpRelay, submission, submissions, imaps, managesieve string
 	updatesDir                                        string
 	ipv6Outbound, allowPrivateMX, insecureHTTP        bool
 	updateCheck, errorReports, reachCheck             bool
@@ -72,6 +72,7 @@ func serveFlagSet(f *serveFlags) *flag.FlagSet {
 	fs.StringVar(&f.trustedProxies, "trusted-proxies", "", "addresses or CIDRs of reverse proxies whose X-Forwarded-For and X-Forwarded-Proto are believed, separated by commas")
 	fs.StringVar(&f.serverIP, "server-ip", "", "public addresses of this server, separated by commas, for the DNS records to enter (set here, they cannot be changed in the settings)")
 	fs.StringVar(&f.smtp, "smtp", ":25", "address for incoming mail from other servers")
+	fs.StringVar(&f.smtpRelay, "smtp-relay", "", "address for incoming mail handed on by the relays set in the settings, e.g. :2525 when incoming port 25 is blocked; only they may connect, STARTTLS required (\"\" to disable)")
 	fs.StringVar(&f.submission, "submission", ":587", "address for mail programs sending mail, STARTTLS required before sign-in (\"\" to disable)")
 	fs.StringVar(&f.submissions, "submissions", ":465", "address for mail programs sending mail over TLS (\"\" to disable)")
 	fs.StringVar(&f.imaps, "imaps", ":993", "address for mail programs reading mail with IMAP over TLS (\"\" to disable)")
@@ -168,6 +169,7 @@ func runServe(args []string) error {
 		DataDir:         filepath.Join(data, mailDir),
 		AdminSocket:     adminPath,
 		SMTPAddr:        f.smtp,
+		SMTPRelayAddr:   f.smtpRelay,
 		SubmissionAddr:  f.submission,
 		SubmissionsAddr: f.submissions,
 		IMAPSAddr:       f.imaps,

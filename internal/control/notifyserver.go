@@ -261,6 +261,8 @@ func listenersProblem(st config.Status) (*notice, bool) {
 	var bad []string
 	for _, l := range st.Listeners {
 		switch {
+		case l.Error == config.ListenerDisabled:
+			// Turned off on purpose (the port for relays is, unless chosen).
 		case l.Error != "":
 			bad = append(bad, fmt.Sprintf("%s (%s): %s", l.Name, l.Address, l.Error))
 		case !l.Listening:

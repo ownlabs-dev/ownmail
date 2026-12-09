@@ -20,6 +20,14 @@ describe('healthLine', () => {
     expect(healthLine(check('listed', 'unknown'), '').title).toBe("Couldn't check whether the server's addresses are on lists of spam senders.")
   })
 
+  it('says how mail from other servers arrives', () => {
+    expect(healthLine(check('inbound', 'ok'), '').title).toBe('Mail from other servers arrives directly at this server.')
+    expect(healthLine(check('inbound', 'ok', { found: ['Home relay', 'Backup MX'] }), '').title).toBe(
+      'Mail from other servers arrives through Home relay and Backup MX.',
+    )
+    expect(healthLine(check('inbound', 'unknown'), '').title).toBe("Couldn't check how mail from other servers arrives.")
+  })
+
   it('says where mailbox users sign in, or that they cannot yet', () => {
     expect(healthLine(check('self_service', 'ok'), 'mail.example.com').title).toBe(
       'Mail programs, calendars and contacts connect to mail.example.com.',

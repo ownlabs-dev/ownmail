@@ -34,6 +34,14 @@ type settingsOutput struct {
 	MailCheckService       string           `json:"mail_check_service" jsonschema:"the checking service that answers test messages of the deliverability check"`
 	MailMalwareLists       []string         `json:"mail_malware_lists" jsonschema:"lists of known malware the checksums of attachments are looked up in, of incoming and sent mail: cymru (Team Cymru, free for non-commercial use), spamhaus (needs a paid Spamhaus subscription); empty means none"`
 	MailMalwareSpamhausKey bool             `json:"mail_malware_spamhaus_key" jsonschema:"whether the blocklists hold the Spamhaus access key the spamhaus list needs"`
+	MailIncomingRelays     []incomingRelay  `json:"mail_incoming_relays" jsonschema:"servers trusted to hand on mail they received for the domains (where incoming port 25 is blocked, or a backup MX); only an admin signed in with a password can change them"`
+}
+
+type incomingRelay struct {
+	Name     string   `json:"name" jsonschema:"what the relay is called"`
+	Networks []string `json:"networks" jsonschema:"addresses or networks it connects from"`
+	MXHosts  []string `json:"mx_hosts" jsonschema:"the names the domains' MX records point to for it"`
+	Backup   bool     `json:"backup" jsonschema:"whether it is only a backup MX after this server"`
 }
 
 func settingsOf(v control.Settings) settingsOutput {
@@ -44,6 +52,10 @@ func settingsOf(v control.Settings) settingsOutput {
 		MailCheckService: v.MailCheckService, MailMalwareLists: nonNil(v.MailMalwareLists), MailMalwareSpamhausKey: v.MailMalwareSpamhausKey}
 	for _, d := range v.DetectedIPs {
 		out.DetectedIPs = append(out.DetectedIPs, detectedIPInfo{IP: d.IP, Public: d.Public})
+	}
+	out.MailIncomingRelays = []incomingRelay{}
+	for _, r := range v.MailIncomingRelays {
+		out.MailIncomingRelays = append(out.MailIncomingRelays, incomingRelay{Name: r.Name, Networks: nonNil(r.Networks), MXHosts: nonNil(r.MXHosts), Backup: r.Backup})
 	}
 	return out
 }

@@ -130,3 +130,38 @@ func TestValidateDomainRelay(t *testing.T) {
 		}
 	}
 }
+
+func TestParseRelayNetwork(t *testing.T) {
+	for in, want := range map[string]string{
+		"203.0.113.5":         "203.0.113.5/32",
+		" 203.0.113.77/24 ":   "203.0.113.0/24",
+		"10.1.0.0/16":         "10.1.0.0/16",
+		"2001:db8::1":         "2001:db8::1/128",
+		"2001:db8::/32":       "2001:db8::/32",
+		"::ffff:203.0.113.5":  "203.0.113.5/32",
+		"::ffff:10.1.0.0/112": "10.1.0.0/16",
+	} {
+		p, err := ParseRelayNetwork(in)
+		if err != nil || p.String() != want {
+			t.Errorf("%q: %v %v, want %s", in, p, err, want)
+		}
+	}
+	for _, in := range []string{"0.0.0.0/0", "10.0.0.0/15", "::/0", "2001:db8::/31", "::ffff:10.0.0.0/100", "mail.example.net", "203.0.113.5/33", "fe80::1%eth0", ""} {
+		if p, err := ParseRelayNetwork(in); err == nil {
+			t.Errorf("%q: accepted as %v", in, p)
+		}
+	}
+	c := Config{IncomingRelays: []IncomingRelay{{Name: "r", Networks: []string{"0.0.0.0/0"}}}}
+	if err := c.Validate(); err == nil {
+		t.Error("Validate accepts a relay for everyone")
+	}
+	// Validate checks and never changes what it checks (configurations are
+	// shared).
+	c = Config{IncomingRelays: []IncomingRelay{{Name: " r ", Networks: []string{"203.0.113.5/32", "203.0.113.5"}}}}
+	if err := c.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	if r := c.IncomingRelays[0]; r.Name != " r " || len(r.Networks) != 2 || r.Networks[0] != "203.0.113.5/32" {
+		t.Errorf("Validate changed the relay: %+v", r)
+	}
+}

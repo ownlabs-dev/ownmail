@@ -80,6 +80,9 @@ type Options struct {
 	// ImplicitTLS starts every connection with TLS (port 465); TLSConfig
 	// must be set. Refused connections are closed without a reply then.
 	ImplicitTLS bool
+	// RelayOnly makes this the port for incoming relays (#180): it accepts
+	// connections only from their networks and mail only after STARTTLS.
+	RelayOnly bool
 
 	// Filter runs blocklists, greylisting and the content checks; nil
 	// means one with the system resolver.
@@ -197,6 +200,11 @@ func (s *Server) Serve(l net.Listener) error {
 	}
 	s.ln = newLimitListener(l, d.Limits().ConnectionsPerIP, s.opts.MaxConnections, s.opts.IdleTimeout)
 	s.ln.setLifetimes(s.opts.TransactionWait, s.opts.SessionLifetime)
+	if s.opts.NewSession == nil {
+		// Port 25 and the port for relays: relays are not limited per client.
+		s.ln.trusted = func(a net.Addr) bool { return s.opts.Directory().TrustedRelay(s.opts.ClientIP(a)) }
+		s.ln.relayOnly = s.opts.RelayOnly
+	}
 	refusal := func(line string) string { return line }
 	if s.opts.ImplicitTLS {
 		s.ln.refusal = ""

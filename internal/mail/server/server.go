@@ -70,7 +70,10 @@ type Options struct {
 	// Listener addresses: SMTP (port 25), submission with STARTTLS (587),
 	// submission with TLS (465) and IMAPS (993). An empty address leaves
 	// that listener closed.
-	SMTPAddr        string
+	SMTPAddr string
+	// SMTPRelayAddr is the port for incoming relays (#180): only their
+	// networks may connect, and only with STARTTLS; "" leaves it closed.
+	SMTPRelayAddr   string
 	SubmissionAddr  string
 	SubmissionsAddr string
 	IMAPSAddr       string
@@ -162,6 +165,7 @@ type Server struct {
 
 	lisMu       sync.Mutex
 	smtp        listenerState
+	smtpRelay   listenerState
 	submission  listenerState
 	submissions listenerState
 	imaps       listenerState
@@ -211,6 +215,7 @@ func New(opts Options) (*Server, error) {
 	}
 	s := &Server{opts: opts, log: opts.Logger, quotaCheck: make(chan struct{}, 1)}
 	s.smtp = listenerState{name: "smtp", label: "incoming mail", cfg: opts.SMTPAddr, start: s.startSMTP}
+	s.smtpRelay = listenerState{name: "smtp-relay", label: "incoming mail from relays", cfg: opts.SMTPRelayAddr, start: s.startSMTPRelay}
 	s.submission = listenerState{name: "submission", label: "sending for mail clients (STARTTLS)", cfg: opts.SubmissionAddr, start: func() service { return s.startSubmission(false) }}
 	s.submissions = listenerState{name: "submissions", label: "sending for mail clients (TLS)", cfg: opts.SubmissionsAddr, start: func() service { return s.startSubmission(true) }}
 	s.imaps = listenerState{name: "imaps", label: "IMAP for mail clients", cfg: opts.IMAPSAddr, start: s.startIMAPS}
@@ -491,7 +496,7 @@ func (s *Server) syncListeners() {
 
 func (s *Server) syncListener(rt *runtime, st *listenerState) {
 	if st.cfg == "" {
-		st.addr, st.err = "", "disabled"
+		st.addr, st.err = "", config.ListenerDisabled
 		return
 	}
 	if !rt.ready() {
@@ -540,6 +545,12 @@ func (s *Server) startSMTP() service {
 	return smtpd.New(s.smtpOptions())
 }
 
+func (s *Server) startSMTPRelay() service {
+	o := s.smtpOptions()
+	o.RelayOnly = true
+	return smtpd.New(o)
+}
+
 func (s *Server) smtpOptions() smtpd.Options {
 	return smtpd.Options{
 		Store:     s.store,
@@ -556,7 +567,7 @@ func (s *Server) smtpOptions() smtpd.Options {
 }
 
 func (s *Server) allListeners() []*listenerState {
-	return []*listenerState{&s.smtp, &s.submission, &s.submissions, &s.imaps, &s.managesieve}
+	return []*listenerState{&s.smtp, &s.smtpRelay, &s.submission, &s.submissions, &s.imaps, &s.managesieve}
 }
 
 func (s *Server) startSubmission(implicitTLS bool) service {
@@ -610,6 +621,10 @@ func bindError(err error) string {
 
 // SMTPAddr is the address the SMTP listener is bound to ("" if none).
 func (s *Server) SMTPAddr() string { return s.boundAddr(&s.smtp) }
+
+// SMTPRelayAddr is the address the port for relays is bound to ("" if
+// none).
+func (s *Server) SMTPRelayAddr() string { return s.boundAddr(&s.smtpRelay) }
 
 // SubmissionAddr is the address the submission (STARTTLS) listener is
 // bound to ("" if none).

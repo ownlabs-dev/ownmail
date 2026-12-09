@@ -80,9 +80,10 @@ func containsFold(list []string, v string) bool {
 }
 
 // wantValues splits the value to enter into the values of the record set
-// (the mail host's addresses are joined with ", ").
+// (the mail host's addresses and the MX records of incoming relays are
+// joined with ", ").
 func wantValues(r MailRecord) []string {
-	if r.Type == "A" || r.Type == "AAAA" {
+	if r.Type == "A" || r.Type == "AAAA" || r.Type == "MX" {
 		var out []string
 		for _, v := range strings.Split(r.Want, ",") {
 			if v = strings.TrimSpace(v); v != "" {

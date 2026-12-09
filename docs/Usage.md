@@ -1854,6 +1854,77 @@ like that of the other domains again.
   `POST /api/mail/domains/<domain>/relay/test`. The domain's answer has
   `relay` (`null` without one, never the password).
 
+## Receiving through a relay
+
+When incoming port 25 can't be reached (at home, where many internet
+providers block it, on hosts that block it, or on an address with a poor
+reputation), another mail server can receive the mail for your domains and
+hand it on to OwnMail. The same works for a **backup MX**: a second server
+that keeps mail while OwnMail is down and delivers it later.
+
+Under **Settings** → **Receiving** → **Relays for incoming mail** →
+**Change**, add each relay:
+
+- **Name**: what you call it, shown on Server status and in the log.
+- **Addresses it connects from**: the addresses or networks your relay
+  provider gives, one per line (`203.0.113.25`, `203.0.113.0/24`,
+  `2001:db8::/48`). Only these may hand on mail. Networks wider than `/16`
+  (IPv4) or `/32` (IPv6) are refused: anyone in them could claim any sender.
+- **Its server names for the MX records** (optional): the names your
+  domains' MX records point to for this relay.
+- **Only as a backup**: OwnMail stays the first MX; the relay follows.
+
+Two ways to set it up:
+
+- **Relay only**: the MX records point to the relay. It delivers to
+  OwnMail on another port, because port 25 can't be reached: start OwnMail
+  with `-smtp-relay :2525` (`OWNMAIL_SMTP_RELAY`, see
+  [Reference.md](Reference.md#flags-of-ownmail-serve)) and tell the relay to deliver to
+  `<mail server name>:2525`. That port only accepts connections from the
+  relays' addresses, and only encrypted (STARTTLS).
+- **Backup MX**: OwnMail stays `MX 10`, the relay is `MX 20` and
+  delivers on port 25 later. Connections on port 25 from a relay's
+  addresses are handled the same way as on the relay port.
+
+What changes for mail from a relay:
+
+- **The real sender is judged.** OwnMail reads the client's address and
+  name from the topmost `Received` field the relay added (also from
+  common formats of Postfix, Exim, qmail, Microsoft and Gmail), and uses
+  it for SPF, the lists of known spam senders, the reverse name and the
+  spam score. Fields further down may be forged and are never read; the
+  relay's own extra hops (its content filter on its loopback address, a
+  second server of the same relay) are passed over. When the field can't
+  be read, the relay's own address is judged and the log says so.
+- **Nothing is refused after the relay took it.** A refusal would make
+  the relay send a bounce to a sender who is usually forged. Mail that
+  would be refused from a direct connection (a listed sender, a DMARC
+  policy that asks to reject it, a forged own domain) goes to **Junk**
+  with the reason `relay-refused`. Attachments that are dangerous or known
+  malware are not kept at all; **Filtered mail** shows them as refused.
+  Unknown recipients are still refused right away, so a relay that checks
+  recipients first never takes them.
+- No greylisting (the relay tries again anyway), and the limit of
+  connections per address doesn't count the relay: it hands on the mail
+  of many senders.
+
+The **DNS records** of each domain follow the relays: with a relay only,
+the MX records point to the relay's server names, and the SPF record names
+the mail server with `a:<mail server name>` (an `mx` no longer covers it);
+as a backup MX, `MX 10 <mail server name>` and `MX 20` for the relay. The
+encryption policy (MTA-STS) lists every MX host, so senders that follow it
+deliver to the relay too. The mail server name keeps its address records
+for mail programs. **Server status** says that incoming mail arrives
+through the relays and on which port.
+
+An incoming relay never sends mail for OwnMail; for that, see
+[Sending through a relay](#sending-through-a-relay). Only an administrator
+of the whole server signed in with a password can change the relays,
+never an access token: a relay decides which sender OwnMail believes.
+With the API: `mail_incoming_relays` in `PUT /api/settings` (a list of
+`{"name", "networks", "mx_hosts", "backup"}`; `[]` removes them); access
+tokens and MCP can read them.
+
 ## Spam checks
 
 **Settings → Spam checks:**

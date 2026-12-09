@@ -63,6 +63,8 @@ var (
 	errNeedUTF8   = &smtp.SMTPError{Code: 553, EnhancedCode: smtp.EnhancedCode{5, 6, 7}, Message: "Addresses with non-ASCII characters need SMTPUTF8"}
 	errBadSender  = &smtp.SMTPError{Code: 553, EnhancedCode: smtp.EnhancedCode{5, 1, 7}, Message: "Malformed sender address"}
 	errBadAddress = &smtp.SMTPError{Code: 553, EnhancedCode: smtp.EnhancedCode{5, 1, 3}, Message: "Malformed recipient address"}
+	errNeedTLS    = &smtp.SMTPError{Code: 530, EnhancedCode: smtp.EnhancedCode{5, 7, 0}, Message: "Must issue a STARTTLS command first"}
+	errNotRelay   = &smtp.SMTPError{Code: 554, EnhancedCode: smtp.EnhancedCode{5, 7, 1}, Message: "This port accepts mail only from the relays of this server"}
 )
 
 // maxReceived is the number of Received fields above which a message is
@@ -116,6 +118,15 @@ type session struct {
 	ip     netip.Addr
 	tls    bool
 	tlsVer string
+	// relay names the trusted incoming relay the connection comes from
+	// (#180), "" for none. Its mail is judged by the client the relay
+	// names (ip and helo, from DATA on) and never refused once read: the
+	// relay would bounce it to a sender who is usually forged.
+	relay   string
+	relayIP netip.Addr
+	// helo is the client's HELO name as the relay names it; "" means the
+	// connection's own.
+	helo string
 
 	// Per connection, looked up on first use.
 	blDone  bool
@@ -164,7 +175,32 @@ func (s *Server) newSession(c *smtp.Conn) (smtp.Session, error) {
 		sess.tls = true
 		sess.tlsVer = tls.VersionName(st.Version)
 	}
+	if name, ok := s.opts.Directory().IncomingRelay(sess.ip); ok {
+		sess.relay, sess.relayIP = name, sess.ip
+	}
 	return sess, nil
+}
+
+// local tells whether the client is a program on this server (loopback),
+// which some checks exempt. Mail through a relay never is.
+func (ss *session) local() bool { return ss.relay == "" && ss.ip.IsLoopback() }
+
+// heloName is the client's HELO name as SPF checks it.
+func (ss *session) heloName() string {
+	if ss.helo != "" {
+		return ss.helo
+	}
+	return ss.conn.Hostname()
+}
+
+// scoredHelo is the HELO name the score judges: through a relay the one
+// the relay names for its client, never the relay's own; ok is false when
+// the relay names none.
+func (ss *session) scoredHelo() (helo string, ok bool) {
+	if ss.relay != "" {
+		return ss.helo, ss.helo != ""
+	}
+	return ss.conn.Hostname(), true
 }
 
 func (ss *session) Reset() {
@@ -189,6 +225,12 @@ func (ss *session) Reset() {
 	ss.moderated = nil
 	ss.hdr = nil
 	ss.listedNoted = false
+	if ss.relay != "" {
+		// Each message through a relay has a client of its own.
+		ss.ip, ss.helo, ss.remote = ss.relayIP, "", ss.relayIP.String()
+		ss.bl, ss.blDone = filter.BlocklistResult{}, false
+		ss.rdns, ss.ptrDone = filter.ReverseDNS{}, false
+	}
 }
 
 func (ss *session) Logout() error { return nil }
@@ -196,6 +238,15 @@ func (ss *session) Logout() error { return nil }
 func (ss *session) Mail(from string, opts *smtp.MailOptions) error {
 	if ss.s.stopping.Load() {
 		return errShutdown
+	}
+	if ss.s.opts.RelayOnly {
+		// The relay may have been removed since it connected.
+		if ss.relay == "" {
+			return errNotRelay
+		}
+		if !ss.tls {
+			return errNeedTLS
+		}
 	}
 	ss.Reset()
 	if err := checkIntl(from, opts != nil && opts.UTF8, errBadSender); err != nil {
@@ -208,7 +259,10 @@ func (ss *session) Mail(from string, opts *smtp.MailOptions) error {
 	ss.from = config.EnvelopeAddress(from)
 	ss.utf8 = opts != nil && opts.UTF8
 	TransactionStarted(ss.conn)
-	ss.blocklists()
+	if ss.relay == "" {
+		// Through a relay, the client is known only at DATA.
+		ss.blocklists()
+	}
 	return nil
 }
 
@@ -248,7 +302,7 @@ func (ss *session) spfResult() auth.SPFResult {
 		ss.spfDone = true
 		if ss.ip.IsValid() {
 			v := auth.Verifier{Resolver: ss.s.opts.Filter.Resolver()}
-			ss.spf = v.SPF(context.Background(), ss.ip, ss.conn.Hostname(), ss.from)
+			ss.spf = v.SPF(context.Background(), ss.ip, ss.heloName(), ss.from)
 		} else {
 			ss.spf = auth.SPFResult{Result: auth.None}
 		}
@@ -515,7 +569,9 @@ func (ss *session) rcptSRS(addr, dom string) error {
 // from clients without reverse DNS or without an SPF pass, when
 // greylisting is on.
 func (ss *session) greylist(rcpt string) error {
-	if !ss.dir.Config().Filter.Greylisting || !filter.Checkable(ss.ip) {
+	// A relay has accepted the message already and tries again anyway:
+	// asking it to wait keeps nothing out.
+	if !ss.dir.Config().Filter.Greylisting || !filter.Checkable(ss.ip) || ss.relay != "" {
 		return nil
 	}
 	if r := ss.reverseDNS(); (r.Has || !r.Known) && ss.spfResult().Result == auth.Pass {
@@ -579,6 +635,11 @@ type verdict struct {
 	why   string // why it is junk, for events
 	// fromDomains are the domains of the header From addresses.
 	fromDomains []string
+	// harmful: refused for a dangerous attachment, which is not kept even
+	// as junk. relayRefused: why a message from a relay would have been
+	// refused; it goes to Junk instead.
+	harmful      bool
+	relayRefused string
 }
 
 func (ss *session) Data(r io.Reader) error {
@@ -646,12 +707,25 @@ func (ss *session) data(r io.Reader) error {
 		ss.s.log.Info("smtp: refused a message with too many hops", "remote", ss.remote, "received", n)
 		return errTooManyHops
 	}
+	if ss.relay != "" {
+		ss.judgeRelayedClient(fields)
+	}
 	v, err := ss.check(ctx, f, fields)
+	if err != nil && ss.relay != "" {
+		v, err = ss.relayedRefusal(v, err)
+		if err == errDropped {
+			return nil
+		}
+	}
 	if err != nil {
 		return err
 	}
 	if ss.toGroup && !ss.exactSender(v) {
 		ss.s.log.Info("smtp: group refused a sender not authenticated exactly", "remote", ss.remote)
+		if ss.relay != "" {
+			ss.drop(errGroupDenied)
+			return nil
+		}
 		return errGroupDenied
 	}
 	// Moderated groups: a sender the group takes (and who is who they
@@ -887,6 +961,11 @@ func (ss *session) data(r io.Reader) error {
 			ss.s.log.Error("smtp: record event", "err", err)
 		}
 	}
+	if ss.relay != "" {
+		ss.s.log.Info("smtp: message received through a relay", "relay", ss.relay, "remote", ss.relayIP.String(), "client", ss.remote,
+			"bytes", size, "mailboxes", delivered, "forwarded", queued, "junk", v.junk, "score", v.score.Points, "tls", ss.tls)
+		return nil
+	}
 	ss.s.log.Info("smtp: message received", "remote", ss.remote, "bytes", size, "mailboxes", delivered,
 		"forwarded", queued, "junk", v.junk, "score", v.score.Points, "tls", ss.tls)
 	return nil
@@ -903,6 +982,17 @@ func (ss *session) check(ctx context.Context, f *os.File, fields []field) (verdi
 		return v, errLocal
 	}
 	v.dkim = ver.DKIM(ctx, f)
+	// soft keeps checking a message from a relay that would be refused: it
+	// goes to Junk with every point counted (relayed).
+	soft := func(err error) bool {
+		if ss.relay == "" {
+			return false
+		}
+		if v.relayRefused == "" {
+			v.relayRefused = errText(err)
+		}
+		return true
+	}
 	hdr := mimeHeader(fields)
 	sc, fromDomains, unreadable := filter.CheckHeader(hdr, ss.rcptDomains, ss.ours)
 	v.fromDomains = fromDomains
@@ -911,23 +1001,29 @@ func (ss *session) check(ctx context.Context, f *os.File, fields []field) (verdi
 	// of forged own domains would not see it, while mail clients often
 	// still show it. Mail from the internet must have a readable From
 	// (RFC 5322 3.6); local programs (loopback) keep the score only.
-	if unreadable && !ss.ip.IsLoopback() {
+	if unreadable && !ss.local() {
 		ss.s.log.Info("smtp: refused unreadable From", "remote", ss.remote)
-		return v, errBadFrom
+		if !soft(errBadFrom) {
+			return v, errBadFrom
+		}
 	}
 	// RFC 5322 3.6 allows one From and one Sender field. A second From
 	// added above a message we once DKIM-signed keeps the signature valid
 	// for the bottom one while mail clients show the top one, and DMARC
 	// would pass (RFC 7489 6.6.1: such mail is typically rejected). The
 	// submission service refuses the same; loopback keeps the score only.
-	if !ss.ip.IsLoopback() {
+	if !ss.local() {
 		if len(hdr.Values("From")) > 1 {
 			ss.s.log.Info("smtp: refused several From fields", "remote", ss.remote)
-			return v, errManyFrom
+			if !soft(errManyFrom) {
+				return v, errManyFrom
+			}
 		}
 		if len(hdr.Values("Sender")) > 1 {
 			ss.s.log.Info("smtp: refused several Sender fields", "remote", ss.remote)
-			return v, errManySender
+			if !soft(errManySender) {
+				return v, errManySender
+			}
 		}
 	}
 	quarantine := ""
@@ -943,7 +1039,9 @@ func (ss *session) check(ctx context.Context, f *os.File, fields []field) (verdi
 		switch r.Policy {
 		case "reject":
 			ss.s.log.Info("smtp: refused by DMARC policy", "remote", ss.remote, "domain", d)
-			return v, errDMARCReject(d)
+			if !soft(errDMARCReject(d)) {
+				return v, errDMARCReject(d)
+			}
 		case "quarantine":
 			quarantine = d
 		}
@@ -954,6 +1052,7 @@ func (ss *session) check(ctx context.Context, f *os.File, fields []field) (verdi
 	att := filter.ScanAttachments(f)
 	if att.Refused != "" {
 		ss.s.log.Info("smtp: refused attachment", "remote", ss.remote)
+		v.harmful = true
 		return v, errAttachment(att.Refused)
 	}
 	if !att.Parsed {
@@ -963,12 +1062,13 @@ func (ss *session) check(ctx context.Context, f *os.File, fields []field) (verdi
 	mw := ss.s.opts.Filter.KnownMalware(ctx, att.Files, cfg.MalwareLists)
 	if mw.Refused != "" {
 		ss.s.log.Info("smtp: refused known malware", "remote", ss.remote, "list", mw.Zone)
+		v.harmful = true
 		return v, errMalware(mw.Refused)
 	}
 	v.score.Merge(mw.Score)
 	v.score.Merge(ss.reverseDNS().Score())
-	if filter.Checkable(ss.ip) {
-		v.score.Merge(filter.HeloScore(ss.conn.Hostname(), ss.ours))
+	if helo, ok := ss.scoredHelo(); ok && filter.Checkable(ss.ip) {
+		v.score.Merge(filter.HeloScore(helo, ss.ours))
 	}
 	switch v.spf.Result {
 	case auth.SoftFail:
@@ -978,7 +1078,9 @@ func (ss *session) check(ctx context.Context, f *os.File, fields []field) (verdi
 	}
 	if d := ss.unauthenticatedOwn(v, fromDomains); d != "" {
 		ss.s.log.Info("smtp: refused unauthenticated mail of a local domain", "remote", ss.remote, "domain", d)
-		return v, errOwnDomain
+		if !soft(errOwnDomain) {
+			return v, errOwnDomain
+		}
 	}
 	dkimPass, dkimFail := false, false
 	for _, d := range v.dkim {
@@ -990,6 +1092,13 @@ func (ss *session) check(ctx context.Context, f *os.File, fields []field) (verdi
 	}
 	v.score.Merge(ss.bl.Score)
 	switch {
+	case v.relayRefused != "":
+		v.junk, v.why = true, "it came through a relay and would have been refused: "+v.relayRefused
+		v.score.Reasons = append(v.score.Reasons, "relay-refused")
+	case ss.bl.Refuse != "":
+		// Only through a relay: anyone else listed was refused at RCPT.
+		v.junk, v.why = true, "the sender's server is listed on "+ss.bl.Refuse
+		v.score.Reasons = append(v.score.Reasons, "listed")
 	case quarantine != "":
 		v.junk, v.why = true, "the DMARC policy of "+quarantine+" asks to treat it as junk"
 		v.score.Reasons = append(v.score.Reasons, "dmarc-quarantine")
@@ -1017,7 +1126,7 @@ func (ss *session) spfPassFor(d string) bool {
 // machine; the check exists to stop the internet. A proxy in front of
 // port 25 would make every client look local, so none is supported.
 func (ss *session) unauthenticatedOwn(v verdict, fromDomains []string) string {
-	if ss.ip.IsLoopback() {
+	if ss.local() {
 		return ""
 	}
 	authenticated := func(d string) bool {
@@ -1050,7 +1159,7 @@ func (ss *session) unauthenticatedOwn(v verdict, fromDomains []string) string {
 // same registrable domain (another customer's) speak for the sender.
 // Loopback clients are exempt as there.
 func (ss *session) exactSender(v verdict) bool {
-	if ss.ip.IsLoopback() {
+	if ss.local() {
 		return true
 	}
 	_, d, ok := config.SplitAddress(directory.Normalize(ss.from))
@@ -1078,7 +1187,7 @@ func (ss *session) fromAligned(v verdict) bool {
 	if len(v.fromDomains) != 1 {
 		return false
 	}
-	if ss.ip.IsLoopback() {
+	if ss.local() {
 		return true
 	}
 	d := strings.ToLower(strings.TrimSuffix(v.fromDomains[0], "."))
@@ -1285,8 +1394,13 @@ func (ss *session) received() []byte {
 	}
 	id := make([]byte, 8)
 	rand.Read(id)
+	remote := ss.remote
+	if ss.relay != "" {
+		// The server that connected, not the client it names.
+		remote = ss.relayIP.String()
+	}
 	fmt.Fprintf(&b, "Received: from %s ([%s])\r\n\tby %s (OwnMail) with %s%s id %s;\r\n\t%s\r\n",
-		helo, ss.remote, ss.dir.Hostname(), with, tlsNote, hex.EncodeToString(id),
+		helo, remote, ss.dir.Hostname(), with, tlsNote, hex.EncodeToString(id),
 		ss.s.opts.Now().Format(time.RFC1123Z))
 	return []byte(b.String())
 }

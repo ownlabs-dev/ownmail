@@ -155,6 +155,9 @@
   "+vVZ/G": {
     "defaultMessage": "Connect"
   },
+  "+xgp9s": {
+    "defaultMessage": "{value} is not an address or a network like 203.0.113.0/24."
+  },
   "+y/Pld": {
     "defaultMessage": "That change isn't possible."
   },
@@ -853,6 +856,9 @@
   "3Rx6Qo": {
     "defaultMessage": "Advanced"
   },
+  "3SwfcQ": {
+    "defaultMessage": "Relays for incoming mail"
+  },
   "3TJdt/": {
     "defaultMessage": "Couldn't load the waiting mail"
   },
@@ -1125,6 +1131,9 @@
   "55STWq": {
     "defaultMessage": "Started by hand"
   },
+  "55kpI4": {
+    "defaultMessage": "Add a relay"
+  },
   "561yCs": {
     "defaultMessage": "Every year"
   },
@@ -1190,6 +1199,9 @@
   },
   "5gRPSo": {
     "defaultMessage": "This program is not connected (any more)."
+  },
+  "5iCJ6/": {
+    "defaultMessage": "Its server names for the MX records"
   },
   "5iLzyR": {
     "defaultMessage": "The last one that worked was {when}."
@@ -1528,6 +1540,9 @@
   "809zIM": {
     "defaultMessage": "Last backup"
   },
+  "80Ye84": {
+    "defaultMessage": "{host} is not a valid server name."
+  },
   "80yJGv": {
     "defaultMessage": "The name for mail programs, encrypted delivery, the delivery check, the server for outgoing mail, connected programs, the archive and the organisation of {domain}."
   },
@@ -1557,6 +1572,9 @@
   },
   "8BvRgq": {
     "defaultMessage": "The private half of the key whose public half you added to the storage. Stored encrypted on this server and never shown again."
+  },
+  "8DWp/O": {
+    "defaultMessage": "Mail from other servers arrives directly again."
   },
   "8DjoVR": {
     "defaultMessage": "Leave it empty to keep the saved password."
@@ -1785,6 +1803,9 @@
   "9anxhq": {
     "defaultMessage": "Starts"
   },
+  "9bH6l9": {
+    "defaultMessage": "{value} is too wide: anyone in it could pretend to send for anybody. Use at most /{widest}."
+  },
   "9di1MR": {
     "defaultMessage": "There are several report records at this name; senders ignore them all. At your DNS provider, keep only the value shown here."
   },
@@ -1922,6 +1943,9 @@
   "AChbfz": {
     "defaultMessage": "{address} is now a personal mailbox."
   },
+  "ADnfhb": {
+    "defaultMessage": "Mail from other servers arrives directly on port 25, which must be reachable from the internet. Where it is blocked, another server can receive the mail and hand it on (Settings, receiving through a relay)."
+  },
   "AHBO5V": {
     "defaultMessage": "The domains you manage on this server."
   },
@@ -2003,6 +2027,9 @@
   },
   "ApsSdT": {
     "defaultMessage": "Cancelled. It is still in your calendar."
+  },
+  "AqUD5w": {
+    "defaultMessage": "Optional. The DNS records of your domains then point to these names. Leave it empty if the relay gets the mail another way."
   },
   "ArY0uu": {
     "defaultMessage": "Starting the check"
@@ -2155,6 +2182,9 @@
   },
   "BnX7ba": {
     "defaultMessage": "What a report holds"
+  },
+  "BrCMGR": {
+    "defaultMessage": "Mail goes to this server first; the relay keeps it while this server can’t be reached and hands it on later."
   },
   "BrgZpE": {
     "defaultMessage": "Fold {folder}"
@@ -2367,6 +2397,9 @@
   },
   "CzGhUg": {
     "defaultMessage": "Reachable"
+  },
+  "D+0pve": {
+    "defaultMessage": "Where incoming mail can't reach this server directly (some internet providers block it at home), or to keep mail while it is down, another server can receive it and hand it on. Only the addresses entered here may do that."
   },
   "D/Jwql": {
     "defaultMessage": "Nobody can sign in to it directly any more: its password and app passwords are removed, and every mail program and phone signed in to it is signed out at once. Its calendar then answers invitations from the organisation by itself. Afterwards, set its booking rules and who looks after its bookings."
@@ -2649,6 +2682,9 @@
   "EXgtay": {
     "defaultMessage": "Since <time>{when}</time>"
   },
+  "EXtChP": {
+    "defaultMessage": "Another relay already has this name."
+  },
   "EYL8Do": {
     "defaultMessage": "The organisation is now called {name}."
   },
@@ -2771,6 +2807,9 @@
   },
   "FKPxxP": {
     "defaultMessage": "On. Set by the person; the address is private."
+  },
+  "FKVXOZ": {
+    "defaultMessage": "Two relays are called {name}."
   },
   "FMhPQ6": {
     "defaultMessage": "Certificate"
@@ -3062,6 +3101,9 @@
   "H10Kp4": {
     "defaultMessage": "{mailbox} to {recipients}"
   },
+  "H10oTX": {
+    "defaultMessage": "Through {relays}"
+  },
   "H2Sbsr": {
     "defaultMessage": "{who} started a backup to {target}"
   },
@@ -3091,6 +3133,9 @@
   },
   "HI6qmS": {
     "defaultMessage": "{date}, all day"
+  },
+  "HJpWwr": {
+    "defaultMessage": "At most {max} server names per relay."
   },
   "HJsi9p": {
     "defaultMessage": "Cloud storage"
@@ -3606,6 +3651,9 @@
   "KVASDE": {
     "defaultMessage": "the backups"
   },
+  "KWuCy1": {
+    "defaultMessage": "mx1.provider.example"
+  },
   "KXw1Cz": {
     "defaultMessage": "Enter it in “{name}” as the key for sending. Copy it now: it won't be shown again. If you lose it, delete it and add a new one."
   },
@@ -4063,6 +4111,9 @@
   "NdVqDN": {
     "defaultMessage": "Other mail servers and mail programs can reach every port."
   },
+  "NgZpx6": {
+    "defaultMessage": "Mail for this domain goes to {hosts} now. At your DNS provider, set the records shown here, so mail arrives through the relay set in the settings."
+  },
   "NmQRMm": {
     "defaultMessage": "Saving here makes it yours."
   },
@@ -4080,6 +4131,9 @@
   },
   "Ntd+pE": {
     "defaultMessage": "Sign in to the administration"
+  },
+  "Nul7tP": {
+    "defaultMessage": "Relay {number}"
   },
   "NzGWpM": {
     "defaultMessage": "{target} turned off two-factor sign-in"
@@ -4122,6 +4176,9 @@
   },
   "OCskyl": {
     "defaultMessage": "Kind of address"
+  },
+  "OEEl0G": {
+    "defaultMessage": "Receiving"
   },
   "OER+nQ": {
     "defaultMessage": "This mailbox is full: new mail to it is refused and goes back to the sender until mail is deleted or it gets more storage."
@@ -4191,6 +4248,9 @@
   },
   "OeUIze": {
     "defaultMessage": "Recovery key"
+  },
+  "Oimh/q": {
+    "defaultMessage": "At most {max} relays."
   },
   "Ojwgvj": {
     "defaultMessage": "{count, plural, one {# contact updated} other {# contacts updated}}"
@@ -4948,6 +5008,9 @@
   "TdhmJS": {
     "defaultMessage": "Can't reach OwnMail. Check your connection and try again."
   },
+  "TeUa6R": {
+    "defaultMessage": "Couldn't check how mail from other servers arrives."
+  },
   "Tep46M": {
     "defaultMessage": "Connect a program"
   },
@@ -5056,6 +5119,9 @@
   },
   "UGkJi3": {
     "defaultMessage": "{count, number} copied"
+  },
+  "UHHmdx": {
+    "defaultMessage": "Only as a backup"
   },
   "UL/+b2": {
     "defaultMessage": "A request failed unexpectedly",
@@ -5714,6 +5780,9 @@
   "YXx1hk": {
     "defaultMessage": "{mailbox, select, none {Your mail} other {Mail to {mailbox}}} is no longer forwarded."
   },
+  "YYDS9u": {
+    "defaultMessage": "Mail from other servers is now accepted through the relays."
+  },
   "YYebP2": {
     "defaultMessage": "Use a shorter name."
   },
@@ -5752,6 +5821,9 @@
   },
   "Yibeo9": {
     "defaultMessage": "People of the organisation don’t see this address when they look up addresses. Mail still arrives."
+  },
+  "YjWOFM": {
+    "defaultMessage": "Directly from the sending servers"
   },
   "YjjTU9": {
     "defaultMessage": "Choose a folder"
@@ -6119,6 +6191,9 @@
   },
   "bKUgBC": {
     "defaultMessage": "Enter the server name."
+  },
+  "bMhZgn": {
+    "defaultMessage": "One per line: single addresses or networks your provider gives. Mail from these addresses is judged by the sender the relay names, so enter only the relay’s own."
   },
   "bNuMXd": {
     "defaultMessage": "This is a development build; update it by hand."
@@ -6605,6 +6680,9 @@
   "eaGGh/": {
     "defaultMessage": "The name for mail programs, encrypted delivery, the delivery check, the server for outgoing mail, connected programs, the archive, the organisation and deleting {domain}."
   },
+  "eahJ/Y": {
+    "defaultMessage": "How mail from other mail servers reaches this one."
+  },
   "eb5prg": {
     "defaultMessage": "“{name}” is too large. The limit is 20 GB."
   },
@@ -6678,6 +6756,9 @@
   "fERAag": {
     "defaultMessage": "Overview of your domains"
   },
+  "fFTTAv": {
+    "defaultMessage": "Mail from other servers arrives through {relays}."
+  },
   "fGGbQa": {
     "defaultMessage": "waits for its mail records",
     "description": "A domain, after its name"
@@ -6699,6 +6780,9 @@
   },
   "fTHhSB": {
     "defaultMessage": "New password"
+  },
+  "fTvKOH": {
+    "defaultMessage": "Backup server of my provider"
   },
   "fUqcin": {
     "defaultMessage": "Nobody signs in to a shared mailbox or a room or equipment: people use it with their own mailbox and its app passwords."
@@ -7185,6 +7269,9 @@
   "hzS3aC": {
     "defaultMessage": "Moved to the trash."
   },
+  "hzZw0B": {
+    "defaultMessage": "Mail from other servers arrives through {relays} and is handed on to port 25 of this server. If that port is blocked, start OwnMail with a port for relays (see the documentation)."
+  },
   "hziisK": {
     "defaultMessage": "Repeat new password"
   },
@@ -7362,6 +7449,9 @@
   },
   "jD9VEU": {
     "defaultMessage": "Lets mail programs find the server for receiving"
+  },
+  "jDfWny": {
+    "defaultMessage": "Mail from other servers arrives directly at this server."
   },
   "jDfpNg": {
     "defaultMessage": "Mail programs, calendars and contacts of mailbox users connect to {host}."
@@ -8601,6 +8691,9 @@
   "qi360i": {
     "defaultMessage": "They sign in with this."
   },
+  "qi7mYn": {
+    "defaultMessage": "Give the relay a name, like the provider it belongs to."
+  },
   "qj1uhz": {
     "defaultMessage": "Disconnect"
   },
@@ -9498,6 +9591,9 @@
   "wej43z": {
     "defaultMessage": "The key has {RECOVERY_KEY_LENGTH} letters and digits (11 groups of five); this has {count}."
   },
+  "wfO1w+": {
+    "defaultMessage": "Enter at least one address the relay connects from."
+  },
   "wfPYva": {
     "defaultMessage": "{count, plural, one {# byte} other {# bytes}}"
   },
@@ -9660,6 +9756,9 @@
   },
   "xcWsw2": {
     "defaultMessage": "{count, plural, one {# day} other {# days}}"
+  },
+  "xd+U+A": {
+    "defaultMessage": "Mail from other servers arrives through {relays} and is handed on to {address}; incoming port 25 does not need to be reachable for that. Only the addresses set for the relays may hand on mail there."
   },
   "xdIzMd": {
     "defaultMessage": "Programs such as AI assistants can read and organise this mailbox's mail with an app password."
@@ -9886,6 +9985,9 @@
   "z/wUXE": {
     "defaultMessage": "Received"
   },
+  "z15LN9": {
+    "defaultMessage": "Addresses it connects from"
+  },
   "z1BdPO": {
     "defaultMessage": "{who} changed whether they get mails about problems"
   },
@@ -9933,6 +10035,9 @@
   },
   "zDbrll": {
     "defaultMessage": "Mail programs, calendars and contacts can't connect to {name} securely yet."
+  },
+  "zENkcm": {
+    "defaultMessage": "{host} is this server's own name, not the relay's."
   },
   "zEvy3F": {
     "defaultMessage": "Reverse name of the server"
