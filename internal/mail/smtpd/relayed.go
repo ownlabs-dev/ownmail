@@ -1,14 +1,18 @@
 package smtpd
 
 import (
+	"context"
 	"errors"
+	"io"
 	"net/netip"
 	"strings"
 
 	"github.com/emersion/go-smtp"
 
 	"github.com/ownlabs-dev/ownmail/internal/mail/auth"
+	"github.com/ownlabs-dev/ownmail/internal/mail/config"
 	"github.com/ownlabs-dev/ownmail/internal/mail/filter"
+	"github.com/ownlabs-dev/ownmail/internal/mail/storage"
 )
 
 // Mail through a trusted incoming relay (#180): the relay received the
@@ -161,9 +165,10 @@ func token(s string) string {
 	return s
 }
 
-// errDropped: a message from a relay was refused by the checks and is not
-// kept; the relay is told it was accepted.
-var errDropped = errors.New("dropped")
+// errHeld: a message from a relay was refused for a dangerous attachment
+// or known malware; it is held in the quarantine (#180) and the relay is
+// told it was accepted.
+var errHeld = errors.New("held")
 
 // judgeRelayedClient points the checks at the client the relay names in
 // its Received field: SPF, the blocklists, the reverse name and the score
@@ -186,28 +191,60 @@ func (ss *session) judgeRelayedClient(fields []field) {
 // relayedRefusal handles a refusal of a message from a relay that check
 // still returns: the relay has accepted it already, and refusing it now
 // would make the relay bounce it to a sender who is usually forged.
-// Dangerous attachments are not kept at all (errDropped, recorded as
-// refused); anything else goes to Junk (check itself turns its other
-// refusals into junk, counting every point). Temporary answers stay: the
-// relay tries again later.
+// Dangerous attachments and known malware are held in the quarantine, in
+// no mailbox (errHeld, v.refusal the answer it would have had; refused
+// when no mailbox would get it, see quarantine); anything
+// else goes to Junk (check itself turns its other refusals into junk,
+// counting every point). Temporary answers stay: the relay tries again
+// later.
 func (ss *session) relayedRefusal(v verdict, err error) (verdict, error) {
 	var se *smtp.SMTPError
 	if !errors.As(err, &se) || se.Code < 500 {
 		return v, err
 	}
 	if v.harmful {
-		ss.drop(err)
-		return v, errDropped
+		v.refusal = err
+		return v, errHeld
 	}
 	v.junk, v.why = true, "it came through a relay and would have been refused: "+se.Message
 	v.score.Reasons = append(v.score.Reasons, "relay-refused")
 	return v, nil
 }
 
-// drop records a message from a relay that is not kept as refused for
-// each of its recipients.
-func (ss *session) drop(err error) {
-	ss.s.log.Info("smtp: message from a relay not kept", "relay", ss.relay, "client", ss.remote, "why", errText(err))
-	ss.countRefusal(err)
-	ss.noteRefused(err)
+// errQuarantineFull: the quarantine of a recipient's domain holds as many
+// messages as it may; the relay tries again later (by then the sweep or an
+// administrator may have made room).
+var errQuarantineFull = &smtp.SMTPError{Code: 452, EnhancedCode: smtp.EnhancedCode{4, 3, 1}, Message: "Too much held mail for this domain, try again later"}
+
+// quarantine keeps a harmful message from a relay (msg, as a mailbox would
+// store it) for an administrator to release or delete, with an entry held
+// for each mailbox it was for. Forwarding and moderated groups cannot get
+// it later: it is recorded as refused for them. Mail from a relay is never
+// accepted to be kept nowhere: without a mailbox recipient the refusal
+// stands (as for a direct connection), and a full quarantine or failing to
+// keep it is a temporary answer, so the relay tries again.
+func (ss *session) quarantine(ctx context.Context, msg io.Reader, refusal error) error {
+	var entries []storage.Filtered
+	for _, m := range ss.boxes {
+		rcpt := ss.rcptOf[m.StorageID]
+		_, dom, _ := config.SplitAddress(rcpt)
+		entries = append(entries, ss.filteredEntry(dom, m.StorageID, rcpt, storage.FilteredHeld, errText(refusal)))
+	}
+	if len(entries) == 0 {
+		return refusal
+	}
+	err := ss.s.opts.Store.Quarantine(ctx, msg, entries)
+	if errors.Is(err, storage.ErrQuarantineFull) {
+		ss.s.log.Info("smtp: the quarantine is full; the relay is asked to try again later", "relay", ss.relay, "client", ss.remote)
+		return errQuarantineFull
+	}
+	if err != nil {
+		ss.s.log.Error("smtp: keep a message in the quarantine", "err", err)
+		return errLocal
+	}
+	ss.s.log.Info("smtp: message from a relay held in the quarantine", "relay", ss.relay, "client", ss.remote,
+		"mailboxes", len(entries))
+	ss.countRefusal(refusal)
+	ss.noteRefusedTo(refusal, false)
+	return nil
 }

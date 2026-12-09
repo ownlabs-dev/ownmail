@@ -12,14 +12,19 @@ import (
 // domain, with when, to and from whom, the subject and why, never the
 // content. Admins of the domain look into it with a password session
 // (it shows other people's subjects); every look and every message moved
-// out of Junk is recorded in the activity log. Per mailbox, they see how
-// much its spam filter learned and can make it forget.
+// out of Junk is recorded in the activity log. Dangerous mail from a
+// trusted relay is held in the mail service's quarantine (#180): they
+// release it into the recipient's Junk or delete it, both recorded too.
+// Per mailbox, they see how much its spam filter learned and can make it
+// forget.
 
 // MailFiltered is what OwnMail needs from the mail service for it;
 // *config.Client satisfies it.
 type MailFiltered interface {
 	SearchFiltered(ctx context.Context, domain, text, cursor string) (config.FilteredResult, error)
 	MoveFilteredToInbox(ctx context.Context, domain, id string) (config.FilteredEntry, error)
+	ReleaseFiltered(ctx context.Context, domain, id string) (config.FilteredEntry, error)
+	DeleteFiltered(ctx context.Context, domain, id string) (config.FilteredEntry, error)
 	Learned(ctx context.Context, storageID string) (config.LearnedCounts, error)
 	ForgetLearned(ctx context.Context, storageID string) error
 }
@@ -95,6 +100,54 @@ func (s *Service) MoveFilteredToInbox(ctx context.Context, a Actor, domain, id s
 	}
 	s.record(ctx, a, "mail.filtered.moved", e.Recipient, "from "+e.Sender)
 	return e, nil
+}
+
+// ReleaseQuarantined puts a message held in the quarantine (a dangerous
+// attachment or known malware, from a trusted relay) into its recipient's
+// Junk folder, with a warning in front of its subject.
+func (s *Service) ReleaseQuarantined(ctx context.Context, a Actor, domain, id string) (config.FilteredEntry, error) {
+	d, m, err := s.filteredAccess(ctx, a, domain)
+	if err != nil {
+		return config.FilteredEntry{}, err
+	}
+	if err := needMailWrite(a); err != nil {
+		return config.FilteredEntry{}, err
+	}
+	e, err := m.ReleaseFiltered(ctx, d, id)
+	var ce *config.Error
+	switch {
+	case errors.As(err, &ce) && ce.Status == 409:
+		return config.FilteredEntry{}, coded(Conflict, "not_quarantined", "this message is no longer held: someone released or deleted it")
+	case errors.As(err, &ce) && ce.Status == 507:
+		return config.FilteredEntry{}, coded(Conflict, "quarantine_mailbox_full", "the mailbox is full; the message stays held")
+	case err != nil:
+		return config.FilteredEntry{}, transferError(err, "releasing the message")
+	}
+	s.record(ctx, a, "mail.filtered.released", e.Recipient, "from "+e.Sender)
+	return e, nil
+}
+
+// DeleteQuarantined deletes a message held in the quarantine for one
+// recipient; the message itself goes once no other recipient's entry
+// keeps it.
+func (s *Service) DeleteQuarantined(ctx context.Context, a Actor, domain, id string) error {
+	d, m, err := s.filteredAccess(ctx, a, domain)
+	if err != nil {
+		return err
+	}
+	if err := needMailWrite(a); err != nil {
+		return err
+	}
+	e, err := m.DeleteFiltered(ctx, d, id)
+	var ce *config.Error
+	if errors.As(err, &ce) && ce.Status == 404 {
+		return coded(NotFound, "not_quarantined", "this message is no longer held: someone released or deleted it")
+	}
+	if err != nil {
+		return transferError(err, "deleting the message")
+	}
+	s.record(ctx, a, "mail.filtered.deleted", e.Recipient, "from "+e.Sender)
+	return nil
 }
 
 // MailboxLearned tells how much a mailbox's spam filter learned.

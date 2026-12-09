@@ -206,6 +206,9 @@
   "/Hp/Fm": {
     "defaultMessage": "Der Maildienst war nicht erreichbar."
   },
+  "/IStec": {
+    "defaultMessage": "{who} hat eine zurückgehaltene gefährliche Mail in den Spam-Ordner freigegeben"
+  },
   "/Ii2YL": {
     "defaultMessage": "Der Name, mit dem die Adresse {addresses} antwortet, ist nicht {host}, daher werden Mails nur über IPv4 gesendet. Bitte deinen Hosting-Anbieter, ihn festzulegen (Reverse DNS), um auch über IPv6 zu senden."
   },
@@ -1028,6 +1031,9 @@
   "4SesdU": {
     "defaultMessage": "Gib eine Webadresse (https://…) oder eine Mailadresse (mailto:…) ein."
   },
+  "4Tzduq": {
+    "defaultMessage": "Diese Mail wird nicht mehr zurückgehalten: Jemand hat sie freigegeben oder gelöscht."
+  },
   "4V4N2u": {
     "defaultMessage": "Längste Buchung (Minuten)"
   },
@@ -1493,6 +1499,9 @@
   "7ifcSk": {
     "defaultMessage": "Wartet auf dich"
   },
+  "7igx3E": {
+    "defaultMessage": "Zurückgehalten"
+  },
   "7j2VNb": {
     "defaultMessage": "An diesem Ort liegen Sicherungen mit einem anderen Wiederherstellungsschlüssel; wähle einen leeren Ort (einen anderen Bucket oder Ordner) oder füge ihn als Ort mit Sicherungen eines anderen Servers hinzu, um Postfächer daraus wiederherzustellen."
   },
@@ -1695,6 +1704,9 @@
   },
   "90JNPg": {
     "defaultMessage": "Die Verbindung zum Sicherungsort ist abgebrochen; versuch es später noch einmal."
+  },
+  "968hvU": {
+    "defaultMessage": "In den Spam-Ordner freigeben"
   },
   "96IcA/": {
     "defaultMessage": "Dieser Maildienst kann keine Mails importieren oder exportieren."
@@ -1957,6 +1969,9 @@
   "ALCUke": {
     "defaultMessage": "(ohne Titel)"
   },
+  "ANGfX6": {
+    "defaultMessage": "Diese zurückgehaltene Mail löschen?"
+  },
   "ANx2Jr": {
     "defaultMessage": "Wähle, was das Postfach darf: lesen, schreiben, verwalten, senden als, senden im Auftrag."
   },
@@ -2176,6 +2191,9 @@
   },
   "BlSeOP": {
     "defaultMessage": "Allen antworten"
+  },
+  "Bm/fS0": {
+    "defaultMessage": "Das Postfach ist voll; die Mail bleibt zurückgehalten."
   },
   "BnX7ba": {
     "defaultMessage": "Was ein Bericht enthält"
@@ -2742,6 +2760,9 @@
   "Eyr7vl": {
     "defaultMessage": "Es gibt schon einen Administrator mit dieser Adresse."
   },
+  "F+amLx": {
+    "defaultMessage": "Die zurückgehaltene Mail wurde gelöscht."
+  },
   "F+dpEJ": {
     "defaultMessage": "Die Mails werden zurückgelegt"
   },
@@ -2793,6 +2814,9 @@
   },
   "FIX3Y3": {
     "defaultMessage": "Verbunden, das sind Sicherungen dieses Servers"
+  },
+  "FIx0Qk": {
+    "defaultMessage": "Diese gefährliche Mail freigeben?"
   },
   "FJnN69": {
     "defaultMessage": "Letzte Nachricht von der Sicherung vor {duration}."
@@ -3174,6 +3198,9 @@
   "HYfvGV": {
     "defaultMessage": "Dieses Postfach meldet sich nur mit App-Passwörtern an: Leg auf seiner Seite unter App-Passwörter eins pro Gerät an."
   },
+  "HZy00D": {
+    "defaultMessage": "{who} hat eine zurückgehaltene gefährliche Mail gelöscht"
+  },
   "HamxuN": {
     "defaultMessage": "Daten von Apps",
     "description": "Part of a backup, inside a sentence"
@@ -3235,9 +3262,6 @@
   },
   "I1Jyzt": {
     "defaultMessage": "Erstes Passwort"
-  },
-  "I1v9YL": {
-    "defaultMessage": "In den letzten 30 Tagen wurde keine Mail an diese Domain abgewiesen oder in den Spam-Ordner gelegt."
   },
   "I2JfB8": {
     "defaultMessage": "Passwort vergessen? Jemand mit Zugang zum Server kann mit <code>ownmail admin reset-password</code> ein neues setzen."
@@ -3951,6 +3975,9 @@
   "MkRvI4": {
     "defaultMessage": "Weiterleiten ist für dieses Postfach ausgeschaltet; erlaube es zuerst."
   },
+  "MlTtR6": {
+    "defaultMessage": "Sie enthält einen gefährlichen Anhang oder bekannte Schadsoftware. Sie kommt in den Spam-Ordner von {address}, mit einer Warnung vor ihrem Betreff. Den Anhang zu öffnen kann dem Computer schaden, auf dem er geöffnet wird. Die Freigabe wird im Aktivitätsprotokoll festgehalten."
+  },
   "MnmPSb": {
     "defaultMessage": "Die Adresse des Servers steht auf einer Liste von Spam-Absendern, aber Mails gehen über das Relay hinaus."
   },
@@ -4157,6 +4184,9 @@
   },
   "O9T7Pe": {
     "defaultMessage": "Prüfen"
+  },
+  "O9nA7C": {
+    "defaultMessage": "In den Spam-Ordner freigegeben"
   },
   "OAUu2M": {
     "defaultMessage": "Die in deinem Mailprogramm geschriebenen Filter funktionieren nicht mehr, sobald du hier speicherst, und nur noch das, was du auf dieser Seite einstellst, gilt. Dein Mailprogramm zeigt eventuell noch seine alten Filter."
@@ -5263,6 +5293,9 @@
   },
   "VL0u1W": {
     "defaultMessage": "{count, plural, one {Am letzten Tag nicht genutzt} other {In den letzten # Tagen nicht genutzt}}"
+  },
+  "VM9ZLW": {
+    "defaultMessage": "Die Mail liegt jetzt im Spam-Ordner von {address}."
   },
   "VN+UNw": {
     "defaultMessage": "Seine Mails, Kalender und Kontakte sind in Sicherungen ab jetzt nicht mehr enthalten und lassen sich daraus also nicht zurückholen. Frühere Sicherungen behalten, was sie enthalten."
@@ -8329,6 +8362,9 @@
   "opLVe9": {
     "defaultMessage": "Auch Personen außerhalb der Organisation, zum Beispiel Kunden."
   },
+  "opVK3l": {
+    "defaultMessage": "{address} bekommt sie nie, und der Absender erfährt nichts davon. Das lässt sich nicht rückgängig machen."
+  },
   "oqI92i": {
     "defaultMessage": "Kostenlos für private und andere nicht-kommerzielle Nutzung. Firmen brauchen eine Vereinbarung mit Team Cymru."
   },
@@ -8574,6 +8610,9 @@
   },
   "pywZ2O": {
     "defaultMessage": "Nicht mehr verwenden"
+  },
+  "pzFol4": {
+    "defaultMessage": "{who} hat eine zurückgehaltene gefährliche Mail in den Spam-Ordner von {target} freigegeben"
   },
   "q/uwLT": {
     "defaultMessage": "Anhalten"
@@ -8833,6 +8872,9 @@
   },
   "rrGMSx": {
     "defaultMessage": "Einrichten"
+  },
+  "rrI89j": {
+    "defaultMessage": "In den letzten 30 Tagen wurde keine Mail an diese Domain abgewiesen, zurückgehalten oder in den Spam-Ordner gelegt."
   },
   "rrR/KX": {
     "defaultMessage": "Falsche Adresse oder falsches Passwort."
@@ -9108,6 +9150,9 @@
   "tWiIOv": {
     "defaultMessage": "Es gibt schon einen Administrator mit der Adresse {address}."
   },
+  "tXsdEM": {
+    "defaultMessage": "{who} hat eine zurückgehaltene gefährliche Mail für {target} gelöscht"
+  },
   "tZ/fT+": {
     "defaultMessage": "Den Mailserver in {host} umbenennen?"
   },
@@ -9312,9 +9357,6 @@
   },
   "ujaB7H": {
     "defaultMessage": "Wo"
-  },
-  "ukE0ZR": {
-    "defaultMessage": "Mails an {domain}, die in den letzten 30 Tagen abgewiesen wurden oder im Spam-Ordner gelandet sind, ohne ihren Inhalt. Jeder Blick hierher wird im Aktivitätsprotokoll festgehalten."
   },
   "ukKYm4": {
     "defaultMessage": "Ein Postfach kann keinen Zugriff auf sich selbst bekommen."
@@ -9910,6 +9952,9 @@
   },
   "yaicSE": {
     "defaultMessage": "Nur du"
+  },
+  "ycFSc3": {
+    "defaultMessage": "Mails an {domain}, die in den letzten 30 Tagen abgewiesen, zurückgehalten wurden oder im Spam-Ordner gelandet sind, ohne ihren Inhalt. Jeder Blick hierher wird im Aktivitätsprotokoll festgehalten."
   },
   "ycjlgg": {
     "defaultMessage": "Zeitplan und Aufbewahrung"

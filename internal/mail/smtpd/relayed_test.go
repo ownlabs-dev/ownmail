@@ -180,27 +180,41 @@ func TestRelayNeverRefusesAfterData(t *testing.T) {
 		t.Fatalf("header:\n%s", h)
 	}
 
-	// A dangerous attachment is not kept at all, but not refused either;
-	// the record of filtered mail has it.
-	exe := viaRelay("192.0.2.10", "mx.sender.test", withAttachment("invoice.exe", "application/octet-stream", "TVo="))
+	// A dangerous attachment is not refused either, nor delivered: it is
+	// held in the quarantine, listed as held in the record of filtered
+	// mail, and can be released into Junk with a warning.
+	exe := viaRelay("192.0.2.10", "mx.sender.test", strings.Replace(withAttachment("invoice.exe", "application/octet-stream", "TVo="),
+		"MIME-Version", "Subject: Your invoice\r\nMIME-Version", 1))
 	if err := send(c, "a@sender.test", []string{"alice@example.org"}, exe); err != nil {
 		t.Fatalf("attachment refused: %v", err)
 	}
 	if len(folder(t, e, idAlice, "Junk")) != 1 || len(inbox(t, e, idAlice)) != 0 {
-		t.Fatal("dangerous attachment kept")
+		t.Fatal("dangerous attachment delivered")
 	}
-	filtered, err := e.store.SearchFiltered(context.Background(), storage.FilteredQuery{Domain: "example.org"})
+	ctx := context.Background()
+	filtered, err := e.store.SearchFiltered(ctx, storage.FilteredQuery{Domain: "example.org"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	refused := 0
+	var held []storage.Filtered
 	for _, f := range filtered.Entries {
 		if f.Outcome == storage.FilteredRefused {
-			refused++
+			t.Fatalf("recorded as refused: %+v", f)
+		}
+		if f.Outcome == storage.FilteredHeld {
+			held = append(held, f)
 		}
 	}
-	if refused != 1 {
+	if len(held) != 1 || !held[0].Releasable || held[0].Subject != "Your invoice" || !strings.Contains(held[0].Reasons, "invoice.exe") {
 		t.Fatalf("filtered %+v", filtered)
+	}
+	if _, err := e.store.ReleaseQuarantined(ctx, "example.org", held[0].ID, func(string) string { return "[Dangerous attachment]" }); err != nil {
+		t.Fatal(err)
+	}
+	junk = folder(t, e, idAlice, "Junk")
+	if len(junk) != 2 || !strings.Contains(headOf(junk[1]), "\r\nSubject: [Dangerous attachment] Your invoice") ||
+		!strings.Contains(headOf(junk[1]), "(OwnMail) with ESMTP") || len(inbox(t, e, idAlice)) != 0 {
+		t.Fatalf("released: %d\n%s", len(junk), headOf(junk[len(junk)-1]))
 	}
 
 	// The same message from the client directly is refused at RCPT.
@@ -346,4 +360,88 @@ func TestRelayScoresTheClientsHelo(t *testing.T) {
 			t.Fatalf("%d: %q", i, m[len(m)-1])
 		}
 	}
+}
+
+// Mail from a relay is never accepted to be kept nowhere: a dangerous
+// attachment no mailbox would hold is refused as from a direct connection,
+// a full quarantine is a temporary answer, and a group's refusal of its
+// sender stands.
+func TestRelayNeverKeptNowhere(t *testing.T) {
+	t.Parallel()
+	exe := viaRelay("192.0.2.10", "mx.sender.test", withAttachment("invoice.exe", "application/octet-stream", "TVo="))
+	setup := func(t *testing.T) (*env, *smtp.Client) {
+		cfg := relayConfig(t)
+		cfg.Aliases = append(cfg.Aliases,
+			config.Alias{Address: "club@example.org", Targets: []string{"alice@example.org", "friend@partner.test"}, SenderPolicy: config.SenderMembers})
+		e := start(t, cfg)
+		senderDNS(t, e, "")
+		e.res.TXT["partner.test"] = []string{"v=spf1 ip4:198.51.100.0/24 -all"}
+		e.from("203.0.113.9")
+		return e, dial(t, e.addr, false)
+	}
+	held := func(t *testing.T, e *env) int {
+		page, err := e.store.SearchFiltered(context.Background(), storage.FilteredQuery{Domain: "example.org"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		n := 0
+		for _, f := range page.Entries {
+			if f.Outcome == storage.FilteredHeld {
+				n++
+			}
+		}
+		return n
+	}
+
+	t.Run("dangerous to a forward only", func(t *testing.T) {
+		t.Parallel()
+		e, c := setup(t)
+		err := send(c, "a@sender.test", []string{"out@example.org"}, exe)
+		if code(err) != 554 || enhanced(err) != (smtp.EnhancedCode{5, 7, 1}) || !strings.Contains(err.Error(), "invoice.exe") {
+			t.Fatalf("answer: %v", err)
+		}
+		e.q.Flush()
+		if got := e.sink.Messages(); len(got) != 0 || held(t, e) != 0 {
+			t.Fatalf("kept: forwarded %d, held %d", len(got), held(t, e))
+		}
+	})
+
+	t.Run("quarantine full", func(t *testing.T) {
+		t.Parallel()
+		e, c := setup(t)
+		fill := make([]storage.Filtered, 1000)
+		for i := range fill {
+			fill[i] = storage.Filtered{Domain: "example.org", StorageID: idAlice, Recipient: "alice@example.org", Sender: "x@sender.test"}
+		}
+		if err := e.store.Quarantine(context.Background(), strings.NewReader("Subject: x\r\n\r\nx\r\n"), fill); err != nil {
+			t.Fatal(err)
+		}
+		err := send(c, "a@sender.test", []string{"alice@example.org"}, exe)
+		if code(err) != 452 || enhanced(err) != (smtp.EnhancedCode{4, 3, 1}) {
+			t.Fatalf("answer: %v", err)
+		}
+		if n := len(inbox(t, e, idAlice)) + len(folder(t, e, idAlice, "Junk")); n != 0 {
+			t.Fatalf("stored: %d", n)
+		}
+	})
+
+	t.Run("group refuses the sender", func(t *testing.T) {
+		t.Parallel()
+		e, c := setup(t)
+		// A member outside, but the relayed client is not in partner.test's SPF.
+		msg := viaRelay("192.0.2.10", "mx.sender.test", "From: friend@partner.test\r\nTo: club@example.org\r\nSubject: hi\r\nDate: Mon, 23 Nov 2026 10:00:00 +0000\r\nMessage-ID: <1@partner.test>\r\n\r\nHello.\r\n")
+		err := send(c, "friend@partner.test", []string{"club@example.org"}, msg)
+		if code(err) != 550 || err.Error() != errGroupDenied.Error() {
+			t.Fatalf("answer: %v", err)
+		}
+		e.q.Flush()
+		if n := len(inbox(t, e, idAlice)) + len(folder(t, e, idAlice, "Junk")) + len(e.sink.Messages()); n != 0 {
+			t.Fatalf("delivered: %d", n)
+		}
+		// From a client the SPF allows, it goes through.
+		ok := strings.Replace(msg, "192.0.2.10", "198.51.100.9", 1)
+		if err := send(c, "friend@partner.test", []string{"club@example.org"}, ok); err != nil {
+			t.Fatalf("allowed client: %v", err)
+		}
+	})
 }

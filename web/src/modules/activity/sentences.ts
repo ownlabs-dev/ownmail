@@ -550,6 +550,10 @@ export function describeActivity({ actor, action, target }: Entry): string {
       return about(target, (x) => t({ defaultMessage: '{who} tried again to send all waiting mail to {target}' }, { who, target: x }), t({ defaultMessage: '{who} tried again to send waiting mail' }, { who }))
     case 'mail.queue.removed':
       return about(target, (x) => t({ defaultMessage: '{who} removed a waiting message from {target}' }, { who, target: x }), t({ defaultMessage: '{who} removed a waiting message' }, { who }))
+    case 'mail.filtered.released':
+      return about(target, (x) => t({ defaultMessage: '{who} released a held dangerous message to the Junk folder of {target}' }, { who, target: x }), t({ defaultMessage: '{who} released a held dangerous message to Junk' }, { who }))
+    case 'mail.filtered.deleted':
+      return about(target, (x) => t({ defaultMessage: '{who} deleted a held dangerous message for {target}' }, { who, target: x }), t({ defaultMessage: '{who} deleted a held dangerous message' }, { who }))
     case 'mail.mailbox.forget-learned':
       return about(target, (x) => t({ defaultMessage: '{who} let the spam filter of {target} start over' }, { who, target: x }), t({ defaultMessage: "{who} let a mailbox's spam filter start over" }, { who }))
     default:

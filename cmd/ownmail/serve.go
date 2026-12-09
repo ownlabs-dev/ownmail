@@ -49,14 +49,14 @@ const (
 )
 
 type serveFlags struct {
-	data, listen, hostname                            string
-	tls, tlsCert, tlsKey, acmeEmail, acmeDirectory    string
-	trustedProxies, serverIP                          string
+	data, listen, hostname                                       string
+	tls, tlsCert, tlsKey, acmeEmail, acmeDirectory               string
+	trustedProxies, serverIP                                     string
 	smtp, smtpRelay, submission, submissions, imaps, managesieve string
-	updatesDir                                        string
-	ipv6Outbound, allowPrivateMX, insecureHTTP        bool
-	updateCheck, errorReports, reachCheck             bool
-	syncEvery                                         time.Duration
+	updatesDir                                                   string
+	ipv6Outbound, allowPrivateMX, insecureHTTP                   bool
+	updateCheck, errorReports, reachCheck                        bool
+	syncEvery                                                    time.Duration
 }
 
 func serveFlagSet(f *serveFlags) *flag.FlagSet {

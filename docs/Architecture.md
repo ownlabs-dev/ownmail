@@ -146,7 +146,9 @@ address, spam checks).
 [ablage](https://github.com/ownlabs-dev/ablage) repositories, SQLite WAL,
 one writer, `synchronous=FULL`), `messages/<storage_id>/…`,
 `dav/<storage_id>/<collection>/…` (calendars and contacts), the queue,
-import spools, and the SRS key (32 random bytes, created on first start).
+import spools, `quarantine/` (dangerous mail from a relay, held until an
+administrator releases or deletes it, see
+[Usage.md](Usage.md#receiving-through-a-relay)), and the SRS key (32 random bytes, created on first start).
 Data is keyed by `storage_id`, so a reused row id or an older database can
 never expose another mailbox's mail. For mail programs that keep a copy
 and ask what changed (JMAP), every mailbox has a change counter: each

@@ -1892,18 +1892,29 @@ What changes for mail from a relay:
   name from the topmost `Received` field the relay added (also from
   common formats of Postfix, Exim, qmail, Microsoft and Gmail), and uses
   it for SPF, the lists of known spam senders, the reverse name and the
-  spam score. Fields further down may be forged and are never read; the
+  spam score (also the name the sender greeted the relay with, never the
+  relay's own). Fields further down may be forged and are never read; the
   relay's own extra hops (its content filter on its loopback address, a
   second server of the same relay) are passed over. When the field can't
   be read, the relay's own address is judged and the log says so.
-- **Nothing is refused after the relay took it.** A refusal would make
-  the relay send a bounce to a sender who is usually forged. Mail that
+- **Almost nothing is refused after the relay took it.** A refusal would
+  make the relay send a bounce to a sender who is usually forged. Mail that
   would be refused from a direct connection (a listed sender, a DMARC
   policy that asks to reject it, a forged own domain) goes to **Junk**
-  with the reason `relay-refused`. Attachments that are dangerous or known
-  malware are not kept at all; **Filtered mail** shows them as refused.
+  with the reason `relay-refused`. Mail with a dangerous attachment or
+  known malware is **held back** by the server instead: it goes into no
+  mailbox, and **Filtered mail** shows it as held until an administrator
+  releases it into the recipient's Junk or deletes it (after 30 days it
+  is deleted by itself). Mail sent to your server directly is still
+  refused for this, so its sender learns about it, and so is mail from a
+  relay that no mailbox would get (only forwarding addresses or groups).
   Unknown recipients are still refused right away, so a relay that checks
-  recipients first never takes them.
+  recipients first never takes them. Mail that would be kept nowhere is
+  still refused, as for mail sent directly: spam that only forwarding
+  addresses or moderated groups would get (they never pass spam on),
+  mail to a group from a sender the group doesn't accept, mail that has
+  gone around in a loop, and mail that has passed through too many
+  servers. When a mailbox is full, the relay is asked to try again later.
 - No greylisting (the relay tries again anyway), and the limit of
   connections per address doesn't count the relay: it hands on the mail
   of many senders.
@@ -1965,15 +1976,37 @@ makes it forget them (recorded in the activity log).
 **Filtered mail.** When someone says a message never arrived, the domain's
 **Filtered mail** page (in the sidebar) lists the mail to the domain that
 was refused (listed sender servers, dangerous attachments, DMARC, forged
-own addresses, …) or went to a mailbox's Junk in the last 30 days: when,
-from whom, to whom, the subject and why. Never the content: refused mail
-is not kept. Search by sender, recipient or subject. **Move to inbox**
-moves a message out of the mailbox's Junk, which also teaches its filter
-that such mail is wanted. Since it shows other people's subjects, it needs
-a password sign-in (no access token), domain administrators see only
-their domains, and every look and every move is recorded in the activity
-log. API: `GET /api/mail/domains/{domain}/filtered?q=&cursor=`,
-`POST …/filtered/{id}/to-inbox`, `GET`/`DELETE /api/mail/mailboxes/{id}/learned`.
+own addresses, …), was held back, or went to a mailbox's Junk in the last
+30 days: when, from whom, to whom, the subject and why. Never the content:
+refused mail is not kept. Search by sender, recipient or subject. **Move
+to inbox** moves a message out of the mailbox's Junk, which also teaches
+its filter that such mail is wanted.
+
+*Held back* is mail with a dangerous attachment or known malware that came
+through a [relay](#receiving-through-a-relay): the relay had accepted it
+already, so it can't be refused. The server keeps it apart, in no mailbox,
+and nobody can open it there. For each recipient:
+
+- **Release to Junk** puts it into the recipient's Junk folder, with
+  "[Dangerous attachment]" in front of its subject (in the language the
+  person chose). Do this only when you are sure the message is wanted:
+  opening the attachment can harm the computer it is opened on. When the
+  mailbox is full, the message stays held.
+- **Delete** deletes it for good; the sender is not told.
+
+Held mail that nobody releases or deletes is deleted after 30 days, with
+its line in the list. A domain keeps at most 1,000 held messages; beyond
+that, the relay is asked to try again later, so release or delete held
+mail to make room. Held mail is part of
+backups that include mail (also when single mailboxes are left out).
+
+Since the page shows other people's subjects, it needs a password sign-in
+(no access token), domain administrators see only their domains, and every
+look, every move, release and delete is recorded in the activity log. API:
+`GET /api/mail/domains/{domain}/filtered?q=&cursor=`,
+`POST …/filtered/{id}/to-inbox`, `POST …/filtered/{id}/release`,
+`DELETE …/filtered/{id}` (held mail only),
+`GET`/`DELETE /api/mail/mailboxes/{id}/learned`.
 - **Hold back first mail from unknown servers** (off by default): the first
   message from a server that cannot show it may send for its domain is
   accepted only when it tries again. Real mail servers do, so such mail

@@ -206,6 +206,9 @@
   "/Hp/Fm": {
     "defaultMessage": "The mail service could not be reached."
   },
+  "/IStec": {
+    "defaultMessage": "{who} released a held dangerous message to Junk"
+  },
   "/Ii2YL": {
     "defaultMessage": "The name that the address {addresses} answers with is not {host}, so mail is sent over IPv4 only. Ask your hosting provider to set it (reverse DNS) to send over IPv6 too."
   },
@@ -1029,6 +1032,9 @@
   "4SesdU": {
     "defaultMessage": "Enter a web address (https://…) or a mail address (mailto:…)."
   },
+  "4Tzduq": {
+    "defaultMessage": "This message is no longer held: someone released or deleted it."
+  },
   "4V4N2u": {
     "defaultMessage": "Longest booking (minutes)"
   },
@@ -1494,6 +1500,9 @@
   "7ifcSk": {
     "defaultMessage": "Waiting for you"
   },
+  "7igx3E": {
+    "defaultMessage": "Held back"
+  },
   "7j2VNb": {
     "defaultMessage": "This place holds backups made with another recovery key; choose an empty place (another bucket or folder), or add it as a place with backups from another server to restore mailboxes from it."
   },
@@ -1696,6 +1705,9 @@
   },
   "90JNPg": {
     "defaultMessage": "The connection to the target broke off; try again later."
+  },
+  "968hvU": {
+    "defaultMessage": "Release to Junk"
   },
   "96IcA/": {
     "defaultMessage": "This mail service cannot import or export mail."
@@ -1958,6 +1970,9 @@
   "ALCUke": {
     "defaultMessage": "(no title)"
   },
+  "ANGfX6": {
+    "defaultMessage": "Delete this held message?"
+  },
   "ANx2Jr": {
     "defaultMessage": "Choose what the mailbox may do: read, write, manage, send-as, send-on-behalf."
   },
@@ -2179,6 +2194,9 @@
   },
   "BlSeOP": {
     "defaultMessage": "Reply all"
+  },
+  "Bm/fS0": {
+    "defaultMessage": "The mailbox is full; the message stays held."
   },
   "BnX7ba": {
     "defaultMessage": "What a report holds"
@@ -2749,6 +2767,9 @@
   "Eyr7vl": {
     "defaultMessage": "There is an admin with this address already."
   },
+  "F+amLx": {
+    "defaultMessage": "The held message was deleted."
+  },
   "F+dpEJ": {
     "defaultMessage": "Putting the mail back"
   },
@@ -2801,6 +2822,9 @@
   },
   "FIX3Y3": {
     "defaultMessage": "Connected, these are backups of this server"
+  },
+  "FIx0Qk": {
+    "defaultMessage": "Release this dangerous message?"
   },
   "FJnN69": {
     "defaultMessage": "Last news from the backup {duration} ago."
@@ -3183,6 +3207,9 @@
   "HYfvGV": {
     "defaultMessage": "This mailbox signs in with app passwords only: create one per device under App passwords on its page."
   },
+  "HZy00D": {
+    "defaultMessage": "{who} deleted a held dangerous message"
+  },
   "HamxuN": {
     "defaultMessage": "data of apps",
     "description": "Part of a backup, inside a sentence"
@@ -3245,9 +3272,6 @@
   },
   "I1Jyzt": {
     "defaultMessage": "Initial password"
-  },
-  "I1v9YL": {
-    "defaultMessage": "No mail to this domain was refused or put in Junk in the last 30 days."
   },
   "I2JfB8": {
     "defaultMessage": "Forgot your password? Someone with access to the server can set a new one with <code>ownmail admin reset-password</code>."
@@ -3961,6 +3985,9 @@
   "MkRvI4": {
     "defaultMessage": "Forwarding is turned off for this mailbox; allow it first."
   },
+  "MlTtR6": {
+    "defaultMessage": "It contains a dangerous attachment or known malware. It goes into the Junk folder of {address}, with a warning in front of its subject. Opening the attachment can harm the computer it is opened on. The release is recorded in the activity log."
+  },
   "MnmPSb": {
     "defaultMessage": "The server's address is on a list of spam senders, but mail goes out through the relay."
   },
@@ -4170,6 +4197,9 @@
   },
   "O9T7Pe": {
     "defaultMessage": "Check this"
+  },
+  "O9nA7C": {
+    "defaultMessage": "Released to Junk"
   },
   "OAUu2M": {
     "defaultMessage": "The filters written in your mail program stop working once you save here, and only what you set on this page is used. Your mail program may still show its old filters."
@@ -5277,6 +5307,9 @@
   },
   "VL0u1W": {
     "defaultMessage": "Not used in the last {count, plural, one {day} other {# days}}"
+  },
+  "VM9ZLW": {
+    "defaultMessage": "The message is now in the Junk folder of {address}."
   },
   "VN+UNw": {
     "defaultMessage": "Its mail, calendars and contacts won't be in backups made from now on, so they can't be brought back from there. Backups made before keep what they hold."
@@ -8351,6 +8384,9 @@
   "opLVe9": {
     "defaultMessage": "Also people outside the organisation, for example customers."
   },
+  "opVK3l": {
+    "defaultMessage": "{address} never gets it, and the sender is not told. This cannot be undone."
+  },
   "oqI92i": {
     "defaultMessage": "Free for private and other non-commercial use. Businesses need an agreement with Team Cymru."
   },
@@ -8596,6 +8632,9 @@
   },
   "pywZ2O": {
     "defaultMessage": "Stop using it"
+  },
+  "pzFol4": {
+    "defaultMessage": "{who} released a held dangerous message to the Junk folder of {target}"
   },
   "q/uwLT": {
     "defaultMessage": "Stop"
@@ -8856,6 +8895,9 @@
   },
   "rrGMSx": {
     "defaultMessage": "Set up"
+  },
+  "rrI89j": {
+    "defaultMessage": "No mail to this domain was refused, held back or put in Junk in the last 30 days."
   },
   "rrR/KX": {
     "defaultMessage": "Wrong address or password."
@@ -9131,6 +9173,9 @@
   "tWiIOv": {
     "defaultMessage": "There is an admin with the address {address} already."
   },
+  "tXsdEM": {
+    "defaultMessage": "{who} deleted a held dangerous message for {target}"
+  },
   "tZ/fT+": {
     "defaultMessage": "Rename the mail server to {host}?"
   },
@@ -9336,9 +9381,6 @@
   },
   "ujaB7H": {
     "defaultMessage": "Where"
-  },
-  "ukE0ZR": {
-    "defaultMessage": "Mail to {domain} that was refused or went to Junk in the last 30 days, without its content. Every look is recorded in the activity log."
   },
   "ukKYm4": {
     "defaultMessage": "A mailbox cannot be given access to itself."
@@ -9936,6 +9978,9 @@
   },
   "yaicSE": {
     "defaultMessage": "Only you"
+  },
+  "ycFSc3": {
+    "defaultMessage": "Mail to {domain} that was refused, held back or went to Junk in the last 30 days, without its content. Every look is recorded in the activity log."
   },
   "ycjlgg": {
     "defaultMessage": "Schedule and keeping"

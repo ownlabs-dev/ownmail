@@ -1,9 +1,9 @@
 ---
 type: Core Concept
 title: Receiving through a relay
-description: Trusted incoming relays (#180) receive mail for the domains and hand it on (relay only on another port, or a backup MX); their mail is judged by the client named in the relay's topmost Received field, never refused after DATA, and the MX, SPF and MTA-STS records follow them.
+description: Trusted incoming relays (#180) receive mail for the domains and hand it on (relay only on another port, or a backup MX); their mail is judged by the client named in the relay's topmost Received field, never refused after DATA (dangerous mail is held in a quarantine, #175), and the MX, SPF and MTA-STS records follow them.
 tags: [mail, smtp, dns, spam, security]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-09T16:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-09T20:00:00Z }
 sources:
   - id: incomingrelay-go
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/control/incomingrelay.go
@@ -11,6 +11,12 @@ sources:
   - id: relayed-go
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/smtpd/relayed.go
     title: internal/mail/smtpd/relayed.go (Received parser, judging the client)
+  - id: quarantine-go
+    resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/storage/quarantine.go
+    title: internal/mail/storage/quarantine.go (the quarantine for dangerous mail from a relay)
+  - id: filtered-control
+    resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/control/filtered.go
+    title: internal/control/filtered.go (who may release or delete held mail)
   - id: config-go
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/config/config.go
     title: internal/mail/config/config.go (IncomingRelay, ParseRelayNetwork)
@@ -61,20 +67,78 @@ relay (#19, `internal/control/relay.go`).
   Postfix, Sendmail, Exim, qmail, Microsoft, Gmail and OwnMail formats; an
   address in brackets inside the comment wins over an address literal used
   as HELO.
-- That address and HELO feed SPF, the blocklists, the reverse name and the
-  score; the per-message state is reset in `Reset` (each message has its
-  own client). If the field cannot be read, the relay's own address is
+- That address and HELO feed SPF, the blocklists, the reverse name
+  (`filter.ReverseDNS`) and the score, also the HELO points
+  (`session.scoredHelo`: the HELO the relay names, never the relay's own;
+  none when it names none); the per-message state (`ip`, `helo`, `spf`,
+  `bl`, `rdns` and their `…Done` flags) is reset in `Reset` and
+  `judgeRelayedClient` (each message has its own client). If the field cannot be read, the relay's own address is
   judged and a warning is logged.
 - No backscatter: refusals that would come at DATA (DMARC reject, a forged
   own domain, unreadable or several From fields, a listed client) become
   Junk with the reason `relay-refused` while every point is still counted
-  (`check`'s `soft`). Dangerous attachments and known malware are dropped
-  instead and recorded as refused in the filtered-mail record
-  (`relayedRefusal`, `drop`). Temporary errors stay temporary. Unknown
-  recipients are still refused at RCPT.
+  (`check`'s `soft`). Dangerous attachments and known malware are held in
+  the quarantine instead (see below; `relayedRefusal` returns `errHeld`,
+  `session.quarantine`). Temporary errors stay temporary. Unknown
+  recipients are still refused at RCPT. Direct connections still refuse
+  such mail at DATA: their sender learns about it.
+- Refusals that stay refusals through a relay (they come after
+  `relayedRefusal`, or before `judgeRelayedClient`): more than
+  `maxReceived` `Received` fields (`errTooManyHops`) and a message every
+  forwarding address here would stop as a loop (`errLoop`), both
+  `554 5.4.6`; junk, also junk because of `relay-refused`, that no mailbox
+  here would keep, e.g. only forwarding addresses or moderated groups
+  (`errJunkNowhere`, `550 5.7.1`): Junk is neither forwarded nor put before
+  moderators, so accepting it would lose it, which "never accept mail kept
+  nowhere" (#175) forbids; a bounce to a possibly forged sender is the
+  lesser evil. A group refusing its sender at DATA (`errGroupDenied`,
+  `550 5.7.1`, the sender not exactly authenticated) stays a refusal too.
+  A full mailbox stays `452 4.2.2`, so the relay retries.
 - Loopback exemptions (`session.local`) never apply to relayed mail.
 - The trace field OwnMail adds names the relay that connected, not the
   client.
+
+# The quarantine (#180)
+
+Dropping dangerous mail from a relay meant nobody learned that a real
+message was lost. It is kept instead, in no mailbox
+(`storage.Store.Quarantine`):
+
+- **Where.** The message as a mailbox would store it (our trace,
+  `Authentication-Results`, score header, original header and body) is one
+  file below `<data>/mail/quarantine/`, opened and removed only through an
+  `os.Root`. Each mailbox recipient gets an entry in the record of filtered
+  mail (table `filtered`) with the outcome `held` and the file's name in
+  the new column `held` (indexed); the entry has recipient, sender,
+  subject, time and why, as other entries. The file goes once no entry
+  names it. Forwarding addresses and moderated groups can't get it later:
+  they are recorded as refused. Without a mailbox recipient the message
+  is refused at DATA with the attachment's or malware's `554 5.7.1`, as
+  from a direct connection: mail from a relay is never answered `250` to
+  be kept nowhere.
+- **Bounds.** The message size limit of SMTP applies; at most 1,000 held
+  messages per domain (`maxHeldPerDomain`); beyond that the answer is
+  `452 4.3.1` (`errQuarantineFull`, logged at Info), so the relay retries
+  once the sweep or an administrator made room. Failing to write it is a
+  temporary answer too.
+- **Release and delete.** Admin socket `POST /filtered/release` and
+  `POST /filtered/delete`; control `ReleaseQuarantined` and `DeleteQuarantined`
+  (API `POST …/filtered/{id}/release`, `DELETE …/filtered/{id}`) with the
+  rules of filtered mail: the domain must be visible to the admin, a
+  password session (`needSession`) and `needMailWrite`; access tokens
+  never get there (they don't even list filtered mail); both are recorded
+  in the activity log (`mail.filtered.released`, `mail.filtered.deleted`).
+  The MCP has no filtered-mail tools. Release appends the file directly to
+  the recipient's Junk folder (no Sieve, so no rule can forward it), with
+  "[Dangerous attachment]" in front of the subject in the mailbox
+  person's language; the entry is claimed in one write first, so two
+  admins release it once, and a full mailbox puts it back.
+- **Expiry.** The hourly sweep of the record (`SweepFiltered`, 30 days)
+  also removes the files no entry names (also those of a crash between
+  file and entries).
+- **Backups.** The directory is inside `<data>/mail`, so the part `mail`
+  of a snapshot has it; leaving out single mailboxes does not leave out
+  held mail. The backup format is unchanged.
 
 # DNS records
 

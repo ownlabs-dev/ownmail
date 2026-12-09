@@ -364,13 +364,19 @@ func errText(err error) string {
 	return err.Error()
 }
 
-// noteFiltered adds an entry to the record of filtered mail (#157).
-func (ss *session) noteFiltered(domain, storageID, rcpt, outcome, reasons string) {
+// filteredEntry is an entry of the record of filtered mail (#157) for
+// this message.
+func (ss *session) filteredEntry(domain, storageID, rcpt, outcome, reasons string) storage.Filtered {
 	f := storage.Filtered{Domain: domain, StorageID: storageID, Recipient: rcpt, Sender: ss.from, Outcome: outcome, Reasons: reasons}
 	if ss.hdr != nil {
 		f.From, f.Subject, f.MsgID = decodeWords(ss.hdr.Get("From")), decodeWords(ss.hdr.Get("Subject")), ss.hdr.Get("Message-Id")
 	}
-	if err := ss.s.opts.Store.RecordFiltered(context.Background(), f); err != nil {
+	return f
+}
+
+// noteFiltered adds an entry to the record of filtered mail (#157).
+func (ss *session) noteFiltered(domain, storageID, rcpt, outcome, reasons string) {
+	if err := ss.s.opts.Store.RecordFiltered(context.Background(), ss.filteredEntry(domain, storageID, rcpt, outcome, reasons)); err != nil {
 		ss.s.log.Error("smtp: record filtered mail", "err", err)
 	}
 }
@@ -378,11 +384,19 @@ func (ss *session) noteFiltered(domain, storageID, rcpt, outcome, reasons string
 // noteRefused records a message refused at DATA for every recipient of
 // ours it was for.
 func (ss *session) noteRefused(err error) {
+	ss.noteRefusedTo(err, true)
+}
+
+// noteRefusedTo is noteRefused, for the mailboxes only when boxes is set.
+func (ss *session) noteRefusedTo(err error, boxes bool) {
 	var se *smtp.SMTPError
 	if ss.dir == nil || ss.hdr == nil || !errors.As(err, &se) || se.Code < 500 {
 		return
 	}
 	for _, m := range ss.boxes {
+		if !boxes {
+			break
+		}
 		rcpt := ss.rcptOf[m.StorageID]
 		_, dom, _ := config.SplitAddress(rcpt)
 		ss.noteFiltered(dom, m.StorageID, rcpt, storage.FilteredRefused, se.Message)
@@ -637,9 +651,34 @@ type verdict struct {
 	fromDomains []string
 	// harmful: refused for a dangerous attachment, which is not kept even
 	// as junk. relayRefused: why a message from a relay would have been
-	// refused; it goes to Junk instead.
+	// refused; it goes to Junk instead. refusal is the answer a harmful
+	// message from a relay would have had; it is held in the quarantine.
 	harmful      bool
 	relayRefused string
+	refusal      error
+}
+
+// copyPrefix is what every copy of the message starts with: trace,
+// verdicts, the header without fields that claim to come from us, and the
+// separator before the body.
+func (ss *session) copyPrefix(fields []field, sep []byte, v verdict) []byte {
+	var prefix bytes.Buffer
+	prefix.Write(ss.received())
+	prefix.WriteString(auth.ResultsHeader(ss.dir.Hostname(), v.spf, v.dkim, v.dmarc))
+	prefix.WriteString(v.score.Header())
+	host := ss.dir.Hostname()
+	for _, fl := range fields {
+		if filter.IsScoreHeader(fl.Name) ||
+			strings.EqualFold(fl.Name, "Authentication-Results") && auth.AuthServID(fl.Value()) == host {
+			continue
+		}
+		prefix.Write(fl.Raw)
+		if !bytes.HasSuffix(fl.Raw, []byte("\n")) {
+			prefix.WriteString("\r\n")
+		}
+	}
+	prefix.Write(sep)
+	return prefix.Bytes()
 }
 
 func (ss *session) Data(r io.Reader) error {
@@ -713,8 +752,11 @@ func (ss *session) data(r io.Reader) error {
 	v, err := ss.check(ctx, f, fields)
 	if err != nil && ss.relay != "" {
 		v, err = ss.relayedRefusal(v, err)
-		if err == errDropped {
-			return nil
+		if err == errHeld {
+			if _, err := f.Seek(bodyStart, io.SeekStart); err != nil {
+				return errLocal
+			}
+			return ss.quarantine(ctx, io.MultiReader(bytes.NewReader(ss.copyPrefix(fields, sep, v)), f), v.refusal)
 		}
 	}
 	if err != nil {
@@ -722,10 +764,7 @@ func (ss *session) data(r io.Reader) error {
 	}
 	if ss.toGroup && !ss.exactSender(v) {
 		ss.s.log.Info("smtp: group refused a sender not authenticated exactly", "remote", ss.remote)
-		if ss.relay != "" {
-			ss.drop(errGroupDenied)
-			return nil
-		}
+		// Also through a relay: accepted, it would be kept nowhere.
 		return errGroupDenied
 	}
 	// Moderated groups: a sender the group takes (and who is who they
@@ -786,28 +825,12 @@ func (ss *session) data(r io.Reader) error {
 		}
 	}
 
-	// What every copy starts with: trace, verdicts, the header without
-	// fields that claim to come from us.
-	var prefix bytes.Buffer
-	prefix.Write(ss.received())
-	prefix.WriteString(auth.ResultsHeader(ss.dir.Hostname(), v.spf, v.dkim, v.dmarc))
-	prefix.WriteString(v.score.Header())
-	for _, fl := range fields {
-		if filter.IsScoreHeader(fl.Name) ||
-			strings.EqualFold(fl.Name, "Authentication-Results") && auth.AuthServID(fl.Value()) == host {
-			continue
-		}
-		prefix.Write(fl.Raw)
-		if !bytes.HasSuffix(fl.Raw, []byte("\n")) {
-			prefix.WriteString("\r\n")
-		}
-	}
-	prefix.Write(sep)
+	prefix := ss.copyPrefix(fields, sep, v)
 	message := func(returnPath string) (io.Reader, error) {
 		if _, err := f.Seek(bodyStart, io.SeekStart); err != nil {
 			return nil, err
 		}
-		return io.MultiReader(strings.NewReader(returnPath), bytes.NewReader(prefix.Bytes()), f), nil
+		return io.MultiReader(strings.NewReader(returnPath), bytes.NewReader(prefix), f), nil
 	}
 
 	// Forwarding and delivery reports passed back: the domain's sending

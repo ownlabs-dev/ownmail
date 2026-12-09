@@ -361,5 +361,8 @@ export const searchFiltered = async (domain: string, text: string, cursor?: stri
 }
 export const moveFilteredToInbox = (domain: string, id: string) =>
   request<FilteredEntry>(`${domainPath(domain)}/filtered/${encodeSegment(id)}/to-inbox`, { method: 'POST' })
+export const releaseHeld = (domain: string, id: string) =>
+  request<FilteredEntry>(`${domainPath(domain)}/filtered/${encodeSegment(id)}/release`, { method: 'POST' })
+export const deleteHeld = (domain: string, id: string) => request<void>(`${domainPath(domain)}/filtered/${encodeSegment(id)}`, { method: 'DELETE' })
 export const mailboxLearned = (id: string) => request<LearnedCounts>(`/mail/mailboxes/${encodeSegment(id)}/learned`)
 export const forgetMailboxLearned = (id: string) => request<void>(`/mail/mailboxes/${encodeSegment(id)}/learned`, { method: 'DELETE' })

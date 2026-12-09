@@ -522,10 +522,13 @@ export type FilteredEntry = {
   sender: string
   from: string
   subject: string
-  outcome: 'refused' | 'junk'
+  // held: a dangerous message from a relay, kept by the server in no mailbox until it is released or deleted.
+  outcome: 'refused' | 'junk' | 'held'
   reasons: string
+  // When it was moved to the inbox (junk) or released into Junk (held).
   moved?: string
   movable: boolean
+  releasable: boolean
 }
 
 export type FilteredResult = { entries: FilteredEntry[] | null; next?: string }
