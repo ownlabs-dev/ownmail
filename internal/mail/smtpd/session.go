@@ -17,6 +17,7 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/emersion/go-message/charset"
@@ -51,7 +52,17 @@ var (
 	errBadFrom        = &smtp.SMTPError{Code: 550, EnhancedCode: smtp.EnhancedCode{5, 6, 0}, Message: "The message has no readable From header"}
 	errManyFrom       = &smtp.SMTPError{Code: 550, EnhancedCode: smtp.EnhancedCode{5, 6, 0}, Message: "The message must have exactly one From header"}
 	errManySender     = &smtp.SMTPError{Code: 550, EnhancedCode: smtp.EnhancedCode{5, 6, 0}, Message: "The message must have at most one Sender header"}
+	// errJunkNowhere: junk that no mailbox here would keep (it is never
+	// forwarded or put before moderators) is refused instead of accepted
+	// and lost, so the sender's server tells them.
+	errJunkNowhere = &smtp.SMTPError{Code: 550, EnhancedCode: smtp.EnhancedCode{5, 7, 1}, Message: "The message looks like spam and is not accepted"}
+	errTooManyHops = &smtp.SMTPError{Code: 554, EnhancedCode: smtp.EnhancedCode{5, 4, 6}, Message: "Too many hops"}
+	errLoop        = &smtp.SMTPError{Code: 554, EnhancedCode: smtp.EnhancedCode{5, 4, 6}, Message: "Mail loop detected"}
 )
+
+// maxReceived is the number of Received fields above which a message is
+// refused as looping (RFC 5321 6.3 suggests at least 100).
+const maxReceived = 100
 
 func errListed(zone string) error {
 	return &smtp.SMTPError{Code: 554, EnhancedCode: smtp.EnhancedCode{5, 7, 1},
@@ -379,19 +390,21 @@ func (ss *session) rcpt(to string) error {
 
 // addRoute adds what the recipient addr (of our domain dom) delivers to.
 func (ss *session) addRoute(addr, dom string, route directory.Route) error {
-	// Refuse at once when every mailbox behind the address is full and
-	// nothing goes elsewhere.
-	var room []*config.Mailbox
+	// Refuse with a temporary error when any mailbox behind the address is
+	// full: leaving it out quietly (an alias or group member) would lose
+	// the message for it while the sender believes it arrived. The sender
+	// tries again for a while and then tells the person.
 	for _, m := range route.Mailboxes {
 		full, err := ss.full(m, 0)
 		if err != nil {
 			ss.s.log.Error("smtp: usage", "err", err)
 			return errLocal
 		}
-		if !full {
-			room = append(room, m)
+		if full {
+			return errMailboxFull
 		}
 	}
+	room := route.Mailboxes
 	external := route.External
 	if ss.s.opts.Queue == nil {
 		for _, t := range external {
@@ -593,6 +606,10 @@ func (ss *session) data(r io.Reader) error {
 		return errLocal
 	}
 	ss.hdr = mimeHeader(fields)
+	if n := len(ss.hdr.Values("Received")); n > maxReceived {
+		ss.s.log.Info("smtp: refused a message with too many hops", "remote", ss.remote, "received", n)
+		return errTooManyHops
+	}
 	v, err := ss.check(ctx, f, fields)
 	if err != nil {
 		return err
@@ -610,16 +627,53 @@ func (ss *session) data(r io.Reader) error {
 			route, _ := ss.dir.Resolve(addr)
 			_, dom, _ := config.SplitAddress(addr)
 			if err := ss.addRoute(addr, dom, route); err != nil {
+				// A member's mailbox is full: the whole message waits, as at
+				// RCPT for any other address.
 				ss.s.log.Info("smtp: moderated group not reached", "group", addr, "err", err)
+				return err
 			}
 			continue
 		}
 		hold = append(hold, addr)
 	}
-	if len(hold) > 0 && len(ss.boxes) == 0 && len(ss.forwards) == 0 && len(ss.reports) == 0 && v.junk {
-		// Junk is not put before the moderators.
-		ss.s.log.Info("smtp: junk to a moderated group dropped", "remote", ss.remote, "score", v.score.Points)
-		return nil
+	// Forwarding addresses never forward a message twice, nor one this
+	// server's forwarding marked too often: that would bounce it between
+	// two servers forwarding to each other until one refuses it, using up
+	// the domain's sending limit on the way.
+	host := ss.dir.Hostname()
+	fws := ss.forwards[:0]
+	for _, fw := range ss.forwards {
+		if why := deliver.ForwardLoop(ss.hdr, host, fw.alias, fw.alias); why != "" {
+			ss.s.log.Info("smtp: forward stopped as a loop", "remote", ss.remote, "alias", fw.alias)
+			ss.notes = append(ss.notes, config.Event{Kind: config.EventNotForwarded, Address: fw.alias,
+				Detail: fmt.Sprintf("a message to %s was not forwarded to %s: %s", fw.alias, strings.Join(fw.targets, ", "), why)})
+			continue
+		}
+		fws = append(fws, fw)
+	}
+	ss.forwards = fws
+	if len(ss.boxes) == 0 && len(ss.forwards) == 0 && len(ss.reports) == 0 && len(hold) == 0 {
+		return errLoop
+	}
+	// Junk is neither forwarded nor put before moderators, so without a
+	// mailbox here it would be kept nowhere: refuse it, so its sender is
+	// told rather than a wrongly judged message being lost.
+	if v.junk && len(ss.boxes) == 0 {
+		ss.s.log.Info("smtp: refused junk that no mailbox here keeps", "remote", ss.remote, "score", v.score.Points)
+		return errJunkNowhere
+	}
+	// Any mailbox without room for the message makes the whole message wait
+	// (452 4.2.2), checked before anything is stored, so the sender's retry
+	// does not give the other mailboxes a second copy.
+	for _, m := range ss.boxes {
+		full, err := ss.full(m, size)
+		if err != nil {
+			ss.s.log.Error("smtp: usage", "err", err)
+			return errLocal
+		}
+		if full {
+			return errMailboxFull
+		}
 	}
 
 	// What every copy starts with: trace, verdicts, the header without
@@ -628,7 +682,6 @@ func (ss *session) data(r io.Reader) error {
 	prefix.Write(ss.received())
 	prefix.WriteString(auth.ResultsHeader(ss.dir.Hostname(), v.spf, v.dkim, v.dmarc))
 	prefix.WriteString(v.score.Header())
-	host := ss.dir.Hostname()
 	for _, fl := range fields {
 		if filter.IsScoreHeader(fl.Name) ||
 			strings.EqualFold(fl.Name, "Authentication-Results") && auth.AuthServID(fl.Value()) == host {
@@ -688,7 +741,7 @@ func (ss *session) data(r io.Reader) error {
 		ss.s.log.Info("smtp: message held for moderators", "remote", ss.remote, "bytes", size, "groups", len(hold))
 		return nil
 	}
-	delivered, full, failed := 0, 0, 0
+	delivered, failed := 0, 0
 	// Every mailbox stores first; what leaves the server (forwards and
 	// replies of filters) follows only once the message is accepted, so a
 	// retry after a failure never repeats it.
@@ -726,9 +779,11 @@ func (ss *session) data(r io.Reader) error {
 				junkTo, junkWhy = append(junkTo, m), append(junkWhy, why)
 			}
 		case errors.Is(err, storage.ErrOverQuota):
-			full++
-			ss.notes = append(ss.notes, config.Event{Kind: config.EventBounced, StorageID: m.StorageID, Address: m.Address,
-				Detail: fmt.Sprintf("a message of %d bytes was not stored: the mailbox is full", size)})
+			// Full after all (the copy is a little larger than the message,
+			// or another message came first): the whole message waits, as
+			// above. Mailboxes that stored it already get it twice on the
+			// retry, which is better than never for this one.
+			return errMailboxFull
 		default:
 			failed++
 			ss.s.log.Error("smtp: store message", "storage_id", m.StorageID, "err", err)
@@ -757,6 +812,8 @@ func (ss *session) data(r io.Reader) error {
 			if err != nil {
 				return errLocal
 			}
+			// Marked, so the copy coming back is not forwarded again.
+			msg = io.MultiReader(bytes.NewReader(deliver.ForwardHeader(host, fw.alias, fw.alias)), msg)
 			sender, storageID := ss.forwardSender(fw.domain)
 			if err := ss.s.opts.Queue.Enqueue(ctx, msg, sender, storageID, fw.targets); err != nil {
 				ss.s.log.Error("smtp: enqueue forward", "err", err)
@@ -778,9 +835,6 @@ func (ss *session) data(r io.Reader) error {
 			reportsRes = nil
 			queued++
 		}
-	}
-	if delivered == 0 && queued == 0 && len(ss.boxes) > 0 && full == len(ss.boxes) {
-		return errMailboxFull
 	}
 	accepted = true
 	for i, m := range junkTo {
@@ -1272,6 +1326,14 @@ func (ss *session) hold(ctx context.Context, group string, dm *deliver.Message, 
 // ErrGroupGone: a held message's group no longer delivers anywhere.
 var ErrGroupGone = errors.New("the group no longer delivers anywhere")
 
+// ErrHeldMailboxFull: a mailbox the held message's group delivers to has
+// no room for it; the message keeps waiting.
+var ErrHeldMailboxFull = errors.New("a mailbox of the group is full")
+
+// releaseMu makes letting held messages through one at a time, so two
+// moderators letting the same one through at once deliver it once.
+var releaseMu sync.Mutex
+
 // ReleaseHeld delivers a held message to its group as it is now, as if it
 // had just come in, and removes it from what waits. A message decided
 // already gives storage.ErrNotHeld.
@@ -1280,7 +1342,9 @@ func (s *Server) ReleaseHeld(ctx context.Context, id string) error {
 }
 
 // ReleaseHeld is Server.ReleaseHeld with the options of a server that need
-// not listen.
+// not listen. The message is removed from what waits only once every
+// mailbox stored it: when one has no room (ErrHeldMailboxFull) or storing
+// fails, it keeps waiting and the moderator is told, as a sender would be.
 func ReleaseHeld(ctx context.Context, o Options, id string) error {
 	s := struct {
 		opts Options
@@ -1289,22 +1353,34 @@ func ReleaseHeld(ctx context.Context, o Options, id string) error {
 	if s.log == nil {
 		s.log = slog.Default()
 	}
+	releaseMu.Lock()
+	defer releaseMu.Unlock()
 	h, f, err := s.opts.Store.OpenHeld(ctx, id)
 	if err != nil {
 		return err
 	}
 	defer f.Close()
-	// Taken out first: two moderators letting it through at once deliver it
-	// once. The open file stays readable.
-	if err := s.opts.Store.DropHeld(ctx, id); err != nil {
-		return err
-	}
 	var fl heldFlags
 	json.Unmarshal([]byte(h.Flags), &fl)
 	dir := s.opts.Directory()
 	route, out := dir.Resolve(h.Group)
 	if out == directory.Unknown || out == directory.NoPostmaster {
 		return ErrGroupGone
+	}
+	// Room in every mailbox first, so a message that cannot go everywhere
+	// is stored nowhere and can be let through again later.
+	for _, m := range route.Mailboxes {
+		if m.QuotaBytes <= 0 {
+			continue
+		}
+		u, err := s.opts.Store.Usage(ctx, m.StorageID)
+		if err != nil {
+			return err
+		}
+		if u.Bytes+h.Size > m.QuotaBytes {
+			s.log.Info("smtp: held message not let through: mailbox full", "group", h.Group, "mailbox", m.Address)
+			return ErrHeldMailboxFull
+		}
 	}
 	open := func() (io.Reader, error) {
 		if _, err := f.Seek(0, io.SeekStart); err != nil {
@@ -1316,32 +1392,48 @@ func ReleaseHeld(ctx context.Context, o Options, id string) error {
 		SenderAuthenticated: fl.SenderAuthenticated, FromAligned: fl.FromAligned, AuthFail: fl.AuthFail, DMARCFail: fl.DMARCFail,
 		SpamTest: fl.SpamTest, SpamPercent: fl.SpamPercent}
 	var pending []*deliver.Pending
-	var errs []error
+	abort := func() {
+		for _, p := range pending {
+			p.Abort(ctx)
+		}
+	}
 	for _, m := range route.Mailboxes {
 		p, err := s.opts.Deliver.Store(ctx, dm, deliver.Recipient{Mailbox: m, Rcpt: h.Group})
 		switch {
 		case err == nil:
 			pending = append(pending, p)
 		case errors.Is(err, storage.ErrOverQuota):
-			s.log.Info("smtp: released message not stored: mailbox full", "mailbox", m.Address)
+			// Full after all: mailboxes that stored it get it twice if it
+			// is let through again, which is better than never for this one.
+			abort()
+			s.log.Info("smtp: held message not let through: mailbox full", "group", h.Group, "mailbox", m.Address)
+			return ErrHeldMailboxFull
 		default:
-			errs = append(errs, err)
+			abort()
+			return err
 		}
-	}
-	for _, p := range pending {
-		p.Finish(ctx)
 	}
 	if len(route.External) > 0 && s.opts.Queue != nil {
 		r, err := open()
 		if err == nil {
+			r = io.MultiReader(bytes.NewReader(deliver.ForwardHeader(dir.Hostname(), h.Group, h.Group)), r)
 			err = s.opts.Queue.Enqueue(ctx, r, fl.ForwardSender, "", route.External)
 		}
 		if err != nil {
-			errs = append(errs, err)
+			abort()
+			return err
 		}
 	}
+	// Delivered: no longer waits. A moderator who discarded it meanwhile
+	// does not undo the delivery.
+	if err := s.opts.Store.DropHeld(ctx, id); err != nil && !errors.Is(err, storage.ErrNotHeld) {
+		s.log.Error("smtp: remove a held message let through", "group", h.Group, "err", err)
+	}
+	for _, p := range pending {
+		p.Finish(ctx)
+	}
 	s.log.Info("smtp: held message let through", "group", h.Group, "mailboxes", len(pending), "external", len(route.External))
-	return errors.Join(errs...)
+	return nil
 }
 
 // decodeWords decodes encoded words of a header value; the raw value when

@@ -5129,6 +5129,9 @@
   "W3FDlx": {
     "defaultMessage": "You get mails about problems again."
   },
+  "W3lpfW": {
+    "defaultMessage": "This address no longer delivers to anyone. The message keeps waiting until you discard it."
+  },
   "W5ad27": {
     "defaultMessage": "\"{name}\" is not a valid blocklist name; enter one like zen.spamhaus.org."
   },
@@ -6518,6 +6521,9 @@
   },
   "fyvwlz": {
     "defaultMessage": "calls <code>{site}</code> with a saved token"
+  },
+  "fzXQq/": {
+    "defaultMessage": "A mailbox this address delivers to is full. The message keeps waiting: let it through again once there is room."
   },
   "g/ojWq": {
     "defaultMessage": "Edit this occurrence"

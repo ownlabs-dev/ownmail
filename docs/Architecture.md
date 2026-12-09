@@ -347,11 +347,21 @@ duplicates.
   base32, compared without case. SRS addresses are accepted for 21 days;
   bounces to them are routed back to the original sender.
 - **The message** keeps its original `From` and body; only header fields
-  are prepended (`Received`, `Authentication-Results`, `X-Ownmail-Score`),
-  so the original DKIM signature still verifies.
+  are prepended (`Received`, `Authentication-Results`, `X-Ownmail-Score`,
+  and on the forwarded copy `Delivered-To: <alias>` and `X-Ownmail-Loop`
+  with the alias's opaque mark, as for Sieve redirects), so the original
+  DKIM signature still verifies.
 - **Not forwarded:** mail judged Junk (score or DMARC `quarantine`); the
   local copies go to Junk and an event `delivery.not-forwarded` names the
-  address and targets.
+  address and targets. Junk that no local mailbox would get (only outside
+  targets, or a moderated group with nothing else) is refused with
+  `550 5.7.1` before `250`, so it is never accepted and kept nowhere.
+- **Loops:** a message that carries the alias's own mark or
+  `Delivered-To`, or 5 marks of this server (also `X-Ownpanel-Loop`), is
+  not forwarded again (event `delivery.not-forwarded`); when it had
+  nowhere else to go it is refused with `554 5.4.6`. Any message with
+  more than 100 `Received` fields is refused with `554 5.4.6 Too many
+  hops` (RFC 5321 6.3).
 - **Limits:** forwarded mail counts once per message against the
   **forwarding domain's** hourly limit, on a counter of its own for mail
   that outside mail makes the server send (forwards, delivery reports
@@ -498,7 +508,13 @@ Details:
   `multiple-from` points instead); Spamhaus
   SBL/CSS/XBL/DROP listings `554 5.7.1` for every recipient; dangerous
   attachment `554 5.7.1`; greylisted `451 4.7.1`; header over 1 MB
-  `552 5.3.4`.
+  `552 5.3.4`; more than 100 `Received` fields or a forwarding loop
+  `554 5.4.6`; junk that no local mailbox would keep `550 5.7.1`.
+- **Full mailboxes.** A recipient with a full mailbox behind it (also one
+  member of an alias or group) gets `452 4.2.2` at `RCPT`. At `DATA`,
+  before anything is stored, a message that does not fit into every
+  mailbox it goes to gets `452 4.2.2` as a whole: the sender retries and
+  then bounces it, and no copy is dropped while the sender sees `250`.
 - **Learning.** `storage.Store.Copy`/`Move` (IMAP, JMAP and the webmail,
   the MCP tools) write a job per message (at most 500 per move) in the
   same transaction; the server works them off in the background, reading

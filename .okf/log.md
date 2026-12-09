@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-09
+* **Update**: mail is never accepted and kept nowhere (#175) and alias forwards have loop protection (#179 item 1) — `452 4.2.2` for the whole message when any mailbox behind the recipients has no room (also alias and group members, at RCPT and at DATA), `550 5.7.1` for junk no local mailbox would get, `smtpd.ReleaseHeld` stores first and keeps the held message when a mailbox is full (`409 held_mailbox_full`); more than 100 `Received` fields `554 5.4.6`, alias forwards marked with `Delivered-To` and `X-Ownmail-Loop` and not forwarded again — [Mail service](/subsystems/mail-service.md), [Domains, mailboxes, forwarding addresses](/concepts/domains-and-mailboxes.md).
+
 ## 2026-12-08
 * **Update**: attachments without a virus scanner (#40, continued) — the attachment rules now also apply to mail our mailboxes send (submission pipeline, also between mailboxes), look into archives in archives (zip, gzip, bzip2, tar; 3 deep, 50 MB unpacked per message), refuse disk images, shortcuts and help files by content, HTML smuggling, SVG with scripts, PDF `/Launch`, Office links through `mhtml:`/`ms-…:`, encrypted archives holding an archive, and a longer list of names; suspicious attachments add points; optional lists of known malware by checksum over DNS (Team Cymru, Spamhaus HBL with the DQS key; setting `mail_malware_lists`, off by default) — [Mail service](/subsystems/mail-service.md), [Own mail server in Go](/decisions/own-mail-server-in-go.md).
 * **New**: anonymous error reports (opt-in at setup and in the settings, `-error-reports=false`, allowlisted fields, crashes, HTTP panics and Error log records, release builds only) — [Error reports](/decisions/error-reports.md).
