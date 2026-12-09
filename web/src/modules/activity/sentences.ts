@@ -257,6 +257,11 @@ export function describeDetail({ action, detail }: Pick<Activity, 'action' | 'de
     }
     case 'mail.domain.delete':
       return describeDomainDelete(detail)
+    case 'mail.domain.relay': {
+      if (detail === 'removed') return t({ defaultMessage: 'Goes out like the mail of the other domains again' })
+      const match = /^(\S+) as (.+)$/.exec(detail)
+      return match ? t({ defaultMessage: 'Through {relay} as {user}' }, { relay: match[1], user: match[2] }) : t({ defaultMessage: 'Through {relay}' }, { relay: detail })
+    }
     case 'mail.mailbox.create':
     case 'mail.mailbox.limits':
       return describeMailLimits(detail)
@@ -374,6 +379,8 @@ export function describeActivity({ actor, action, target }: Entry): string {
       return about(target, (x) => t({ defaultMessage: '{who} changed whether connected programs may use the mailboxes of {target}' }, { who, target: x }), t({ defaultMessage: '{who} changed whether connected programs may use the mailboxes of a domain' }, { who }))
     case 'mail.domain.signature':
       return about(target, (x) => t({ defaultMessage: '{who} changed whether signatures are added to mail from {target}' }, { who, target: x }), t({ defaultMessage: "{who} changed whether signatures are added to a domain's mail" }, { who }))
+    case 'mail.domain.relay':
+      return about(target, (x) => t({ defaultMessage: '{who} changed the server mail from {target} goes out through' }, { who, target: x }), t({ defaultMessage: "{who} changed the server a domain's mail goes out through" }, { who }))
     case 'mail.domain.plus-addressing':
       return about(target, (x) => t({ defaultMessage: '{who} changed whether {target} takes addresses with a tag' }, { who, target: x }), t({ defaultMessage: '{who} changed whether a domain takes addresses with a tag' }, { who }))
     case 'mail.mailbox.kind':

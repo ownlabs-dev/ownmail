@@ -3,8 +3,11 @@ type: Core Concept
 title: Sealed secrets and frozen purposes
 description: Secrets in ownmail.db are sealed with panzerschrank and <data>/secret.key; the purpose strings keep the names of an earlier version and must never change.
 tags: [secrets, security, storage-format]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T01:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-09T17:00:00Z }
 sources:
+  - id: purpose-relay
+    resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/control/domainrelay.go
+    title: internal/control/relay.go and domainrelay.go (relayPurpose, server-wide and per domain)
   - id: agents
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/AGENTS.md
     title: AGENTS.md, purpose strings and secrets rules
@@ -55,7 +58,7 @@ data: **changing it makes existing values unreadable**.[^agents]
 | `backupKeyPurpose` | `ownpanel/backup/recovery-key` (the server's recovery key, and that of a target with another server's backups) |
 | key file of `ownmail backup-target` | `ownpanel/backup-target/recovery-key` |
 | `updateHookTokenPurpose` | `ownmail update hook token` (the deploy hook's token, new in OwnMail) |
-| `relayPurpose` | `ownmail relay password` (the password of the relay for outgoing mail, #19) |
+| `relayPurpose` | `ownmail relay password` (the password of the relay for outgoing mail, #19, and of a domain's own relay, #179, stored in `mail_domains.relay`) |
 | sesam's `twofactor` plugin | `twofactor:<sesam user id>` (an admin's authenticator app key; the name is the plugin's own, OwnMail does not choose it) |
 | the same, in the mail service | `twofactor:<sesam user id>` of `mail.db`, sealed with the mail service's own key `<data>/mail/secret.key`, not with `<data>/secret.key` (a mailbox's authenticator app key, see [Mailbox self-service](/concepts/mailbox-self-service.md)) |
 

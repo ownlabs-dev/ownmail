@@ -333,6 +333,9 @@
   "08yg8x": {
     "defaultMessage": "Wähle Englisch (en) oder Deutsch (de)."
   },
+  "096w+O": {
+    "defaultMessage": "Wie bei den anderen Domains, so wie es für den ganzen Server eingestellt ist."
+  },
   "09UUom": {
     "defaultMessage": "Wie es den Domains geht, die du verwaltest."
   },
@@ -1097,6 +1100,9 @@
   "552adR": {
     "defaultMessage": "{who} hat sich die gefilterten Mails von {target} angesehen"
   },
+  "55D6tm": {
+    "defaultMessage": "Server für ausgehende Mails"
+  },
   "55STWq": {
     "defaultMessage": "Von Hand gestartet"
   },
@@ -1186,6 +1192,9 @@
   },
   "5q3qC0": {
     "defaultMessage": "Herunterladen"
+  },
+  "5q6iP3": {
+    "defaultMessage": "Mails von {domain} an andere Server gehen über diesen Server statt direkt oder über den Server, der für alle Domains eingestellt ist. Trag diesen Server so in den SPF-Eintrag von {domain} ein, wie es dein Anbieter beschreibt. Von außen weitergeleitete Mails, Unzustellbarkeitsmeldungen und andere Domains sind nicht betroffen."
   },
   "5rMuqT": {
     "defaultMessage": "Beendet {when}."
@@ -1400,6 +1409,9 @@
   "7KMbBa": {
     "defaultMessage": "Nie verwendet"
   },
+  "7KiHOT": {
+    "defaultMessage": "{who} hat geändert, über welchen Server die Mails einer Domain hinausgehen"
+  },
   "7OFRIm": {
     "defaultMessage": "Mit diesen Zeilen stellt OwnMail sicher, dass es mit deinem Speicher spricht und nicht mit jemandem, der sich als er ausgibt. Öffne auf deinem eigenen Computer ein Terminal, führe das hier aus und füge alles ein, was es ausgibt, die ganzen Zeilen (jede nennt den Server, dann eine Art wie ssh-ed25519 und einen langen Code):"
   },
@@ -1464,6 +1476,9 @@
   "7pXrnq": {
     "defaultMessage": "Tag"
   },
+  "7qC/bo": {
+    "defaultMessage": "Über {relay}"
+  },
   "7tCloF": {
     "defaultMessage": "Neuen Schlüssel verwerfen"
   },
@@ -1484,6 +1499,9 @@
   },
   "809zIM": {
     "defaultMessage": "Letzte Sicherung"
+  },
+  "80yJGv": {
+    "defaultMessage": "Der Name für Mailprogramme, verschlüsselte Zustellung, die Zustellprüfung, der Server für ausgehende Mails, verbundene Programme, das Archiv und die Organisation von {domain}."
   },
   "83iNhN": {
     "defaultMessage": "Die Weiterleitung von {value} löschen?"
@@ -1903,6 +1921,9 @@
   "AVv0Me": {
     "defaultMessage": "Adressen ohne Postfach, die Mails an andere Adressen weitergeben."
   },
+  "AXAB5v": {
+    "defaultMessage": "Über {relay} als {user}"
+  },
   "Aa+FwK": {
     "defaultMessage": "Der Mailverkehr konnte nicht geladen werden"
   },
@@ -2164,6 +2185,9 @@
   },
   "CEuWk+": {
     "defaultMessage": "Welche Version läuft und ob es eine neuere gibt."
+  },
+  "CFTyNK": {
+    "defaultMessage": "Geht wieder wie die Mails der anderen Domains hinaus"
   },
   "CH9/vE": {
     "defaultMessage": "Es wird nicht gespeichert; deshalb wird es noch einmal gebraucht."
@@ -2458,6 +2482,9 @@
   },
   "E/3uwL": {
     "defaultMessage": "Schlüssel kopieren"
+  },
+  "E/BU/6": {
+    "defaultMessage": "Mails von {domain} gehen jetzt wie die der anderen Domains hinaus."
   },
   "E/bbNW": {
     "defaultMessage": "Der Zugriff von {address} wurde geändert."
@@ -4506,9 +4533,6 @@
   "Rs1CKV": {
     "defaultMessage": "Angemeldet als {email}"
   },
-  "Rsypn3": {
-    "defaultMessage": "Der Name für Mailprogramme, verschlüsselte Zustellung, die Zustellprüfung, verbundene Programme, das Archiv, die Organisation und das Löschen von {domain}."
-  },
   "Rw219e": {
     "defaultMessage": "Gib das Passwort ein."
   },
@@ -4527,6 +4551,9 @@
   },
   "S4JkOh": {
     "defaultMessage": "Diese Suche liest zu viel Mail auf einmal. Such in einem Ordner oder nach anderen Wörtern."
+  },
+  "S4Wr0R": {
+    "defaultMessage": "Mails von {domain} an andere Server können über einen Server deines Mailanbieters gehen, zum Beispiel wenn der Anbieter das verlangt. Andere Domains sind nicht betroffen."
   },
   "S6fsWB": {
     "defaultMessage": "Optional. Mails funktionieren auch ohne diese; mit ihnen richten sich Mail-, Kalender- und Kontaktprogramme allein mit Adresse und Passwort ein."
@@ -6457,6 +6484,9 @@
   "ea6OpM": {
     "defaultMessage": "{who} hat einen Mail-Import gestartet"
   },
+  "eaGGh/": {
+    "defaultMessage": "Der Name für Mailprogramme, verschlüsselte Zustellung, die Zustellprüfung, der Server für ausgehende Mails, verbundene Programme, das Archiv, die Organisation und das Löschen von {domain}."
+  },
   "eb5prg": {
     "defaultMessage": "„{name}“ ist zu groß. Die Grenze liegt bei 20 GB."
   },
@@ -6798,9 +6828,6 @@
   },
   "gsboNP": {
     "defaultMessage": "OwnMail startet mit der neuen Version neu. Mailprogramme verbinden sich von selbst wieder, und Mails, die in der Zwischenzeit ankommen, werden zugestellt, sobald der Server wieder da ist. Startet die neue Version nicht richtig, kommt die alte zurück."
-  },
-  "gtCv4B": {
-    "defaultMessage": "Der Name für Mailprogramme, verschlüsselte Zustellung, die Zustellprüfung, verbundene Programme, das Archiv und die Organisation von {domain}."
   },
   "gtQnJi": {
     "defaultMessage": "{mailbox, select, none {Deine Abwesenheitsnotiz ist an.} other {Die Abwesenheitsnotiz von {mailbox} ist an.}} {when}."
@@ -7243,6 +7270,9 @@
   },
   "jZSBWx": {
     "defaultMessage": "{display_name} wurde aus deiner Liste entfernt."
+  },
+  "jZdUxw": {
+    "defaultMessage": "{who} hat geändert, über welchen Server Mails von {target} hinausgehen"
   },
   "jeeQSR": {
     "defaultMessage": "Solange ein Problem besteht, kommt die Mail einmal pro Woche erneut. Die Mails gehen an {email}."
@@ -9202,6 +9232,9 @@
   },
   "vlKhIl": {
     "defaultMessage": "Dein Name"
+  },
+  "volea3": {
+    "defaultMessage": "Mails von {domain} an andere Server gehen jetzt über {host}."
   },
   "vu4+3b": {
     "defaultMessage": "Dein Postfach ist jetzt mit {address} geteilt."
