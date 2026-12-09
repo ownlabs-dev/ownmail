@@ -75,3 +75,23 @@
 .status-listener-error {
   color: var(--ui-destructive);
 }
+
+.reach {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.reach p {
+  margin: 0;
+}
+
+.reach-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.reach-footer {
+  font-size: 0.875rem;
+}

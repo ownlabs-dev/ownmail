@@ -36,3 +36,48 @@ const LISTENER_NAMES = (): Record<string, string> => ({
 export function listenerName(name: string): string {
   return LISTENER_NAMES()[name.toLowerCase()] ?? name
 }
+
+// The check from outside (GET and POST /api/mail/reach): a checking service on another machine connects to the
+// mail ports and says, per port and address family, what it found.
+export type ReachPortState = 'open' | 'closed' | 'filtered' | 'mismatch' | 'no_address' | 'untested'
+
+export type ReachPort = {
+  port: number
+  family: 'ipv4' | 'ipv6'
+  state: ReachPortState | string
+  // What doesn't fit when state is 'mismatch': other_program, greeting_name, no_starttls, tls, certificate.
+  problem?: string
+  certificate?: 'fits' | 'wrong'
+}
+
+export type ReachResult = { host: string; finished: string; error?: string; checks: ReachPort[] }
+
+export type ReachCheck = {
+  // false when the check is turned off for good when the server starts.
+  available: boolean
+  // A checking service is set in the settings.
+  configured: boolean
+  service?: string
+  running: boolean
+  result: ReachResult | null
+}
+
+export const reachKey = ['status', 'reach'] as const
+
+function normalizeReach(data: ReachCheck): ReachCheck {
+  return {
+    available: data.available ?? false,
+    configured: data.configured ?? false,
+    service: data.service ?? '',
+    running: data.running ?? false,
+    result: data.result ? { ...data.result, checks: data.result.checks ?? [] } : null,
+  }
+}
+
+export async function getReach(): Promise<ReachCheck> {
+  return normalizeReach(await request<ReachCheck>('/mail/reach'))
+}
+
+export async function startReach(): Promise<ReachCheck> {
+  return normalizeReach(await request<ReachCheck>('/mail/reach', { method: 'POST' }))
+}

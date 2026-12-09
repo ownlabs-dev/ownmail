@@ -28,6 +28,10 @@ export type ServerSettings = {
   // Where test messages of the deliverability check go; mail_check_service_default when it is the built-in one.
   mail_check_service: string
   mail_check_service_default: boolean
+  // The checking service that connects to the mail ports from outside ('' for none); reach_check_off when the check
+  // is turned off for good when the server starts.
+  reach_check_url: string
+  reach_check_off: boolean
 }
 
 export type MailRelay = { host: string; port: number; username: string; password_set: boolean }
@@ -49,6 +53,7 @@ export type SettingsChange = {
   mail_malware_lists?: string[]
   mail_relay?: RelayInput
   mail_check_service?: string
+  reach_check_url?: string
 }
 
 function normalize(settings: ServerSettings): ServerSettings {
@@ -72,6 +77,8 @@ function normalize(settings: ServerSettings): ServerSettings {
     mail_relay: settings.mail_relay ?? null,
     mail_check_service: settings.mail_check_service ?? '',
     mail_check_service_default: settings.mail_check_service_default ?? true,
+    reach_check_url: settings.reach_check_url ?? '',
+    reach_check_off: settings.reach_check_off ?? false,
   }
 }
 

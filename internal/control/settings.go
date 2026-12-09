@@ -49,6 +49,9 @@ type settingsState struct {
 	// checkService (deliverability.go) answers test messages; "" means
 	// defaultCheckService.
 	checkService string
+	// reachURL (reach.go) is the checking service that connects to the
+	// mail ports from outside; "" means none is set.
+	reachURL string
 }
 
 // nonPublic are ranges that IsGlobalUnicast accepts but that are never
@@ -176,6 +179,11 @@ type Settings struct {
 	// when it is the default one.
 	MailCheckService        string `json:"mail_check_service"`
 	MailCheckServiceDefault bool   `json:"mail_check_service_default"`
+	// ReachCheckURL is the checking service that connects to the mail
+	// ports from outside ("" for none); ReachCheckOff when the check is
+	// turned off for good (-reach-check=false).
+	ReachCheckURL string `json:"reach_check_url"`
+	ReachCheckOff bool   `json:"reach_check_off"`
 }
 
 // SettingsUpdate changes settings; nil fields stay as they are.
@@ -197,6 +205,8 @@ type SettingsUpdate struct {
 	MailRelay *RelayInput
 	// MailCheckService sets the checking service ("" returns to the default).
 	MailCheckService *string
+	// ReachCheckURL sets the checking service for the ports ("" for none).
+	ReachCheckURL *string
 }
 
 func (s *Service) loadSettings(ctx context.Context) error {
@@ -209,6 +219,7 @@ func (s *Service) loadSettings(ctx context.Context) error {
 		mailHost:          m[keyMailHost],
 		postmasterAddress: m[keyPostmaster],
 		checkService:      m[keyCheckService],
+		reachURL:          m[keyReachURL],
 	}
 	loadFilterSettings(&st, m)
 	loadRelaySettings(&st, m)
@@ -312,6 +323,8 @@ func (s *Service) settingsView() Settings {
 		MailRelay:               relayView(st.relay),
 		MailCheckService:        checkService(st),
 		MailCheckServiceDefault: st.checkService == "",
+		ReachCheckURL:           st.reachURL,
+		ReachCheckOff:           s.opts.ReachCheckOff,
 	}
 	if len(s.serverIPs) > 0 {
 		v.ServerIPs = ipStrings(s.serverIPs)
@@ -446,6 +459,9 @@ func (s *Service) UpdateSettings(ctx context.Context, a Actor, u SettingsUpdate)
 		return Settings{}, err
 	}
 	if err := updateCheckService(u, cur, &next, values, &changed); err != nil {
+		return Settings{}, err
+	}
+	if err := updateReachURL(s, u, cur, &next, values, &changed); err != nil {
 		return Settings{}, err
 	}
 	if len(values) == 0 {

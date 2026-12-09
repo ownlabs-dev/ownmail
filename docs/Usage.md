@@ -1584,6 +1584,48 @@ API: `GET /api/mail/queue`, `POST /api/mail/queue/{id}/retry`,
 `POST /api/mail/queue/{id}/remove` with `{"bounce": true|false}`. MCP:
 `list_mail_queue` (reading only).
 
+### Reachable from outside
+
+From the inside, the server cannot see whether its ports can be reached
+from the Internet: a firewall at the server or the hosting provider, a
+port not passed on by Docker or a provider that blocks incoming port 25 all
+look fine from here, and the first sign is mail that never arrives. The
+section **Reachable from outside** asks a checking service on another
+machine to connect to the mail server name, separately over IPv4 and IPv6:
+
+- port 25 (mail from other servers): it answers, greets with the mail
+  server name, offers encryption, and the certificate fits;
+- ports 465 and 993 (sending and reading in mail programs): encryption
+  works and the certificate fits;
+- ports 587 and 4190 (sending and filters in mail programs): encryption is
+  offered, and the certificate fits;
+- port 443 (the administration and setting up mail programs).
+
+Each port is **Reachable**, **Refused** (nothing listens, or a firewall
+refuses it), **No answer** (a firewall drops it) or **Doesn't fit**
+(another program answers, the name or the certificate is wrong), with a
+sentence about what to check: the firewall, the port forwarding or the
+hosting provider.
+
+The check runs only when an administrator who manages the whole server
+presses **Check from outside**, and only when a checking service is set
+under **Settings → Sending → Checking service for the ports** (an
+`ownmail probe` on a machine you run, see
+[Reference.md](Reference.md#ownmail-probe); there is no default service
+yet). Access tokens can read the last result (`GET /api/mail/reach`) but
+not start a check. What the checking service sees:
+
+- the mail server name and a random token, nothing else;
+- the token at `https://<mail server name>/.well-known/ownmail-probe/<token>`,
+  which OwnMail serves only while the check runs, so the service knows
+  the request came from this server;
+- whatever its connections to the ports above show: the greeting, whether
+  encryption is offered, and the certificate. It answers with a state per
+  port only, never with text from the server.
+
+The last result is kept and shown with the time and the name it was for.
+`-reach-check=false` turns the check off for good ([Reference.md](Reference.md#flags-of-ownmail-serve)).
+
 ### Mails to administrators
 
 When something needs an administrator, OwnMail sends them a mail instead
@@ -2086,8 +2128,8 @@ with its `params`, read one after the other.
 | Setup and session | `GET`/`POST /api/setup`, `GET`/`POST`/`DELETE /api/session`, `PUT /api/session/password`, `POST /api/session/two-factor`, `PUT /api/session/notices` (`{"on": false}` turns the mails about problems off; signed in with a password only), `PUT /api/session/language` (`{"language": "de"}`, `en` or `de`: the language of the mails to the admin; signed in with a password only) |
 | Two-factor sign-in | `GET /api/session/two-factor`, `POST /api/session/two-factor/setup`, `POST …/enable`, `POST …/disable`, `POST …/backup-codes` (with `{"code"}`; signed in with a password only) |
 | Administrators | `GET`/`POST /api/admins` (`{"email", "password", "all_domains", "domains"}`; without either, the whole server), `PUT /api/admins/{id}/access` (`{"all_domains": false, "domains": ["example.com"]}`), `DELETE /api/admins/{id}` |
-| Settings | `GET`/`PUT /api/settings` (`mail_host`, `postmaster_address`, `server_ips`, `acme_email`, `mail_blocklists`, `mail_blocklists_default`, `mail_junk_score`, `mail_greylisting`, `mail_check_service` (`""` for the default); values set by flag are locked) |
-| Status | `GET /api/mail/status`, `GET /api/mail/traffic?range=24h\|7d` (hourly counts: `totals` and `series`), `GET /api/mail/health`, `GET /api/mail/readiness?host=`, `POST /api/mail/checks/outbound`, `GET /api/activity` |
+| Settings | `GET`/`PUT /api/settings` (`mail_host`, `postmaster_address`, `server_ips`, `acme_email`, `mail_blocklists`, `mail_blocklists_default`, `mail_junk_score`, `mail_greylisting`, `mail_check_service` (`""` for the default), `reach_check_url` (`""` for none; `reach_check_off` says when `-reach-check=false`); values set by flag are locked) |
+| Status | `GET /api/mail/status`, `GET /api/mail/traffic?range=24h\|7d` (hourly counts: `totals` and `series`), `GET /api/mail/health`, `GET /api/mail/readiness?host=`, `GET`/`POST /api/mail/reach` (the check from outside: its last result, and starting one, only signed in with a password), `POST /api/mail/checks/outbound`, `GET /api/activity` |
 | Reverse proxy | `GET /api/mail/proxy-certificate?domain=<name>` (no sign-in): 200 when `<name>` is `autoconfig.` or `autodiscover.` of an active domain, else 404; Caddy's `on_demand_tls ask` (see [Docker.md](Docker.md#settings-for-mail-programs)) |
 | Domains | `GET`/`POST /api/mail/domains`, `GET`/`DELETE /api/mail/domains/{domain}` (delete with `{"confirm": "<domain>"}`), `POST …/check`, `POST …/activate`, `GET …/records`, `PUT …/mta-sts` (`{"mode": "enforce"}`), `GET …/tls-reports`, `GET`/`POST …/deliverability`, `PUT …/organisation`, `PUT …/may-use-ai`, `PUT …/signature` (`{"add": true}`), `PUT …/plus-addressing` (`{"on": false}`), `PUT …/archive` (`{"years": 10, "hold": false}`), `GET …/archive?q=&after=&before=&cursor=`, `GET …/archive/messages/{id}`, `GET …/archive/export?q=&after=&before=`, `PUT …/client-host` (`{"name": "mail.example.com", "record": "cname"}` or `"address"`; `{"name": ""}` removes it) |
 | Mailboxes | `GET`/`POST /api/mail/domains/{domain}/mailboxes`, `GET /api/mail/mailboxes`, `GET`/`PATCH`/`DELETE /api/mail/mailboxes/{id}`, `POST …/password`, `PUT …/kind`, `PUT …/keep-sent-copy`, `PUT …/booking`, `PUT …/grants`, `DELETE …/grants/{grantee}`, `GET`/`POST …/app-passwords`, `DELETE …/app-passwords/{app}`, `POST …/unblock`, `POST …/two-factor/off`, `GET …/rules`, `PUT …/out-of-office`, `PUT …/forwarding`, `PUT …/may-forward`, `PUT …/may-use-ai`, `GET …/apple-profile`, `GET /api/mail/mailbox-kinds` |

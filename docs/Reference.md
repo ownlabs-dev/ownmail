@@ -14,6 +14,7 @@ and [Coolify.md](Coolify.md); a quick start on your own computer is in
 | `ownmail admin reset-password` | a new password for an administrator ([below](#lost-the-admin-password)) |
 | `ownmail backup`, `ownmail backup-target`, `ownmail restore` | backups and restoring on the command line ([Backups.md](Backups.md)) |
 | `ownmail updater` | the update container ([Updates.md](Updates.md)) |
+| `ownmail probe` | the checking service that tells other OwnMail servers whether their mail ports can be reached from outside ([below](#ownmail-probe)) |
 
 Every command prints its own flags with `-h`.
 
@@ -44,6 +45,7 @@ on the command line wins.
 | `-ipv6-outbound` | off | also deliver over IPv6; only when the IPv6 address has a matching reverse name ([Docker.md](Docker.md#reverse-dns-ptr)) |
 | `-update-check` | on | look for new versions every 6 hours; `false` turns it off for good ([Updates.md](Updates.md)) |
 | `-error-reports` | on | offer anonymous error reports, sent only when chosen in the setup or the settings; `false` turns them off for good ([ErrorReports.md](ErrorReports.md)) |
+| `-reach-check` | on | offer to check from outside whether the mail ports can be reached, only when an admin asks and a checking service is set in the settings; `false` turns it off for good ([Usage.md](Usage.md#reachable-from-outside)) |
 | `-updates-dir` | | the volume shared with the update container (`ownmail updater`), which then updates OwnMail on a click |
 | `-sync-every` | `30s` | how often the mail service is checked against the stored state |
 | `-allow-private-mx` | off | deliver to mail servers on private addresses (test setups only) |
@@ -62,12 +64,50 @@ What `serve` answers on `-listen`:
 | `/mcp`, `/oauth/...`, `/.well-known/oauth-...` | one mailbox's mail for AI programs ([Usage.md](Usage.md#ai-programs)) |
 | `/jmap/...`, `/.well-known/jmap` | mail and contacts over JMAP for mail programs ([Groupware.md](Groupware.md#jmap)) |
 | `/send/emails` | sending from a person's own programs with a sending key ([Usage.md](Usage.md#sending-from-your-own-programs)) |
+| `/.well-known/ownmail-probe/<token>` | the token of a running check from outside, only while it runs ([Usage.md](Usage.md#reachable-from-outside)) |
 | `/.well-known/acme-challenge/...` | the mail server's certificate (`-tls acme`; the reverse proxy must pass port 80's challenges for the mail server's name on, as Caddy does and Traefik does not, see [Docker.md](Docker.md#certificates)) |
 | `/mail/config-v1.1.xml`, `/autodiscover/autodiscover.xml` | settings for mail programs (under `autoconfig.<domain>` and `autodiscover.<domain>`; the reverse proxy needs certificates for those names, see [Docker.md](Docker.md#settings-for-mail-programs)) |
 
 The two browser pages are built into release binaries and the image. A
 plain `go build` leaves them out and answers a short note instead (see
 [CONTRIBUTING.md](../CONTRIBUTING.md#build-and-test)).
+
+## `ownmail probe`
+
+The checking service behind **Reachable from outside** on the status page
+([Usage.md](Usage.md#reachable-from-outside)). Run it on another machine
+than the mail server, with a public IPv4 and IPv6 address, behind a
+reverse proxy with HTTPS; then enter its address (`https://…`) under
+**Settings → Sending → Checking service for the ports**. There is no
+default service yet.
+
+It takes `POST /v1/check` with `{"host": "mail.example.com", "token":
+"…"}` and nothing else, and answers per port and address family. It
+protects itself from being used to scan other machines:
+
+- it fetches `https://<host>/.well-known/ownmail-probe/<token>` first,
+  over HTTPS with a certificate that fits the name and without following
+  redirects; the answer must be the token, which OwnMail serves only while
+  its own check runs;
+- it connects only to the host named in the request and only to ports 25,
+  465, 587, 993, 4190 and 443, and never to loopback or private addresses;
+- it limits checks per host name, per requesting address (an IPv6 /64
+  counts as one) and how many run at once;
+- its answer holds only a state per port (open, refused, no answer, does
+  not fit) and whether the certificate fits, never anything the checked
+  server sent.
+
+Flags (in the environment as `OWNMAIL_PROBE_<NAME>`, for example
+`OWNMAIL_PROBE_LISTEN`):
+
+| Flag | Default | |
+|------|---------|---|
+| `-listen` | `:8081` | address of the service (plain HTTP, meant to sit behind a reverse proxy) |
+| `-name` | `ownmail-probe.invalid` | the name it greets mail servers with |
+| `-trusted-proxies` | | reverse proxies whose `X-Forwarded-For` names the requesting address |
+| `-per-host` | `6` | checks of one mail server name per hour |
+| `-per-requester` | `20` | checks per hour from one address |
+| `-max-running` | `4` | checks at the same time |
 
 ## The setup code
 

@@ -9,6 +9,7 @@ import { MailHealthList, settingsQuery } from '../../shared/settings/index.ts'
 import { ErrorState, LoadingState, PageHeader, Section, StatusBadge } from '../../shared/ui/index.ts'
 import { getServiceStatus, listenerName, serviceStatusKey, type ServiceStatus } from './api.ts'
 import { currentIntl, t } from '../../shared/i18n/index.ts'
+import { ReachSection } from './ReachSection.tsx'
 
 function serviceState(status: ServiceStatus): { tone: 'positive' | 'warning' | 'neutral'; label: string; sentence: string } {
   if (!status.service_set_up) {
@@ -97,6 +98,7 @@ export function StatusPage() {
       <Section title={t({ defaultMessage: 'How the mail server is doing' })} description={t({ defaultMessage: 'Looked up the way other mail servers see it.' })}>
         {settings.status === 'pending' ? <LoadingState label={t({ defaultMessage: 'Loading…' })} /> : <MailHealthList version={version} />}
       </Section>
+      <ReachSection />
     </>
   )
 }

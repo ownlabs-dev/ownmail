@@ -41,6 +41,9 @@
   "+GoV+b": {
     "defaultMessage": "{who} tried again to send all waiting mail to {target}"
   },
+  "+I+Ihp": {
+    "defaultMessage": "Checking from outside is turned off on this server."
+  },
   "+JnDwj": {
     "defaultMessage": "Sent {when} from {sender} to {to}; answered {answered}."
   },
@@ -103,6 +106,9 @@
   },
   "+htCfG": {
     "defaultMessage": "Read only"
+  },
+  "+iGmZ3": {
+    "defaultMessage": "No address"
   },
   "+iYu2O": {
     "defaultMessage": "The server accepted the connection and the sign-in."
@@ -485,6 +491,9 @@
   "1DLskH": {
     "defaultMessage": "Searching the archive…"
   },
+  "1FdU72": {
+    "defaultMessage": "The ports were checked a moment ago; wait a little before checking again."
+  },
   "1FrIUP": {
     "defaultMessage": "Change “{rule}”"
   },
@@ -787,6 +796,9 @@
   "39zfQs": {
     "defaultMessage": "Imports into {address}"
   },
+  "3AME2y": {
+    "defaultMessage": "Other mail servers are refused over {family}, so mail to your domains does not arrive. Open the port in the server’s firewall and, with Docker, check that it is passed on to OwnMail."
+  },
   "3AjdQG": {
     "defaultMessage": "Leave out"
   },
@@ -796,11 +808,17 @@
   "3ApaZ0": {
     "defaultMessage": "Change, move and delete messages, and create folders. Includes Read."
   },
+  "3DFco+": {
+    "defaultMessage": "Connections over {family} are refused. Open the port in the server’s firewall and, with Docker, check that it is passed on to OwnMail."
+  },
   "3E1Aku": {
     "defaultMessage": "Delete this note?"
   },
   "3EnruA": {
     "defaultMessage": "Postal code"
+  },
+  "3EvYir": {
+    "defaultMessage": "{count, plural, one {# port can’t be reached properly from outside.} other {# ports can’t be reached properly from outside.}}"
   },
   "3FvqSc": {
     "defaultMessage": "Many mail servers turn mail away without it. Ask your hosting provider to set the reverse name (often called reverse DNS) of {addresses} to {name}."
@@ -1236,6 +1254,9 @@
   "64mkM6": {
     "defaultMessage": "Fewer points"
   },
+  "65ue7E": {
+    "defaultMessage": "Reachable from outside"
+  },
   "69QZz8": {
     "defaultMessage": "A connected program was removed from a mailbox"
   },
@@ -1353,6 +1374,9 @@
   "6tNffA": {
     "defaultMessage": "Storage {size}"
   },
+  "6uvcJK": {
+    "defaultMessage": "Ports reached from outside"
+  },
   "6y2VIZ": {
     "defaultMessage": "Junk mail"
   },
@@ -1439,6 +1463,9 @@
   },
   "7cgXQS": {
     "defaultMessage": "A backup to {target} ended"
+  },
+  "7dCTXF": {
+    "defaultMessage": "The checking service was asked too often. Try again in an hour."
   },
   "7ddeZg": {
     "defaultMessage": "Create one, like info@{domain}."
@@ -1822,6 +1849,9 @@
   "9wVBmB": {
     "defaultMessage": "The password of {target} was changed"
   },
+  "9yNz21": {
+    "defaultMessage": "Enter an address starting with https://"
+  },
   "9zASa9": {
     "defaultMessage": "Last backup failed"
   },
@@ -1974,6 +2004,9 @@
   "ApsSdT": {
     "defaultMessage": "Cancelled. It is still in your calendar."
   },
+  "ArY0uu": {
+    "defaultMessage": "Starting the check"
+  },
   "AsTYkt": {
     "defaultMessage": "A different signature key is published at this name. At your DNS provider, replace it with the value shown here."
   },
@@ -2085,6 +2118,9 @@
   },
   "BYLRhQ": {
     "defaultMessage": "What {email} manages"
+  },
+  "BZG63G": {
+    "defaultMessage": "Turned off on this server"
   },
   "BaIwdV": {
     "defaultMessage": "Street"
@@ -2202,6 +2238,9 @@
   "CHNGzF": {
     "defaultMessage": "The mail server stopped a mailbox from sending"
   },
+  "CHR0Td": {
+    "defaultMessage": "The checking service did not accept the request. It may need an update."
+  },
   "CIQlCL": {
     "defaultMessage": "The server's address is listed: {listings}. Mail to other servers goes through the relay, so receivers do not see this address."
   },
@@ -2272,6 +2311,9 @@
   "Ck/++7": {
     "defaultMessage": "Incoming mail is checked against {lists}."
   },
+  "CmESpO": {
+    "defaultMessage": "Check from outside"
+  },
   "CnUe+j": {
     "defaultMessage": "The mail server could not be reached; try again later."
   },
@@ -2305,6 +2347,9 @@
   "CsObq7": {
     "defaultMessage": "Search or type an address, like anna@example.com"
   },
+  "CsYcKi": {
+    "defaultMessage": "Checked {when} for {host}."
+  },
   "Ct8peD": {
     "defaultMessage": "{name} (name given by the program)"
   },
@@ -2319,6 +2364,9 @@
   },
   "CyycAl": {
     "defaultMessage": "An administrator of the whole server chooses the domains you manage. Ask them to give you one."
+  },
+  "CzGhUg": {
+    "defaultMessage": "Reachable"
   },
   "D/Jwql": {
     "defaultMessage": "Nobody can sign in to it directly any more: its password and app passwords are removed, and every mail program and phone signed in to it is signed out at once. Its calendar then answers invitations from the organisation by itself. Afterwards, set its booking rules and who looks after its bookings."
@@ -2432,6 +2480,9 @@
   "Dkkmwm": {
     "defaultMessage": "Bold"
   },
+  "DkxcIF": {
+    "defaultMessage": "Whether other mail servers and mail programs can connect to this server from the Internet. The server can’t see this from the inside: a firewall or a missing port forwarding look fine from here."
+  },
   "DlwtUP": {
     "defaultMessage": "Forwarding addresses"
   },
@@ -2452,6 +2503,9 @@
   },
   "DqmM6/": {
     "defaultMessage": "Mail programs now sign in with app passwords only."
+  },
+  "Drg60+": {
+    "defaultMessage": "Checked {when} for {host} by {service}."
   },
   "DrhCpI": {
     "defaultMessage": "Enter the address to forward to."
@@ -2778,6 +2832,9 @@
   "FgydNe": {
     "defaultMessage": "View"
   },
+  "Fh/Gg7": {
+    "defaultMessage": "Over {family}, the connection could not be encrypted. Another program may answer on this port; check where the port is passed on to."
+  },
   "FhUMmu": {
     "defaultMessage": "Previous signature key for sent mail"
   },
@@ -2824,6 +2881,9 @@
   "FxmiHJ": {
     "defaultMessage": "Change rule"
   },
+  "FyTr9F": {
+    "defaultMessage": "The ports can be checked from outside on the status page."
+  },
   "FyZEwe": {
     "defaultMessage": "{count, plural, one {# connection} other {# connections}} to {mx}, reported by {orgs}"
   },
@@ -2855,11 +2915,17 @@
     "defaultMessage": "{count, plural, one {backup} other {backups}}",
     "description": "After a number field"
   },
+  "GGpBXy": {
+    "defaultMessage": "Set one in the settings"
+  },
   "GGrew5": {
     "defaultMessage": "Mail from Microsoft 365 and Outlook.com can't be brought over this way yet."
   },
   "GHNFX+": {
     "defaultMessage": "Sign in to your mailbox"
+  },
+  "GLWR5I": {
+    "defaultMessage": "The checking service {service} gets the name of this server and connects to its mail ports. Nothing is sent before you start the check."
   },
   "GLf85J": {
     "defaultMessage": "One address per line, the ones the internet reaches this server at. Behind a router or a proxy, these are not the addresses the server sees itself."
@@ -3004,6 +3070,9 @@
   },
   "H3mX5u": {
     "defaultMessage": "Send, reply and forward to any address, also outside your organisation, and turn on your out-of-office reply, which answers every sender."
+  },
+  "H58Ain": {
+    "defaultMessage": "Server status can ask it to connect to the mail ports from outside. It gets only the name of this server, when you start the check."
   },
   "HAlOn1": {
     "defaultMessage": "Name"
@@ -3525,6 +3594,9 @@
   "KSiMFw": {
     "defaultMessage": "The mail server is reading the mail."
   },
+  "KUOolh": {
+    "defaultMessage": "port {port}"
+  },
   "KUQrhG": {
     "defaultMessage": "To or Cc"
   },
@@ -3665,6 +3737,9 @@
   },
   "LaI9e7": {
     "defaultMessage": "Other restores are under way; try again later."
+  },
+  "LdG90/": {
+    "defaultMessage": "Enter only the address of the checking service."
   },
   "LeL87a": {
     "defaultMessage": "On schedule"
@@ -3985,6 +4060,9 @@
   "NdL2mn": {
     "defaultMessage": "{value} to copy, but only {value2} is free in the mailbox. The import stops when it is full; untick some folders or ask for a larger mailbox."
   },
+  "NdVqDN": {
+    "defaultMessage": "Other mail servers and mail programs can reach every port."
+  },
   "NmQRMm": {
     "defaultMessage": "Saving here makes it yours."
   },
@@ -4011,6 +4089,9 @@
   },
   "O0ipeR": {
     "defaultMessage": "Stop {address} from forwarding mail?"
+  },
+  "O3FS4v": {
+    "defaultMessage": "Checking service for the ports"
   },
   "O3J0+7": {
     "defaultMessage": "{count, plural, one {# file was left out: it couldn't be read or isn't an ordinary file.} other {# files were left out: they couldn't be read or aren't ordinary files.}} Everything else is saved."
@@ -4326,6 +4407,9 @@
   "QInBAY": {
     "defaultMessage": "How it points to this server"
   },
+  "QJ1SW1": {
+    "defaultMessage": "{host} has no {family} address, so nothing was checked over {family}."
+  },
   "QLkzoS": {
     "defaultMessage": "Saving"
   },
@@ -4443,6 +4527,9 @@
   },
   "RFCwI6": {
     "defaultMessage": "Starting…"
+  },
+  "RFSLQt": {
+    "defaultMessage": "https://check.example.org"
   },
   "RGky14": {
     "defaultMessage": "Set up by hand"
@@ -5288,6 +5375,9 @@
   "WGUcJb": {
     "defaultMessage": "OwnMail"
   },
+  "WK5bmP": {
+    "defaultMessage": "Administration and setting up mail programs"
+  },
   "WLVZaM": {
     "defaultMessage": "When mail fits"
   },
@@ -6060,6 +6150,9 @@
   "bg2ni1": {
     "defaultMessage": "The password is made here; leave it empty."
   },
+  "bguKaY": {
+    "defaultMessage": "The checking service found no address to connect to."
+  },
   "bigz5W": {
     "defaultMessage": "Enter a domain name like mail.example.com, not an IP address."
   },
@@ -6257,6 +6350,9 @@
   "cyR7Kh": {
     "defaultMessage": "Back"
   },
+  "cykEDY": {
+    "defaultMessage": "The checking service gave an answer this server does not understand. It may need an update."
+  },
   "d+H1x7": {
     "defaultMessage": "Your new sending key"
   },
@@ -6271,6 +6367,9 @@
   },
   "d2CYAE": {
     "defaultMessage": "The records point to the name of the mail server. An administrator of the whole server names it first."
+  },
+  "d2G3MB": {
+    "defaultMessage": "{family}: {state}"
   },
   "d3mu2q": {
     "defaultMessage": "Needs fixing"
@@ -6310,6 +6409,9 @@
   },
   "dF5Lxj": {
     "defaultMessage": "Device or program"
+  },
+  "dGX50i": {
+    "defaultMessage": "No checking service is set; the ports are not checked from outside."
   },
   "dHiwp4": {
     "defaultMessage": "Restoring mail"
@@ -7101,6 +7203,9 @@
   "i5traS": {
     "defaultMessage": "Forwards only within this server"
   },
+  "i72Fzl": {
+    "defaultMessage": "Over {family}, the connection cannot be encrypted here. Another program may answer on this port; check where the port is passed on to."
+  },
   "i92kJ7": {
     "defaultMessage": "This mail service cannot look up blocklists."
   },
@@ -7155,6 +7260,9 @@
   "iZdcxK": {
     "defaultMessage": "{who} changed whether the filters of {target} may forward mail"
   },
+  "icMyWr": {
+    "defaultMessage": "Other mail servers get no answer over {family}, so mail to your domains does not arrive. A firewall drops the connections: check the server’s firewall and the one at your hosting provider. Some providers block incoming mail on this port; ask yours."
+  },
   "icPdUg": {
     "defaultMessage": "Write e-mail"
   },
@@ -7172,6 +7280,9 @@
   },
   "imObGL": {
     "defaultMessage": "This place holds backups of another server. To bring back mailboxes from them, use it for restoring. To back up this server, choose another folder (or another bucket or folder in the bucket), so nothing gets mixed up."
+  },
+  "imxMkj": {
+    "defaultMessage": "No checking service is set; set one in the settings."
   },
   "inpcY+": {
     "defaultMessage": "Reload to try again."
@@ -7227,6 +7338,9 @@
   "j0d4iW": {
     "defaultMessage": "Add a place for backups"
   },
+  "j4SdzB": {
+    "defaultMessage": "A machine elsewhere that runs OwnMail’s checking service. Leave it empty to not check from outside."
+  },
   "j6MmPH": {
     "defaultMessage": "“{name}” isn’t mail. Choose a .mbox, .eml or .zip file."
   },
@@ -7263,6 +7377,9 @@
   },
   "jJR99o": {
     "defaultMessage": "Finish the address you started typing, or remove it."
+  },
+  "jKyhbp": {
+    "defaultMessage": "\"{url}\" is not the address of a checking service; enter one starting with https://"
   },
   "jLSXf2": {
     "defaultMessage": "Tasks you add show here."
@@ -7431,6 +7548,9 @@
   "kCDCrN": {
     "defaultMessage": "Choose a backup. Its mail is put back into a new folder, with the folders, read marks and dates it had then."
   },
+  "kCK1eg": {
+    "defaultMessage": "Over {family}, another program answers on this port. Check where the port is passed on to, and that no other program uses it."
+  },
   "kFPmGR": {
     "defaultMessage": "sales"
   },
@@ -7466,6 +7586,9 @@
   },
   "kWI6zX": {
     "defaultMessage": "Shared"
+  },
+  "kY6il5": {
+    "defaultMessage": "Not set up yet: no checking service is set."
   },
   "kapgIv": {
     "defaultMessage": "The recovery key does not open the backups there."
@@ -7836,6 +7959,9 @@
   "n1r5GG": {
     "defaultMessage": "{address} (private)"
   },
+  "n2wBXl": {
+    "defaultMessage": "Over {family}, a mail server answers with another name than {host}. Another server may get these connections; check where the port is passed on to."
+  },
   "n4Ei1j": {
     "defaultMessage": "Your mailbox can be shared with at most {max} people."
   },
@@ -7957,6 +8083,9 @@
     "defaultMessage": "{field, select, from {from} to {to or Cc} subject {subject} list {mailing list} other {{field}}} {op, select, is {is} other {contains}} “{value}”",
     "description": "One condition of a filter rule, after “When”"
   },
+  "nwx7vj": {
+    "defaultMessage": "The checking service could not be reached. Check its address in the settings."
+  },
   "nx/QXp": {
     "defaultMessage": "The current key keeps signing. A record you entered for the new key can be removed again."
   },
@@ -8026,6 +8155,9 @@
   },
   "oJ4SEj": {
     "defaultMessage": "The first message from a server that can't show it may send for its domain is accepted only when it tries again. Real mail servers do that on their own, so such mail arrives some minutes later; much spam never comes back."
+  },
+  "oJYmO7": {
+    "defaultMessage": "Over {family}, the certificate does not fit {host}, so mail programs warn or refuse to connect. Check the certificate, or whether a program in front of OwnMail answers with its own."
   },
   "oJidku": {
     "defaultMessage": "Saving this rule replaces them: the filters from the mail program stop working."
@@ -8156,6 +8288,9 @@
   },
   "oy6Bfb": {
     "defaultMessage": "{count, plural, one {# second} other {# seconds}}"
+  },
+  "oyMvGG": {
+    "defaultMessage": "Connections over {family} get no answer. A firewall drops them: check the server’s firewall and the one at your hosting provider."
   },
   "oyO1gW": {
     "defaultMessage": "Senders must deliver mail to this domain encrypted"
@@ -8529,6 +8664,9 @@
   "r9XU3o": {
     "defaultMessage": "This is the newest version."
   },
+  "rAtGYZ": {
+    "defaultMessage": "The checking service is busy. Try again in a moment."
+  },
   "rF4jLS": {
     "defaultMessage": "at an unknown time"
   },
@@ -8580,6 +8718,9 @@
   },
   "rYmwVY": {
     "defaultMessage": "Your calendar has a newer version of this event."
+  },
+  "rYuii3": {
+    "defaultMessage": "The checking service cannot reach {family} addresses itself, so this was not checked."
   },
   "rZ8MgF": {
     "defaultMessage": "Edit contact"
@@ -9067,6 +9208,9 @@
   "uTSSg3": {
     "defaultMessage": "Access token"
   },
+  "uWi7uC": {
+    "defaultMessage": "Doesn't fit"
+  },
   "uX9Mu9": {
     "defaultMessage": "{target} changed how mail programs sign in to it"
   },
@@ -9412,6 +9556,9 @@
   "x+0CGx": {
     "defaultMessage": "Search and read your messages and attachments. Always included."
   },
+  "x/ynbw": {
+    "defaultMessage": "{host} has no public address the checking service could connect to. Check its A and AAAA records."
+  },
   "x1yRJ2": {
     "defaultMessage": "Tried again by itself"
   },
@@ -9628,6 +9775,9 @@
   "yIpBhI": {
     "defaultMessage": "Overview of the mail server"
   },
+  "yIvBmj": {
+    "defaultMessage": "Checking from outside… This takes up to a minute."
+  },
   "yJ1+kM": {
     "defaultMessage": "Saved. The mail server couldn't switch over yet and keeps trying in the background; this usually sorts itself out within a minute."
   },
@@ -9702,6 +9852,9 @@
   },
   "yhdpUa": {
     "defaultMessage": "This mail server is already set up. Sign in to continue."
+  },
+  "yhtpno": {
+    "defaultMessage": "The checking service could not confirm that it reached this server at https://{host}. Check that {host} points to this server and that web pages of this name reach OwnMail."
   },
   "yj+I/L": {
     "defaultMessage": "No app passwords yet. Create one for each phone or mail program, so you can sign out one device on its own."
