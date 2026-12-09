@@ -38,6 +38,7 @@ import (
 	"github.com/ownlabs-dev/ownmail/internal/mail/client"
 	"github.com/ownlabs-dev/ownmail/internal/mail/config"
 	"github.com/ownlabs-dev/ownmail/internal/mail/directory"
+	"github.com/ownlabs-dev/ownmail/internal/mail/sched"
 	"github.com/ownlabs-dev/ownmail/internal/mail/signin"
 	"github.com/ownlabs-dev/ownmail/internal/mail/storage"
 	"github.com/ownlabs-dev/ownmail/internal/mail/submission"
@@ -61,7 +62,7 @@ const (
 	capMail     = "urn:ietf:params:jmap:mail"
 	capSubmit   = "urn:ietf:params:jmap:submission"
 	capVacation = "urn:ietf:params:jmap:vacationresponse"
-	// capContacts is in contacts.go.
+	// capContacts is in contacts.go, capCalendars in calendars.go.
 )
 
 // Limits.
@@ -112,6 +113,8 @@ type Options struct {
 	// carries it and no credentials is not asked for a password (the
 	// browser would show its own sign-in prompt), it is refused.
 	SessionCookie string
+	// Calendars serves the calendars (*dav.Handler); nil offers none.
+	Calendars CalendarBackend
 }
 
 // Handler serves JMAP.
@@ -346,27 +349,40 @@ func (h *Handler) sessionObject(r *http.Request, s *session) map[string]any {
 				capContacts: map[string]any{"maxAddressBooksPerCard": 1, "mayCreateAddressBook": false},
 			},
 		}
+		if h.o.Calendars != nil {
+			accounts[a.id()].(map[string]any)["accountCapabilities"].(map[string]any)[capCalendars] = map[string]any{
+				"maxCalendarsPerEvent": 1, "minDateTime": "1900-01-01T00:00:00Z", "maxDateTime": "2999-12-31T23:59:59Z",
+				"maxExpandedQueryDuration": "P" + strconv.Itoa(maxExpandDays) + "D", "maxParticipantsPerEvent": sched.MaxAttendees,
+				"mayCreateCalendar": a.own,
+			}
+		}
 	}
 	own := s.me.StorageID
-	return map[string]any{
-		"capabilities": map[string]any{
-			capCore: map[string]any{
-				"maxSizeUpload":         maxUploadBytes,
-				"maxConcurrentUpload":   maxConcurrentUp,
-				"maxSizeRequest":        maxSizeRequest,
-				"maxConcurrentRequests": maxConcurrentReq,
-				"maxCallsInRequest":     maxCallsInRequest,
-				"maxObjectsInGet":       maxObjectsInGet,
-				"maxObjectsInSet":       maxObjectsInSet,
-				"collationAlgorithms":   []string{"i;ascii-casemap", "i;unicode-casemap"},
-			},
-			capMail:     map[string]any{},
-			capSubmit:   map[string]any{},
-			capVacation: map[string]any{},
-			capContacts: map[string]any{},
+	caps := map[string]any{
+		capCore: map[string]any{
+			"maxSizeUpload":         maxUploadBytes,
+			"maxConcurrentUpload":   maxConcurrentUp,
+			"maxSizeRequest":        maxSizeRequest,
+			"maxConcurrentRequests": maxConcurrentReq,
+			"maxCallsInRequest":     maxCallsInRequest,
+			"maxObjectsInGet":       maxObjectsInGet,
+			"maxObjectsInSet":       maxObjectsInSet,
+			"collationAlgorithms":   []string{"i;ascii-casemap", "i;unicode-casemap"},
 		},
+		capMail:     map[string]any{},
+		capSubmit:   map[string]any{},
+		capVacation: map[string]any{},
+		capContacts: map[string]any{},
+	}
+	primary := map[string]string{capMail: own, capSubmit: own, capVacation: own, capContacts: own}
+	if h.o.Calendars != nil {
+		caps[capCalendars] = map[string]any{}
+		primary[capCalendars] = own
+	}
+	return map[string]any{
+		"capabilities":    caps,
 		"accounts":        accounts,
-		"primaryAccounts": map[string]string{capMail: own, capSubmit: own, capVacation: own, capContacts: own},
+		"primaryAccounts": primary,
 		"username":        s.me.Address,
 		"apiUrl":          base + apiPath,
 		"downloadUrl":     base + downloadPrefix + "{accountId}/{blobId}/{name}?type={type}",
@@ -482,6 +498,17 @@ func init() {
 		"ContactCard/query":            {capContacts, contactCardQuery},
 		"ContactCard/queryChanges":     {capContacts, queryChangesUnsupported},
 		"ContactCard/set":              {capContacts, contactCardSet},
+		"Calendar/get":                 {capCalendars, calendarGet},
+		"Calendar/changes":             {capCalendars, calendarChanges},
+		"Calendar/set":                 {capCalendars, calendarSet},
+		"CalendarEvent/get":            {capCalendars, calendarEventGet},
+		"CalendarEvent/changes":        {capCalendars, calendarEventChanges},
+		"CalendarEvent/query":          {capCalendars, calendarEventQuery},
+		"CalendarEvent/queryChanges":   {capCalendars, queryChangesUnsupported},
+		"CalendarEvent/set":            {capCalendars, calendarEventSet},
+		"ParticipantIdentity/get":      {capCalendars, participantIdentityGet},
+		"ParticipantIdentity/changes":  {capCalendars, participantIdentityChanges},
+		"ParticipantIdentity/set":      {capCalendars, participantIdentitySet},
 		"VacationResponse/get":         {capVacation, vacationGet},
 		"VacationResponse/set":         {capVacation, vacationSet},
 	}
@@ -521,6 +548,12 @@ func (h *Handler) api(w http.ResponseWriter, r *http.Request, s *session) {
 	for _, u := range req.Using {
 		switch u {
 		case capCore, capMail, capSubmit, capVacation, capContacts:
+			using[u] = true
+		case capCalendars:
+			if h.o.Calendars == nil {
+				problem(w, http.StatusBadRequest, "urn:ietf:params:jmap:error:unknownCapability", "The capability "+strconv.Quote(u)+" is not supported.")
+				return
+			}
 			using[u] = true
 		default:
 			problem(w, http.StatusBadRequest, "urn:ietf:params:jmap:error:unknownCapability", "The capability "+strconv.Quote(cut(u, 100))+" is not supported.")

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/ownlabs-dev/ownmail/internal/mail/config"
+	"github.com/ownlabs-dev/ownmail/internal/mail/dav"
 	"github.com/ownlabs-dev/ownmail/internal/mail/mailtest"
 	"github.com/ownlabs-dev/ownmail/internal/mail/server"
 	"github.com/ownlabs-dev/ownmail/internal/mail/signin"
@@ -32,6 +33,7 @@ type env struct {
 	t    *testing.T
 	srv  *server.Server
 	http *httptest.Server
+	dav  *dav.Handler
 }
 
 func newEnv(t *testing.T) *env {
@@ -59,9 +61,14 @@ func newEnv(t *testing.T) *env {
 	if err := srv.Load(context.Background(), cfg); err != nil {
 		t.Fatal(err)
 	}
-	h := New(Options{Backend: srv, Logger: slog.New(slog.NewTextHandler(io.Discard, nil))})
-	e := &env{t: t, srv: srv}
-	e.http = httptest.NewServer(web.Handler(web.Options{JMAP: h}))
+	quiet := slog.New(slog.NewTextHandler(io.Discard, nil))
+	d := dav.New(dav.Options{Backend: srv, Logger: quiet, BookInline: 5 * time.Second})
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	go d.Run(ctx)
+	h := New(Options{Backend: srv, Logger: quiet, Calendars: d})
+	e := &env{t: t, srv: srv, dav: d}
+	e.http = httptest.NewServer(web.Handler(web.Options{JMAP: h, DAV: d}))
 	t.Cleanup(e.http.Close)
 	return e
 }
@@ -95,7 +102,7 @@ func (e *env) do(user, pass, method, path, ctype string, body io.Reader) *http.R
 func (e *env) call(user, pass string, calls ...[]any) [][]any {
 	e.t.Helper()
 	body, _ := json.Marshal(map[string]any{
-		"using":       []string{capCore, capMail, capSubmit, capVacation, capContacts},
+		"using":       []string{capCore, capMail, capSubmit, capVacation, capContacts, capCalendars},
 		"methodCalls": calls,
 	})
 	resp := e.do(user, pass, "POST", "/jmap/api", "application/json", strings.NewReader(string(body)))

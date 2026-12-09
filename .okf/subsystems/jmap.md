@@ -1,10 +1,10 @@
 ---
 type: Subsystem
 title: JMAP
-description: internal/mail/jmap serves JMAP (core, mail, submission, vacation response, contacts, push over EventSource) on the mail service's storage, with change counters in mail.db so changes from every protocol are seen; the basis of the webmail.
+description: internal/mail/jmap serves JMAP (core, mail, submission, vacation response, contacts, calendars, push over EventSource) on the mail service's storage, with change counters in mail.db so changes from every protocol are seen; the basis of the webmail.
 resource: https://github.com/ownlabs-dev/ownmail/tree/main/internal/mail/jmap
 tags: [mail, jmap, protocol, webmail]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T23:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-09T18:00:00Z }
 sources:
   - id: jmap-go
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/jmap/jmap.go
@@ -18,6 +18,18 @@ sources:
   - id: issue-35
     resource: https://github.com/ownlabs-dev/ownmail/issues/35
     title: "Issue #35: JMAP"
+  - id: calendars-go
+    resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/jmap/calendars.go
+    title: internal/mail/jmap/calendars.go
+  - id: jscalendar-go
+    resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/jmap/jscalendar.go
+    title: internal/mail/jmap/jscalendar.go
+  - id: dav-calendars-go
+    resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/mail/dav/calendars.go
+    title: internal/mail/dav/calendars.go
+  - id: issue-147
+    resource: https://github.com/ownlabs-dev/ownmail/issues/147
+    title: "Issue #147: Calendars over JMAP"
 ---
 
 # What it is
@@ -25,9 +37,11 @@ sources:
 The mail service's JMAP endpoint at `/jmap/` (session at
 `/.well-known/jmap`), mounted in the mail service's web handler next to
 DAV and MCP. It serves RFC 8620 (core, push over EventSource) and
-RFC 8621 (mail, submission, vacation response) and RFC 9610 (contacts:
+RFC 8621 (mail, submission, vacation response), RFC 9610 (contacts:
 AddressBook and ContactCard on the CardDAV address books, vCards mapped
-to JSContact in `jscontact.go`, keeping the vCard lines it doesn't map).
+to JSContact in `jscontact.go`, keeping the vCard lines it doesn't map)
+and JMAP for Calendars (Calendar, CalendarEvent and ParticipantIdentity on
+the CalDAV calendars, iCalendar mapped to JSCalendar in `jscalendar.go`).
 It is the basis of the webmail (#13) and of apps.[^jmap-go] [^issue-35]
 
 # How it fits
@@ -85,8 +99,41 @@ tell created from updated) and `object_id` on DAV deletions (to name what
 was destroyed). Both fields came with #140; deletions from before have no
 id, so a state from before them gets `cannotCalculateChanges`. DAV writes
 now emit `storage.DAVChanged`, which push turns into AddressBook and
-ContactCard states of their own. Calendars over JMAP are not served: the
-specification is still a draft.[^jmap-go]
+ContactCard states of their own.[^jmap-go]
+
+# Calendars
+
+Calendars over JMAP (#147) were started when `draft-ietf-jmap-calendars`
+was approved and waiting for its RFC number: the capability names were
+fixed then.[^issue-147] They have no layer of their own over CalDAV:
+`Options.Calendars` is the DAV handler (`dav/calendars.go`), which gives
+the calendars a CalDAV program of the signed-in mailbox would see
+(`CalendarViews`: in the own account its calendars and the shares it
+received, in a shared mailbox's account that mailbox's with the holder's
+rights; other accounts have none) and stores and deletes events through
+the same code as PUT and DELETE (`storeObject`, `removeObject`), so
+`sendSchedulingMessages` runs the implicit scheduling of G5a/G5b
+unchanged, rate limits, room bookings and copies inside the organisation
+included.[^dav-calendars-go]
+
+`jscalendar.go` reads an object into one Event (overrides as patches of
+the master, EXDATE and RDATE as overrides) and writes back only the
+iCalendar lines of the JSCalendar properties that changed, comparing the
+Event before and after: unchanged parts keep their lines byte for byte
+(Outlook's zone names, the server's `SCHEDULE-STATUS`), lines it doesn't
+map are never touched, and parameters of an attendee stay on the line of
+the same address. Ids of participants, locations, links and alerts are
+kept as `X-JMAP-ID` parameters (`UID` in a VALARM), else derived from the
+content. A zone given as an IANA name gets a `VTIMEZONE` built from Go's
+zone data (`davobj.Timezone`); a zone only approximated reads as UTC.
+Occurrences have ids of their own (`v<object>_<start>`), never in
+`/changes`; changing or destroying one writes the series' override.
+Event ids are DAV object ids, so moving an event to another calendar gives
+it a new id, as for contacts.[^jscalendar-go] [^calendars-go]
+
+JMAP's per-user properties (alerts, keywords, colour, busy status) are
+stored in the shared object, and sharing, principals, availability and
+notifications are not offered.
 
 # Limits worth knowing
 
@@ -101,3 +148,7 @@ the webmail will run on the same origin.[^docs-groupware]
 [^mailstate-go]: internal/mail/storage/mailstate.go
 [^docs-groupware]: docs/Groupware.md
 [^issue-35]: "Issue #35: JMAP"
+[^calendars-go]: internal/mail/jmap/calendars.go
+[^jscalendar-go]: internal/mail/jmap/jscalendar.go
+[^dav-calendars-go]: internal/mail/dav/calendars.go
+[^issue-147]: "Issue #147: Calendars over JMAP"

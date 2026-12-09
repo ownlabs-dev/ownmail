@@ -213,61 +213,33 @@ func (h *Handler) put(w http.ResponseWriter, r *http.Request, rq *request, res *
 		return
 	}
 	cond := conditions(r)
-	stored := data
-	var sc *scheduling
-	if cal != nil {
-		// If-Schedule-Tag-Match is checked before anything is decided,
-		// and again when storing.
-		if cond.IfScheduleTag != nil && (!res.exists || !containsString(cond.IfScheduleTag, res.obj.ScheduleTag()) || res.obj.ScheduleTag() == "") {
-			http.Error(w, "The event was changed meanwhile.", http.StatusPreconditionFailed)
-			return
-		}
-		sc, err = h.schedulePut(rq, res, cal)
-		if errors.Is(err, errTooManyAttendees) {
-			writeError(w, http.StatusForbidden, cn("max-attendees-per-instance"), "")
-			return
-		}
-		if errors.Is(err, errResourceBooking) {
-			http.Error(w, "Bookings of a room or equipment come from the organiser's invitation; only accepting or declining them is possible here.", http.StatusForbidden)
-			return
-		}
-		var bc *bookingConflict
-		if errors.As(err, &bc) {
-			http.Error(w, "This booking collides with another one and cannot be accepted. "+bc.why, http.StatusConflict)
-			return
-		}
-		if errors.Is(err, errResourceBusy) {
-			w.Header().Set("Retry-After", "10")
-			http.Error(w, "The room or equipment is busy with another booking. Try again in a moment.", http.StatusServiceUnavailable)
-			return
-		}
-		if err != nil {
-			h.fail(w, err)
-			return
-		}
-		if sc != nil && sc.data != nil {
-			stored = sc.data
-			if info, _, err = davobj.ParseCalendar(stored, res.coll.Components); err != nil {
-				h.fail(w, err)
-				return
-			}
-		}
-	}
-	var jobs []storage.SchedJob
-	if sc != nil {
-		jobs = sc.jobs
-	}
-	obj, created, err := rq.st.PutDAVObject(rq.ctx, *res.coll, res.name, stored, info, cond, jobs...)
-	rq.releaseAll()
-	if !h.storeError(w, res, err) {
+	// If-Schedule-Tag-Match is checked before anything is decided, and
+	// again when storing.
+	if cal != nil && cond.IfScheduleTag != nil && (!res.exists || !containsString(cond.IfScheduleTag, res.obj.ScheduleTag()) || res.obj.ScheduleTag() == "") {
+		http.Error(w, "The event was changed meanwhile.", http.StatusPreconditionFailed)
 		return
 	}
-	obj, stored = h.afterPut(rq, res, sc, obj, stored)
-	answered := false
-	if sc != nil && sc.book {
-		// Rooms and equipment answer before the organiser's program hears
-		// back (G5b-2); their answer changes the organiser's copy.
-		answered = h.bookInline(rq, res, sc.owner, sc.uid, obj)
+	obj, stored, created, answered, err := h.storeObject(rq, res, data, info, cal, cond, true)
+	if errors.Is(err, errTooManyAttendees) {
+		writeError(w, http.StatusForbidden, cn("max-attendees-per-instance"), "")
+		return
+	}
+	if errors.Is(err, errResourceBooking) {
+		http.Error(w, "Bookings of a room or equipment come from the organiser's invitation; only accepting or declining them is possible here.", http.StatusForbidden)
+		return
+	}
+	var bc *bookingConflict
+	if errors.As(err, &bc) {
+		http.Error(w, "This booking collides with another one and cannot be accepted. "+bc.why, http.StatusConflict)
+		return
+	}
+	if errors.Is(err, errResourceBusy) {
+		w.Header().Set("Retry-After", "10")
+		http.Error(w, "The room or equipment is busy with another booking. Try again in a moment.", http.StatusServiceUnavailable)
+		return
+	}
+	if !h.storeError(w, res, err) {
+		return
 	}
 	if tag := obj.ScheduleTag(); tag != "" {
 		w.Header().Set("Schedule-Tag", `"`+tag+`"`)
@@ -282,6 +254,72 @@ func (h *Handler) put(w http.ResponseWriter, r *http.Request, rq *request, res *
 	} else {
 		w.WriteHeader(http.StatusNoContent)
 	}
+}
+
+// storeObject stores an object at res (data as parsed: info, and cal for
+// a calendar object), with the scheduling of a PUT when schedule is set
+// (G5a, G5b). It returns the object and data as stored, whether it was
+// created, and whether a room or equipment answered before it returned
+// (the object changed again). The errors of scheduling come back as they
+// are (errTooManyAttendees, errResourceBooking, *bookingConflict,
+// errResourceBusy), those of storing as storage's. It frees what rq holds.
+func (h *Handler) storeObject(rq *request, res *resource, data []byte, info davobj.Info, cal *ical.Calendar, cond storage.PutCondition,
+	schedule bool) (obj storage.DAVObject, stored []byte, created, answered bool, err error) {
+	defer rq.releaseAll()
+	stored = data
+	var sc *scheduling
+	if cal != nil && schedule {
+		sc, err = h.schedulePut(rq, res, cal)
+		if err != nil {
+			return obj, nil, false, false, err
+		}
+		if sc != nil && sc.data != nil {
+			stored = sc.data
+			if info, _, err = davobj.ParseCalendar(stored, res.coll.Components); err != nil {
+				return obj, nil, false, false, err
+			}
+		}
+	}
+	var jobs []storage.SchedJob
+	if sc != nil {
+		jobs = sc.jobs
+	}
+	obj, created, err = rq.st.PutDAVObject(rq.ctx, *res.coll, res.name, stored, info, cond, jobs...)
+	rq.releaseAll()
+	if err != nil {
+		return obj, nil, false, false, err
+	}
+	obj, stored = h.afterPut(rq, res, sc, obj, stored)
+	if sc != nil && sc.book {
+		// Rooms and equipment answer before the organiser's program hears
+		// back (G5b-2); their answer changes the organiser's copy.
+		answered = h.bookInline(rq, res, sc.owner, sc.uid, obj)
+	}
+	return obj, stored, created, answered, nil
+}
+
+// removeObject deletes the existing object at res, with the scheduling of
+// a DELETE when schedule is set (noReply: an attendee does not answer).
+func (h *Handler) removeObject(rq *request, res *resource, cond storage.PutCondition, schedule, noReply bool) error {
+	var sc *scheduling
+	if res.kind == davobj.Calendar && schedule {
+		if data, err := rq.st.ReadDAVObject(*res.obj); err == nil {
+			if old, err := davobj.DecodeCalendar(data); err == nil {
+				if sc, err = h.scheduleDelete(rq, res, old, noReply); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	var jobs []storage.SchedJob
+	if sc != nil {
+		jobs = sc.jobs
+	}
+	if err := rq.st.DeleteDAVObject(rq.ctx, *res.coll, res.name, cond, jobs...); err != nil {
+		return err
+	}
+	h.afterDelete(rq, res, sc)
+	return nil
 }
 
 // storeError answers for an error of a change; true when there was none.
@@ -331,28 +369,12 @@ func (h *Handler) delete(w http.ResponseWriter, r *http.Request, rq *request, re
 			return
 		}
 	case res.typ == resObject && res.dir == nil && res.privs.Has(PrivUnbind|PrivWriteContent):
-		var sc *scheduling
-		if res.kind == davobj.Calendar {
-			if data, err := rq.st.ReadDAVObject(*res.obj); err == nil {
-				if old, err := davobj.DecodeCalendar(data); err == nil {
-					// Schedule-Reply: F (RFC 6638 section 8.1): an attendee
-					// deletes without answering.
-					noReply := strings.EqualFold(strings.TrimSpace(r.Header.Get("Schedule-Reply")), "F")
-					if sc, err = h.scheduleDelete(rq, res, old, noReply); err != nil {
-						h.fail(w, err)
-						return
-					}
-				}
-			}
-		}
-		var jobs []storage.SchedJob
-		if sc != nil {
-			jobs = sc.jobs
-		}
-		if !h.storeError(w, res, rq.st.DeleteDAVObject(rq.ctx, *res.coll, res.name, conditions(r), jobs...)) {
+		// Schedule-Reply: F (RFC 6638 section 8.1): an attendee deletes
+		// without answering.
+		noReply := strings.EqualFold(strings.TrimSpace(r.Header.Get("Schedule-Reply")), "F")
+		if !h.storeError(w, res, h.removeObject(rq, res, conditions(r), true, noReply)) {
 			return
 		}
-		h.afterDelete(rq, res, sc)
 	case res.typ == resCollection && res.view != nil && res.view.Share != nil:
 		// The receiver removes the share from its list, read-only or not;
 		// the owner's collection stays.
