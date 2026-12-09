@@ -509,7 +509,7 @@ func newRepos(st ablage.Store) (*repos, error) {
 		learnJobs:     mk[learnJobRec](st, &err, "learn_jobs", ablage.WithIndex("storage_id")),
 		archive:       mk[archiveRec](st, &err, "archive", ablage.WithIndex("domain", "archived", "id")),
 		held:          mk[heldRec](st, &err, "held", ablage.WithIndex("grp", "received")),
-		filtered:      mk[filteredRec](st, &err, "filtered", ablage.WithIndex("domain", "at", "id")),
+		filtered:      mk[filteredRec](st, &err, "filtered", ablage.WithIndex("domain", "at", "id"), ablage.WithIndex("held")),
 	}
 	if err != nil {
 		return nil, err

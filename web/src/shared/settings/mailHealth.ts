@@ -1,6 +1,6 @@
 import { request } from '../api/index.ts'
 import { normalizeDomain } from './rules.ts'
-import { t } from '../i18n/index.ts'
+import { currentIntl, t } from '../i18n/index.ts'
 
 export type HealthState = 'ok' | 'warning' | 'error' | 'unknown'
 
@@ -101,6 +101,8 @@ function uncheckedTitle(id: string): string {
       return t({ defaultMessage: "Couldn't check whether the server's addresses are on lists of spam senders." })
     case 'self_service':
       return t({ defaultMessage: "Couldn't check whether mail programs can connect securely." })
+    case 'inbound':
+      return t({ defaultMessage: "Couldn't check how mail from other servers arrives." })
   }
   return t({ defaultMessage: "Couldn't check this." })
 }
@@ -231,6 +233,11 @@ function sentence(check: HealthCheck, host: string): { title: string; hint?: str
       // The server's detail says what is missing (a name of its own, an update or the certificate).
       if (ok) return { title: t({ defaultMessage: 'Mail programs, calendars and contacts connect to {name}.' }, { name }) }
       return { title: t({ defaultMessage: "Mail programs, calendars and contacts can't connect to {name} securely yet." }, { name }) }
+    case 'inbound':
+      // The server's detail says on which port; found names the relays.
+      return check.found.length > 0
+        ? { title: t({ defaultMessage: 'Mail from other servers arrives through {relays}.' }, { relays: currentIntl().formatList(check.found) }) }
+        : { title: t({ defaultMessage: 'Mail from other servers arrives directly at this server.' }) }
     default:
       return { title: ok ? t({ defaultMessage: 'Fine.' }) : t({ defaultMessage: 'Something about the mail server needs a look.' }) }
   }

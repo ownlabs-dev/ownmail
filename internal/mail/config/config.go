@@ -13,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 	"net/mail"
+	"net/netip"
 	"regexp"
 	"slices"
 	"strings"
@@ -60,6 +61,90 @@ type Config struct {
 	// the sender's domain has a relay of its own (Domain.Relay). It holds
 	// a password: a secret like the rest of the configuration.
 	Relay *Relay `json:"relay,omitempty"`
+	// IncomingRelays are servers that receive mail for the domains and
+	// hand it on to this one (#180): for hosts where incoming port 25 is
+	// blocked, or a backup MX. Mail from their networks is judged by the
+	// client named in the Received field they added, not by their own
+	// address, and is never refused after it was accepted.
+	IncomingRelays []IncomingRelay `json:"incoming_relays,omitempty"`
+}
+
+// IncomingRelay is a server trusted to hand on mail it received for the
+// domains.
+type IncomingRelay struct {
+	// Name is what admins call it (for logs).
+	Name string `json:"name"`
+	// Networks it connects from: addresses or prefixes (ParseRelayNetwork).
+	Networks []string `json:"networks"`
+}
+
+// The widest networks a relay may connect from: anything in them could
+// claim any sender, so 0.0.0.0/0 and the like are refused.
+const (
+	RelayMaxPrefix4 = 16
+	RelayMaxPrefix6 = 32
+	// MaxIncomingRelays and MaxRelayNetworks bound the lists.
+	MaxIncomingRelays = 8
+	MaxRelayNetworks  = 32
+)
+
+// ParseRelayNetwork reads an address ("203.0.113.5", "2001:db8::1") or a
+// prefix ("203.0.113.0/24") a relay connects from. Prefixes wider than
+// RelayMaxPrefix4 or RelayMaxPrefix6 are refused.
+func ParseRelayNetwork(s string) (netip.Prefix, error) {
+	s = strings.TrimSpace(s)
+	var p netip.Prefix
+	if strings.Contains(s, "/") {
+		var err error
+		if p, err = netip.ParsePrefix(s); err != nil {
+			return netip.Prefix{}, fmt.Errorf("%q is not an address or a network like 203.0.113.0/24", s)
+		}
+	} else {
+		a, err := netip.ParseAddr(s)
+		if err != nil || a.Zone() != "" {
+			return netip.Prefix{}, fmt.Errorf("%q is not an address or a network like 203.0.113.0/24", s)
+		}
+		p = netip.PrefixFrom(a, a.BitLen())
+	}
+	if p.Addr().Is4In6() {
+		p = netip.PrefixFrom(p.Addr().Unmap(), max(p.Bits()-96, 0))
+	}
+	p = p.Masked()
+	if p.Addr().Is4() && p.Bits() < RelayMaxPrefix4 || p.Addr().Is6() && p.Bits() < RelayMaxPrefix6 {
+		return netip.Prefix{}, fmt.Errorf("the network %s is too wide: anyone in it could pretend to send for anybody (at most /%d for IPv4, /%d for IPv6)", p, RelayMaxPrefix4, RelayMaxPrefix6)
+	}
+	return p, nil
+}
+
+// CheckIncomingRelay validates a relay and normalizes its networks.
+func CheckIncomingRelay(r *IncomingRelay) error {
+	r.Name = strings.TrimSpace(r.Name)
+	switch {
+	case r.Name == "":
+		return errors.New("give the relay a name")
+	case len(r.Name) > 64 || strings.ContainsAny(r.Name, "\x00\r\n"):
+		return errors.New("the relay's name is too long or has a line break")
+	case len(r.Networks) == 0:
+		return fmt.Errorf("the relay %s needs at least one address it connects from", r.Name)
+	case len(r.Networks) > MaxRelayNetworks:
+		return fmt.Errorf("the relay %s has more than %d addresses", r.Name, MaxRelayNetworks)
+	}
+	out := make([]string, 0, len(r.Networks))
+	for _, n := range r.Networks {
+		p, err := ParseRelayNetwork(n)
+		if err != nil {
+			return err
+		}
+		s := p.String()
+		if p.IsSingleIP() {
+			s = p.Addr().String()
+		}
+		if !slices.Contains(out, s) {
+			out = append(out, s)
+		}
+	}
+	r.Networks = out
+	return nil
 }
 
 // Relay is a server that sends mail on for this one (a smarthost). The
@@ -451,6 +536,15 @@ func (c *Config) Validate() error {
 	}
 	if c.Relay != nil {
 		if err := CheckRelay(c.Relay); err != nil {
+			return err
+		}
+	}
+	if len(c.IncomingRelays) > MaxIncomingRelays {
+		return fmt.Errorf("more than %d incoming relays", MaxIncomingRelays)
+	}
+	for _, r := range c.IncomingRelays {
+		// A copy: Validate checks the configuration and never changes it.
+		if err := CheckIncomingRelay(&r); err != nil {
 			return err
 		}
 	}

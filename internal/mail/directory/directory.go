@@ -5,6 +5,7 @@
 package directory
 
 import (
+	"net/netip"
 	"slices"
 	"strings"
 
@@ -38,6 +39,11 @@ type Directory struct {
 	access   map[string][]Access
 	grantees map[string][]Grantee
 	ignored  []string
+
+	// relayNets are the networks of the incoming relays (#180), relayName
+	// the relay of each.
+	relayNets []netip.Prefix
+	relayName []string
 }
 
 // New builds a Directory from a validated configuration. cfg must not be
@@ -74,7 +80,33 @@ func New(cfg *config.Config) *Directory {
 		d.groups[a.Address] = &cfg.Aliases[i]
 	}
 	d.buildGrants()
+	for _, r := range cfg.IncomingRelays {
+		for _, n := range r.Networks {
+			if p, err := config.ParseRelayNetwork(n); err == nil {
+				d.relayNets = append(d.relayNets, p)
+				d.relayName = append(d.relayName, r.Name)
+			}
+		}
+	}
 	return d
+}
+
+// IncomingRelay tells whether ip belongs to an incoming relay (#180), and
+// which one.
+func (d *Directory) IncomingRelay(ip netip.Addr) (name string, ok bool) {
+	ip = ip.Unmap().WithZone("")
+	for i, p := range d.relayNets {
+		if p.Contains(ip) {
+			return d.relayName[i], true
+		}
+	}
+	return "", false
+}
+
+// TrustedRelay tells whether ip belongs to an incoming relay.
+func (d *Directory) TrustedRelay(ip netip.Addr) bool {
+	_, ok := d.IncomingRelay(ip)
+	return ok
 }
 
 // Config is the configuration the Directory was built from. Callers must

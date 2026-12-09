@@ -25,6 +25,8 @@ export type ServerSettings = {
   mail_malware_spamhaus_key: boolean
   // The server all mail to other servers goes through; null sends it directly.
   mail_relay: MailRelay | null
+  // Servers that receive mail for the domains and hand it on to this one; empty: mail arrives directly.
+  mail_incoming_relays: IncomingRelay[]
   // Where test messages of the deliverability check go; mail_check_service_default when it is the built-in one.
   mail_check_service: string
   mail_check_service_default: boolean
@@ -41,6 +43,10 @@ export type RelayInput = { host: string; port: number; username: string; passwor
 
 export type RelayCheck = { ok: boolean; error?: string }
 
+// A server trusted to hand on mail it received: the addresses it connects from, the names the MX records point to
+// for it (none when it is not one), and whether it only stands in while this server can't be reached.
+export type IncomingRelay = { name: string; networks: string[]; mx_hosts: string[]; backup: boolean }
+
 export type SettingsChange = {
   mail_host?: string
   postmaster_address?: string
@@ -52,6 +58,7 @@ export type SettingsChange = {
   mail_greylisting?: boolean
   mail_malware_lists?: string[]
   mail_relay?: RelayInput
+  mail_incoming_relays?: IncomingRelay[]
   mail_check_service?: string
   reach_check_url?: string
 }
@@ -75,6 +82,12 @@ function normalize(settings: ServerSettings): ServerSettings {
     mail_malware_lists: settings.mail_malware_lists ?? [],
     mail_malware_spamhaus_key: settings.mail_malware_spamhaus_key ?? false,
     mail_relay: settings.mail_relay ?? null,
+    mail_incoming_relays: (settings.mail_incoming_relays ?? []).map((relay) => ({
+      ...relay,
+      networks: relay.networks ?? [],
+      mx_hosts: relay.mx_hosts ?? [],
+      backup: relay.backup ?? false,
+    })),
     mail_check_service: settings.mail_check_service ?? '',
     mail_check_service_default: settings.mail_check_service_default ?? true,
     reach_check_url: settings.reach_check_url ?? '',

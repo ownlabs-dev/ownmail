@@ -544,6 +544,10 @@ type Listener struct {
 	Error     string `json:"error,omitempty"`
 }
 
+// ListenerDisabled is the Error of a port that was turned off on purpose
+// (its address is "").
+const ListenerDisabled = "disabled"
+
 // MailboxStatus is what the service knows about one mailbox.
 type MailboxStatus struct {
 	StorageID string `json:"storage_id"`

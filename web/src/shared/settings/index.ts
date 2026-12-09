@@ -5,6 +5,7 @@ export {
   testRelay,
   updateSettings,
   type DetectedAddress,
+  type IncomingRelay,
   type MailRelay,
   type RelayCheck,
   type RelayInput,

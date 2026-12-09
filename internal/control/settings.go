@@ -46,6 +46,9 @@ type settingsState struct {
 	malwareLists []string
 	// relay (relay.go): nil sends mail directly.
 	relay *relaySettings
+	// incomingRelays (incomingrelay.go) hand on mail they received for
+	// the domains; nil: none.
+	incomingRelays []IncomingRelay
 	// checkService (deliverability.go) answers test messages; "" means
 	// defaultCheckService.
 	checkService string
@@ -174,6 +177,9 @@ type Settings struct {
 	// MailRelay is the relay all mail to other servers goes through; null
 	// sends it directly.
 	MailRelay *MailRelay `json:"mail_relay"`
+	// MailIncomingRelays are the servers trusted to hand on mail they
+	// received for the domains (#180); empty: mail arrives directly.
+	MailIncomingRelays []IncomingRelay `json:"mail_incoming_relays"`
 	// MailCheckService is the address of the checking service that answers
 	// test messages of the deliverability check; MailCheckServiceDefault
 	// when it is the default one.
@@ -203,6 +209,8 @@ type SettingsUpdate struct {
 	MailMalwareLists *[]string
 	// MailRelay sets the relay (Host "" removes it).
 	MailRelay *RelayInput
+	// MailIncomingRelays replaces the incoming relays ([] removes them).
+	MailIncomingRelays *[]IncomingRelay
 	// MailCheckService sets the checking service ("" returns to the default).
 	MailCheckService *string
 	// ReachCheckURL sets the checking service for the ports ("" for none).
@@ -223,6 +231,7 @@ func (s *Service) loadSettings(ctx context.Context) error {
 	}
 	loadFilterSettings(&st, m)
 	loadRelaySettings(&st, m)
+	loadIncomingRelays(&st, m)
 	if v := m[keyServerIPs]; v != "" {
 		ips, err := ParseServerIPs([]string{v}, true)
 		if err != nil {
@@ -321,6 +330,7 @@ func (s *Service) settingsView() Settings {
 		MailMalwareLists:        append([]string{}, st.malwareLists...),
 		MailMalwareSpamhausKey:  hasSpamhausKey(st.blocklists),
 		MailRelay:               relayView(st.relay),
+		MailIncomingRelays:      incomingRelaysView(st.incomingRelays),
 		MailCheckService:        checkService(st),
 		MailCheckServiceDefault: st.checkService == "",
 		ReachCheckURL:           st.reachURL,
@@ -456,6 +466,9 @@ func (s *Service) UpdateSettings(ctx context.Context, a Actor, u SettingsUpdate)
 		return Settings{}, err
 	}
 	if err := s.updateRelaySettings(a, u, cur, &next, values, &changed); err != nil {
+		return Settings{}, err
+	}
+	if err := s.updateIncomingRelays(a, u, cur, &next, values, &changed); err != nil {
 		return Settings{}, err
 	}
 	if err := updateCheckService(u, cur, &next, values, &changed); err != nil {

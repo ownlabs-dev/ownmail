@@ -42,6 +42,7 @@ on the command line wins.
 | `-insecure-http` | off | let the admin cookie work over plain HTTP on any name (test setups only) |
 | `-server-ip` | | the server's public addresses, for the DNS records to enter |
 | `-smtp`, `-submission`, `-submissions`, `-imaps`, `-managesieve` | `:25`, `:587`, `:465`, `:993`, `:4190` | mail ports (`""` turns one off) |
+| `-smtp-relay` | `""` (off) | port where the relays set in the settings hand on incoming mail, e.g. `:2525` when incoming port 25 is blocked; only their addresses may connect, STARTTLS required ([Usage.md](Usage.md#receiving-through-a-relay)) |
 | `-ipv6-outbound` | off | also deliver over IPv6; only when the IPv6 address has a matching reverse name ([Docker.md](Docker.md#reverse-dns-ptr)) |
 | `-update-check` | on | look for new versions every 6 hours; `false` turns it off for good ([Updates.md](Updates.md)) |
 | `-error-reports` | on | offer anonymous error reports, sent only when chosen in the setup or the settings; `false` turns them off for good ([ErrorReports.md](ErrorReports.md)) |

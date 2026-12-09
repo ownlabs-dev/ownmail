@@ -1854,6 +1854,88 @@ like that of the other domains again.
   `POST /api/mail/domains/<domain>/relay/test`. The domain's answer has
   `relay` (`null` without one, never the password).
 
+## Receiving through a relay
+
+When incoming port 25 can't be reached (at home, where many internet
+providers block it, on hosts that block it, or on an address with a poor
+reputation), another mail server can receive the mail for your domains and
+hand it on to OwnMail. The same works for a **backup MX**: a second server
+that keeps mail while OwnMail is down and delivers it later.
+
+Under **Settings** → **Receiving** → **Relays for incoming mail** →
+**Change**, add each relay:
+
+- **Name**: what you call it, shown on Server status and in the log.
+- **Addresses it connects from**: the addresses or networks your relay
+  provider gives, one per line (`203.0.113.25`, `203.0.113.0/24`,
+  `2001:db8::/48`). Only these may hand on mail. Networks wider than `/16`
+  (IPv4) or `/32` (IPv6) are refused: anyone in them could claim any sender.
+- **Its server names for the MX records** (optional): the names your
+  domains' MX records point to for this relay.
+- **Only as a backup**: OwnMail stays the first MX; the relay follows.
+
+Two ways to set it up:
+
+- **Relay only**: the MX records point to the relay. It delivers to
+  OwnMail on another port, because port 25 can't be reached: start OwnMail
+  with `-smtp-relay :2525` (`OWNMAIL_SMTP_RELAY`, see
+  [Reference.md](Reference.md#flags-of-ownmail-serve)) and tell the relay to deliver to
+  `<mail server name>:2525`. That port only accepts connections from the
+  relays' addresses, and only encrypted (STARTTLS).
+- **Backup MX**: OwnMail stays `MX 10`, the relay is `MX 20` and
+  delivers on port 25 later. Connections on port 25 from a relay's
+  addresses are handled the same way as on the relay port.
+
+What changes for mail from a relay:
+
+- **The real sender is judged.** OwnMail reads the client's address and
+  name from the topmost `Received` field the relay added (also from
+  common formats of Postfix, Exim, qmail, Microsoft and Gmail), and uses
+  it for SPF, the lists of known spam senders, the reverse name and the
+  spam score (also the name the sender greeted the relay with, never the
+  relay's own). Fields further down may be forged and are never read; the
+  relay's own extra hops (its content filter on its loopback address, a
+  second server of the same relay) are passed over. When the field can't
+  be read, the relay's own address is judged and the log says so.
+- **Almost nothing is refused after the relay took it.** A refusal would
+  make the relay send a bounce to a sender who is usually forged. Mail that
+  would be refused from a direct connection (a listed sender, a DMARC
+  policy that asks to reject it, a forged own domain) goes to **Junk**
+  with the reason `relay-refused`. Mail with a dangerous attachment or
+  known malware is **held back** by the server instead: it goes into no
+  mailbox, and **Filtered mail** shows it as held until an administrator
+  releases it into the recipient's Junk or deletes it (after 30 days it
+  is deleted by itself). Mail sent to your server directly is still
+  refused for this, so its sender learns about it, and so is mail from a
+  relay that no mailbox would get (only forwarding addresses or groups).
+  Unknown recipients are still refused right away, so a relay that checks
+  recipients first never takes them. Mail that would be kept nowhere is
+  still refused, as for mail sent directly: spam that only forwarding
+  addresses or moderated groups would get (they never pass spam on),
+  mail to a group from a sender the group doesn't accept, mail that has
+  gone around in a loop, and mail that has passed through too many
+  servers. When a mailbox is full, the relay is asked to try again later.
+- No greylisting (the relay tries again anyway), and the limit of
+  connections per address doesn't count the relay: it hands on the mail
+  of many senders.
+
+The **DNS records** of each domain follow the relays: with a relay only,
+the MX records point to the relay's server names, and the SPF record names
+the mail server with `a:<mail server name>` (an `mx` no longer covers it);
+as a backup MX, `MX 10 <mail server name>` and `MX 20` for the relay. The
+encryption policy (MTA-STS) lists every MX host, so senders that follow it
+deliver to the relay too. The mail server name keeps its address records
+for mail programs. **Server status** says that incoming mail arrives
+through the relays and on which port.
+
+An incoming relay never sends mail for OwnMail; for that, see
+[Sending through a relay](#sending-through-a-relay). Only an administrator
+of the whole server signed in with a password can change the relays,
+never an access token: a relay decides which sender OwnMail believes.
+With the API: `mail_incoming_relays` in `PUT /api/settings` (a list of
+`{"name", "networks", "mx_hosts", "backup"}`; `[]` removes them); access
+tokens and MCP can read them.
+
 ## Spam checks
 
 **Settings → Spam checks:**
@@ -1894,15 +1976,37 @@ makes it forget them (recorded in the activity log).
 **Filtered mail.** When someone says a message never arrived, the domain's
 **Filtered mail** page (in the sidebar) lists the mail to the domain that
 was refused (listed sender servers, dangerous attachments, DMARC, forged
-own addresses, …) or went to a mailbox's Junk in the last 30 days: when,
-from whom, to whom, the subject and why. Never the content: refused mail
-is not kept. Search by sender, recipient or subject. **Move to inbox**
-moves a message out of the mailbox's Junk, which also teaches its filter
-that such mail is wanted. Since it shows other people's subjects, it needs
-a password sign-in (no access token), domain administrators see only
-their domains, and every look and every move is recorded in the activity
-log. API: `GET /api/mail/domains/{domain}/filtered?q=&cursor=`,
-`POST …/filtered/{id}/to-inbox`, `GET`/`DELETE /api/mail/mailboxes/{id}/learned`.
+own addresses, …), was held back, or went to a mailbox's Junk in the last
+30 days: when, from whom, to whom, the subject and why. Never the content:
+refused mail is not kept. Search by sender, recipient or subject. **Move
+to inbox** moves a message out of the mailbox's Junk, which also teaches
+its filter that such mail is wanted.
+
+*Held back* is mail with a dangerous attachment or known malware that came
+through a [relay](#receiving-through-a-relay): the relay had accepted it
+already, so it can't be refused. The server keeps it apart, in no mailbox,
+and nobody can open it there. For each recipient:
+
+- **Release to Junk** puts it into the recipient's Junk folder, with
+  "[Dangerous attachment]" in front of its subject (in the language the
+  person chose). Do this only when you are sure the message is wanted:
+  opening the attachment can harm the computer it is opened on. When the
+  mailbox is full, the message stays held.
+- **Delete** deletes it for good; the sender is not told.
+
+Held mail that nobody releases or deletes is deleted after 30 days, with
+its line in the list. A domain keeps at most 1,000 held messages; beyond
+that, the relay is asked to try again later, so release or delete held
+mail to make room. Held mail is part of
+backups that include mail (also when single mailboxes are left out).
+
+Since the page shows other people's subjects, it needs a password sign-in
+(no access token), domain administrators see only their domains, and every
+look, every move, release and delete is recorded in the activity log. API:
+`GET /api/mail/domains/{domain}/filtered?q=&cursor=`,
+`POST …/filtered/{id}/to-inbox`, `POST …/filtered/{id}/release`,
+`DELETE …/filtered/{id}` (held mail only),
+`GET`/`DELETE /api/mail/mailboxes/{id}/learned`.
 - **Hold back first mail from unknown servers** (off by default): the first
   message from a server that cannot show it may send for its domain is
   accepted only when it tries again. Real mail servers do, so such mail

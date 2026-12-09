@@ -43,9 +43,16 @@ func mtaSTSMode(d store.MailDomain) string {
 	return MTASTSTesting
 }
 
-// mtaSTSPolicy is the policy text of a domain whose mail goes to host.
-func mtaSTSPolicy(d store.MailDomain, host string) string {
-	return "version: STSv1\r\nmode: " + mtaSTSMode(d) + "\r\nmx: " + host + "\r\nmax_age: " + strconv.Itoa(mtaSTSMaxAge) + "\r\n"
+// mtaSTSPolicy is the policy text of a domain whose mail goes to the MX
+// hosts hosts: the mail host, and the incoming relays' (#180).
+func mtaSTSPolicy(d store.MailDomain, hosts []string) string {
+	var b strings.Builder
+	b.WriteString("version: STSv1\r\nmode: " + mtaSTSMode(d) + "\r\n")
+	for _, h := range hosts {
+		b.WriteString("mx: " + h + "\r\n")
+	}
+	b.WriteString("max_age: " + strconv.Itoa(mtaSTSMaxAge) + "\r\n")
+	return b.String()
 }
 
 // mtaSTSID names a policy: it changes whenever the policy does, so senders
@@ -56,8 +63,8 @@ func mtaSTSID(policy string) string {
 }
 
 // mtaSTSRecord is the TXT value at _mta-sts.<domain>.
-func mtaSTSRecord(d store.MailDomain, host string) string {
-	return "v=STSv1; id=" + mtaSTSID(mtaSTSPolicy(d, host))
+func mtaSTSRecord(d store.MailDomain, hosts []string) string {
+	return "v=STSv1; id=" + mtaSTSID(mtaSTSPolicy(d, hosts))
 }
 
 // MTASTSPolicyFor is the policy to serve for a request to name
@@ -83,7 +90,7 @@ func (s *Service) MTASTSPolicyFor(ctx context.Context, name string) (policy stri
 	if !d.Active {
 		return "", false, nil
 	}
-	return mtaSTSPolicy(d, host), true, nil
+	return mtaSTSPolicy(d, s.mxHosts(host)), true, nil
 }
 
 // SetMailDomainMTASTS sets the mode of the domain's MTA-STS policy and

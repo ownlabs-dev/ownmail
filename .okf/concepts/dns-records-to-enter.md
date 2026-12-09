@@ -3,7 +3,7 @@ type: Core Concept
 title: DNS records to enter
 description: OwnMail lists every record a domain needs, checks it at the authoritative nameservers and shows its state, but never writes DNS.
 tags: [dns, mail, records]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T04:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-09T16:30:00Z }
 sources:
   - id: mailrecords
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/control/mailrecords.go
@@ -49,7 +49,10 @@ fine), and optionally SRV for submissions and IMAPS, autoconfig and
 autodiscover CNAMEs and CalDAV/CardDAV SRV with TXT `path=/dav/`. With every
 domain it also lists the mail host's own A/AAAA and SPF records, plus a hint
 for the reverse name (PTR) of the server's addresses, which only the
-hoster can set.[^mailrecords]
+hoster can set.[^mailrecords] With incoming relays (#180) the MX row wants
+their MX hosts (or the mail host at 10 and backups at 20) and SPF names the
+mail host as `a:<mail host>` when it is no MX; see
+[Receiving through a relay](/concepts/incoming-relays.md).
 
 **MTA-STS** (#17, `internal/control/mtasts.go`): for an active domain the
 list has two recommended records, `mta-sts` (CNAME to the mail host) and

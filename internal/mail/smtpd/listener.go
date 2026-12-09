@@ -28,6 +28,13 @@ type limitListener struct {
 	// (for ports with implicit TLS, where plain text means nothing).
 	refusal string
 
+	// trusted tells whether a connection comes from an incoming relay
+	// (#180): it is not counted per client, as one relay hands on the mail
+	// of many senders. nil: none is. relayOnly refuses every other
+	// connection with relayRefusal (the port for relays).
+	trusted   func(net.Addr) bool
+	relayOnly bool
+
 	mu    sync.Mutex
 	count int
 	byIP  map[string]int
@@ -75,12 +82,22 @@ func (l *limitListener) Accept() (net.Conn, error) {
 		if err != nil {
 			return nil, err
 		}
+		relay := l.trusted != nil && l.trusted(c.RemoteAddr())
+		if l.relayOnly && !relay {
+			go refuse(c, relayRefusal)
+			continue
+		}
 		ip := clientKey(c.RemoteAddr())
+		if relay {
+			ip = "" // not counted per client
+		}
 		l.mu.Lock()
-		ok := l.count < l.total && int64(l.byIP[ip]) < l.perIP.Load()
+		ok := l.count < l.total && (ip == "" || int64(l.byIP[ip]) < l.perIP.Load())
 		if ok {
 			l.count++
-			l.byIP[ip]++
+			if ip != "" {
+				l.byIP[ip]++
+			}
 		}
 		l.mu.Unlock()
 		if !ok {
@@ -102,11 +119,17 @@ func (l *limitListener) Accept() (net.Conn, error) {
 func (l *limitListener) release(ip string) {
 	l.mu.Lock()
 	l.count--
-	if l.byIP[ip]--; l.byIP[ip] <= 0 {
-		delete(l.byIP, ip)
+	if ip != "" {
+		if l.byIP[ip]--; l.byIP[ip] <= 0 {
+			delete(l.byIP, ip)
+		}
 	}
 	l.mu.Unlock()
 }
+
+// relayRefusal answers connections to the port for relays from anyone
+// else.
+const relayRefusal = "554 5.7.1 This port accepts mail only from the relays of this server\r\n"
 
 // refuse writes one line and closes, without waiting long for a client that
 // does not read.

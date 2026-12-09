@@ -39,6 +39,8 @@ import { cancelOnEscape } from './inline.ts'
 import { UpdatesSection } from './UpdatesPage.tsx'
 import { ErrorReportsSection } from './ErrorReportsPage.tsx'
 import { RelayForm } from './RelayForm.tsx'
+import { IncomingRelaysForm } from './IncomingRelaysForm.tsx'
+import { incomingRelaysText } from './incomingRelays.ts'
 import {
   JUNK_MAX,
   JUNK_MIN,
@@ -739,6 +741,20 @@ function SettingsForms({ settings, onSaved }: FormProps) {
             form={(onDone) => <PostmasterForm settings={settings} onSaved={onSaved} onDone={onDone} />}
           >
             {settings.postmaster_address ? <span>{settings.postmaster_address}</span> : <span>{t({ defaultMessage: 'Not set' })}</span>}
+          </SettingRow>
+        </ul>
+      </Section>
+      <Section title={t({ defaultMessage: 'Receiving' })} description={t({ defaultMessage: 'How mail from other mail servers reaches this one.' })}>
+        <ul className="mail-settings" aria-label={t({ defaultMessage: 'Receiving' })}>
+          <SettingRow
+            label={t({ defaultMessage: 'Relays for incoming mail' })}
+            description={t({
+              defaultMessage:
+                "Where incoming mail can't reach this server directly (some internet providers block it at home), or to keep mail while it is down, another server can receive it and hand it on. Only the addresses entered here may do that.",
+            })}
+            form={(onDone) => <IncomingRelaysForm settings={settings} onSaved={onSaved} onDone={onDone} />}
+          >
+            <span>{incomingRelaysText(settings.mail_incoming_relays)}</span>
           </SettingRow>
         </ul>
       </Section>

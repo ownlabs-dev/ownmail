@@ -16,12 +16,15 @@ import (
 // went to a mailbox's Junk, per domain and mailbox: when, from whom, the
 // subject and why. Never the content. Administrators look into it when
 // someone says a message never arrived, and move mail out of Junk.
-// FilteredFor days are kept.
+// Dangerous mail from a trusted relay is held in the quarantine
+// (quarantine.go). FilteredFor days are kept.
 
 // Outcomes of filtered mail.
 const (
 	FilteredRefused = "refused"
 	FilteredJunk    = "junk"
+	// FilteredHeld: kept in the quarantine (#180), in no mailbox.
+	FilteredHeld = "held"
 )
 
 // FilteredFor is how long the record keeps an entry.
@@ -46,6 +49,9 @@ type filteredRec struct {
 	Moved *time.Time `db:"moved"`
 	// Search is the lowercase text a search looks in.
 	Search string `db:"search"`
+	// Held is the name of the message's file in the quarantine while it is
+	// there (outcome FilteredHeld); "" once released or for other outcomes.
+	Held string `db:"held"`
 }
 
 // Filtered is one entry of the record.
@@ -61,15 +67,18 @@ type Filtered struct {
 	Reasons   string     `json:"reasons"`
 	Moved     *time.Time `json:"moved,omitempty"`
 	// Movable: it went to Junk and can still be moved to the inbox.
-	Movable   bool   `json:"movable"`
-	StorageID string `json:"-"`
-	MsgID     string `json:"-"`
+	Movable bool `json:"movable"`
+	// Releasable: it is held in the quarantine and can be released into
+	// its mailbox's Junk (Moved is when it was).
+	Releasable bool   `json:"releasable"`
+	StorageID  string `json:"-"`
+	MsgID      string `json:"-"`
 }
 
 func filteredOf(r filteredRec) Filtered {
 	return Filtered{ID: r.ID, At: r.At, Domain: r.Domain, Recipient: r.Recipient, Sender: r.Sender, From: r.From, Subject: r.Subject,
 		Outcome: r.Outcome, Reasons: r.Reasons, Moved: r.Moved, Movable: r.Outcome == FilteredJunk && r.Moved == nil && r.MsgID != "",
-		StorageID: r.StorageID, MsgID: r.MsgID}
+		Releasable: releasable(r), StorageID: r.StorageID, MsgID: r.MsgID}
 }
 
 // RecordFiltered adds an entry to the record. Failing is only logged by
@@ -169,15 +178,9 @@ func (s *Store) MoveFilteredToInbox(ctx context.Context, domain, id string) (Fil
 	if !filteredOf(rec).Movable {
 		return Filtered{}, ErrNotMovable
 	}
-	folders, err := s.ListFolders(ctx, rec.StorageID)
+	junk, err := s.junkFolder(ctx, rec.StorageID)
 	if err != nil {
 		return Filtered{}, err
-	}
-	junk := ""
-	for _, f := range folders {
-		if f.SpecialUse == SpecialJunk {
-			junk = f.Name
-		}
 	}
 	if junk == "" {
 		return Filtered{}, ErrNotMovable
@@ -209,7 +212,8 @@ func (s *Store) MoveFilteredToInbox(ctx context.Context, domain, id string) (Fil
 	return filteredOf(rec), err
 }
 
-// SweepFiltered removes entries older than FilteredFor.
+// SweepFiltered removes entries older than FilteredFor, and the messages
+// of the quarantine no entry names any more.
 func (s *Store) SweepFiltered(ctx context.Context) (int64, error) {
 	var n int64
 	err := s.write(ctx, func(tx *repos, _ *changes) error {
@@ -217,7 +221,10 @@ func (s *Store) SweepFiltered(ctx context.Context) (int64, error) {
 		n, err = tx.filtered.DeleteWhere(ctx, ablage.Lt("at", s.now().Add(-FilteredFor)))
 		return err
 	})
-	return n, err
+	if err != nil {
+		return n, err
+	}
+	return n, s.sweepQuarantine(ctx)
 }
 
 // ForgetLearned removes what the spam filter learned for one mailbox

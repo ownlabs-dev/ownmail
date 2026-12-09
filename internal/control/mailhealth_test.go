@@ -105,10 +105,10 @@ func TestMailHealth(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if h.MailHost != testMailHost || len(h.Checks) != 11 {
+	if h.MailHost != testMailHost || len(h.Checks) != 12 {
 		t.Fatalf("%+v", h)
 	}
-	order := []string{HealthService, HealthMailHostDNS, HealthMailHostSPF, HealthPTR, HealthOutboundPort, HealthCertificate, HealthListeners, HealthPostmaster, HealthBlocklists, HealthListed, HealthSelfService}
+	order := []string{HealthService, HealthMailHostDNS, HealthMailHostSPF, HealthPTR, HealthOutboundPort, HealthCertificate, HealthListeners, HealthPostmaster, HealthBlocklists, HealthListed, HealthSelfService, HealthInbound}
 	for i, c := range h.Checks {
 		if c.ID != order[i] || c.Found == nil || c.Expected == nil || c.Detail == "" {
 			t.Fatalf("check %d: %+v", i, c)

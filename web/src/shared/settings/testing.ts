@@ -23,6 +23,7 @@ export function settingsFixture(overrides: Partial<ServerSettings> = {}): Server
     mail_malware_lists: [],
     mail_malware_spamhaus_key: false,
     mail_relay: null,
+    mail_incoming_relays: [],
     mail_check_service: 'check-auth@verifier.port25.com',
     mail_check_service_default: true,
     reach_check_url: '',
