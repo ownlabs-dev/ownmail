@@ -113,11 +113,10 @@ type session struct {
 	tlsVer string
 
 	// Per connection, looked up on first use.
-	blDone   bool
-	bl       filter.BlocklistResult
-	ptrDone  bool
-	hasPTR   bool
-	ptrKnown bool
+	blDone  bool
+	bl      filter.BlocklistResult
+	ptrDone bool
+	rdns    filter.ReverseDNS
 
 	// One transaction:
 	dir         *directory.Directory
@@ -214,17 +213,18 @@ func (ss *session) blocklists() {
 	}
 }
 
-// ptr looks up the client's reverse DNS name once per connection.
-func (ss *session) ptr() (has, known bool) {
+// reverseDNS looks up the client's reverse DNS once per connection. Local
+// clients count as having a confirmed name.
+func (ss *session) reverseDNS() filter.ReverseDNS {
 	if !ss.ptrDone {
 		ss.ptrDone = true
 		if filter.Checkable(ss.ip) {
-			ss.hasPTR, ss.ptrKnown = ss.s.opts.Filter.PTR(context.Background(), ss.ip)
+			ss.rdns = ss.s.opts.Filter.ReverseDNS(context.Background(), ss.ip)
 		} else {
-			ss.hasPTR, ss.ptrKnown = true, true
+			ss.rdns = filter.ReverseDNS{Has: true, Known: true, Confirmed: true, ConfirmKnown: true}
 		}
 	}
-	return ss.hasPTR, ss.ptrKnown
+	return ss.rdns
 }
 
 // spfResult evaluates SPF once per transaction.
@@ -481,8 +481,7 @@ func (ss *session) greylist(rcpt string) error {
 	if !ss.dir.Config().Filter.Greylisting || !filter.Checkable(ss.ip) {
 		return nil
 	}
-	has, known := ss.ptr()
-	if (has || !known) && ss.spfResult().Result == auth.Pass {
+	if r := ss.reverseDNS(); (r.Has || !r.Known) && ss.spfResult().Result == auth.Pass {
 		return nil
 	}
 	pass, err := ss.s.opts.Filter.Greylist(context.Background(), ss.ip, ss.from, rcpt)
@@ -930,8 +929,9 @@ func (ss *session) check(ctx context.Context, f *os.File, fields []field) (verdi
 		return v, errMalware(mw.Refused)
 	}
 	v.score.Merge(mw.Score)
-	if has, known := ss.ptr(); known && !has {
-		v.score.Add(filter.PointsNoPTR, "no-ptr")
+	v.score.Merge(ss.reverseDNS().Score())
+	if filter.Checkable(ss.ip) {
+		v.score.Merge(filter.HeloScore(ss.conn.Hostname(), ss.ours))
 	}
 	switch v.spf.Result {
 	case auth.SoftFail:
