@@ -432,3 +432,59 @@ func TestTestMailRelayRoute(t *testing.T) {
 	plain, _ := newMailEnv(t)
 	wantStatus(t, plain.as("POST", path, `{"host":"smtp.relay.example","username":"me","password":"right"}`), 502, "not running")
 }
+
+// TestMailDomainRelayRoutes (#179): a domain's relay is set by the admins
+// of that domain (also one who manages only some domains), its password
+// never comes back, it is tested with the saved password for the same
+// relay and user, and access tokens may not set or test it.
+func TestMailDomainRelayRoutes(t *testing.T) {
+	t.Parallel()
+	e := newRoutesEnv(t)
+	const path = "/api/mail/domains/other.example/relay"
+	rec := e.asOther("PUT", path, `{"host":"smtp.provider.example","port":587,"username":"me","password":"right"}`)
+	wantStatus(t, rec, 200, "")
+	d := decode[control.MailDomain](t, rec)
+	if d.Relay == nil || d.Relay.Host != "smtp.provider.example" || !d.Relay.PasswordSet || strings.Contains(rec.Body.String(), "right") {
+		t.Fatalf("set: %s", rec.Body)
+	}
+	wantKeys(t, mustJSON(t, d.Relay), "host", "port", "username", "password_set")
+	rec = e.asOther("GET", "/api/mail/domains/other.example", "")
+	if strings.Contains(rec.Body.String(), "right") || !strings.Contains(rec.Body.String(), `"password_set":true`) {
+		t.Fatalf("read back: %s", rec.Body)
+	}
+
+	// Tested with the saved password.
+	asked := len(e.mail.relays)
+	rec = e.asOther("POST", path+"/test", `{"host":"smtp.provider.example","port":587,"username":"me"}`)
+	wantStatus(t, rec, 200, "")
+	if !decode[config.RelayCheck](t, rec).OK || len(e.mail.relays) != asked+1 || e.mail.relays[asked].Password != "right" {
+		t.Fatalf("test: %s %+v", rec.Body, e.mail.relays)
+	}
+	wantStatus(t, e.asOther("POST", path+"/test", `{"host":"elsewhere.example","port":587,"username":"me"}`), 400, "password")
+
+	// Not for another domain, not with tokens.
+	wantStatus(t, e.asOther("PUT", "/api/mail/domains/example.com/relay", `{"host":"smtp.provider.example","username":"me","password":"right"}`), 404, "")
+	wantStatus(t, e.asOther("POST", "/api/mail/domains/example.com/relay/test", `{"host":"smtp.provider.example","username":"me","password":"right"}`), 404, "")
+	for _, tok := range []string{e.writer, e.reader} {
+		wantStatus(t, e.bearer(tok, "PUT", path, `{"host":"smtp.provider.example","username":"me","password":"right"}`), 403, "")
+		wantStatus(t, e.bearer(tok, "POST", path+"/test", `{"host":"smtp.provider.example","username":"me","password":"right"}`), 403, "")
+	}
+	wantStatus(t, e.do(req{method: "PUT", path: path, body: `{"host":""}`}), 401, "")
+	wantStatus(t, e.as("PUT", path, `{"host":"not a host"}`), 400, "")
+
+	// Removed.
+	rec = e.asOther("PUT", path, `{"host":""}`)
+	wantStatus(t, rec, 200, "")
+	if decode[control.MailDomain](t, rec).Relay != nil {
+		t.Fatalf("removed: %s", rec.Body)
+	}
+}
+
+func mustJSON(t *testing.T, v any) []byte {
+	t.Helper()
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}

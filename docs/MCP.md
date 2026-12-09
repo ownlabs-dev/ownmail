@@ -193,7 +193,7 @@ if the person wrote their filters in a mail program, the call fails until
 
 | Tool | What |
 |------|------|
-| `list_mail_domains` | domains with whether they receive mail and why not |
+| `list_mail_domains` | domains with whether they receive mail and why not, and the server a domain's mail goes out through when it has its own (`relay`, set only in the web interface) |
 | `enable_mail_domain` | add a domain |
 | `get_mail_records` | the DNS records to enter (MX, SPF, DKIM, DMARC, SRV, autoconfig), checked live, and the reverse name |
 | `check_deliverability`, `get_deliverability_check` | send a test message from a domain to a checking service, and read its answer: SPF, DKIM, DMARC, the sender's name and the spam verdict as another server saw them |

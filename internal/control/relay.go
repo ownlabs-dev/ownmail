@@ -132,18 +132,11 @@ func (s *Service) updateRelaySettings(a Actor, u SettingsUpdate, cur settingsSta
 	if err != nil {
 		return err
 	}
-	if s.secrets == nil {
-		return errorf(Internal, "no secret key configured; the relay password cannot be stored")
-	}
-	stored := &relaySettings{Host: r.Host, Port: r.Port, Username: r.Username}
-	if r.Password != "" {
-		stored.Password = s.secrets.Seal([]byte(r.Password), relayPurpose)
-	}
-	b, err := json.Marshal(stored)
+	stored, b, err := s.sealRelay(r)
 	if err != nil {
-		return newError(Internal, err)
+		return err
 	}
-	next.relay, values[keyMailRelay] = stored, string(b)
+	next.relay, values[keyMailRelay] = stored, b
 	what := fmt.Sprintf("mail to other servers goes through the relay %s:%d", r.Host, r.Port)
 	if r.Username != "" {
 		what += " as " + r.Username
@@ -154,16 +147,38 @@ func (s *Service) updateRelaySettings(a Actor, u SettingsUpdate, cur settingsSta
 
 // mailRelay is the relay to push, nil without one.
 func (s *Service) mailRelay() (*config.Relay, error) {
-	st := s.state()
-	if st.relay == nil {
+	return s.openRelay(s.state().relay)
+}
+
+// sealRelay is r to store: the settings with the password sealed under
+// relayPurpose, and as JSON.
+func (s *Service) sealRelay(r config.Relay) (*relaySettings, string, error) {
+	if s.secrets == nil {
+		return nil, "", errorf(Internal, "no secret key configured; the relay password cannot be stored")
+	}
+	stored := &relaySettings{Host: r.Host, Port: r.Port, Username: r.Username}
+	if r.Password != "" {
+		stored.Password = s.secrets.Seal([]byte(r.Password), relayPurpose)
+	}
+	b, err := json.Marshal(stored)
+	if err != nil {
+		return nil, "", newError(Internal, err)
+	}
+	return stored, string(b), nil
+}
+
+// openRelay is the stored relay st to push, with its password; nil for
+// none.
+func (s *Service) openRelay(st *relaySettings) (*config.Relay, error) {
+	if st == nil {
 		return nil, nil
 	}
-	r := config.Relay{Host: st.relay.Host, Port: st.relay.Port, Username: st.relay.Username}
-	if len(st.relay.Password) > 0 {
+	r := config.Relay{Host: st.Host, Port: st.Port, Username: st.Username}
+	if len(st.Password) > 0 {
 		if s.secrets == nil {
 			return nil, fmt.Errorf("no secret key configured; the relay password cannot be read")
 		}
-		p, err := s.secrets.Open(st.relay.Password, relayPurpose)
+		p, err := s.secrets.Open(st.Password, relayPurpose)
 		if err != nil {
 			return nil, fmt.Errorf("the relay password cannot be read (has the server's secret key changed?)")
 		}
@@ -186,6 +201,11 @@ func (s *Service) TestMailRelay(ctx context.Context, a Actor, in RelayInput) (co
 	if err != nil {
 		return config.RelayCheck{}, err
 	}
+	return s.checkRelay(ctx, r)
+}
+
+// checkRelay has the mail service connect to r and sign in.
+func (s *Service) checkRelay(ctx context.Context, r config.Relay) (config.RelayCheck, error) {
 	rc, ok := s.mail.(RelayChecker)
 	if !ok {
 		return config.RelayCheck{}, coded(Unavailable, "mail_service_down", "the mail service is not running")

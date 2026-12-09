@@ -1757,6 +1757,36 @@ it from then on, **Send directly** goes back to port 25.
 
 Server status then shows the relay instead of the port 25 check.
 
+### A relay for one domain
+
+A domain can send through a server of its own instead, for example when
+its mail provider asks that the domain's mail goes through the
+provider's server. On the domain's **Settings** → **Server for outgoing
+mail** → **Set up**, enter the server, port, user name and password, test
+the connection and save. **Stop using it** lets the domain's mail go out
+like that of the other domains again.
+
+- Which mail is the domain's: mail its mailboxes send (also from mail
+  programs and the mailbox page), and mail sent with an address of the
+  domain as sender, for example from a forwarding address with a sender of
+  the domain. Mail forwarded from outside with a rewritten sender,
+  delivery reports, bounces and out-of-office replies keep using the
+  server-wide setting (the relay above, or directly), and so does the
+  mail of every other domain.
+- The same rules hold as for the server-wide relay: always encrypted with
+  a checked certificate, the password stored sealed and never shown
+  again, kept only for the same server and user name. Add the domain's
+  relay to the SPF record of that domain as its provider describes.
+- Administrators of the domain may set it, also those who manage only
+  some domains: it only changes the path of that domain's own mail. As
+  for the server-wide relay, only a person signed in with a password can
+  set or test it, never an access token; tokens with access "read" see
+  the server and port. With the API: `PUT /api/mail/domains/<domain>/relay`
+  (`{"host", "port", "username", "password"}`; `{"host": ""}` removes
+  it, a password left out keeps the saved one) and
+  `POST /api/mail/domains/<domain>/relay/test`. The domain's answer has
+  `relay` (`null` without one, never the password).
+
 ## Spam checks
 
 **Settings → Spam checks:**

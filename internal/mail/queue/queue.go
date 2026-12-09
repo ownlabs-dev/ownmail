@@ -550,7 +550,7 @@ func (q *Queue) deliverDomain(ctx context.Context, m storage.QueuedMessage, doma
 		}
 		return out
 	}
-	if relay := q.opts.Directory().Config().Relay; relay != nil {
+	if relay := relayFor(q.opts.Directory(), m); relay != nil {
 		return q.deliverRelay(ctx, *relay, m, rcpts)
 	}
 	if until, down := q.domainDown(domain); down {

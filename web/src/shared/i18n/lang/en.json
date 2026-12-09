@@ -333,6 +333,9 @@
   "08yg8x": {
     "defaultMessage": "Choose English (en) or German (de)."
   },
+  "096w+O": {
+    "defaultMessage": "Like the other domains, as set for the whole server."
+  },
   "09UUom": {
     "defaultMessage": "How the domains you manage are doing."
   },
@@ -1098,6 +1101,9 @@
   "552adR": {
     "defaultMessage": "{who} looked at the filtered mail of {target}"
   },
+  "55D6tm": {
+    "defaultMessage": "Server for outgoing mail"
+  },
   "55STWq": {
     "defaultMessage": "Started by hand"
   },
@@ -1187,6 +1193,9 @@
   },
   "5q3qC0": {
     "defaultMessage": "Download"
+  },
+  "5q6iP3": {
+    "defaultMessage": "Mail from {domain} to other servers goes through this server instead of directly or through the server set for all domains. Add this server to the SPF record of {domain} as your provider describes. Mail forwarded from outside, bounces and other domains are not affected."
   },
   "5rMuqT": {
     "defaultMessage": "Ended {when}."
@@ -1401,6 +1410,9 @@
   "7KMbBa": {
     "defaultMessage": "Never used"
   },
+  "7KiHOT": {
+    "defaultMessage": "{who} changed the server a domain's mail goes out through"
+  },
   "7OFRIm": {
     "defaultMessage": "These lines let OwnMail make sure it talks to your storage and not to someone pretending to be it. On your own computer, open a terminal, run this and paste everything it prints, the whole lines (each names the server, then a kind like ssh-ed25519 and a long code):"
   },
@@ -1465,6 +1477,9 @@
   "7pXrnq": {
     "defaultMessage": "Day"
   },
+  "7qC/bo": {
+    "defaultMessage": "Through {relay}"
+  },
   "7tCloF": {
     "defaultMessage": "Drop the new key"
   },
@@ -1485,6 +1500,9 @@
   },
   "809zIM": {
     "defaultMessage": "Last backup"
+  },
+  "80yJGv": {
+    "defaultMessage": "The name for mail programs, encrypted delivery, the delivery check, the server for outgoing mail, connected programs, the archive and the organisation of {domain}."
   },
   "83iNhN": {
     "defaultMessage": "Delete the forwarding of {value}?"
@@ -1905,6 +1923,9 @@
   "AVv0Me": {
     "defaultMessage": "Addresses without a mailbox that pass mail on to other addresses."
   },
+  "AXAB5v": {
+    "defaultMessage": "Through {relay} as {user}"
+  },
   "Aa+FwK": {
     "defaultMessage": "Couldn't load the mail traffic"
   },
@@ -2167,6 +2188,9 @@
   },
   "CEuWk+": {
     "defaultMessage": "Which version runs, and whether a newer one is out."
+  },
+  "CFTyNK": {
+    "defaultMessage": "Goes out like the mail of the other domains again"
   },
   "CH9/vE": {
     "defaultMessage": "It isn't saved; that's why it is needed again."
@@ -2464,6 +2488,9 @@
   },
   "E/3uwL": {
     "defaultMessage": "Copy key"
+  },
+  "E/BU/6": {
+    "defaultMessage": "Mail from {domain} now goes out like that of the other domains."
   },
   "E/bbNW": {
     "defaultMessage": "The access of {address} was changed."
@@ -4520,9 +4547,6 @@
   "Rs1CKV": {
     "defaultMessage": "Signed in as {email}"
   },
-  "Rsypn3": {
-    "defaultMessage": "The name for mail programs, encrypted delivery, the delivery check, connected programs, the archive, the organisation and deleting {domain}."
-  },
   "Rw219e": {
     "defaultMessage": "Enter the password."
   },
@@ -4541,6 +4565,9 @@
   },
   "S4JkOh": {
     "defaultMessage": "This search reads too much mail at once. Search in one folder or for other words."
+  },
+  "S4Wr0R": {
+    "defaultMessage": "Mail from {domain} to other servers can go through a server of your mail provider, for example when the provider asks for it. Other domains are not affected."
   },
   "S6fsWB": {
     "defaultMessage": "Optional. Mail works without these; with them, mail, calendar and contacts programs set themselves up with just the address and password."
@@ -6473,6 +6500,9 @@
   "ea6OpM": {
     "defaultMessage": "{who} started importing mail"
   },
+  "eaGGh/": {
+    "defaultMessage": "The name for mail programs, encrypted delivery, the delivery check, the server for outgoing mail, connected programs, the archive, the organisation and deleting {domain}."
+  },
   "eb5prg": {
     "defaultMessage": "“{name}” is too large. The limit is 20 GB."
   },
@@ -6814,9 +6844,6 @@
   },
   "gsboNP": {
     "defaultMessage": "OwnMail restarts with the new version. Mail programs reconnect by themselves, and mail that arrives meanwhile is delivered once the server is back. If the new version doesn’t start properly, the old one comes back."
-  },
-  "gtCv4B": {
-    "defaultMessage": "The name for mail programs, encrypted delivery, the delivery check, connected programs, the archive and the organisation of {domain}."
   },
   "gtQnJi": {
     "defaultMessage": "{mailbox, select, none {Your out-of-office reply is on.} other {The out-of-office reply of {mailbox} is on.}} {when}."
@@ -7263,6 +7290,9 @@
   },
   "jZSBWx": {
     "defaultMessage": "{display_name} was removed from your list."
+  },
+  "jZdUxw": {
+    "defaultMessage": "{who} changed the server mail from {target} goes out through"
   },
   "jeeQSR": {
     "defaultMessage": "While a problem lasts, the mail comes again once a week. The mails go to {email}."
@@ -9226,6 +9256,9 @@
   },
   "vlKhIl": {
     "defaultMessage": "Your name"
+  },
+  "volea3": {
+    "defaultMessage": "Mail from {domain} to other servers now goes through {host}."
   },
   "vu4+3b": {
     "defaultMessage": "Your mailbox is now shared with {address}."

@@ -55,6 +55,8 @@ type env struct {
 	relay         *config.Relay
 	relayCAs      *x509.CertPool
 	relayImplicit int
+	// configure changes the pushed configuration when set.
+	configure func(*config.Config)
 }
 
 // lingerConn ignores Close while its env's keepOpen is set.
@@ -110,9 +112,14 @@ func (e *env) open() {
 	}
 	e.store = st
 	d := testDir()
-	if e.relay != nil {
+	if e.relay != nil || e.configure != nil {
 		cfg := *d.Config()
+		cfg.Domains = slices.Clone(cfg.Domains)
+		cfg.Mailboxes = slices.Clone(cfg.Mailboxes)
 		cfg.Relay = e.relay
+		if e.configure != nil {
+			e.configure(&cfg)
+		}
 		d = directory.New(&cfg)
 	}
 	var dialer net.Dialer

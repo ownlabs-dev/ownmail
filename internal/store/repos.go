@@ -141,6 +141,10 @@ type mailDomainRow struct {
 	// NoPlusAddressing: mail to "name+tag@" is not taken for "name@";
 	// false, the default, takes it.
 	NoPlusAddressing bool `db:"no_plus_addressing"`
+	// Relay is the domain's own relay for outgoing mail (#179), JSON in the
+	// shape of the server-wide one (internal/control relaySettings, with
+	// the password sealed); "" sends the domain's mail like any other.
+	Relay string `db:"relay"`
 }
 
 // dkimKeyRow: ActiveDomain holds the domain while the key is active and is
