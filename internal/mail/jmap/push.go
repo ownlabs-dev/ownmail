@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ownlabs-dev/ownmail/internal/mail/config"
 	"github.com/ownlabs-dev/ownmail/internal/mail/signin"
 	"github.com/ownlabs-dev/ownmail/internal/mail/storage"
 )
@@ -22,10 +23,11 @@ const (
 	eventDebounce = 200 * time.Millisecond
 )
 
-var pushTypes = []string{"Email", "Mailbox", "Thread", "EmailDelivery", "AddressBook", "ContactCard"}
+var pushTypes = []string{"Email", "Mailbox", "Thread", "EmailDelivery", "AddressBook", "ContactCard", "Calendar", "CalendarEvent"}
 
-// contactTypes are the push types of the contacts, with their own states.
-var contactTypes = map[string]bool{"AddressBook": true, "ContactCard": true}
+// ownStates are the push types with states of their own (contacts,
+// calendars); the others share the mail's.
+var ownStates = map[string]bool{"AddressBook": true, "ContactCard": true, "Calendar": true, "CalendarEvent": true}
 
 func (h *Handler) eventSource(w http.ResponseWriter, r *http.Request, s *session) {
 	types := map[string]bool{}
@@ -77,16 +79,39 @@ func (h *Handler) eventSource(w http.ResponseWriter, r *http.Request, s *session
 
 	store := h.o.Backend.Store()
 	signal := make(chan struct{}, 1)
+	var cancels []func()
 	accounts := h.accounts(s)
-	for _, a := range accounts {
-		cancel := store.Watch(a.sid(), func(storage.Change) {
+	watched := map[string]bool{}
+	watch := func(sid string) {
+		if watched[sid] {
+			return
+		}
+		watched[sid] = true
+		cancel := store.Watch(sid, func(storage.Change) {
 			select {
 			case signal <- struct{}{}:
 			default:
 			}
 		})
-		defer cancel()
+		cancels = append(cancels, cancel)
 	}
+	for _, a := range accounts {
+		watch(a.sid())
+	}
+	if types["Calendar"] || types["CalendarEvent"] {
+		// Calendars shared with the mailbox change in their owners'.
+		for _, a := range accounts {
+			views, _ := h.calendarsOf(r.Context(), s.me, a)
+			for _, v := range views {
+				watch(v.Owner.StorageID)
+			}
+		}
+	}
+	defer func() {
+		for _, c := range cancels {
+			c()
+		}
+	}()
 	sent := map[string]string{}
 	send := func(event string, data any) bool {
 		b, _ := json.Marshal(data)
@@ -112,7 +137,7 @@ func (h *Handler) eventSource(w http.ResponseWriter, r *http.Request, s *session
 				continue
 			}
 			m := map[string]string{}
-			for t, v := range h.pushStates(r.Context(), a, types) {
+			for t, v := range h.pushStates(r.Context(), s.me, a, types) {
 				if sent[a.id()+"/"+t] != v {
 					sent[a.id()+"/"+t] = v
 					m[t] = v
@@ -130,7 +155,7 @@ func (h *Handler) eventSource(w http.ResponseWriter, r *http.Request, s *session
 	if closeAfter {
 		// Waiting for the next change: the current states are known.
 		for _, a := range accounts {
-			for t, v := range h.pushStates(r.Context(), a, types) {
+			for t, v := range h.pushStates(r.Context(), s.me, a, types) {
 				sent[a.id()+"/"+t] = v
 			}
 		}
@@ -175,13 +200,13 @@ func (h *Handler) eventSource(w http.ResponseWriter, r *http.Request, s *session
 
 // pushStates are the current states of an account for the push types
 // asked for: the mail types share the mailbox's state, the contacts have
-// their own.
-func (h *Handler) pushStates(ctx context.Context, a account, types map[string]bool) map[string]string {
+// their own, and so do the calendars.
+func (h *Handler) pushStates(ctx context.Context, me *config.Mailbox, a account, types map[string]bool) map[string]string {
 	out := map[string]string{}
 	if st, err := h.o.Backend.Store().MailStateOf(ctx, a.sid()); err == nil {
 		v := mailState(st)
 		for _, t := range pushTypes {
-			if types[t] && !contactTypes[t] {
+			if types[t] && !ownStates[t] {
 				out[t] = v
 			}
 		}
@@ -193,6 +218,16 @@ func (h *Handler) pushStates(ctx context.Context, a account, types map[string]bo
 			}
 			if types["ContactCard"] {
 				out["ContactCard"] = cardsState(list)
+			}
+		}
+	}
+	if h.o.Calendars != nil && (types["Calendar"] || types["CalendarEvent"]) {
+		if list, err := h.calendarsOf(ctx, me, a); err == nil {
+			if types["Calendar"] {
+				out["Calendar"] = calendarsState(list)
+			}
+			if types["CalendarEvent"] {
+				out["CalendarEvent"] = eventsState(list)
 			}
 		}
 	}

@@ -200,7 +200,7 @@ func runServe(args []string) error {
 	mcpH = mcpd.Handler(mcpd.Options{Backend: srv, Logger: slog.Default(), Version: version, OAuth: oa})
 	sendH = sendapi.Handler(sendapi.Options{Backend: srv, Logger: slog.Default()})
 	jmapH = jmap.New(jmap.Options{Backend: srv, Logger: slog.Default(), Authenticate: acct.Grant,
-		SessionCookie: account.CookieName})
+		SessionCookie: account.CookieName, Calendars: davH})
 	go jmapH.Run(ctx)
 	go acct.Run(ctx)
 	go davH.Run(ctx)

@@ -703,7 +703,7 @@ Not in G7: calendar and contact tools, filters beyond the simple settings.
 
 `internal/mail/jmap`, at `/jmap/` with the session at `/.well-known/jmap`
 (RFC 8620 core, RFC 8621 mail, submission and vacation response,
-RFC 9610 contacts; push over EventSource). Programs sign in with HTTP Basic: the address and the
+RFC 9610 contacts, JMAP for Calendars; push over EventSource). Programs sign in with HTTP Basic: the address and the
 password or an app password, with the same limits as IMAP.
 
 - **Accounts** are the mailboxes the signed-in one reaches as in IMAP: its
@@ -764,12 +764,55 @@ password or an app password, with the same limits as IMAP.
   `created_seq`, deletions with the card's id); `/query` filters by
   address book, text, name, e-mail, phone, uid and kind and sorts by name
   parts, created and updated.
-- **Push:** an EventSource sends the new state when mail or contacts change
-  (for `closeafter=state` the next one) and lasts at most 30 minutes; the
-  contacts' types have their own states.
-- **Not offered:** calendars over JMAP (the specification is still a draft;
-  they stay CalDAV for now), WebSocket push, delayed sending, Sieve over
-  JMAP.
+- **Calendars** (JMAP for Calendars, `urn:ietf:params:jmap:calendars`,
+  #147; the draft approved for publication, `draft-ietf-jmap-calendars`):
+  `Calendar` is each calendar that takes events, as CalDAV shows it to the
+  signed-in mailbox: in its own account its own calendars and those shared
+  with it (G4b), in a shared mailbox's account that mailbox's calendars
+  with the holder's rights. Calendars are created (in the own account),
+  renamed, coloured and deleted; a calendar with events is deleted only
+  with `onDestroyRemoveEvents`, the default calendar stays, and for a
+  calendar shared with the mailbox only its own name and colour change and
+  deleting removes it from the list. `CalendarEvent` is each event as
+  JSCalendar (RFC 8984): title, description, start, time zone, duration,
+  all-day, status, busy or free, privacy, priority, sequence, colour,
+  keywords, location, video calls (`CONFERENCE`), links, recurrence rules,
+  occurrences left out, added or changed (`recurrenceOverrides`), the
+  organiser and participants, and reminders. A change rewrites only the
+  iCalendar lines of what changed: the zones as written (Outlook's
+  Windows names among them), the server's scheduling parameters and other
+  programs' lines stay; a property the mapping can't store is refused, not
+  dropped. New zones get a `VTIMEZONE`. An event is in exactly one
+  calendar (`maxCalendarsPerEvent` 1); changing `calendarIds` moves it
+  within the same mailbox and gives it a new id. Tasks stay on CalDAV.
+- **Occurrences:** `CalendarEvent/query` with `expandRecurrences` (a range
+  of at most 400 days) returns an id per occurrence; reading one gives the
+  occurrence with `baseEventId`, changing it changes that occurrence of
+  the series, destroying it leaves it out. Without expanding, a series
+  matches a range when one of its occurrences does. `/query` filters by
+  calendar, range, text, title, description, location, owner, participant
+  and uid, and sorts by start, uid, id, created and updated.
+- **Scheduling:** `CalendarEvent/set` with `sendSchedulingMessages` runs
+  the same scheduling as a CalDAV PUT or DELETE (see
+  [Scheduling](#scheduling)): invitations and cancellations from the
+  organiser, answers from attendees, bookings of rooms and equipment,
+  copies kept in step inside the organisation, mail outside it, and the
+  same limits. Without it nothing is sent, as the specification says.
+  `isOrigin` is true when the account organises the event (or nobody
+  does). `ParticipantIdentity` lists the addresses the account takes part
+  in events as (its address and the aliases that lead to it alone); they
+  are not changed over JMAP.
+- **What stays per calendar, not per person:** reminders, keywords, colour
+  and busy status are part of the event for everybody who sees it (JMAP's
+  per-user values are not kept apart); `useDefaultAlerts` and default
+  alerts, `isDraft`, sharing over JMAP (`shareWith`), `Principal` and
+  availability, `CalendarEventNotification` and `CalendarEvent/parse` are
+  not offered.
+- **Push:** an EventSource sends the new state when mail, contacts or
+  calendars change (for `closeafter=state` the next one) and lasts at most
+  30 minutes; the contacts' and calendars' types have their own states,
+  and changes in calendars shared with the mailbox count too.
+- **Not offered:** WebSocket push, delayed sending, Sieve over JMAP.
 
 ## Searching
 

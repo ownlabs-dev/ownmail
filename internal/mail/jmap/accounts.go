@@ -128,6 +128,8 @@ type setError struct {
 	Type        string   `json:"type"`
 	Description string   `json:"description,omitempty"`
 	Properties  []string `json:"properties,omitempty"`
+	// ExistingID names the object an alreadyExists error is about.
+	ExistingID string `json:"existingId,omitempty"`
 }
 
 func notFound() *setError { return &setError{Type: "notFound"} }
