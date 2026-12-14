@@ -13,16 +13,16 @@ require (
 	github.com/emersion/go-sasl v0.0.0-20241020182733-b788ff22d5a6
 	github.com/emersion/go-smtp v0.26.0
 	github.com/emersion/go-vcard v0.1.0
-	github.com/getsentry/sentry-go v0.50.0
-	github.com/modelcontextprotocol/go-sdk v1.9.0
+	github.com/getsentry/sentry-go v0.50.1
+	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/ownlabs-dev/ablage v0.5.0
 	github.com/ownlabs-dev/depot v0.3.0
 	github.com/ownlabs-dev/panzerschrank v0.2.0
-	github.com/ownlabs-dev/sesam/v2 v2.5.1
+	github.com/ownlabs-dev/sesam/v2 v2.6.0
 	github.com/teambition/rrule-go v1.8.2
-	golang.org/x/crypto v0.59.0
-	golang.org/x/net v0.63.0
-	golang.org/x/text v0.44.0
+	golang.org/x/crypto v0.61.0
+	golang.org/x/net v0.64.0
+	golang.org/x/text v0.45.0
 	modernc.org/sqlite v1.64.0
 	rsc.io/qr v0.2.0
 )
@@ -39,7 +39,7 @@ require (
 	github.com/yosida95/uritemplate/v3 v3.0.2 // indirect
 	golang.org/x/oauth2 v0.35.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
-	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/time v0.15.0 // indirect
 	modernc.org/libc v1.80.1 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
