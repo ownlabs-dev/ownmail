@@ -1,6 +1,6 @@
 import { Dialog } from '@ui-sdk/react/dialog'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ChangePasswordForm, ShareForm } from './AccountDialogs.tsx'
 import { AccountPage } from './AccountPage.tsx'
 import { AccountFilters, FiltersSection, ForwardingSection, OutOfOfficeSection } from './AccountFilters.tsx'
@@ -76,6 +76,14 @@ const filters: Filters = {
 }
 
 describe('account area', () => {
+  // Soon after the app password in `me` was made: 30 days later the page says something else about its use.
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date('2026-11-25T12:00:00Z'), toFake: ['Date'] })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('signs in with address and password, the password can be shown', () => {
     const html = renderToStaticMarkup(
       withQuery(<SignInForm host="mail.example.com" notice="You signed out." onSignedIn={noop} />),
