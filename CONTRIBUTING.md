@@ -35,7 +35,7 @@ go test -race ./...            # what CI runs
 cd web && npm ci && npm run lint && npm test -- --run && npm run build
 make build                     # web build, then bin/ownmail with the web interface built in
 uv run .claude/skills/okf-validate/scripts/okf_validate.py .okf --strict  # the .okf bundle (Python 3.11+, uv)
-scripts/ci-changes_test.sh && scripts/commit-type_test.sh && scripts/next-version_test.sh && scripts/wiki_test.sh  # the CI, release and wiki scripts
+scripts/ci-changes_test.sh && scripts/commit-type_test.sh && scripts/next-version_test.sh && scripts/wiki_test.sh && deploy/install_test.sh  # the CI, release and wiki scripts
 scripts/update-e2e-test.sh     # "Update now" end to end with Docker (needs curl and jq)
 ```
 
