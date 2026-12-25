@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-25
+* **New**: install script `deploy/install.sh` — checks the server's address on blocklists, outgoing port 25, reverse name and ports, then installs with Docker; `--check` only checks; Docker only, on purpose — [Packaging and deployment](/subsystems/packaging.md).
+
 ## 2026-12-09
 * **Update**: calendars over JMAP (#147) — `Calendar`, `CalendarEvent` and `ParticipantIdentity` on the CalDAV calendars through the DAV handler (`dav/calendars.go`: the views a CalDAV program sees, PUT and DELETE's code with its scheduling for `sendSchedulingMessages`), iCalendar ↔ JSCalendar in `jscalendar.go` writing back only the lines of what changed, occurrences with ids of their own, `VTIMEZONE` from Go's zone data (`davobj.Timezone`), push types `Calendar` and `CalendarEvent` with their own states — [JMAP](/subsystems/jmap.md).
 * **Update**: reachable from outside with an incoming relay (#196) — when the relays are the MX, a closed or filtered port 25 is `not_needed` (shown as **Not needed** with the relay's name, no advice); with only backup relays it is judged as before and the hint says the backup keeps mail; worked out when read from the current setting (`incoming_relay` in `GET /api/mail/reach`); the relays' own port is not checked — [Reachable from outside](/concepts/reachable-from-outside.md).

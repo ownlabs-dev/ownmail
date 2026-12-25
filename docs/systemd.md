@@ -62,6 +62,7 @@ mail program first asks, after OwnMail confirmed the name (see
 	}
 }
 mail.example.com {
+	header Strict-Transport-Security "max-age=31536000"
 	reverse_proxy 127.0.0.1:8080
 }
 http://mail.example.com {
@@ -88,7 +89,7 @@ https:// {
 	tls {
 		on_demand
 	}
-	@setup path /mail/config-v1.1.xml /.well-known/autoconfig/mail/config-v1.1.xml /autodiscover/autodiscover.xml
+	@setup path /mail/config-v1.1.xml /.well-known/autoconfig/mail/config-v1.1.xml /autodiscover/autodiscover.xml /.well-known/mta-sts.txt
 	handle @setup {
 		reverse_proxy 127.0.0.1:8080
 	}

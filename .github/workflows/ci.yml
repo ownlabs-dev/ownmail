@@ -61,7 +61,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Test the CI, release and wiki scripts
-        run: scripts/ci-changes_test.sh && scripts/commit-type_test.sh && scripts/next-version_test.sh && scripts/wiki_test.sh
+        run: scripts/ci-changes_test.sh && scripts/commit-type_test.sh && scripts/next-version_test.sh && scripts/wiki_test.sh && deploy/install_test.sh
       - if: env.RUN == 'true'
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:

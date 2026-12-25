@@ -22,6 +22,45 @@ Already running a reverse proxy? See [Behind your own reverse
 proxy](#behind-your-own-reverse-proxy). On Coolify, see
 [Coolify.md](Coolify.md).
 
+The quickest way is the [install script](#the-install-script); the rest of
+this page explains what it sets up and how to do it by hand.
+
+## The install script
+
+On the server:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/ownlabs-dev/ownmail/main/deploy/install.sh
+sudo bash install.sh
+```
+
+It goes through these steps and changes nothing before you confirm the
+summary:
+
+1. **Is the address clear?** It looks the server's public IPv4 address up
+   in the blocklists OwnMail itself checks (Spamhaus, SpamCop, PSBL,
+   Mailspike). A list that does not answer the server is named, never
+   counted as clear; Spamhaus turns away the resolvers of some hosters.
+2. **Can the server send and receive mail?** Outgoing port 25, the reverse
+   name, and whether the ports OwnMail needs are free. It cannot see the
+   hoster's firewall. When a port is taken, it stops.
+3. **The mail server's name**, and whether its `A` record points here, and
+   an optional contact address for the certificates.
+4. **Installing**: Docker with [Docker's own script](https://get.docker.com)
+   if it is missing, then the compose file of the newest release and `.env`
+   in `/opt/ownmail`. At the end it shows the address of the administration
+   and the setup code.
+
+| Option | |
+|--------|---|
+| `--check` | only steps 1 and 2; changes nothing, needs no root, and exits with 1 when something is wrong |
+| `--hostname NAME`, `--email ADDRESS` | answers given up front |
+| `--yes` | asks nothing (needs `--hostname`); stops when there is a problem |
+
+It installs only once; updates come from the administration
+([Updates.md](Updates.md)). To find the public address it asks
+`icanhazip.com` or `api64.ipify.org`.
+
 ## Before you start
 
 A mail server depends on things outside OwnMail. Check them first; most

@@ -4,7 +4,7 @@ title: Packaging and deployment
 description: One image and one binary; the generic Docker Compose setup with Caddy in front, systemd, and Coolify as one option.
 resource: https://github.com/ownlabs-dev/ownmail/blob/main/Dockerfile
 tags: [packaging, docker, systemd, coolify, deployment]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T22:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-25T12:00:00Z }
 sources:
   - id: dockerfile
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/Dockerfile
@@ -24,6 +24,9 @@ sources:
   - id: docs-docker
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/docs/Docker.md
     title: docs/Docker.md
+  - id: install-sh
+    resource: https://github.com/ownlabs-dev/ownmail/blob/main/deploy/install.sh
+    title: deploy/install.sh (the install script)
   - id: docs-systemd
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/docs/systemd.md
     title: docs/systemd.md
@@ -65,6 +68,21 @@ directly and the HTTP listener (`:8080`) sits behind a reverse proxy that
 terminates HTTPS for the mail host's name. `-trusted-proxies` names that
 proxy so OwnMail sees each client's address (sign-in limits count per
 client) and knows the connection is secure.[^reference]
+
+# The install script
+
+`deploy/install.sh` checks the server first (public IPv4 address on the
+blocklists of `filter.SenderZones`, outgoing port 25, reverse name, free
+ports), then installs Docker if needed and starts the newest release's
+compose file in `/opt/ownmail`. A blocklist counts as clear only when it
+also finds the test entry `127.0.0.2`, because `getent` cannot tell "not
+listed" from "no answer". `deploy/install_test.sh` tests the decisions and
+that the lists match `config.SenderBlocklists`.[^install-sh]
+
+It installs with Docker only, on purpose: a second way without Docker would
+need its own installing and updating tested for every release, work only on
+some distributions and have no update on a click. systemd stays a guide to
+follow by hand.
 
 # Certificates for the mail ports
 
@@ -112,6 +130,7 @@ behind Traefik.
 [^pr-3]: "PR #3: container image and Coolify setup"
 [^compose]: docker-compose.yml (generic Docker setup)
 [^docs-docker]: docs/Docker.md
+[^install-sh]: deploy/install.sh (the install script)
 [^docs-systemd]: docs/systemd.md
 [^coolify-dir]: deploy/coolify/ (compose file and traefik-certs.sh)
 [^docs-coolify]: docs/Coolify.md

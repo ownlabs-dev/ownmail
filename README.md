@@ -83,7 +83,20 @@ You need:
 - **Docker** with the Compose plugin (or [systemd](docs/systemd.md)).
 
 [docs/Docker.md](docs/Docker.md#before-you-start) explains each of these
-and how to test them. Then:
+and how to test them.
+
+On the server, the install script checks these points (is the address on
+blocklists, is port 25 open), asks for the mail server's name, installs
+Docker if it is missing and starts OwnMail:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/ownlabs-dev/ownmail/main/deploy/install.sh
+sudo bash install.sh
+```
+
+`bash install.sh --check` only checks the server and changes nothing.
+
+Or by hand:
 
 1. Point `mail.example.com` at the server (`A` record) and fetch the
    compose file:

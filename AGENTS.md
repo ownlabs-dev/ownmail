@@ -46,7 +46,7 @@ internal/timeouts/    time limits of the HTTP server
 internal/mail/        the mail service (server/ is the process, config/ the pushed configuration)
 internal/mailsetup/   how mail programs connect, Apple setup profile
 internal/passwd/      argon2id hashing
-deploy/               running OwnMail: systemd, Coolify (deploy/coolify/)
+deploy/               running OwnMail: install.sh (checks the server, installs with Docker), systemd, Coolify (deploy/coolify/)
 docker-compose.yml    OwnMail with Caddy in front, for any Docker server
 docs/                 user documentation (usage, running it, reference of flags and paths, architecture, groupware), copied to the wiki; images/ has the screenshots
 .okf/                 project knowledge bundle (Open Knowledge Format), see below
@@ -144,7 +144,7 @@ go test -race ./...            # what CI runs
 cd web && npm ci && npm run lint && npm test -- --run && npm run build
 make build                     # web build, then bin/ownmail with -tags webui
 uv run .claude/skills/okf-validate/scripts/okf_validate.py .okf --strict  # the .okf bundle (Python 3.11+, uv)
-scripts/ci-changes_test.sh && scripts/commit-type_test.sh && scripts/next-version_test.sh && scripts/wiki_test.sh  # the CI, release and wiki scripts
+scripts/ci-changes_test.sh && scripts/commit-type_test.sh && scripts/next-version_test.sh && scripts/wiki_test.sh && deploy/install_test.sh  # the CI, release and wiki scripts
 scripts/next-version.sh notes.md   # the next version and its notes (what a release would publish)
 docker build -t ownmail:test . && scripts/upgrade-test.sh ghcr.io/ownlabs-dev/ownmail:<previous> ownmail:test  # the update from the previous release
 scripts/update-e2e-test.sh     # "Update now" end to end: update container, local registry, rollback (Docker, curl, jq)
