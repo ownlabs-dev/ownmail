@@ -668,6 +668,9 @@
   "2D3WPm": {
     "defaultMessage": "{who} let the spam filter of {target} start over"
   },
+  "2FFiZM": {
+    "defaultMessage": "This page was opened with <code>http://</code>, and your browser only keeps you signed in with <code>https://</code>. Open OwnMail at its <code>https://</code> address."
+  },
   "2FobJ2": {
     "defaultMessage": "Spamhaus' list of known malware needs your Spamhaus key: first add your list like {example} to your own lists of spam senders."
   },
@@ -6009,6 +6012,9 @@
   "ZY2cWj": {
     "defaultMessage": "Don’t send error reports"
   },
+  "ZZZe75": {
+    "defaultMessage": "Signing in doesn't work at this address"
+  },
   "ZaLSOv": {
     "defaultMessage": "A second container on this server replaces OwnMail with the new version, keeps all settings and mail, and goes back to the old version if the new one doesn’t start properly."
   },
@@ -6227,6 +6233,9 @@
   },
   "bHorek": {
     "defaultMessage": "The folders of the backup go below it. Mail in the mailbox now stays as it is."
+  },
+  "bJXg2T": {
+    "defaultMessage": "How to set it up"
   },
   "bKUgBC": {
     "defaultMessage": "Enter the server name."
@@ -7463,6 +7472,9 @@
   },
   "j0d4iW": {
     "defaultMessage": "Add a place for backups"
+  },
+  "j1QSE6": {
+    "defaultMessage": "Just trying it out on your own network? Start OwnMail with <code>OWNMAIL_INSECURE_HTTP=true</code>."
   },
   "j4SdzB": {
     "defaultMessage": "A machine elsewhere that runs OwnMail’s checking service. Leave it empty to not check from outside."

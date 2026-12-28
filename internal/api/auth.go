@@ -76,9 +76,12 @@ func (s *Server) session(w http.ResponseWriter, r *http.Request) {
 	body := struct {
 		SetupRequired bool `json:"setup_required"`
 		// ErrorReportsOffered: the setup screen asks about error reports.
-		ErrorReportsOffered bool           `json:"error_reports_offered"`
-		Admin               *control.Admin `json:"admin"`
-	}{SetupRequired: needed, ErrorReportsOffered: needed && s.Control.ErrorReportsOffered()}
+		ErrorReportsOffered bool `json:"error_reports_offered"`
+		// SecureCookie: the browser keeps a sign-in only on an https://
+		// page; the sign-in screen says so when it was opened without.
+		SecureCookie bool           `json:"secure_cookie"`
+		Admin        *control.Admin `json:"admin"`
+	}{SetupRequired: needed, ErrorReportsOffered: needed && s.Control.ErrorReportsOffered(), SecureCookie: s.secureCookie(r)}
 	if a := actorOf(r); a.Via != "" {
 		me, err := s.Control.Me(r.Context(), a)
 		if err != nil {
@@ -147,6 +150,7 @@ func (s *Server) pendingCookieName(r *http.Request) string {
 }
 
 func (s *Server) setPendingCookie(w http.ResponseWriter, r *http.Request, token string, ttl time.Duration) {
+	s.warnPlainHTTP(r)
 	writeSessionCookie(w, s.pendingCookieName(r), token, max(int(ttl/time.Second), 1), s.secureCookie(r))
 }
 

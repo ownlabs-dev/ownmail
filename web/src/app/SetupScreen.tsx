@@ -9,12 +9,13 @@ import { useMutation } from '../shared/query/index.ts'
 import {
   completeSetup,
   loadSession,
+  needsHttps,
   PASSWORD_MIN,
   validateEmail,
   validatePasswordPair,
 } from '../shared/session/index.ts'
 import { guideHref } from '../shared/routing/index.ts'
-import { PasswordField } from '../shared/ui/index.ts'
+import { HttpsNotice, PasswordField } from '../shared/ui/index.ts'
 import { Brand } from './Brand.tsx'
 import { FormattedMessage, LanguageSwitch, t } from '../shared/i18n/index.ts'
 
@@ -84,6 +85,7 @@ export function SetupScreen({ errorReportsOffered = false }: { errorReportsOffer
             />
           </p>
         </div>
+        {needsHttps() ? <HttpsNotice testSetup /> : null}
         <div className="form">
           <Field name="setup-code" invalid={errors.code ? true : undefined}>
             <FieldLabel>{t({ defaultMessage: 'Setup code' })}</FieldLabel>

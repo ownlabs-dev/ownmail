@@ -18,5 +18,7 @@ export type SessionInfo = {
   setup_required: boolean
   // The setup screen asks whether to send anonymous error reports (missing from older servers).
   error_reports_offered?: boolean
+  // The browser keeps a sign-in only on an https:// page (missing from older servers).
+  secure_cookie?: boolean
   admin: Admin | null
 }

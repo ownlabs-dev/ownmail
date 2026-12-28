@@ -140,7 +140,12 @@ Without it every client looks like the proxy; OwnMail logs a warning when
 requests with forwarding headers come from an address it does not trust.
 The admin session cookie is always marked secure (`__Host-` prefix) unless
 OwnMail is opened as `localhost` or a loopback address, or `-insecure-http`
-is set.
+is set. Opened at any other `http://` address (such as
+`http://192.168.1.10:8080`), the browser drops the cookie and signing in
+leads back to the sign-in screen; that screen says so, and the log has a
+warning. Open OwnMail over HTTPS, or for a test setup set
+`OWNMAIL_INSECURE_HTTP=true` (it helps only the administration; the mailbox
+page always needs HTTPS).
 
 ## Lost the admin password
 

@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-28
+* **Update**: signing in over plain HTTP no longer fails silently — the sign-in and setup screens say that the address needs `https://` (`secure_cookie` in `GET /api/session`), and the log has a warning — [Admins, sessions and the setup code](/concepts/admins-and-sessions.md).
+
 ## 2026-12-25
 * **New**: install script `deploy/install.sh` — checks the server's address on blocklists, outgoing port 25, reverse name and ports, then installs with Docker; `--check` only checks; Docker only, on purpose — [Packaging and deployment](/subsystems/packaging.md).
 

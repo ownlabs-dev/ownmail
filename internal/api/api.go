@@ -287,6 +287,20 @@ func (s *Server) secureCookie(r *http.Request) bool {
 	return !s.InsecureHTTP && !localHost(r.Host)
 }
 
+// warnPlainHTTP logs that a sign-in from a page opened over plain HTTP
+// cannot last: the browser drops the secure cookie, so the person is back
+// at the sign-in screen without an error. The page's own address (Origin)
+// tells; the connection does not, since a proxy that is not trusted may
+// terminate HTTPS in front. Called only after a right password or setup
+// code, so strangers cannot fill the log.
+func (s *Server) warnPlainHTTP(r *http.Request) {
+	if !s.secureCookie(r) || !strings.HasPrefix(strings.ToLower(r.Header.Get("Origin")), "http://") {
+		return
+	}
+	slog.Warn("an administrator signed in at an http:// address, so the browser does not keep the sign-in and asks for it again; " +
+		"open OwnMail over HTTPS (through a reverse proxy) or, only for a test setup, set -insecure-http (OWNMAIL_INSECURE_HTTP=true)")
+}
+
 // localHost: host (with or without port) is localhost, a name below
 // .localhost or a loopback address.
 func localHost(host string) bool {
@@ -353,6 +367,7 @@ func writeSessionCookie(w http.ResponseWriter, name, value string, maxAge int, s
 // setSessionCookie stores the session secret. The cookie may live as long
 // as a session can; internal/control ends idle sessions earlier.
 func (s *Server) setSessionCookie(w http.ResponseWriter, r *http.Request, secret string) {
+	s.warnPlainHTTP(r)
 	writeSessionCookie(w, s.sessionCookieName(r), secret, int(control.SessionLifetime/time.Second), s.secureCookie(r))
 }
 

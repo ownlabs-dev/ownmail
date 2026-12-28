@@ -668,6 +668,9 @@
   "2D3WPm": {
     "defaultMessage": "{who} hat den Spamfilter von {target} neu anfangen lassen"
   },
+  "2FFiZM": {
+    "defaultMessage": "Diese Seite wurde mit <code>http://</code> geöffnet, dein Browser behält die Anmeldung aber nur mit <code>https://</code>. Öffne OwnMail unter seiner Adresse mit <code>https://</code>."
+  },
   "2FobJ2": {
     "defaultMessage": "Die Spamhaus-Liste bekannter Schadsoftware braucht deinen Spamhaus-Schlüssel: Trag zuerst deine Liste wie {example} bei deinen eigenen Listen von Spam-Absendern ein."
   },
@@ -5994,6 +5997,9 @@
   "ZY2cWj": {
     "defaultMessage": "Keine Fehlerberichte senden"
   },
+  "ZZZe75": {
+    "defaultMessage": "Unter dieser Adresse klappt die Anmeldung nicht"
+  },
   "ZaLSOv": {
     "defaultMessage": "Ein zweiter Container auf diesem Server ersetzt OwnMail durch die neue Version, behält alle Einstellungen und Mails und kehrt zur alten Version zurück, wenn die neue nicht richtig startet."
   },
@@ -6211,6 +6217,9 @@
   },
   "bHorek": {
     "defaultMessage": "Die Ordner der Sicherung kommen darunter. Mails, die jetzt im Postfach sind, bleiben, wie sie sind."
+  },
+  "bJXg2T": {
+    "defaultMessage": "So richtest du es ein"
   },
   "bKUgBC": {
     "defaultMessage": "Gib den Servernamen ein."
@@ -7443,6 +7452,9 @@
   },
   "j0d4iW": {
     "defaultMessage": "Ort für Sicherungen hinzufügen"
+  },
+  "j1QSE6": {
+    "defaultMessage": "Du willst es nur in deinem eigenen Netzwerk ausprobieren? Starte OwnMail mit <code>OWNMAIL_INSECURE_HTTP=true</code>."
   },
   "j4SdzB": {
     "defaultMessage": "Ein Rechner an anderer Stelle, auf dem der Prüfdienst von OwnMail läuft. Lass das Feld leer, um nicht von außen zu prüfen."

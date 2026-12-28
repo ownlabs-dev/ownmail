@@ -4,7 +4,7 @@ import { Input } from '@ui-sdk/react/input'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { BrandMark } from '../app/Brand.tsx'
 import { useMutation } from '../shared/query/index.ts'
-import { PasswordField } from '../shared/ui/index.ts'
+import { HttpsNotice, PasswordField } from '../shared/ui/index.ts'
 import { AccountError, accountErrorMessage, CODE_NEEDED, signIn, verifySignIn, type Me } from './api.ts'
 import { signInErrors, type SignInErrors } from './rules.ts'
 import { LanguageSwitch, t } from '../shared/i18n/index.ts'
@@ -100,7 +100,10 @@ function PasswordForm({
               {t({ defaultMessage: 'Change your password, create passwords for your phone and mail programs, and see how much room your mail takes.' })}
             </p>
           )}
-          {notice ? (
+          {/* This area refuses every sign-in from an http:// page. */}
+          {globalThis.location?.protocol === 'http:' ? (
+            <HttpsNotice />
+          ) : notice ? (
             <p className="notice" role="status">
               {notice}
             </p>

@@ -5,8 +5,8 @@ import { useState, type FormEvent } from 'react'
 import { ApiError } from '../shared/api/index.ts'
 import { usePageTitle } from '../shared/hooks/index.ts'
 import { useMutation } from '../shared/query/index.ts'
-import { codeErrorMessage, signIn, signInErrorMessage, verifySignIn } from '../shared/session/index.ts'
-import { PasswordField } from '../shared/ui/index.ts'
+import { codeErrorMessage, signIn, needsHttps, signInErrorMessage, verifySignIn } from '../shared/session/index.ts'
+import { HttpsNotice, PasswordField } from '../shared/ui/index.ts'
 import { Brand } from './Brand.tsx'
 import { FormattedMessage, LanguageSwitch, t } from '../shared/i18n/index.ts'
 
@@ -79,7 +79,9 @@ function PasswordForm({ notice, onCodeNeeded }: PasswordFormProps) {
           <h1>{t({ defaultMessage: 'Sign in' })}</h1>
           <p className="muted">{t({ defaultMessage: 'Manage the domains, mailboxes and settings of this mail server.' })}</p>
         </div>
-        {notice ? (
+        {needsHttps() ? (
+          <HttpsNotice testSetup />
+        ) : notice ? (
           <p className="notice" role="status">
             {notice}
           </p>
