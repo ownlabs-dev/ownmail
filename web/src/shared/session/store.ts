@@ -12,6 +12,18 @@ export type SessionState =
 export const signedOutNotice = () => t({ defaultMessage: 'You were signed out. Sign in again to continue where you left off.' })
 export const passwordChangedNotice = () => t({ defaultMessage: 'Your password was changed. Sign in with the new one.' })
 
+// Set when this page was opened over http:// although the server's sign-in only lasts over https://: signing in
+// would lead straight back to the sign-in screen, so that screen says why.
+let httpsNeeded = false
+
+export function needsHttps(): boolean {
+  return httpsNeeded
+}
+
+export function lacksHttps(info: SessionInfo, protocol: string): boolean {
+  return info.secure_cookie === true && protocol === 'http:'
+}
+
 const listeners = new Set<() => void>()
 let state: SessionState = { status: 'loading' }
 
@@ -40,6 +52,7 @@ export function toSessionState(info: SessionInfo, notice: string | null = null):
 export async function loadSession(notice: string | null = null): Promise<void> {
   try {
     const info = await request<SessionInfo>('/session', { silentUnauthorized: true })
+    httpsNeeded = lacksHttps(info, globalThis.location?.protocol ?? '')
     update(toSessionState(info, notice))
   } catch (error) {
     if (state.status === 'loading' || state.status === 'unreachable') {

@@ -3,7 +3,7 @@ type: Core Concept
 title: Admins, sessions and the setup code
 description: "Admins of the whole server or of some domains; cookie sessions with lifetimes and sign-in limits; optional two-factor sign-in per admin; the first admin needs the one-time setup code from the log."
 tags: [auth, admins, sessions, security]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T17:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T09:00:00Z }
 sources:
   - id: signin-go
     resource: https://github.com/ownlabs-dev/ownmail/blob/main/internal/control/signin.go
@@ -83,6 +83,12 @@ logged on purpose: whoever reads the log runs the server anyway.[^auth-go]
 * Cookie `__Host-ownmail_session` (Secure, `Path=/`, no Domain) unless the
   request is for `localhost`/a loopback address or `-insecure-http` is set,
   then `ownmail_session`.[^api-go] [^commit-sessions]
+* Browsers drop the secure cookie on any other `http://` page, so signing in
+  there cannot last. `GET /api/session` says `secure_cookie`; the sign-in and
+  setup screens explain it when the page itself is `http://`, and a
+  successful sign-in with an `http://` `Origin` logs a warning. The server
+  cannot tell from the connection: an untrusted proxy may terminate
+  HTTPS.[^api-go] [^api-auth-go]
 * Every changing request with a session needs `X-Ownmail-Request: 1`, and
   a request whose `Origin` is another host is refused.[^api-go]
 

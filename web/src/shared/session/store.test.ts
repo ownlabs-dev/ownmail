@@ -4,6 +4,7 @@ import {
   changePassword,
   completeSetup,
   getSessionState,
+  lacksHttps,
   loadSession,
   signIn,
   verifySignIn,
@@ -45,6 +46,16 @@ describe('toSessionState', () => {
     })
     expect(toSessionState({ setup_required: false, admin: null })).toEqual({ status: 'signedOut', notice: null })
     expect(toSessionState({ setup_required: false, admin: anna })).toEqual({ status: 'signedIn', admin: anna })
+  })
+})
+
+describe('lacksHttps', () => {
+  it('is true only on an http:// page of a server that signs in over https://', () => {
+    const info = { setup_required: false, admin: null }
+    expect(lacksHttps({ ...info, secure_cookie: true }, 'http:')).toBe(true)
+    expect(lacksHttps({ ...info, secure_cookie: true }, 'https:')).toBe(false)
+    expect(lacksHttps({ ...info, secure_cookie: false }, 'http:')).toBe(false)
+    expect(lacksHttps(info, 'http:')).toBe(false)
   })
 })
 

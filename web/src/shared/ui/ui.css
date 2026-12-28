@@ -330,6 +330,18 @@
   font-size: 0.875rem;
 }
 
+.https-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.https-notice p {
+  margin: 0;
+}
+
 [data-slot='radio-group'] > [data-slot='field'] {
   flex-direction: row;
   align-items: flex-start;

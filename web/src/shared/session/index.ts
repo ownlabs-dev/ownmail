@@ -6,6 +6,7 @@ export {
   completeSetup,
   getSessionState,
   loadSession,
+  needsHttps,
   passwordChangedNotice,
   signIn,
   subscribeSession,

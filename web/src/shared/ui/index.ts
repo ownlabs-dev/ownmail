@@ -34,6 +34,7 @@ export {
   StatusIcon,
   UploadIcon,
 } from './Icons.tsx'
+export { HttpsNotice } from './HttpsNotice.tsx'
 export { FormDialog } from './FormDialog.tsx'
 export { LoadingState } from './LoadingState.tsx'
 export { PasswordField } from './PasswordField.tsx'
